@@ -168,6 +168,14 @@ export function createMap(root, { points = [], mine = [], emptyText = '' }) {
   }
   locBtn.onclick = startLocate;
 
+  // כניסה עדינה של הנקודות (קפיצה קטנה, מדורגת) בציור הראשון
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let born = 0;
+  const popK = (i) => {
+    if (still || !born) return 1;
+    const k = Math.min(1, Math.max(0, (performance.now() - born - Math.min(i, 70) * 14) / 300));
+    return k * (2 - k);
+  };
   let layer = 'ter';
   const view = { x: 0, y: 0, zoom: 8 };
   let W = 0, H = 0, dpr = 1, raf = 0, hits = [], picked = null;
@@ -218,6 +226,7 @@ export function createMap(root, { points = [], mine = [], emptyText = '' }) {
   function render() {
     raf = 0;
     if (!W) return;
+    if (!born && points.length) born = performance.now();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const sat = layer === 'sat';
     ctx.fillStyle = sat ? '#0d2238' : '#a0c4de';
@@ -286,7 +295,7 @@ export function createMap(root, { points = [], mine = [], emptyText = '' }) {
       }
       for (const c of cells.values()) {
         const x = c.sx / c.n, y = c.sy / c.n;
-        if (c.n === 1) { drawDot(x, y, dot, c.it.p); hits.push({ x, y, r: dot + 6, p: c.it.p, kind: 'pt' }); continue; }
+        if (c.n === 1) { drawDot(x, y, dot * popK(cells.size), c.it.p); hits.push({ x, y, r: dot + 6, p: c.it.p, kind: 'pt' }); continue; }
         const r = Math.min(19, 8 + Math.sqrt(c.n) * 1.5);
         ctx.beginPath(); ctx.arc(x, y, r + 4, 0, 6.2832); ctx.fillStyle = 'rgba(229,38,111,.16)'; ctx.fill();
         ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fillStyle = 'rgba(229,38,111,.9)'; ctx.fill();
@@ -296,6 +305,7 @@ export function createMap(root, { points = [], mine = [], emptyText = '' }) {
         hits.push({ x, y, r: r + 4, kind: 'cluster' });
       }
     } else {
+      let exactIdx = 0;
       for (const it of exact) {
         const x = (it.xy[0] - view.x) * s + W / 2, y = (it.xy[1] - view.y) * s + H / 2;
         if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
@@ -304,7 +314,7 @@ export function createMap(root, { points = [], mine = [], emptyText = '' }) {
           ctx.beginPath(); ctx.arc(x, y, unc, 0, 6.2832); ctx.fillStyle = 'rgba(229,38,111,.10)'; ctx.fill();
           ctx.strokeStyle = 'rgba(229,38,111,.4)'; ctx.lineWidth = 1; ctx.stroke();
         }
-        drawDot(x, y, dot, it.p);
+        drawDot(x, y, dot * popK(exactIdx++), it.p);
         hits.push({ x, y, r: dot + 7, p: it.p, kind: 'pt' });
       }
     }
@@ -334,6 +344,7 @@ export function createMap(root, { points = [], mine = [], emptyText = '' }) {
       const h = hits.find((q) => q.p === picked);
       if (h) { ctx.beginPath(); ctx.arc(h.x, h.y, dot + 5, 0, 6.2832); ctx.lineWidth = 2.2; ctx.strokeStyle = '#fff'; ctx.stroke(); }
     }
+    if (!still && born && performance.now() - born < 1900) draw();
     // סרגל קנה מידה עדין
     const nice = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
     const dist = nice.find((n) => n >= mPerPx * 80) || 100000, len = dist / mPerPx;

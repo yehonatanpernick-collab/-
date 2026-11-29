@@ -137,6 +137,10 @@ function obsInYear() {
 function seenSet() {
   return new Set(obsInYear().map((o) => o.code));
 }
+function stampDate(code) {
+  const o = db.observations().find((x) => x.code === code);
+  return o ? new Date(o.ts).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) : '';
+}
 function latestObs(code) {
   const o = db.observations().find((x) => x.code === code);
   return o ? withUrl(o) : null;
@@ -211,6 +215,7 @@ function route() {
           : parts[0] === 'settings' ? renderSettings : renderHome;
   view();
   reveal($app);
+  countUp($app);
   const cameBackFromSpecies = prevHash && prevHash.startsWith('#/s/') && ['r', 'all', undefined].includes(parts[0]);
   const y = cameBackFromSpecies ? scrollPos[lastHash] || 0 : 0;
   window.scrollTo(0, y);
@@ -226,6 +231,19 @@ function topbar(title, back) {
 }
 
 // ---------- מסך בית: רשימה אחת של כל הגאופיטים; האזור הוא רק מסנן ----------
+// צמח שגדל לפי ההתקדמות: בצל, גבעול, עלים ופרח (קווי דיו; המילוי נחשף מלמטה)
+const PLANT_PATHS = '<path d="M50 128c-9 0-14-6-14-12 0-7 8-13 14-20 6 7 14 13 14 20 0 6-5 12-14 12z"/><path d="M50 96V40"/><path d="M50 84c-12 0-22-6-26-18 12-2 22 3 26 18z"/><path d="M50 70c10-1 20-6 24-17-11-2-21 3-24 17z"/><path d="M33 22c-1 13 6 22 17 22s18-9 17-22l-7 5-10-11-10 11z"/><path d="M50 44V16"/>';
+const PLANT_GHOST = `<svg class="plant-svg ghost" viewBox="0 0 100 134" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PLANT_PATHS}</svg>`;
+const PLANT_INK = `<svg class="plant-svg ink" viewBox="0 0 100 134" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="#9a7a52" stroke="#6b4f2e"><path d="M50 128c-9 0-14-6-14-12 0-7 8-13 14-20 6 7 14 13 14 20 0 6-5 12-14 12z"/></g><g fill="none" stroke="#4f7a52"><path d="M50 96V40"/><path d="M50 44V16"/></g><g fill="#8fb487" stroke="#4f7a52"><path d="M50 84c-12 0-22-6-26-18 12-2 22 3 26 18z"/><path d="M50 70c10-1 20-6 24-17-11-2-21 3-24 17z"/></g><g fill="#c05a72" stroke="#8c3a50"><path d="M33 22c-1 13 6 22 17 22s18-9 17-22l-7 5-10-11-10 11z"/></g></svg>`;
+function countUp(root = document) {
+  if (calm) return;
+  root.querySelectorAll('[data-count]').forEach((el) => {
+    const n = Number(el.dataset.count); if (!n) return;
+    const t0 = performance.now();
+    const step = (t) => { const k = Math.min(1, (t - t0) / 900); el.textContent = String(Math.round(n * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(step); };
+    el.textContent = '0'; requestAnimationFrame(step);
+  });
+}
 function homeTop() {
   const seen = seenSet();
   const total = SPECIES.length;
@@ -236,13 +254,14 @@ function homeTop() {
   const years = [...new Set(db.observations().map((o) => new Date(o.ts).getFullYear()))];
   if (!years.includes(new Date().getFullYear())) years.push(new Date().getFullYear());
 
-  return `    <section class="hero card">
-      <div class="ring" style="--p:${pct}">
-        <div><b>${seen.size}</b><small>מתוך ${total}</small></div>
+  return `    <section class="hero">
+      <div class="plant" style="--p:${pct}" role="img" aria-label="${seen.size} מתוך ${total} נמצאו">
+        ${PLANT_GHOST}<div class="plant-fill">${PLANT_INK}</div>
+        <div class="plant-n"><b data-count="${seen.size}">${seen.size}</b><small>מתוך ${total}</small></div>
       </div>
       <div class="hero-txt">
         <h2>כל הגאופיטים של ישראל</h2>
-        <p>${total} מינים, תתי-מינים וזנים לפי "צמחיית ישראל וסביבתה". צלמו כל אחד – הבינה המלאכותית מאמתת – ומסמנים.</p>
+        <p>${total} מינים, תתי-מינים וזנים לפי "צמחיית ישראל וסביבתה". מצלמים, מאמתים וסופרים.</p>
         <label class="yearsel">מעקב:
           <select id="year">
             <option value="current"${s.year === 'current' ? ' selected' : ''}>השנה הנוכחית</option>
@@ -374,7 +393,7 @@ function renderRegion(code, home) {
           <div class="spmonths"><span class="mlbl">חודשי פריחה</span>${monthsBar(sp.f)}</div>
           ${(r || sp.t.replace('R', '') || elsewhere) ? `<div class="meta">${r ? abBadge(sp.r[code]) : ''}${tagChips(sp.t.replace('R', ''))}${elsewhere ? '<span class="tag tg-else">נמצא באזור אחר</span>' : ''}</div>` : ''}
         </a>
-        ${isSeen ? `<span class="check" title="נמצא ואומת">${ic('tick', 'solo')}</span>` : `<button class="cam" data-c="${sp.c}" aria-label="צלם ${esc(sp.he)}">${ic('camera', 'solo')}</button>`}
+        ${isSeen ? `<span class="stamp" title="נמצא ואומת"><i>נמצא</i><b>${stampDate(sp.c)}</b></span>` : `<button class="cam" data-c="${sp.c}" aria-label="צלם ${esc(sp.he)}">${ic('camera', 'solo')}</button>`}
       </li>`;
     }).join('') : '<li class="empty">אין מינים שתואמים לסינון.</li>';
     reveal($list);
