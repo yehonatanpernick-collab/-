@@ -23,7 +23,7 @@ def choose(code):
     sh = np.array([np.log1p(r['sharp']) for r in rows]); sa = np.array([r['sat'] for r in rows])
     z = lambda v: (v - v.mean()) / (v.std() + 1e-6) if len(v) > 1 else np.zeros_like(v)
     for k, r in enumerate(rows):
-        r['score'] = 0.5 * (1 - r['pos'] / max(len(meta), 1)) + 0.35 * z(sh)[k] + 0.15 * z(sa)[k]
+        r['score'] = (2.0 if r['m'].get('prior', 0) < 0 else 0) + 0.5 * (1 - r['pos'] / max(len(meta), 1)) + 0.35 * z(sh)[k] + 0.15 * z(sa)[k]
     rows.sort(key=lambda r: -r['score'])
     picked = []
     for r in rows:
@@ -32,6 +32,10 @@ def choose(code):
     return picked[:want]
 
 M = json.load(open(os.path.join(ROOT, 'data', 'raw', 'mammals.json')))
+for f in os.listdir(IMG):
+    if f.startswith('m-'): os.remove(os.path.join(IMG, f))
+for f in os.listdir(os.path.join(IMG, 't')):
+    if f.startswith('m-'): os.remove(os.path.join(IMG, 't', f))
 used, sels = {}, []
 for sp in M:
     keep = []

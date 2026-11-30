@@ -17,7 +17,7 @@ const SPECIES = MAM ? (await import(path.join(root, 'data', 'mammals.js'))).MAMM
 const ALLOWED = new Set(['cc0', 'cc-by', 'cc-by-sa', 'cc-by-nc', 'cc-by-nc-sa']);
 const LIC_Q = 'cc0,cc-by,cc-by-sa,cc-by-nc,cc-by-nc-sa';
 const UA = 'geophytes-app/1.0 (personal field checklist)';
-const POOL = 14;
+const POOL = 16;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function curl(url, outFile) {
@@ -80,6 +80,9 @@ async function candidates(sp) {
     // רק תצפיות שסומנו ב-iNaturalist כ"פורח" (Plant Phenology = Flowering), לפי מספר המועדפים – כך מקבלים תמונות של הצמח בפריחה.
     const q = `taxon_id=${t.id}&photo_license=${LIC_Q}&quality_grade=research&order_by=votes&per_page=40&photos=true`;
     if (MAM) {
+      // יונקים: קודם תמונות המין הנבחרות בקהילת iNaturalist (taxon photos – דיוקנאות איכותיים של חיה חיה), רישיון CC בלבד
+      const tx = (await getJson(`https://api.inaturalist.org/v1/taxa/${t.id}`))?.results?.[0];
+      (tx?.taxon_photos || []).forEach((tp, i) => add(tp.photo, `https://www.inaturalist.org/photos/${tp.photo.id}`, i - 50));
       // יונקים: רק חיה חיה (Alive) ושהתמונה מראה את החיה עצמה (Evidence = Organism); ישראל קודם, אחר כך כל העולם
       const live = 'term_id=17&term_value_id=18';
       const org = 'term_id=22&term_value_id=24';

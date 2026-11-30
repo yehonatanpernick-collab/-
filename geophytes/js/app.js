@@ -409,7 +409,9 @@ function renderRegion(code, home) {
               ${rarBadge(rarity(sp, code))}
             </div>
           </div>
-          <div class="spmonths"><span class="mlbl">חודשי פריחה</span>${monthsBar(sp.f)}</div>
+          ${isMammal(sp) && sp.f.length === 12
+            ? `<div class="spact">${ic(/N/.test(sp.o) ? 'moon' : 'sun', 'sm')}<span>${ACT[sp.o] || ''} · פעיל כל השנה</span><span class="muted">${esc(sp.sz || '')}</span></div>`
+            : `<div class="spmonths"><span class="mlbl">${isMammal(sp) ? 'חודשי פעילות' : 'חודשי פריחה'}</span>${monthsBar(sp.f)}</div>`}
           ${(r || sp.t.replace('R', '') || elsewhere) ? `<div class="meta">${r ? abBadge(sp.r[code]) : ''}${tagChips(sp.t.replace('R', ''))}${elsewhere ? '<span class="tag tg-else">נמצא באזור אחר</span>' : ''}</div>` : ''}
         </a>
         ${isSeen ? `<span class="stamp${stampSign(sp.c) ? ' sign' : ''}" title="${stampSign(sp.c) ? 'נמצא סימן נוכחות' : 'נמצא ואומת'}"><i>${stampSign(sp.c) ? 'סימן' : 'נמצא'}</i><b>${stampDate(sp.c)}</b></span>` : `<button class="cam" data-c="${sp.c}" aria-label="צלם ${esc(sp.he)}">${ic('camera', 'solo')}</button>`}

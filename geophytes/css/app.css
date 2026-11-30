@@ -763,3 +763,5 @@ dialog.capture { border-radius: 8px; background: var(--bg); background-image: va
 .plant.beast { width: 128px; }
 .stamp.sign { border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4.5px var(--accent); border-style: dashed; }
 @media (prefers-reduced-motion: no-preference) { .kindsw button { transition: background-color .25s ease, color .25s ease; } }
+.spact { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-family: var(--serif); color: var(--green); font-size: 1rem; padding: 2px 0; }
+.spact .muted { font-family: inherit; font-size: .88rem; }
