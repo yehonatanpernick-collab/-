@@ -26,6 +26,7 @@ const P = {
 // איורים קטנים וצבעוניים (ציור עצמי): צבעים קבועים, לא תלויים בצבע הטקסט
 const PET = (a) => `<ellipse cx="12" cy="6.4" rx="3" ry="4.1" fill="#ee6f9a" transform="rotate(${a} 12 12)"/>`;
 const C = {
+  paw: '<ellipse cx="12" cy="15.6" rx="4.6" ry="3.9" fill="#8a6a4a"/><ellipse cx="6.4" cy="10.4" rx="1.8" ry="2.4" fill="#8a6a4a" transform="rotate(-20 6.4 10.4)"/><ellipse cx="10" cy="7.2" rx="1.9" ry="2.6" fill="#8a6a4a"/><ellipse cx="14.2" cy="7.2" rx="1.9" ry="2.6" fill="#8a6a4a"/><ellipse cx="17.7" cy="10.4" rx="1.8" ry="2.4" fill="#8a6a4a" transform="rotate(20 17.7 10.4)"/>',
   site: '<path d="M2.8 18.2c3.2-3.4 6.2-4.6 9.2-4.6s6 1.2 9.2 4.6v2.4H2.8z" fill="#b07a4a"/><path d="M12 14V7.6" stroke="#4f8f4a" stroke-width="1.9" stroke-linecap="round"/><path d="M12 9.4c0-2.8-2-4.4-5.2-4.3.1 2.8 2.1 4.4 5.2 4.3zM12 11c0-2.6 2-4.1 5.2-4-.1 2.6-2.1 4.1-5.2 4z" fill="#6cbf67"/><circle cx="8.4" cy="17.4" r=".8" fill="#e0b98a"/><circle cx="15.6" cy="17.9" r=".8" fill="#e0b98a"/>',
   altitude: '<path d="M2.4 20l6.2-10.4 3.4 5 3-4.4L21.6 20z" fill="#8fa0ad"/><path d="M8.6 9.6l1.9 3.2-2.3-.7-1.6.9z" fill="#fff"/><path d="M15 10.4l1.5 2.2-1.9-.5z" fill="#fff"/><path d="M8.6 9.6V3.8l4.4 1.7-4.4 1.8" fill="#e5483f" stroke="#e5483f" stroke-width="1" stroke-linejoin="round"/>',
   sun: '<g stroke="#f5a623" stroke-width="2" stroke-linecap="round"><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.4 5.4L7 7M17 17l1.6 1.6M5.4 18.6L7 17M17 7l1.6-1.6"/></g><circle cx="12" cy="12" r="4.6" fill="#ffd44d"/>',

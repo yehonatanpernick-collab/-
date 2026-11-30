@@ -1,6 +1,4 @@
-import { SPECIES } from '../data/species.js';
-import { GENERA } from '../data/genera.js';
-import { PHOTOS } from '../data/photos.js';
+import { KINDS, BY_CODE, GEN, PH, kindOf, isMammal, ACT } from './taxa.js';
 import { CLIMATES, REGIONS, EXTRA_REGIONS, ABUNDANCE, TAGS, ZONES, ORGANS, MONTHS, MONTHS_SHORT } from '../data/regions.js';
 import { getSettings, saveSettings, trackedYear } from './settings.js';
 import * as db from './db.js';
@@ -12,7 +10,6 @@ import { siteFacts, inIsraelBox } from './sitecheck.js';
 import { MODELS, extractReports, habitatProfile, siteCheck, verifyObservation, identifyPlant, speciesProfile, testConnection, isHosted } from './ai.js';
 
 const $app = document.getElementById('app');
-const BY_CODE = Object.fromEntries(SPECIES.map((s) => [s.c, s]));
 const REGION = Object.fromEntries(REGIONS.map((r) => [r.code, r]));
 const CLIMATE = Object.fromEntries(CLIMATES.map((c) => [c.id, c]));
 const GROUPS = {
@@ -21,11 +18,16 @@ const GROUPS = {
 };
 const NOW_MONTH = new Date().getMonth() + 1;
 const NONE = 'NONE'; // טקסונים שבמקור אין להם אזור מוגדר בישראל
-const UNASSIGNED = SPECIES.filter((s) => !Object.keys(s.r).length);
+// האוסף הנוכחי: גאופיטים או יונקים (נשמר בדפדפן)
+let KIND = (() => { try { return localStorage.getItem('geophytes.kind') === 'mam' ? 'mam' : 'geo'; } catch { return 'geo'; } })();
+const K = () => KINDS[KIND];
+const LIST = () => K().list;
+function setCollection(k) { KIND = k === 'mam' ? 'mam' : 'geo'; try { localStorage.setItem('geophytes.kind', KIND); } catch { /* ignore */ } }
+const unassigned = () => LIST().filter((s) => !Object.keys(s.r).length);
 
 // ---------- עזרים ----------
 // כל מין: קובץ אחד (פס של עד 3 תמונות זו לצד זו) – כל מסגרת נחתכת ב-CSS.
-const photoCount = (code) => PHOTOS[code]?.length || 0;
+const photoCount = (code) => PH[code]?.length || 0;
 const refPhoto = (code) => (photoCount(code) ? `img/${code.toLowerCase()}.jpg` : null);
 function frameStyle(code, i) {
   const n = photoCount(code);
@@ -57,7 +59,7 @@ function rarBadge(lvl) {
   </span>`;
 }
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const groupOf = (sp) => GENERA[sp.g]?.group || 'classic';
+const groupOf = (sp) => GEN[sp.g]?.group || 'classic';
 
 function hueFor(text) {
   let h = 0;
@@ -69,13 +71,13 @@ function avatar(sp, size = 44) {
   if (refPhoto(sp.c) && size > 60) return `<span class="thumb" role="img" aria-label="${esc(sp.he)}" style="background-image:url(img/t/${sp.c.toLowerCase()}.jpg);background-size:cover;background-position:center"></span>`;
   const thumb = latestObs(sp.c)?.url || (size <= 60 ? null : refPhoto(sp.c));
   if (thumb) return `<img class="avatar" loading="lazy" style="width:${size}px;height:${size}px" src="${thumb}" alt="">`;
-  const g = GENERA[sp.g];
+  const g = GEN[sp.g];
   const hue = hueFor(g?.fam || sp.g);
   return `<span class="avatar ph" style="width:${size}px;height:${size}px;--h:${hue}">${esc((g?.he || sp.he)[0])}</span>`;
 }
 
-function monthsBar(f, labels = false) {
-  return `<div class="months${labels ? ' labeled' : ''}" aria-label="חודשי פריחה: ${esc(f.map((m) => MONTHS[m - 1]).join(', '))}">${
+function monthsBar(f, labels = false, title = K().months) {
+  return `<div class="months${labels ? ' labeled' : ''}" aria-label="${title}: ${esc(f.map((m) => MONTHS[m - 1]).join(', '))}">${
     MONTHS_SHORT.map((m, i) => `<span class="${f.includes(i + 1) ? 'on' : ''}${i + 1 === NOW_MONTH ? ' now' : ''}">${labels ? m : `<b>${i + 1}</b><i>${m}</i>`}</span>`).join('')}</div>`;
 }
 
@@ -136,6 +138,12 @@ function obsInYear() {
 // תצפית שסומנה נחשבת בכל הרשימות. האזור הוא רק לסינון ולא קובע אם המין "נמצא".
 function seenSet() {
   return new Set(obsInYear().map((o) => o.code));
+}
+// ביונקים: אם כל התצפיות הן סימני נוכחות (עקבות, גללים...) – חותמת "סימן"
+const SIGN_EV = new Set(['tracks', 'scat', 'burrow', 'remains', 'other']);
+function stampSign(code) {
+  const os = db.observations().filter((x) => x.code === code);
+  return os.length > 0 && os.every((o) => SIGN_EV.has(o.ev));
 }
 function stampDate(code) {
   const o = db.observations().find((x) => x.code === code);
@@ -224,7 +232,7 @@ function route() {
 
 function topbar(title, back) {
   return `<header class="topbar">
-    ${back ? `<a class="iconbtn" data-back href="${back}" aria-label="חזרה">${ic('back', 'solo')}</a>` : `<span class="logo">${ic('logo', 'solo')}</span>`}
+    ${back ? `<a class="iconbtn" data-back href="${back}" aria-label="חזרה">${ic('back', 'solo')}</a>` : `<span class="logo">${ic(KIND === 'mam' ? 'paw' : 'logo', 'solo')}</span>`}
     <h1>${title}</h1>
     <a class="iconbtn" href="#/settings" aria-label="הגדרות">${ic('settings', 'solo')}</a>
   </header>`;
@@ -235,6 +243,11 @@ function topbar(title, back) {
 const PLANT_PATHS = '<path d="M50 128c-9 0-14-6-14-12 0-7 8-13 14-20 6 7 14 13 14 20 0 6-5 12-14 12z"/><path d="M50 96V40"/><path d="M50 84c-12 0-22-6-26-18 12-2 22 3 26 18z"/><path d="M50 70c10-1 20-6 24-17-11-2-21 3-24 17z"/><path d="M33 22c-1 13 6 22 17 22s18-9 17-22l-7 5-10-11-10 11z"/><path d="M50 44V16"/>';
 const PLANT_GHOST = `<svg class="plant-svg ghost" viewBox="0 0 100 134" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PLANT_PATHS}</svg>`;
 const PLANT_INK = `<svg class="plant-svg ink" viewBox="0 0 100 134" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="#9a7a52" stroke="#6b4f2e"><path d="M50 128c-9 0-14-6-14-12 0-7 8-13 14-20 6 7 14 13 14 20 0 6-5 12-14 12z"/></g><g fill="none" stroke="#4f7a52"><path d="M50 96V40"/><path d="M50 44V16"/></g><g fill="#8fb487" stroke="#4f7a52"><path d="M50 84c-12 0-22-6-26-18 12-2 22 3 26 18z"/><path d="M50 70c10-1 20-6 24-17-11-2-21 3-24 17z"/></g><g fill="#c05a72" stroke="#8c3a50"><path d="M33 22c-1 13 6 22 17 22s18-9 17-22l-7 5-10-11-10 11z"/></g></svg>`;
+// צבי בקווי דיו – ההתקדמות ביונקים (המילוי נחשף מלמטה כמו הצמח)
+const GAZ_BODY = 'M84 69c-4-4-12-6-22-6-9 0-16 0-22-2-3-1-5-4-6-8l-3-11c-1-3-4-4-7-3l-8 3c-2 1-2 3 0 4l7 2c2 1 4 4 5 7l3 14c1 6 4 9 8 11 2 6 6 9 14 9h12c8 0 14-3 16-9 1-4 2-8 1-11z';
+const GAZ_LINES = '<path d="M44 84l-3 34M50 85l1 33M75 84l3 34M81 81l5 37"/><path d="M33 41c-3-10-1-21 5-30M37 41c-1-10 3-19 9-26"/><path d="M36 44l7-5"/><path d="M84 69l5 6"/>';
+const GAZ_GHOST = `<svg class="plant-svg ghost" viewBox="0 0 110 134" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${GAZ_BODY}"/>${GAZ_LINES}</svg>`;
+const GAZ_INK = `<svg class="plant-svg ink" viewBox="0 0 110 134" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${GAZ_BODY}" fill="#c9a26b" stroke="#6b4f2e"/><path d="M46 80c10 3 24 3 36-1" fill="none" stroke="#5a3e24" stroke-width="2.4"/><g fill="none" stroke="#6b4f2e">${GAZ_LINES}</g></svg>`;
 function countUp(root = document) {
   if (calm) return;
   root.querySelectorAll('[data-count]').forEach((el) => {
@@ -246,22 +259,27 @@ function countUp(root = document) {
 }
 function homeTop() {
   const seen = seenSet();
-  const total = SPECIES.length;
-  const pct = Math.round((seen.size / total) * 100);
-  const blooming = SPECIES.filter((s) => s.f.includes(NOW_MONTH));
+  const total = LIST().length;
+  const nSeen = LIST().filter((x) => seen.has(x.c)).length;
+  const pct = Math.round((nSeen / total) * 100);
+  const mam = KIND === 'mam';
+  const blooming = LIST().filter((s) => s.f.includes(NOW_MONTH) && !/X/.test(s.t));
   const bloomingMissing = blooming.filter((s) => !seen.has(s.c)).length;
   const s = getSettings();
   const years = [...new Set(db.observations().map((o) => new Date(o.ts).getFullYear()))];
   if (!years.includes(new Date().getFullYear())) years.push(new Date().getFullYear());
 
-  return `    <section class="hero">
-      <div class="plant" style="--p:${pct}" role="img" aria-label="${seen.size} מתוך ${total} נמצאו">
-        ${PLANT_GHOST}<div class="plant-fill">${PLANT_INK}</div>
-        <div class="plant-n"><b data-count="${seen.size}">${seen.size}</b><small>מתוך ${total}</small></div>
+  return `    <div class="kindsw" role="tablist" aria-label="אוסף">
+      ${Object.values(KINDS).map((k) => `<button type="button" role="tab" data-kind="${k.id}" class="${k.id === KIND ? 'on' : ''}" aria-selected="${k.id === KIND}">${ic(k.icon)}${k.label}</button>`).join('')}
+    </div>
+    <section class="hero">
+      <div class="plant${mam ? ' beast' : ''}" style="--p:${pct}" role="img" aria-label="${nSeen} מתוך ${total} נמצאו">
+        ${mam ? GAZ_GHOST : PLANT_GHOST}<div class="plant-fill">${mam ? GAZ_INK : PLANT_INK}</div>
+        <div class="plant-n"><b data-count="${nSeen}">${nSeen}</b><small>מתוך ${total}</small></div>
       </div>
       <div class="hero-txt">
-        <h2>כל הגאופיטים של ישראל</h2>
-        <p>${total} מינים, תתי-מינים וזנים לפי "צמחיית ישראל וסביבתה". מצלמים, מאמתים וסופרים.</p>
+        <h2>${mam ? 'כל היונקים של ישראל' : 'כל הגאופיטים של ישראל'}</h2>
+        <p>${mam ? `${total} מינים ותתי-מינים של יונקי יבשה – מקומיים, מושבים, פולשים וגם נכחדים שאולי שרדו. תצפית או סימן נוכחות (עקבות, גללים, מחילה) – מאמתים וסופרים.` : `${total} מינים, תתי-מינים וזנים לפי "צמחיית ישראל וסביבתה". מצלמים, מאמתים וסופרים.`}</p>
         <label class="yearsel">מעקב:
           <select id="year">
             <option value="current"${s.year === 'current' ? ' selected' : ''}>השנה הנוכחית</option>
@@ -273,20 +291,21 @@ function homeTop() {
     </section>
 
     <div class="actions">
-      <button class="btn primary" id="identify">${ic('camera')}זהה צמח מתמונה</button>
+      <button class="btn primary" id="identify">${ic('camera')}${mam ? 'זהה יונק או סימן נוכחות' : 'זהה צמח מתמונה'}</button>
       <a class="btn" href="#/seen">${ic('folder')}התצפיות שלי (${db.observations().length})</a>
       <a class="btn" href="#/reports">${ic('chat')}דיווחים מרשתות (${rep.reports().length})</a>
       
     </div>
 
     <section class="card bloom">
-      <h3>${ic('bloom')}פורחים עכשיו – ${MONTHS[NOW_MONTH - 1]}</h3>
-      <p>${blooming.length} מינים פורחים החודש; ${bloomingMissing} מהם עוד חסרים לך.</p>
+      <h3>${ic(mam ? 'paw' : 'bloom')}${K().nowTitle} – ${MONTHS[NOW_MONTH - 1]}</h3>
+      <p>${blooming.length} מינים ${K().nowVerb} החודש; ${bloomingMissing} מהם עוד חסרים לך.</p>
       <div class="chips scroll">${blooming.filter((sp) => !seen.has(sp.c)).slice(0, 40).map((sp) =>
         `<a class="chip" href="#/s/${sp.c}">${esc(sp.he)}</a>`).join('')}</div>
     </section>`;
 }
 function bindHomeTop() {
+  document.querySelectorAll('.kindsw [data-kind]').forEach((b) => { b.onclick = () => { if (b.dataset.kind === KIND) return; setCollection(b.dataset.kind); filters.region = ''; renderHome(); reveal($app); countUp($app); window.scrollTo(0, 0); }; });
   document.getElementById('year').onchange = (e) => { saveSettings({ year: e.target.value }); renderHome(); };
   document.getElementById('identify').onclick = () => openCapture({});
 }
@@ -298,13 +317,13 @@ function renderRegion(code, home) {
   const none = code === NONE;
   const r = code && !none ? REGION[code] : null;
   const cl = r ? CLIMATE[r.climate] : null;
-  const list = none ? UNASSIGNED : SPECIES.filter((sp) => !r || sp.r[code] != null);
+  const list = none ? unassigned() : LIST().filter((sp) => !r || sp.r[code] != null);
   if (none) code = null;
   const seen = seenSet();
   const seenAnywhere = seenSet();
   const done = list.filter((sp) => seen.has(sp.c)).length;
 
-  $app.innerHTML = `${topbar('אתגר הגאופיטים')}
+  $app.innerHTML = `${topbar(KIND === 'mam' ? 'אתגר היונקים' : 'אתגר הגאופיטים')}
   <main class="home">
     ${homeTop()}
     ${none ? `<section class="card"><p>טקסונים שמופיעים ברשימת הגאופיטים של "צמחיית ישראל וסביבתה" אבל בעמוד שלהם אין אזור תפוצה בישראל: מינים מעבר הירדן ומסיני, מינים זרים, הכלאות וטקסונים שתוארו לאחרונה. אם מצאתם אחד מהם – אפשר לצלם ולסמן אותו בכל אזור.</p></section>` : ''}
@@ -328,8 +347,8 @@ function renderRegion(code, home) {
       <div class="seg" id="status">
         ${[['all', 'הכל'], ['missing', 'חסרים'], ['seen', 'נמצאו']].map(([v, l]) => `<button data-v="${v}" class="${filters.status === v ? 'on' : ''}">${l}</button>`).join('')}
       </div>
-      <div class="mfilter" id="mfilter" role="group" aria-label="סינון לפי חודש פריחה">
-        <span class="mflbl">חודש פריחה</span>
+      <div class="mfilter" id="mfilter" role="group" aria-label="סינון לפי ${K().monthsShort}">
+        <span class="mflbl">${K().monthsShort}</span>
         <div class="mchips">${MONTHS_SHORT.map((m, i) => `<button type="button" data-m="${i + 1}" class="${filters.months.includes(i + 1) ? 'on' : ''}">${m}</button>`).join('')}</div>
       </div>
       <div class="row">
@@ -349,7 +368,7 @@ function renderRegion(code, home) {
       </div>
     </section>
     <ul class="splist" id="list"></ul>
-    <p class="source">מקור הנתונים: <a href="https://flora.org.il/plants/life-form/geophyte/" target="_blank" rel="noopener">צמחיית ישראל וסביבתה – צורת חיים: גיאופיט</a>.</p>
+    ${KIND === 'mam' ? '<p class="source">מקורות: רשימת היונקים של ישראל (Wikipedia), iNaturalist ו-GBIF; תפוצה ושכיחות – קירוב לפי ספרות ותצפיות.</p>' : '<p class="source">מקור הנתונים: <a href="https://flora.org.il/plants/life-form/geophyte/" target="_blank" rel="noopener">צמחיית ישראל וסביבתה – צורת חיים: גיאופיט</a>.</p>'}
   </main>`;
 
   const draw = () => {
@@ -373,7 +392,7 @@ function renderRegion(code, home) {
       rare: (a, b) => rarity(b, code) - rarity(a, code) || a.he.localeCompare(b.he, 'he'),
       common: (a, b) => rarity(a, code) - rarity(b, code) || a.he.localeCompare(b.he, 'he'),
       bloom: (a, b) => monthsAway(a) - monthsAway(b) || a.he.localeCompare(b.he, 'he'),
-      family: (a, b) => (GENERA[a.g]?.famHe || '').localeCompare(GENERA[b.g]?.famHe || '', 'he') || a.he.localeCompare(b.he, 'he'),
+      family: (a, b) => (GEN[a.g]?.famHe || '').localeCompare(GEN[b.g]?.famHe || '', 'he') || a.he.localeCompare(b.he, 'he'),
     }[filters.sort];
     items = items.sort(cmp);
     const $list = document.getElementById('list');
@@ -393,7 +412,7 @@ function renderRegion(code, home) {
           <div class="spmonths"><span class="mlbl">חודשי פריחה</span>${monthsBar(sp.f)}</div>
           ${(r || sp.t.replace('R', '') || elsewhere) ? `<div class="meta">${r ? abBadge(sp.r[code]) : ''}${tagChips(sp.t.replace('R', ''))}${elsewhere ? '<span class="tag tg-else">נמצא באזור אחר</span>' : ''}</div>` : ''}
         </a>
-        ${isSeen ? `<span class="stamp" title="נמצא ואומת"><i>נמצא</i><b>${stampDate(sp.c)}</b></span>` : `<button class="cam" data-c="${sp.c}" aria-label="צלם ${esc(sp.he)}">${ic('camera', 'solo')}</button>`}
+        ${isSeen ? `<span class="stamp${stampSign(sp.c) ? ' sign' : ''}" title="${stampSign(sp.c) ? 'נמצא סימן נוכחות' : 'נמצא ואומת'}"><i>${stampSign(sp.c) ? 'סימן' : 'נמצא'}</i><b>${stampDate(sp.c)}</b></span>` : `<button class="cam" data-c="${sp.c}" aria-label="צלם ${esc(sp.he)}">${ic('camera', 'solo')}</button>`}
       </li>`;
     }).join('') : '<li class="empty">אין מינים שתואמים לסינון.</li>';
     reveal($list);
@@ -446,7 +465,7 @@ function habitatCard(sp) {
     ${aiHtml}
     <button class="btn" id="habgo" type="button">${ic('spark')}${ai ? 'רענון התיאור' : 'פירוט מלא: קרקע, צל, צמחים ועצים בסביבה'}</button>
     <p class="err" id="haberr"></p>
-    <button class="btn primary" id="sitego" type="button">${ic('site')}האם הוא יכול לצמוח כאן? בדיקת קרקע ומיקום</button>`;
+    <button class="btn primary" id="sitego" type="button">${ic('site')}${isMammal(sp) ? 'האם הוא יכול לחיות כאן? בדיקת שטח ומיקום' : 'האם הוא יכול לצמוח כאן? בדיקת קרקע ומיקום'}</button>`;
 }
 function bindHabitat(sp) {
   const sg = document.getElementById('sitego');
@@ -473,8 +492,8 @@ function openSiteCheck(sp) {
   const dlg = document.createElement('dialog');
   dlg.className = 'capture';
   dlg.innerHTML = `<form method="dialog" class="dlg sitecheck">
-    <header><h3>${ic('site')}האם ${esc(sp.he)} יכול לצמוח כאן?</h3><button class="iconbtn" value="close" aria-label="סגירה">${ic('cross', 'solo')}</button></header>
-    <p class="muted">צלמו את הקרקע מקרוב (אפשר עם כף יד לקנה מידה) ואולי עוד תמונה של הסביבה, אתרו מיקום ורשמו גובה. Claude יעריך אם זה בית גידול מתאים.</p>
+    <header><h3>${ic('site')}האם ${esc(sp.he)} יכול ${isMammal(sp) ? 'לחיות' : 'לצמוח'} כאן?</h3><button class="iconbtn" value="close" aria-label="סגירה">${ic('cross', 'solo')}</button></header>
+    <p class="muted">${isMammal(sp) ? 'צלמו את השטח – הקרקע, הסלעים והצמחייה סביב' : 'צלמו את הקרקע מקרוב (אפשר עם כף יד לקנה מידה) ואולי עוד תמונה של הסביבה'}, אתרו מיקום ורשמו גובה. Claude יעריך אם זה בית גידול מתאים.</p>
     <div class="shots" id="sshots"></div>
     <div class="row">
       <label class="btn">${ic('camera')}צילום<input type="file" accept="image/*" capture="environment" id="scam" hidden></label>
@@ -547,7 +566,7 @@ function openSiteCheck(sp) {
     $('#sgo').disabled = false;
   };
   function showSite(r, facts) {
-    const V = { likely: ['ok', 'כן, סביר שהוא יכול לצמוח כאן'], possible: ['warn', 'אפשרי, אבל לא בטוח'], unlikely: ['bad', 'לא סביר שהוא יצמח כאן'] }[r.verdict] || ['warn', 'לא ברור'];
+    const V = (isMammal(sp) ? { likely: ['ok', 'כן, סביר שהוא יכול לחיות כאן'], possible: ['warn', 'אפשרי, אבל לא בטוח'], unlikely: ['bad', 'לא סביר שהוא חי כאן'] }[r.verdict] : { likely: ['ok', 'כן, סביר שהוא יכול לצמוח כאן'], possible: ['warn', 'אפשרי, אבל לא בטוח'], unlikely: ['bad', 'לא סביר שהוא יצמח כאן'] }[r.verdict]) || ['warn', 'לא ברור'];
     const score = Math.max(0, Math.min(100, Math.round(Number(r.score) || 0)));
     const list = (a) => (a || []).map((x) => `<li>${esc(x)}</li>`).join('');
     const near = facts.near ? `הדיווח הקרוב ביותר על ${esc(sp.he)}: ${facts.near.d < 1 ? `${Math.round(facts.near.d * 1000)} מ'` : `${facts.near.d.toFixed(1)} ק"מ`}${facts.near.year ? ` (${esc(String(facts.near.year))})` : ''} · ${facts.n15} דיווחים ברדיוס 15 ק"מ` : `אין דיווחים ציבוריים מתועדים על ${esc(sp.he)}`;
@@ -569,7 +588,9 @@ function openSiteCheck(sp) {
 
 // ---------- מסך מין ----------
 function renderSpecies(sp, regionCtx) {
-  const g = GENERA[sp.g] || {};
+  const mamSp = isMammal(sp);
+  if (kindOf(sp) !== KIND) setCollection(kindOf(sp));
+  const g = GEN[sp.g] || {};
   const back = '#/';
   const myObs = db.observations().filter((o) => o.code === sp.c).map(withUrl);
   const regs = Object.entries(sp.r).sort((a, b) => b[1] - a[1]);
@@ -582,7 +603,7 @@ function renderSpecies(sp, regionCtx) {
   $app.innerHTML = `${topbar(esc(sp.he), back)}
   <main class="species">
     ${photoCount(sp.c) ? `<section class="gallery3" aria-label="תמונות של ${esc(sp.he)}">
-      <div class="strip">${PHOTOS[sp.c].map((p, i) => `<figure class="shot3">
+      <div class="strip">${PH[sp.c].map((p, i) => `<figure class="shot3">
         <button class="frame" data-i="${i}" style="${frameStyle(sp.c, i)}" aria-label="הגדל תמונה ${i + 1}"></button>
         <figcaption>${esc(cleanCredit(p.credit))} · <a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.source)}</a></figcaption>
       </figure>`).join('')}</div>
@@ -594,26 +615,30 @@ function renderSpecies(sp, regionCtx) {
         <h2>${esc(sp.he)}</h2>
         <p class="latin">${esc(sp.la)}</p>
         <p class="muted">משפחת ה${esc(g.famHe || '')} (${esc(g.fam || '')}) · סוג ${esc(g.he || sp.g)}</p>
-        <div class="meta">${rarBadge(rarity(sp, regionCtx && sp.r[regionCtx] != null ? regionCtx : null))}${tagChips(sp.t)}${myObs.length ? `<span class="tag tg-ok">${ic('tick', 'sm')}נמצא ואומת</span>` : ''}</div>
+        <div class="meta">${rarBadge(rarity(sp, regionCtx && sp.r[regionCtx] != null ? regionCtx : null))}${tagChips(sp.t)}${myObs.length ? `<span class="tag tg-ok">${ic('tick', 'sm')}${stampSign(sp.c) ? 'נמצא סימן נוכחות' : 'נמצא ואומת'}</span>` : ''}</div>
       </div>
     </section>
 
-    <button class="btn primary wide" id="capture">${ic('camera')}צלמו וסמנו שראיתם</button>
+    <button class="btn primary wide" id="capture">${ic('camera')}${mamSp ? 'צלמו את החיה או סימן נוכחות' : 'צלמו וסמנו שראיתם'}</button>
 
     <section class="card">
-      <h3>${ic('bloom')}עונת פריחה</h3>
-      ${monthsBar(sp.f, true)}
-      <p class="muted">${sp.f.length ? (sp.f.includes(NOW_MONTH) ? 'פורח עכשיו – זה הזמן לחפש!' : `פורח ב: ${sp.f.map((m) => MONTHS[m - 1]).join(', ')}`) : 'מועד הפריחה אינו מצוין במקור.'}</p>
+      <h3>${ic(mamSp ? 'paw' : 'bloom')}${mamSp ? 'עונות ושעות פעילות' : 'עונת פריחה'}</h3>
+      ${monthsBar(sp.f, true, mamSp ? 'חודשי פעילות' : 'חודשי פריחה')}
+      <p class="muted">${mamSp
+        ? `${ACT[sp.o] || ''}${sp.f.length === 12 ? ' · פעיל כל השנה' : ` · פעיל ב: ${sp.f.map((m) => MONTHS[m - 1]).join(', ')}`}${/X/.test(sp.t) ? ' · נחשב לנכחד מישראל – כל תצפית חשובה' : ''}`
+        : sp.f.length ? (sp.f.includes(NOW_MONTH) ? 'פורח עכשיו – זה הזמן לחפש!' : `פורח ב: ${sp.f.map((m) => MONTHS[m - 1]).join(', ')}`) : 'מועד הפריחה אינו מצוין במקור.'}</p>
     </section>
 
     <section class="card">
-      <h3>${ic('search')}סימני זיהוי</h3>
+      <h3>${ic('search')}${mamSp ? 'סימני זיהוי ונוכחות' : 'סימני זיהוי'}</h3>
       <p>${esc(sp.s || 'אין תיאור במקור.')}</p>
       <dl class="facts">
-        <div><dt>איבר אגירה</dt><dd>${ORGANS[sp.o].name}<small>${ORGANS[sp.o].desc}</small></dd></div>
+        ${mamSp ? `<div><dt>גודל</dt><dd>${esc(sp.sz || '—')}</dd></div>
+        <div><dt>פעילות</dt><dd>${ACT[sp.o] || '—'}</dd></div>
+        <div><dt>סדרה</dt><dd>${esc(g.orderHe || '')} <small>${esc(g.order || '')}</small></dd></div>` : `<div><dt>איבר אגירה</dt><dd>${ORGANS[sp.o].name}<small>${ORGANS[sp.o].desc}</small></dd></div>`}
         <div><dt>בית גידול</dt><dd>${esc(sp.h || '—')}</dd></div>
-        <div><dt>חבלי צמחייה</dt><dd>${[...sp.z].map((z) => ZONES[z]).join(', ') || '—'}</dd></div>
-        <div><dt>סוג צמח</dt><dd>${GROUPS[groupOf(sp)]}</dd></div>
+        <div><dt>${mamSp ? 'אזורי אקלים' : 'חבלי צמחייה'}</dt><dd>${[...sp.z].map((z) => ZONES[z]).join(', ') || '—'}</dd></div>
+        ${mamSp ? '' : `<div><dt>סוג צמח</dt><dd>${GROUPS[groupOf(sp)]}</dd></div>`}
       </dl>
     </section>
 
@@ -644,10 +669,10 @@ function renderSpecies(sp, regionCtx) {
       <button class="btn" id="genprofile">${cachedProfile ? 'רענון ההסבר' : 'כתוב לי הסבר מלא'}</button>
     </section>
 
-    <a class="btn wide" href="https://flora.org.il/plants/${sp.c}/" target="_blank" rel="noopener">${ic('image')}תמונות ומידע מלא ב"צמחיית ישראל"</a>
+    ${mamSp ? `<a class="btn wide" href="https://www.inaturalist.org/taxa/search?q=${encodeURIComponent(sp.la)}" target="_blank" rel="noopener">${ic('image')}עוד תמונות ותצפיות ב-iNaturalist</a>` : `<a class="btn wide" href="https://flora.org.il/plants/${sp.c}/" target="_blank" rel="noopener">${ic('image')}תמונות ומידע מלא ב"צמחיית ישראל"</a>`}
 
     ${(() => {
-      const ls = SPECIES.filter((x) => !regionCtx || !REGION[regionCtx] || x.r[regionCtx] != null);
+      const ls = KINDS[kindOf(sp)].list.filter((x) => !regionCtx || !REGION[regionCtx] || x.r[regionCtx] != null);
       const i = ls.findIndex((x) => x.c === sp.c), q = regionCtx && REGION[regionCtx] ? `?r=${regionCtx}` : '';
       const pv = ls[(i - 1 + ls.length) % ls.length], nx = ls[(i + 1) % ls.length];
       return i < 0 ? '' : `<nav class="spnav"><a class="btn" href="#/s/${pv.c}${q}">› ${esc(pv.he)}</a><a class="btn" href="#/s/${nx.c}${q}">${esc(nx.he)} ‹</a></nav>`;
@@ -692,7 +717,7 @@ function initSpeciesMap(sp) {
   if (!box) return;
   const mine = db.observations().filter((o) => o.code === sp.c && o.lat != null).map((o) => [o.lat, o.lon, new Date(o.ts).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })]);
   const start = async () => {
-    const occ = await loadOccurrences();
+    const occ = await loadOccurrences(kindOf(sp));
     if (!document.body.contains(box)) return;
     box.innerHTML = '';
     curMap = createMap(box, { points: (occ[sp.c] || []).concat(rep.reportPoints(sp.c)), mine });
@@ -718,7 +743,7 @@ function openLightbox(sp, start) {
   document.body.append(dlg);
   const show = () => {
     dlg.querySelector('.lbimg').setAttribute('style', frameStyle(sp.c, i));
-    const p = PHOTOS[sp.c][i];
+    const p = PH[sp.c][i];
     dlg.querySelector('.lbcap').innerHTML = `${esc(cleanCredit(p.credit))} · <a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.source)}</a>`;
     dlg.querySelector('#lbpos').textContent = `${i + 1} / ${n}`;
   };
@@ -864,7 +889,7 @@ function renderSettings() {
 
     <section class="card">
       <h3>${ic('leaf')}על האפליקציה</h3>
-      <p>הרשימה כוללת את כל ${SPECIES.length} הטקסונים שמוגדרים כ"גיאופיט" במאגר <a href="https://flora.org.il/plants/life-form/geophyte/" target="_blank" rel="noopener">צמחיית ישראל וסביבתה</a> – כולל זנים, הכלאות וטקסונים שטרם תוארו – עם התפוצה והשכיחות בכל אזור, חודשי הפריחה ומעמד ההגנה.</p>
+      <p>הרשימה כוללת את כל ${KINDS.geo.list.length} הטקסונים שמוגדרים כ"גיאופיט" במאגר <a href="https://flora.org.il/plants/life-form/geophyte/" target="_blank" rel="noopener">צמחיית ישראל וסביבתה</a> – כולל זנים, הכלאות וטקסונים שטרם תוארו – עם התפוצה והשכיחות בכל אזור, חודשי הפריחה ומעמד ההגנה.</p>
       <p class="muted">זכרו: רוב הגאופיטים מוגנים בחוק. מצלמים – לא קוטפים ולא עוקרים.</p>
     </section>
   </main>`;
@@ -941,8 +966,8 @@ function openCapture({ species, region }) {
   const dlg = document.createElement('dialog');
   dlg.className = 'capture';
   dlg.innerHTML = `<form method="dialog" class="dlg">
-    <header><h3>${species ? `אימות: ${esc(species.he)}` : 'זיהוי צמח מתמונה'}</h3><button class="iconbtn" value="close" aria-label="סגירה">${ic('cross', 'solo')}</button></header>
-    ${species ? `<p class="muted"><i>${esc(species.la)}</i> – צלמו את הפרח מקרוב, ואם אפשר גם את העלים ואת הצמח כולו (עד 3 תמונות).</p>` : '<p class="muted">צלמו את הצמח (עד 3 תמונות) והבינה המלאכותית תזהה אותו.</p>'}
+    <header><h3>${species ? `אימות: ${esc(species.he)}` : KIND === 'mam' ? 'זיהוי יונק או סימן נוכחות' : 'זיהוי צמח מתמונה'}</h3><button class="iconbtn" value="close" aria-label="סגירה">${ic('cross', 'solo')}</button></header>
+    ${species && isMammal(species) ? `<p class="muted"><i>${esc(species.la)}</i> – צלמו את החיה, או סימן נוכחות ברור: עקבות (עם חפץ לקנה מידה), גללים, מחילה, קוצים או שרידים (עד 3 תמונות).</p>` : species ? `<p class="muted"><i>${esc(species.la)}</i> – צלמו את הפרח מקרוב, ואם אפשר גם את העלים ואת הצמח כולו (עד 3 תמונות).</p>` : '<p class="muted">צלמו את הצמח (עד 3 תמונות) והבינה המלאכותית תזהה אותו.</p>'}
     <label>איפה צילמתם?
       <select id="creg">
         <option value="">— בחרו אזור —</option>
@@ -988,7 +1013,7 @@ function openCapture({ species, region }) {
     const pos = s.saveLocation ? await getPosition() : null;
     try {
       const args = { images, region: reg, lat: pos?.lat, lon: pos?.lon };
-      const res = species ? await verifyObservation({ species, ...args }) : await identifyPlant(args);
+      const res = species ? await verifyObservation({ species, ...args }) : await identifyPlant({ ...args, kind: KIND });
       showResult(res, reg, pos);
     } catch (err) {
       $result.innerHTML = `<p class="err">${esc(err.message)}</p>${err.kind === 'nokey' && !isHosted() ? '<a class="btn" href="#/settings">להגדרות</a>' : ''}`;
@@ -1004,7 +1029,7 @@ function openCapture({ species, region }) {
     const otherOk = solid && idSp && (!species || idSp.c !== species.c);
     let verdict;
     if (targetOk) verdict = `<div class="verdict ok">${ic('check')}אושר! זהו ${esc(species.he)}</div>`;
-    else if (!res.is_plant_photo) verdict = '<div class="verdict bad">לא נראה צמח בתמונה</div>';
+    else if (!res.is_plant_photo) verdict = `<div class="verdict bad">${(species ? isMammal(species) : KIND === 'mam') ? 'לא נראה יונק או סימן של יונק בתמונה' : 'לא נראה צמח בתמונה'}</div>`;
     else if (!res.looks_like_live_photo) verdict = '<div class="verdict bad">נראה כמו צילום של מסך/הדפסה/איור – צריך לצלם את הצמח עצמו בטבע</div>';
     else if (otherOk) verdict = `<div class="verdict info">זה כנראה <b>${esc(idSp.he)}</b>${species ? ` ולא ${esc(species.he)}` : ''}</div>`;
     else if (!solid) verdict = '<div class="verdict warn">? הזיהוי לא מספיק ודאי לאישור</div>';
@@ -1026,6 +1051,7 @@ function openCapture({ species, region }) {
       await db.addObservation({
         code: sp.c, region: reg, thumb: images[0].thumb,
         lat: pos?.lat ?? null, lon: pos?.lon ?? null,
+        ev: res.evidence_type || (isMammal(sp) ? 'animal' : 'plant'),
         ai: { confidence: res.confidence, evidence_he: res.evidence_he, identified_latin: res.identified_latin, model: res.model },
       });
       dlg.close();
@@ -1038,13 +1064,13 @@ function openCapture({ species, region }) {
 }
 
 function celebrate(sp, reg) {
-  const inReg = SPECIES.filter((x) => x.r[reg] != null);
+  const inReg = KINDS[kindOf(sp)].list.filter((x) => x.r[reg] != null);
   const seen = seenSet();
   const done = inReg.filter((x) => seen.has(x.c)).length;
   const el = document.createElement('div');
   el.className = 'celebrate';
   const petals = calm ? '' : Array.from({ length: 16 }, (_, i) => `<i class="petal" style="left:${(i * 6.4 + Math.random() * 4).toFixed(1)}%;animation-delay:${(Math.random() * 0.9).toFixed(2)}s;--s:${(0.7 + Math.random() * 0.8).toFixed(2)};background:${['#ee6f9a', '#f7c453', '#9a7bdc', '#fff'][i % 4]}"></i>`).join('');
-  el.innerHTML = `${petals}<div><span>${ic('logo', 'solo')}</span><b>${esc(sp.he)} נוסף לרשימה!</b><small>${esc(REGION[reg]?.name || '')}: ${done}/${inReg.length}</small></div>`;
+  el.innerHTML = `${petals}<div><span>${ic(isMammal(sp) ? 'paw' : 'logo', 'solo')}</span><b>${esc(sp.he)} נוסף לרשימה!</b><small>${esc(REGION[reg]?.name || '')}: ${done}/${inReg.length}</small></div>`;
   document.body.append(el);
   setTimeout(() => el.remove(), 2600);
 }

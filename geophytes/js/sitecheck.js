@@ -11,7 +11,7 @@ const km = (lat1, lon1, lat2, lon2) => {
 export const inIsraelBox = (lat, lon) => lat > 29.3 && lat < 33.6 && lon > 34.0 && lon < 36.1;
 
 export async function siteFacts(sp, lat, lon) {
-  const [occ, places] = await Promise.all([loadOccurrences(), loadPlaces()]);
+  const [occ, places] = await Promise.all([loadOccurrences(sp.k === 'm' ? 'mam' : 'geo'), loadPlaces()]);
   let near = null, n5 = 0, n15 = 0, n30 = 0, total = 0;
   for (const p of occ[sp.c] || []) {
     if (p[4] === 'x') continue;

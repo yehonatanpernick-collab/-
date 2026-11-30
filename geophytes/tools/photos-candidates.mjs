@@ -10,7 +10,9 @@ const run = promisify(execFile);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const candDir = path.join(root, 'cand');
 fs.mkdirSync(candDir, { recursive: true });
-const { SPECIES } = await import(path.join(root, 'data', 'species.js'));
+// SET=mammals → יונקים (ללא סינון פריחה; עדיפות לתצפיות מישראל)
+const MAM = process.env.SET === 'mammals';
+const SPECIES = MAM ? (await import(path.join(root, 'data', 'mammals.js'))).MAMMALS : (await import(path.join(root, 'data', 'species.js'))).SPECIES;
 
 const ALLOWED = new Set(['cc0', 'cc-by', 'cc-by-sa', 'cc-by-nc', 'cc-by-nc-sa']);
 const LIC_Q = 'cc0,cc-by,cc-by-sa,cc-by-nc,cc-by-nc-sa';
@@ -41,15 +43,17 @@ const ALIAS = {
   'Orchis laxiflora': 'Anacamptis laxiflora', 'Orchis collina': 'Anacamptis collina', 'Orchis israelitica': 'Anacamptis israelitica',
   'Ophrys holosericea': 'Ophrys holoserica', 'Nothoscordum borbonicum': 'Nothoscordum gracile', 'Narcissus deficiens': 'Narcissus serotinus',
 };
-const TAXON_ID = { anafei: 1077391, tulauc: 860616, ROMPET: 1191474 };
+const TAXON_ID = { anafei: 1077391, tulauc: 860616, ROMPET: 1191474, 'm-gazga': 74352 };
+const MALIAS = { 'm-gerpy': 'Gerbillus floweri', 'm-spgal': 'Nannospalax ehrenbergi', 'm-spgol': 'Nannospalax ehrenbergi', 'm-spcar': 'Nannospalax ehrenbergi', 'm-spjud': 'Nannospalax ehrenbergi', 'm-nesin': 'Nesokia indica', 'm-croram': 'Crocidura ramona' };
 function names(la) {
-  const parts = la.replace(/[×]/g, ' ').replace(/\b(aff\.|var\.|sp\. nov\.)/g, ' ').split(/\s+/).filter(Boolean);
+  const parts = (MAM ? la.split(' ').slice(0, 3).join(' ') : la).replace(/[×]/g, ' ').replace(/\b(aff\.|var\.|sp\. nov\.)/g, ' ').split(/\s+/).filter(Boolean);
   const n = parts.slice(0, 2).join(' ');
-  return [...new Set([n, ALIAS[n]].filter(Boolean))];
+  const full = parts.slice(0, 3).join(' ');
+  return [...new Set([MAM && parts.length > 2 ? full : null, n, ALIAS[n]].filter(Boolean))];
 }
 async function findTaxon(name) {
   for (const url of [
-    `https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(name)}&rank=species&per_page=5&is_active=true`,
+    `https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(name)}&rank=species,subspecies&per_page=5&is_active=true`,
     `https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(name)}&per_page=5&all_names=true`,
   ]) {
     const res = (await getJson(url))?.results || [];
@@ -70,14 +74,29 @@ async function candidates(sp) {
     seen.add(p.id);
     out.push({ id: p.id, medium: p.url.replace('square', 'medium'), large: p.url.replace('square', 'large'), credit: p.attribution, license: p.license_code, page, prior, width: w });
   };
-  for (const name of names(sp.la)) {
+  for (const name of (MAM && MALIAS[sp.c] ? [MALIAS[sp.c]] : names(sp.la))) {
     const t = TAXON_ID[sp.c] ? { id: TAXON_ID[sp.c] } : await findTaxon(name);
     if (!t) continue;
     // רק תצפיות שסומנו ב-iNaturalist כ"פורח" (Plant Phenology = Flowering), לפי מספר המועדפים – כך מקבלים תמונות של הצמח בפריחה.
     const q = `taxon_id=${t.id}&photo_license=${LIC_Q}&quality_grade=research&order_by=votes&per_page=40&photos=true`;
-    const flowering = await getJson(`https://api.inaturalist.org/v1/observations?${q}&term_id=12&term_value_id=13`);
-    (flowering?.results || []).forEach((ob, i) => (ob.photos || []).slice(0, 1).forEach((p) => add(p, `https://www.inaturalist.org/observations/${ob.id}`, i)));
-    if (out.length < 6) { // מין עם מעט תצפיות מסומנות – משלימים מכל התצפיות המחקריות
+    if (MAM) {
+      // יונקים: רק חיה חיה (Alive) ושהתמונה מראה את החיה עצמה (Evidence = Organism); ישראל קודם, אחר כך כל העולם
+      const live = 'term_id=17&term_value_id=18';
+      const org = 'term_id=22&term_value_id=24';
+      for (const [extra, prior] of [[`&place_id=6815&${org}`, 0], [`&${live}`, 10], [`&${org}`, 20]]) {
+        const j = await getJson(`https://api.inaturalist.org/v1/observations?${q}${extra}&without_term_value_id=19`);
+        (j?.results || []).forEach((ob, i) => (ob.photos || []).slice(0, 1).forEach((p) => add(p, `https://www.inaturalist.org/observations/${ob.id}`, prior + i)));
+        if (out.length >= POOL) break;
+      }
+      if (out.length < 3) { // מעט תמונות מסומנות: כל תצפית מחקרית שלא סומנה כמתה
+        const j = await getJson(`https://api.inaturalist.org/v1/observations?${q}&without_term_value_id=19`);
+        (j?.results || []).forEach((ob, i) => (ob.photos || []).slice(0, 1).forEach((p) => add(p, `https://www.inaturalist.org/observations/${ob.id}`, 40 + i)));
+      }
+    } else {
+      const first = await getJson(`https://api.inaturalist.org/v1/observations?${q}&term_id=12&term_value_id=13`);
+      (first?.results || []).forEach((ob, i) => (ob.photos || []).slice(0, 1).forEach((p) => add(p, `https://www.inaturalist.org/observations/${ob.id}`, i)));
+    }
+    if (out.length < 6 && !MAM) { // מין עם מעט תצפיות מסומנות – משלימים מכל התצפיות המחקריות
       const all = await getJson(`https://api.inaturalist.org/v1/observations?${q}`);
       (all?.results || []).forEach((ob, i) => (ob.photos || []).slice(0, 1).forEach((p) => add(p, `https://www.inaturalist.org/observations/${ob.id}`, 20 + i)));
     }

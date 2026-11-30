@@ -22,10 +22,12 @@ const toPx = (lon, lat) => [
   ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * WORLD,
 ];
 
-let occPromise = null;
-export function loadOccurrences() {
-  if (!occPromise) occPromise = fetch('data/occ.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  return occPromise;
+const occPromises = {};
+/** kind: 'geo' (גאופיטים) או 'mam' (יונקים) */
+export function loadOccurrences(kind = 'geo') {
+  const file = kind === 'mam' ? 'data/mocc.json' : 'data/occ.json';
+  if (!occPromises[file]) occPromises[file] = fetch(file).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  return occPromises[file];
 }
 
 let placesPromise = null;

@@ -1,6 +1,10 @@
 // חיבור ל-Claude: אימות תצפית מצילום, זיהוי חופשי והסבר מורחב על מין.
 import { SPECIES } from '../data/species.js';
 import { GENERA } from '../data/genera.js';
+import { MAMMALS } from '../data/mammals.js';
+import { MGENERA } from '../data/mgenera.js';
+const GEN = { ...GENERA, ...MGENERA };
+const ALLSP = [...SPECIES, ...MAMMALS];
 import { REGIONS, ABUNDANCE, ORGANS, MONTHS, TAGS } from '../data/regions.js';
 import { getSettings } from './settings.js';
 
@@ -94,11 +98,34 @@ ${CHECKLIST}
 
 Region codes: ${REGIONS.map((r) => `${r.code}=${r.name}`).join(', ')}.`;
 
+// יונקים: זואולוג שדה עם רשימת היונקים
+const MCHECKLIST = MAMMALS.map((s) => `${s.c}|${s.he}|${s.la}|${Object.keys(s.r).join(' ')}`).join('\n');
+const MSYSTEM = `You are an expert field zoologist and tracker specialising in the wild mammals of Israel and the southern Levant (Mendelssohn & Yom-Tov, "Mammalia of Israel"), including identification from tracks, scat, burrows, quills, feeding signs and remains.
+You work inside a personal citizen-science app: the user is trying to find every land mammal of Israel (bats and marine mammals excluded). A taxon is ticked off ONLY when you confirm, from the photos, either the animal itself or an unambiguous sign of its presence.
+
+Rules for verification:
+- Judge only from what is visible. Never confirm because the user claims it.
+- Set evidence_type: "animal" when the animal (alive or a fresh carcass) is visible; "tracks", "scat", "burrow" (incl. mounds, latrines), "remains" (quills, skull, fur, antlers, horns), or "other". A sign confirms a taxon only when it is diagnostic (e.g. porcupine quills, mole-rat mound lines, hyrax latrines with urine stains, wild boar rooting) – otherwise identification_rank="genus" or "family" and lower confidence.
+- Small rodents and shrews often cannot be told apart from photos (gerbils, jirds, spiny mice, Apodemus, Crocidura, the four Nannospalax species which differ only in chromosomes and range): use range and habitat as strong evidence, stop at genus when needed, and say what would help.
+- Subspecies in the checklist are separated mainly by range: use the GPS/region given.
+- Set looks_like_live_photo=false for photos of screens, prints, drawings, zoo/captive animals in enclosures, pets or domestic animals. Set is_plant_photo=true when the photo shows a mammal or a sign of one (the field name is shared with the plant mode), false otherwise.
+- confidence is 0–100 for "the photographed animal/sign belongs to the identified taxon".
+- identified_code must be a code from the checklist below when it is one of them; otherwise an empty string.
+- Write every *_he field in clear, friendly Hebrew using the Hebrew names from the checklist.
+
+Checklist of the land mammals of Israel (code|Hebrew name|Latin name|region codes):
+${MCHECKLIST}
+
+Region codes: ${REGIONS.map((r) => `${r.code}=${r.name}`).join(', ')}.`;
+let CUR = 'geo';
+const SYS = () => (CUR === 'mam' ? MSYSTEM : SYSTEM);
+const setKind = (sp, kind) => { CUR = kind || (sp?.k === 'm' ? 'mam' : 'geo'); };
+
 const RESULT_SCHEMA = {
   type: 'object',
   additionalProperties: false,
   required: ['is_plant_photo', 'looks_like_live_photo', 'identified_code', 'identified_hebrew', 'identified_latin',
-    'identification_rank', 'matches_target', 'confidence', 'evidence_he', 'concerns_he', 'alternatives', 'tips_he'],
+    'identification_rank', 'matches_target', 'confidence', 'evidence_type', 'evidence_he', 'concerns_he', 'alternatives', 'tips_he'],
   properties: {
     is_plant_photo: { type: 'boolean' },
     looks_like_live_photo: { type: 'boolean' },
@@ -108,6 +135,7 @@ const RESULT_SCHEMA = {
     identification_rank: { type: 'string', enum: ['species', 'genus', 'family', 'none'] },
     matches_target: { type: 'boolean', description: 'True only if the plant is the target taxon (false when there is no target)' },
     confidence: { type: 'integer', description: '0-100' },
+    evidence_type: { type: 'string', enum: ['plant', 'animal', 'tracks', 'scat', 'burrow', 'remains', 'other'], description: 'What the photo shows (plants: always "plant")' },
     evidence_he: { type: 'string', description: 'Visible diagnostic features that support the identification (Hebrew)' },
     concerns_he: { type: 'string', description: 'What is uncertain or contradicts the target, or empty (Hebrew)' },
     alternatives: {
@@ -122,7 +150,17 @@ const RESULT_SCHEMA = {
 };
 
 function speciesBrief(sp) {
-  const g = GENERA[sp.g];
+  const g = GEN[sp.g];
+  if (sp.k === 'm') {
+    const regions = Object.entries(sp.r).map(([c, a]) => `${REGION_NAME[c]} (${ABUNDANCE[a]?.name})`).join(', ');
+    return [
+      `${sp.he} – ${sp.la} (code ${sp.c}), family ${g?.fam || ''}, order ${g?.order || ''}`,
+      `Size: ${sp.sz || '—'}. Activity: ${sp.o || '—'} (N night, D day, C dusk/dawn). Active months: ${sp.f.map((m) => MONTHS[m - 1]).join(', ')}.`,
+      `Status: ${[...sp.t].map((t) => TAGS[t]?.name).join(', ') || '—'}. Habitat: ${sp.h || '—'}.`,
+      `Distribution in Israel: ${regions || '—'}.`,
+      `Identification and signs: ${sp.s || '—'}`,
+    ].join('\n');
+  }
   const regions = Object.entries(sp.r).map(([c, a]) => `${REGION_NAME[c]} (${ABUNDANCE[a]?.name})`).join(', ');
   return [
     `${sp.he} – ${sp.la} (code ${sp.c}), family ${g?.fam || ''}`,
@@ -146,7 +184,7 @@ async function runJson(content) {
   if (sample) {
     const images = content.filter((b) => b.type === 'image').map((b) => b.source.data && b64ToBlob(b.source.data, b.source.media_type));
     const task = content.filter((b) => b.type === 'text').map((b) => b.text).join('\n\n');
-    const prompt = `${SYSTEM}\n\n---\n${task}\n\nThe ${images.length} attached image(s) are the user's photos of the plant.\nReply with ONLY one JSON object (no prose, no code fence) that follows this JSON Schema exactly:\n${JSON.stringify(RESULT_SCHEMA)}`;
+    const prompt = `${SYS()}\n\n---\n${task}\n\nThe ${images.length} attached image(s) are the user's photos of the plant.\nReply with ONLY one JSON object (no prose, no code fence) that follows this JSON Schema exactly:\n${JSON.stringify(RESULT_SCHEMA)}`;
     try {
       const result = await sample.json(prompt, { images, modelTier: 'complex', effort: 'high' });
       if (!result || typeof result !== 'object') throw new AiError('התקבלה תשובה לא תקינה מהבינה המלאכותית. נסו שוב.');
@@ -168,7 +206,7 @@ async function runJson(content) {
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       output_config: { effort: 'high', format: { type: 'json_schema', schema: RESULT_SCHEMA } },
-      system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
+      system: [{ type: 'text', text: SYS(), cache_control: { type: 'ephemeral' } }],
       messages: [{ role: 'user', content }],
     });
   } catch (err) {
@@ -192,7 +230,8 @@ function imageBlocks(images) {
 
 /** אימות שהצילום הוא אכן המין המבוקש. */
 export async function verifyObservation({ species, images, region, lat, lon }) {
-  const relatives = SPECIES.filter((s) => s.g === species.g && s.c !== species.c)
+  setKind(species);
+  const relatives = ALLSP.filter((s) => s.k === species.k).filter((s) => s.g === species.g && s.c !== species.c)
     .map((s) => `- ${s.he} (${s.la}, ${s.c}): ${s.s}`).join('\n');
   const text = `TASK: verify whether the photographed plant is the TARGET taxon.
 
@@ -208,11 +247,15 @@ The user sent ${images.length} photo(s) of the same plant.`;
 }
 
 /** זיהוי חופשי – מה הצמח שבתמונה? */
-export async function identifyPlant({ images, region, lat, lon }) {
+export async function identifyPlant({ images, region, lat, lon, kind }) {
+  setKind(null, kind);
+  const mam = CUR === 'mam';
   const regional = region
-    ? SPECIES.filter((s) => s.r[region] != null).map((s) => s.c).join(', ')
+    ? (mam ? MAMMALS : SPECIES).filter((s) => s.r[region] != null).map((s) => s.c).join(', ')
     : '';
-  const text = `TASK: identify the photographed plant. There is no target, so set matches_target=false.
+  const text = mam ? `TASK: identify the mammal (or the sign of a mammal: tracks, scat, burrow, remains) in the photos. There is no target, so set matches_target=false.
+If it is a taxon from the checklist, give its code; otherwise still name it but leave identified_code empty.
+${region ? `Mammals recorded in this area (codes): ${regional}` : ''}` : `TASK: identify the photographed plant. There is no target, so set matches_target=false.
 If it is a geophyte from the checklist, give its code; if it is not a geophyte, still name it but leave identified_code empty.
 ${region ? `Geophytes recorded in this area (codes): ${regional}` : ''}
 
@@ -223,11 +266,28 @@ The user sent ${images.length} photo(s) of the same plant.`;
 
 /** הסבר מורחב בעברית על המין – זורם (streaming). */
 export async function speciesProfile(species, onText) {
+  setKind(species);
   const sample = await getSample();
   const s = getSettings();
   const client = sample ? null : await makeClient();
-  const g = GENERA[species.g];
-  const prompt = `כתוב פרופיל מעמיק ומעניין בעברית על הגאופיט הבא מצמחיית ישראל, לחובב טבע שרוצה למצוא ולצלם אותו בשטח.
+  const g = GEN[species.g];
+  const prompt = species.k === 'm' ? `כתוב פרופיל מעמיק ומעניין בעברית על היונק הבא מישראל, לחובב טבע שרוצה למצוא אותו או את סימניו בשטח.
+
+${speciesBrief(species)}
+מידע על הסוג: ${g?.about || ''}
+
+מבנה (כותרות ## בעברית, פסקאות קצרות ונקודות):
+## זיהוי בשטח – סימני ההיכר, ומה לצלם כדי שהזיהוי יאושר
+## מינים דומים ואיך מבדילים
+## סימני נוכחות – עקבות, גללים, מחילות, סימני האכלה
+## שעות ועונות פעילות, רבייה וגורים
+## בית גידול, מזון ואקולוגיה
+## תפוצה ונדירות בישראל – איפה ומתי הכי כדאי לחפש
+## שמירת טבע – מעמד, איומים והשבה לטבע אם רלוונטי
+## התנהגות נכונה בשטח – מרחק, לא להאכיל, דיווח לרשות הטבע והגנים על מינים נדירים
+## עובדה מפתיעה
+
+הסתמך על הנתונים שלמעלה. אם אינך בטוח בפרט מסוים – כתוב זאת במפורש ואל תמציא. אורך: 400–700 מילים.` : `כתוב פרופיל מעמיק ומעניין בעברית על הגאופיט הבא מצמחיית ישראל, לחובב טבע שרוצה למצוא ולצלם אותו בשטח.
 
 ${speciesBrief(species)}
 מידע על הסוג: ${g?.about || ''} ${g?.more || ''}
@@ -306,6 +366,7 @@ const REPORTS_SCHEMA = {
 
 /** המרת טקסט חופשי (פוסטים, הודעות) לדיווחי תצפית לא מאומתים. */
 export async function extractReports(text) {
+  setKind(null, 'geo');
   const task = `TASK: extract plant sighting reports from the pasted social-media text below.
 - Report only taxa that are in the checklist (use its code). Skip anything else.
 - Use the place named in the text to estimate coordinates inside Israel (WGS84). If the place is vague, unknown or outside Israel set located=false and lat=lon=0. Never invent a precise location: set accuracy_m to the realistic radius (e.g. a named trail 500–2000, a town 3000, a nature reserve 2000–5000, a region 15000+).
@@ -320,7 +381,7 @@ ${text.slice(0, 12000)}
   const sample = await getSample();
   try {
     if (sample) {
-      const prompt = `${SYSTEM}\n\n---\n${task}\n\nReply with ONLY one JSON object (no prose, no code fence) that follows this JSON Schema exactly:\n${JSON.stringify(REPORTS_SCHEMA)}`;
+      const prompt = `${SYS()}\n\n---\n${task}\n\nReply with ONLY one JSON object (no prose, no code fence) that follows this JSON Schema exactly:\n${JSON.stringify(REPORTS_SCHEMA)}`;
       const r = await sample.json(prompt, { modelTier: 'complex', effort: 'medium' });
       return Array.isArray(r?.reports) ? r.reports : [];
     }
@@ -329,7 +390,7 @@ ${text.slice(0, 12000)}
     const resp = await client.beta.messages.create({
       model: s.model, max_tokens: 8000,
       output_config: { effort: 'medium', format: { type: 'json_schema', schema: REPORTS_SCHEMA } },
-      system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
+      system: [{ type: 'text', text: SYS(), cache_control: { type: 'ephemeral' } }],
       messages: [{ role: 'user', content: [{ type: 'text', text: task }] }],
     });
     const out = resp.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
@@ -356,6 +417,7 @@ const HABITAT_SCHEMA = {
 
 /** תיאור קצר של בית הגידול: קרקע, סלעים, אור, לחות, צמחים ועצים בסביבה. */
 export async function habitatProfile(species) {
+  setKind(species);
   const task = `TASK: describe the ecological niche of this taxon in Israel so a hiker knows where to look for it.
 Use ONLY well-established general knowledge about the species / its genus / its vegetation belt; if a detail is uncertain, say it is typical for the genus or leave it general. Never invent precise localities. Keep every field short, clear Hebrew.
 
@@ -364,7 +426,7 @@ ${speciesBrief(species)}`;
   const sample = await getSample();
   try {
     if (sample) {
-      const prompt = `${SYSTEM}\n\n---\n${task}\n\nReply with ONLY one JSON object (no prose, no code fence) that follows this JSON Schema exactly:\n${JSON.stringify(HABITAT_SCHEMA)}`;
+      const prompt = `${SYS()}\n\n---\n${task}\n\nReply with ONLY one JSON object (no prose, no code fence) that follows this JSON Schema exactly:\n${JSON.stringify(HABITAT_SCHEMA)}`;
       const r = await sample.json(prompt, { modelTier: 'complex', effort: 'medium' });
       if (!r || typeof r !== 'object') throw new AiError('התקבלה תשובה לא תקינה מהבינה המלאכותית. נסו שוב.');
       return r;
@@ -374,7 +436,7 @@ ${speciesBrief(species)}`;
     const resp = await client.beta.messages.create({
       model: s.model, max_tokens: 4000,
       output_config: { effort: 'medium', format: { type: 'json_schema', schema: HABITAT_SCHEMA } },
-      system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
+      system: [{ type: 'text', text: SYS(), cache_control: { type: 'ephemeral' } }],
       messages: [{ role: 'user', content: [{ type: 'text', text: task }] }],
     });
     return JSON.parse(resp.content.filter((b) => b.type === 'text').map((b) => b.text).join(''));
@@ -403,7 +465,8 @@ const SITE_SCHEMA = {
 
 /** האם המין יכול לצמוח במקום מסוים? קרקע (תמונות) + מיקום + גובה + עובדות מקומיות. */
 export async function siteCheck({ species, images, lat, lon, accuracy, altitude, altitudeSource, light, moisture, factsText }) {
-  const task = `TASK: assess whether the TARGET taxon can grow at the exact site described below. Judge the soil only from what is visible in the ${images.length} photo(s) of the ground (colour, texture, stones, rock, litter, moisture); if the photos do not allow a judgement, say so in photo_quality_he and lower your certainty. Compare the site with the taxon's known habitat, altitude range, vegetation belt and rainfall. Be realistic: "likely" only if soil, altitude/climate and light/moisture all fit; "possible" when something is uncertain; "unlikely" when a key requirement clearly fails. Never invent facts about the taxon beyond well-established knowledge and the data given.
+  setKind(species);
+  const task = `TASK: assess whether the TARGET taxon can ${species.k === 'm' ? 'live (find food, shelter and suitable ground)' : 'grow'} at the exact site described below. Judge the soil only from what is visible in the ${images.length} photo(s) of the ground (colour, texture, stones, rock, litter, moisture); if the photos do not allow a judgement, say so in photo_quality_he and lower your certainty. Compare the site with the taxon's known habitat, altitude range, vegetation belt and rainfall. Be realistic: "likely" only if soil, altitude/climate and light/moisture all fit; "possible" when something is uncertain; "unlikely" when a key requirement clearly fails. Never invent facts about the taxon beyond well-established knowledge and the data given.
 
 TARGET:
 ${speciesBrief(species)}
@@ -418,7 +481,7 @@ ${factsText || ''}`;
   try {
     if (sample) {
       const blobs = images.map((im) => b64ToBlob(im.base64, im.mediaType));
-      const prompt = `${SYSTEM}\n\n---\n${task}\n\nReply with ONLY one JSON object (no prose, no code fence) that follows this JSON Schema exactly:\n${JSON.stringify(SITE_SCHEMA)}`;
+      const prompt = `${SYS()}\n\n---\n${task}\n\nReply with ONLY one JSON object (no prose, no code fence) that follows this JSON Schema exactly:\n${JSON.stringify(SITE_SCHEMA)}`;
       const r = await sample.json(prompt, { images: blobs, modelTier: 'complex', effort: 'high' });
       if (!r || typeof r !== 'object') throw new AiError('התקבלה תשובה לא תקינה מהבינה המלאכותית. נסו שוב.');
       return r;
@@ -428,7 +491,7 @@ ${factsText || ''}`;
     const resp = await client.beta.messages.create({
       model: s.model, max_tokens: 6000,
       output_config: { effort: 'high', format: { type: 'json_schema', schema: SITE_SCHEMA } },
-      system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
+      system: [{ type: 'text', text: SYS(), cache_control: { type: 'ephemeral' } }],
       messages: [{ role: 'user', content: [...imageBlocks(images), { type: 'text', text: task }] }],
     });
     return JSON.parse(resp.content.filter((b) => b.type === 'text').map((b) => b.text).join(''));
