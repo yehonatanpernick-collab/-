@@ -6,6 +6,9 @@ import { ic } from './icons.js';
 const Z = 11; // מערכת הקואורדינטות הפנימית: פיקסלים בזום 11
 const WORLD = 256 * 2 ** Z;
 const MIN_ZOOM = 7.3, MAX_ZOOM = 13.4; // רזולוציית רקע מקורית עד זום 12 – מעבר לכך הרקע רק מוגדל, לכן לא מתקרבים יותר
+const VER_TXT = (p) => (p[6] === 1
+  ? `<span class="ver">${ic('tick', 'sm')}${p[4] === 'h' ? 'מאומת – דוגמה באוסף, מזוהה על ידי אוצר' : 'מאומת – קונצנזוס של מזהים ב-iNaturalist (רמת מחקר)'}</span>`
+  : '<span class="muted">לא מאומת (זיהוי יחיד או ללא אישור נוסף)</span>');
 const SRC_NAME = { i: 'iNaturalist', h: 'דוגמה באוסף (הרבריום / מוזיאון)', o: 'מאגר תצפיות', c: 'תמונה עם מיקום (ויקישיתוף)', u: 'דיווח לא מאומת מרשת חברתית (המיקום משוער)', x: 'אזור כללי – המיקום המדויק הוסתר להגנה על המין' };
 const ACCENT = '#e5266f';
 
@@ -96,9 +99,10 @@ export function createMap(root, { points = [], mine = [], emptyText = '' }) {
   const fullBtn = root.querySelector('[data-act="full"]');
 
   const all = points.map((p) => ({ p, xy: toPx(p[1], p[0]), m: /^\d{4}-(\d{2})/.test(p[5] || '') ? +p[5].slice(5, 7) : 0 }));
-  let exact = [], general = [], monthSel = null;
+  let exact = [], general = [], monthSel = null, verOnly = false;
   const refilter = () => {
-    const keep = monthSel && monthSel.size ? all.filter((it) => monthSel.has(it.m)) : all;
+    let keep = monthSel && monthSel.size ? all.filter((it) => monthSel.has(it.m)) : all;
+    if (verOnly) keep = keep.filter((it) => it.p[6] === 1);
     exact = keep.filter((it) => it.p[4] !== 'x'); general = keep.filter((it) => it.p[4] === 'x');
   };
   refilter();
@@ -293,7 +297,7 @@ export function createMap(root, { points = [], mine = [], emptyText = '' }) {
         if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue;
         const k = `${Math.floor(x / g)}_${Math.floor(y / g)}`;
         const c = cells.get(k);
-        if (c) { c.n++; c.sx += x; c.sy += y; } else cells.set(k, { n: 1, sx: x, sy: y, it });
+        if (c) { c.n++; c.sx += x; c.sy += y; if (it.p[6] === 1) c.v++; } else cells.set(k, { n: 1, sx: x, sy: y, it, v: it.p[6] === 1 ? 1 : 0 });
       }
       for (const c of cells.values()) {
         const x = c.sx / c.n, y = c.sy / c.n;
@@ -302,6 +306,10 @@ export function createMap(root, { points = [], mine = [], emptyText = '' }) {
         ctx.beginPath(); ctx.arc(x, y, r + 4, 0, 6.2832); ctx.fillStyle = 'rgba(229,38,111,.16)'; ctx.fill();
         ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fillStyle = 'rgba(229,38,111,.9)'; ctx.fill();
         ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+        if (c.v) { // חלק התצפיות המאומתות באשכול: קשת דקה בצבע דיו
+          ctx.beginPath(); ctx.arc(x, y, r + 2.6, -Math.PI / 2, -Math.PI / 2 + 6.2832 * Math.min(1, c.v / c.n));
+          ctx.lineWidth = 2.4; ctx.strokeStyle = sat ? '#fff' : '#2f4a38'; ctx.stroke();
+        }
         ctx.font = '700 11px Heebo, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
         ctx.fillText(c.n >= 1000 ? `${(c.n / 1000).toFixed(1)}k` : String(c.n), x, y + 0.5);
         hits.push({ x, y, r: r + 4, kind: 'cluster' });
@@ -359,6 +367,11 @@ export function createMap(root, { points = [], mine = [], emptyText = '' }) {
     ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832);
     ctx.fillStyle = p[4] === 'h' ? '#f59e0b' : p[4] === 'u' ? '#7c5cff' : ACCENT; ctx.fill();
     ctx.lineWidth = 1.7; ctx.strokeStyle = '#fff'; ctx.stroke();
+    if (p[6] === 1) { // מאומת: טבעת כפולה (לבן + דיו) סביב הנקודה
+      ctx.beginPath(); ctx.arc(x, y, r + 3.2, 0, 6.2832);
+      ctx.lineWidth = 3.6; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
+      ctx.lineWidth = 1.7; ctx.strokeStyle = layer === 'sat' ? '#fff' : '#2f4a38'; ctx.stroke();
+    }
   }
 
   function zoomAt(factor, sx, sy) {
@@ -429,7 +442,7 @@ export function createMap(root, { points = [], mine = [], emptyText = '' }) {
     const lat = p[0].toFixed(4), lon = p[1].toFixed(4);
     pop.innerHTML = best.kind === 'own'
       ? `<b>התצפית שלי</b><span>${p[2] || ''}</span>${nearest(p[0], p[1])}${distMe(p[0], p[1])}<span class="mono">${lat}, ${lon}</span>`
-      : `${fmtDate(p[5], p[2])}<span>${SRC_NAME[p[4]] || ''}</span>${nearest(p[0], p[1])}${distMe(p[0], p[1])}${p[4] !== 'x' ? `<span>${p[3] ? `דיוק המיקום: כ-${p[3]} מ'` : 'דיוק המיקום לא צוין'}</span><span class="mono">${lat}, ${lon}</span>` : ''}`;
+      : `${fmtDate(p[5], p[2])}<span>${SRC_NAME[p[4]] || ''}</span>${p[4] !== 'x' && p[4] !== 'u' ? VER_TXT(p) : ''}${nearest(p[0], p[1])}${distMe(p[0], p[1])}${p[4] !== 'x' ? `<span>${p[3] ? `דיוק המיקום: כ-${p[3]} מ'` : 'דיוק המיקום לא צוין'}</span><span class="mono">${lat}, ${lon}</span>` : ''}`;
     pop.hidden = false;
     const pw = 232;
     pop.style.left = `${Math.max(8, Math.min(W - pw - 8, best.x - pw / 2))}px`;
@@ -457,8 +470,8 @@ export function createMap(root, { points = [], mine = [], emptyText = '' }) {
 
   const countEl = root.querySelector('.mapcount');
   const setCount = () => {
-    const nExact = exact.length, nGen = general.length;
-    countEl.textContent = nExact + nGen ? `${nExact.toLocaleString('he-IL')} תצפיות${nGen ? ` · ${nGen.toLocaleString('he-IL')} באזור כללי` : ''}` : (monthSel && monthSel.size ? 'אין תצפיות בחודשים שנבחרו' : '');
+    const nExact = exact.length, nGen = general.length, nVer = exact.filter((it) => it.p[6] === 1).length;
+    countEl.textContent = nExact + nGen ? `${nExact.toLocaleString('he-IL')} תצפיות${nVer ? ` · ${nVer.toLocaleString('he-IL')} מאומתות` : ''}${nGen ? ` · ${nGen.toLocaleString('he-IL')} באזור כללי` : ''}` : (verOnly ? 'אין תצפיות מאומתות בבחירה' : monthSel && monthSel.size ? 'אין תצפיות בחודשים שנבחרו' : '');
     countEl.hidden = !countEl.textContent;
   };
   setCount();
@@ -469,5 +482,5 @@ export function createMap(root, { points = [], mine = [], emptyText = '' }) {
   const ro = new ResizeObserver(() => { const first = !W; resize(); if (first) fit(exact.length ? exact : own); });
   ro.observe(root);
   setTimeout(() => { for (const l of ['ter', 'sat']) for (const lv of ['9', '10']) for (const f of MAPMETA.levels[l][lv].files) loadImg(f.file, draw); }, 600);
-  return { setMonths(set) { monthSel = set; refilter(); pop.hidden = true; picked = null; setCount(); draw(); }, destroy() { ro.disconnect(); if (watchId != null) navigator.geolocation.clearWatch(watchId); clearInterval(pulseTimer); document.body.classList.remove('mapfull'); } };
+  return { setVerified(v) { verOnly = !!v; refilter(); pop.hidden = true; picked = null; setCount(); draw(); }, setMonths(set) { monthSel = set; refilter(); pop.hidden = true; picked = null; setCount(); draw(); }, destroy() { ro.disconnect(); if (watchId != null) navigator.geolocation.clearWatch(watchId); clearInterval(pulseTimer); document.body.classList.remove('mapfull'); } };
 }

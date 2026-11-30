@@ -765,3 +765,25 @@ dialog.capture { border-radius: 8px; background: var(--bg); background-image: va
 @media (prefers-reduced-motion: no-preference) { .kindsw button { transition: background-color .25s ease, color .25s ease; } }
 .spact { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-family: var(--serif); color: var(--green); font-size: 1rem; padding: 2px 0; }
 .spact .muted { font-family: inherit; font-size: .88rem; }
+
+/* ===== מאומתות + מקורות ורמת ודאות ===== */
+.mapver { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.mapver button { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--green); background: transparent; color: var(--green); font: 600 .86rem var(--serif); padding: 5px 12px; border-radius: 4px; cursor: pointer; }
+.mapver button.on { background: var(--green); color: var(--bg); }
+.mapver .muted { font-size: .76rem; }
+.mappop .ver { color: #2f6b45; font-weight: 600; }
+.mappop .ver .ic { color: #2f6b45; }
+.prov summary { cursor: pointer; font-family: var(--serif); font-size: 1.12rem; font-weight: 700; color: var(--green); list-style: none; }
+.prov summary::-webkit-details-marker { display: none; }
+.prov summary::before { content: "▸"; margin-inline-end: 8px; display: inline-block; transition: transform .2s; }
+.prov[open] summary::before { transform: rotate(90deg); }
+.prov summary .muted { font-family: var(--sans, inherit); font-size: .8rem; font-weight: 400; }
+.provlist { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; }
+.provlist li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px dotted var(--line); align-items: flex-start; }
+.provlist b { display: block; font-weight: 600; font-size: .95rem; }
+.provlist small { display: block; font-size: .8rem; line-height: 1.35; }
+.lvl { display: inline-flex; gap: 3px; margin-top: 6px; flex: none; }
+.lvl i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); display: block; }
+.lvl-high i.on { background: #3f7d57; } .lvl-medium i.on { background: #c9962a; } .lvl-low i.on { background: #b5495f; }
+.famlink { color: var(--green); text-decoration: underline dotted; text-underline-offset: 3px; }
+.filters #fam { flex: none; width: 100%; }

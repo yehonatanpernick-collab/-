@@ -7,6 +7,7 @@ import { createMap, loadOccurrences } from './map.js';
 import * as rep from './reports.js';
 import { ic } from './icons.js';
 import { habitatBaseline } from './habitat.js';
+import { provenanceCard } from './provenance.js';
 import { siteFacts, inIsraelBox } from './sitecheck.js';
 import { MODELS, extractReports, habitatProfile, siteCheck, verifyObservation, identifyPlant, speciesProfile, testConnection, isHosted } from './ai.js';
 
@@ -166,7 +167,7 @@ function yearLabel() {
 }
 
 // ---------- ניתוב ----------
-const filters = { months: [], region: '', q: '', status: 'all', bloom: false, rarity: 'all', lvl: 'all', sort: 'name' };
+const filters = { fam: '', months: [], region: '', q: '', status: 'all', bloom: false, rarity: 'all', lvl: 'all', sort: 'name' };
 
 // זוכר את מיקום הגלילה של כל מסך, כדי שחזרה מדף מין תחזיר בדיוק למקום ברשימה.
 const scrollPos = {};
@@ -312,13 +313,20 @@ function homeTop() {
     </section>`;
 }
 function bindHomeTop() {
-  document.querySelectorAll('.kindsw [data-kind]').forEach((b) => { b.onclick = () => { if (b.dataset.kind === KIND) return; setCollection(b.dataset.kind); filters.region = ''; renderHome(); reveal($app); countUp($app); window.scrollTo(0, 0); }; });
+  document.querySelectorAll('.kindsw [data-kind]').forEach((b) => { b.onclick = () => { if (b.dataset.kind === KIND) return; setCollection(b.dataset.kind); filters.region = ''; filters.fam = ''; renderHome(); reveal($app); countUp($app); window.scrollTo(0, 0); }; });
   document.getElementById('year').onchange = (e) => { saveSettings({ year: e.target.value }); renderHome(); };
   document.getElementById('identify').onclick = () => openCapture({});
 }
 function renderHome() { renderRegion(filters.region || null, true); }
 
 // ---------- מסך אזור ----------
+// אפשרויות סינון לפי משפחה, עם מספר המינים (מתוך הרשימה הנוכחית), מהגדולה לקטנה
+function famOptions(list) {
+  const m = new Map();
+  for (const sp of list) { const g = GEN[sp.g]; if (!g?.fam) continue; const e = m.get(g.fam) || { he: g.famHe || g.fam, n: 0 }; e.n++; m.set(g.fam, e); }
+  return [...m.entries()].sort((a, b) => b[1].n - a[1].n || a[1].he.localeCompare(b[1].he, 'he'))
+    .map(([fam, e]) => `<option value="${esc(fam)}"${filters.fam === fam ? ' selected' : ''}>${esc(e.he)} (${e.n})</option>`).join('');
+}
 function renderRegion(code, home) {
   filters.region = code || '';
   const none = code === NONE;
@@ -349,6 +357,10 @@ function renderRegion(code, home) {
         <option value="">כל הארץ</option>
         ${CLIMATES.map((cl) => `<optgroup label="${cl.name}">${REGIONS.filter((x) => x.climate === cl.id).map((x) => `<option value="${x.code}"${code === x.code ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}
         <option value="${NONE}"${none ? ' selected' : ''}>ללא אזור מוגדר</option>
+      </select>
+      <select id="fam" aria-label="סינון לפי משפחה">
+        <option value="">כל המשפחות</option>
+        ${famOptions(list)}
       </select>
       <input type="search" id="q" placeholder="חיפוש בשם עברי או לטיני…" value="${esc(filters.q)}">
       <div class="seg" id="status">
@@ -383,6 +395,7 @@ function renderRegion(code, home) {
     const localAb = (sp) => (r ? sp.r[code] : Math.max(...Object.values(sp.r), 0));
     let items = list.filter((sp) => {
       if (q && !sp.he.includes(q) && !sp.la.toLowerCase().includes(q)) return false;
+      if (filters.fam && (GEN[sp.g]?.fam || '') !== filters.fam) return false;
       if (filters.status === 'missing' && seen.has(sp.c)) return false;
       if (filters.status === 'seen' && !seen.has(sp.c)) return false;
       if (filters.bloom && !sp.f.includes(NOW_MONTH)) return false;
@@ -429,6 +442,7 @@ function renderRegion(code, home) {
   };
 
   bindHomeTop();
+  document.getElementById('fam').onchange = (e) => { filters.fam = e.target.value; draw(); };
   document.getElementById('region').onchange = (e) => { renderRegion(e.target.value || null); window.scrollTo(0, document.getElementById('region').getBoundingClientRect().top + scrollY - 70); };
   document.getElementById('q').oninput = (e) => { filters.q = e.target.value; draw(); };
   document.querySelectorAll('#status button').forEach((b) => {
@@ -623,7 +637,7 @@ function renderSpecies(sp, regionCtx) {
       <div>
         <h2>${esc(sp.he)}</h2>
         <p class="latin">${esc(sp.la)}</p>
-        <p class="muted">משפחת ה${esc(g.famHe || '')} (${esc(g.fam || '')}) · סוג ${esc(g.he || sp.g)}</p>
+        <p class="muted"><a href="#/" data-fam="${esc(g.fam || '')}" class="famlink">משפחת ה${esc(g.famHe || '')} (${esc(g.fam || '')})</a> · סוג ${esc(g.he || sp.g)}</p>
         <div class="meta">${rarBadge(rarity(sp, regionCtx && sp.r[regionCtx] != null ? regionCtx : null))}${tagChips(sp.t)}${myObs.length ? `<span class="tag tg-ok">${ic('tick', 'sm')}${stampSign(sp.c) ? 'נמצא סימן נוכחות' : 'נמצא ואומת'}</span>` : ''}</div>
       </div>
     </section>
@@ -661,9 +675,10 @@ function renderSpecies(sp, regionCtx) {
 
     <section class="card mapcard">
       <h3>${ic('map')}מפת תצפיות</h3>
+      <div class="mapver"><button type="button" id="mapver" aria-pressed="false">${ic('tick', 'sm')}מאומתות בלבד</button><span class="muted">טבעת = מאומת (רמת מחקר ב-iNaturalist או דוגמה באוסף)</span></div>
       <div class="mchips mapm" id="mapm" role="group" aria-label="תצפיות לפי חודש">${MONTHS_SHORT.map((m, i) => `<button type="button" data-m="${i + 1}">${m}</button>`).join('')}</div>
       <div class="mapbox" id="mapbox"><p class="muted maploading">טוען מפה…</p></div>
-      <p class="muted maphelp">כל נקודה היא תצפית מתועדת בישראל (iNaturalist, אוספי הרבריום, סקרים ועוד דרך GBIF). עיגול מקווקו = אזור כללי: מיקום מדויק של מין נדיר מוסתר בכוונה להגנה עליו. לחצו על נקודה לפרטים, והגדילו כדי לראות את המקום המדויק.</p>
+      <p class="muted maphelp">כל נקודה היא תצפית מתועדת בישראל (iNaturalist, אוספי הרבריום, סקרים ועוד דרך GBIF). טבעת סביב נקודה = תצפית מאומתת (רמת מחקר ב-iNaturalist או דוגמה באוסף); נקודה בלי טבעת = זיהוי יחיד, עדיין תצפית אמיתית אבל לא אושרה. עיגול מקווקו = אזור כללי: מיקום מדויק של מין נדיר מוסתר בכוונה להגנה עליו. לחצו על נקודה לפרטים, והגדילו כדי לראות את המקום המדויק.</p>
     </section>
 
     <section class="card">
@@ -687,6 +702,8 @@ function renderSpecies(sp, regionCtx) {
       return i < 0 ? '' : `<nav class="spnav"><a class="btn" href="#/s/${pv.c}${q}">› ${esc(pv.he)}</a><a class="btn" href="#/s/${nx.c}${q}">${esc(nx.he)} ‹</a></nav>`;
     })()}
 
+    <section class="card provcard" id="provcard">${provenanceCard(sp, [])}</section>
+
     ${myObs.length ? `<section class="card">
       <h3>${ic('folder')}התצפיות שלי</h3>
       <div class="gallery">${myObs.map((o) => obsCard(o)).join('')}</div>
@@ -696,6 +713,7 @@ function renderSpecies(sp, regionCtx) {
   document.getElementById('capture').onclick = () => openCapture({ species: sp, region: regionCtx || regs[0]?.[0] });
   initSpeciesMap(sp);
   bindHabitat(sp);
+  document.querySelectorAll('.famlink').forEach((a) => { a.onclick = () => { filters.fam = a.dataset.fam; filters.region = ''; }; });
   document.querySelectorAll('.gallery3 .frame').forEach((b) => { b.onclick = () => openLightbox(sp, Number(b.dataset.i)); });
   bindObsDelete(() => renderSpecies(sp, regionCtx));
   const $p = document.getElementById('profile');
@@ -730,6 +748,10 @@ function initSpeciesMap(sp) {
     if (!document.body.contains(box)) return;
     box.innerHTML = '';
     curMap = createMap(box, { points: (occ[sp.c] || []).concat(rep.reportPoints(sp.c)), mine });
+    const pc = document.getElementById('provcard');
+    if (pc) pc.innerHTML = provenanceCard(sp, occ[sp.c] || []);
+    const vb = document.getElementById('mapver');
+    if (vb) vb.onclick = () => { const on = vb.getAttribute('aria-pressed') !== 'true'; vb.setAttribute('aria-pressed', String(on)); vb.classList.toggle('on', on); curMap.setVerified(on); };
     const sel = new Set();
     document.querySelectorAll('#mapm [data-m]').forEach((b) => {
       b.onclick = () => { const m = Number(b.dataset.m); if (sel.has(m)) sel.delete(m); else sel.add(m); b.classList.toggle('on', sel.has(m)); curMap.setMonths(sel); };
