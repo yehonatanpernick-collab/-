@@ -1,4 +1,5 @@
 import { KINDS, BY_CODE, GEN, PH, kindOf, isMammal, ACT } from './taxa.js';
+import { ATLAS } from './atlas.js';
 import { CLIMATES, REGIONS, EXTRA_REGIONS, ABUNDANCE, TAGS, ZONES, ORGANS, MONTHS, MONTHS_SHORT } from '../data/regions.js';
 import { getSettings, saveSettings, trackedYear } from './settings.js';
 import * as db from './db.js';
@@ -68,7 +69,13 @@ function hueFor(text) {
 }
 
 function avatar(sp, size = 44) {
-  if (refPhoto(sp.c) && size > 60) return `<span class="thumb" role="img" aria-label="${esc(sp.he)}" style="background-image:url(img/t/${sp.c.toLowerCase()}.jpg);background-size:cover;background-position:center"></span>`;
+  if (refPhoto(sp.c) && size > 60) {
+    const at = ATLAS[kindOf(sp)], n = at?.idx[sp.c];
+    if (n != null) {
+      const x = at.cols > 1 ? ((n % at.cols) / (at.cols - 1)) * 100 : 0, y = at.rows > 1 ? (Math.floor(n / at.cols) / (at.rows - 1)) * 100 : 0;
+      return `<span class="thumb" role="img" aria-label="${esc(sp.he)}" style="background-image:url(img/atlas-${kindOf(sp)}.jpg);background-size:${at.cols * 100}% ${at.rows * 100}%;background-position:${x}% ${y}%"></span>`;
+    }
+  }
   const thumb = latestObs(sp.c)?.url || (size <= 60 ? null : refPhoto(sp.c));
   if (thumb) return `<img class="avatar" loading="lazy" style="width:${size}px;height:${size}px" src="${thumb}" alt="">`;
   const g = GEN[sp.g];
