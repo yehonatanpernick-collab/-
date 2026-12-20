@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { diagnose, partPrice, issuesFor, MODELS, ISSUES, PARTS, SYMPTOMS, SYMPTOM_GROUPS, INCIDENTS, TIERS, SERIES } from '../public/engine.js';
+import { diagnose, partPrice, issuesFor, MODELS, ISSUES, PARTS, SYMPTOMS, SYMPTOM_GROUPS, INCIDENTS, INCIDENT_GROUPS, TIERS, SERIES } from '../public/engine.js';
 
 test('water landing points to water damage with high severity', () => {
   const r = diagnose({ model: 'mini3', incident: 'water', symptoms: ['corrosion'] });
@@ -122,4 +122,51 @@ test('a torn flex cable is far cheaper than a new camera', () => {
 test('sand landing with grinding motor points to motor cleaning', () => {
   const r = diagnose({ model: 'air3', incident: 'sand', symptoms: ['motor_noise', 'sand_inside'] });
   assert.equal(r.likely[0].id, 'motor_dirt');
+});
+
+test('every incident is grouped and leads to at least one issue', () => {
+  const groups = new Set(INCIDENT_GROUPS.map((g) => g.id));
+  for (const inc of INCIDENTS) {
+    assert.ok(groups.has(inc.group), `${inc.id}: group`);
+    assert.ok(ISSUES.some((i) => (i.incidents[inc.id] || 0) >= 2), `orphan incident ${inc.id}`);
+  }
+  assert.equal(new Set(INCIDENTS.map((i) => i.id)).size, INCIDENTS.length, 'duplicate incident id');
+  assert.equal(new Set(ISSUES.map((i) => i.id)).size, ISSUES.length, 'duplicate issue id');
+});
+
+test('new incidents point to the right fault', () => {
+  const top = (input) => diagnose({ model: 'mini4pro', ...input }).likely[0]?.id;
+  assert.equal(top({ incident: 'wire', symptoms: ['tangled'] }), 'tangled');
+  assert.equal(top({ incident: 'cold', symptoms: ['err_low_volt'] }), 'battery_cold');
+  assert.equal(top({ incident: 'cold', symptoms: ['fog_lens'] }), 'condensation');
+  assert.equal(top({ incident: 'heat', symptoms: ['err_overheat'] }), 'thermal');
+  assert.equal(top({ incident: 'storage', symptoms: ['battery_dead'] }), 'battery_deep');
+  assert.equal(top({ incident: 'charging', symptoms: ['charger_issue'] }), 'charger');
+  assert.equal(top({ incident: 'update', symptoms: ['no_connect'] }), 'fw_brick');
+  assert.equal(top({ incident: 'after_service', symptoms: ['flips_takeoff'] }), 'wrong_props');
+  assert.equal(top({ incident: 'dropped', symptoms: ['err_gimbal'] }), 'gimbal_mech');
+  assert.equal(top({ incident: 'flyaway', symptoms: ['rth_wrong'] }), 'gps');
+  assert.equal(top({ incident: 'sudden', symptoms: ['gimbal_cover'] }), 'gimbal_lock');
+});
+
+test('free fixes start cheap: GEO zone, wrong props and a cold battery cost only the check', () => {
+  for (const [incident, symptoms] of [['sudden', ['err_nfz']], ['after_service', ['flips_takeoff']], ['cold', ['err_low_volt']]]) {
+    const r = diagnose({ model: 'air3', incident, symptoms });
+    assert.ok(r.price.min <= 400, `${incident}: ${r.price.min}`);
+    assert.equal(r.verdict, 'repair');
+  }
+});
+
+test('landing legs only exist on drones that have them', () => {
+  const neo = MODELS.find((m) => m.id === 'neo');
+  const mini4pro = MODELS.find((m) => m.id === 'mini4pro');
+  assert.ok(!issuesFor(neo).some((i) => i.id === 'landing_gear'));
+  assert.ok(issuesFor(mini4pro).some((i) => i.id === 'landing_gear'));
+});
+
+test('weather incidents do not blame parts they cannot touch', () => {
+  const r = diagnose({ model: 'mini4pro', incident: 'cold', symptoms: ['err_low_volt', 'fog_lens'] });
+  const ids = [...r.likely, ...r.possible].map((i) => i.id);
+  assert.ok(!ids.includes('props'), ids.join(','));
+  assert.ok(ids.includes('battery_cold') && ids.includes('condensation'));
 });

@@ -1,4 +1,4 @@
-import { MODELS, SERIES, INCIDENTS, SYMPTOMS, SYMPTOM_GROUPS, ISSUES, DIAGNOSTIC_FEE, diagnose, issuesFor } from './engine.js';
+import { MODELS, SERIES, INCIDENTS, INCIDENT_GROUPS, SYMPTOMS, SYMPTOM_GROUPS, ISSUES, DIAGNOSTIC_FEE, diagnose, issuesFor } from './engine.js';
 import { droneSVG, explode as explodeSVG, highlight as highlightSVG } from './drone.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -133,13 +133,16 @@ $('#modelGrid').addEventListener('click', (e) => {
 
 /* ---------- Step 2: incident ---------- */
 function renderIncidents() {
-  $('#incidentChips').innerHTML = INCIDENTS.map((i, n) => `
-    <button class="incident" role="radio" aria-checked="${state.incident === i.id}" data-id="${i.id}" style="--i:${n}">
-      <b>${esc(i.label)}</b><small>${esc(i.hint)}</small></button>`).join('');
+  let n = 0;
+  $('#incidentChips').innerHTML = INCIDENT_GROUPS.map((g) => `
+    <div class="sym-group"><h4>${esc(g.label)}</h4><div class="incident-grid">${INCIDENTS.filter((i) => i.group === g.id).map((i) => `
+      <button class="incident" role="radio" aria-checked="${state.incident === i.id}" data-id="${i.id}" style="--i:${n++}">
+        <b>${esc(i.label)}</b><small>${esc(i.hint)}</small></button>`).join('')}</div></div>`).join('');
 }
 $('#incidentChips').addEventListener('click', (e) => {
   const b = e.target.closest('.incident'); if (!b) return;
   state.incident = b.dataset.id;
+  renderSymptoms();
   $$('#incidentChips .incident').forEach((c) => c.setAttribute('aria-checked', String(c === b)));
   setTimeout(() => go(3), reduceMotion ? 0 : 260);
 });
@@ -152,15 +155,33 @@ function relevantSymptoms() {
   const ids = new Set(issuesFor(drone).flatMap((i) => Object.keys(i.symptoms)));
   return SYMPTOMS.filter((s) => ids.has(s.id));
 }
+// The symptoms that the chosen incident usually causes, strongest first.
+function commonSymptoms() {
+  const drone = MODELS.find((m) => m.id === state.model);
+  if (!drone || !state.incident) return [];
+  const rank = new Map();
+  for (const issue of issuesFor(drone)) {
+    const w = issue.incidents[state.incident] || 0;
+    if (w < 2) continue;
+    for (const [s, sw] of Object.entries(issue.symptoms)) {
+      if (sw >= 4) rank.set(s, Math.max(rank.get(s) || 0, w * 10 + sw));
+    }
+  }
+  return [...rank.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8)
+    .map(([id]) => SYMPTOMS.find((s) => s.id === id));
+}
 function renderSymptoms() {
   const list = relevantSymptoms();
-  $('#symptomGroups').innerHTML = SYMPTOM_GROUPS.map((g) => {
-    const items = list.filter((s) => s.group === g.id);
+  const inc = INCIDENTS.find((i) => i.id === state.incident);
+  const common = commonSymptoms();
+  const groups = common.length ? [{ id: 'common', label: `נפוץ אחרי: ${inc.label}` }, ...SYMPTOM_GROUPS] : SYMPTOM_GROUPS;
+  $('#symptomGroups').innerHTML = groups.map((g) => {
+    const items = g.id === 'common' ? common : list.filter((s) => s.group === g.id && !common.includes(s));
     if (!items.length) return '';
     return `<div class="sym-group"><h4>${esc(g.label)}</h4><div class="chips">${items.map((s) => {
       const on = state.symptoms.has(s.id) || state.photoSymptoms.has(s.id);
       const tag = state.photoSymptoms.has(s.id) ? '<span class="tag">מהתמונה</span>' : '';
-      return `<button class="chip ${g.id === 'app' ? 'code' : ''}" aria-pressed="${on}" data-id="${s.id}">${esc(s.label)}${tag}</button>`;
+      return `<button class="chip ${s.group === 'app' ? 'code' : ''}" aria-pressed="${on}" data-id="${s.id}">${esc(s.label)}${tag}</button>`;
     }).join('')}</div></div>`;
   }).join('');
 }
