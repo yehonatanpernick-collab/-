@@ -787,3 +787,12 @@ dialog.capture { border-radius: 8px; background: var(--bg); background-image: va
 .lvl-high i.on { background: #3f7d57; } .lvl-medium i.on { background: #c9962a; } .lvl-low i.on { background: #b5495f; }
 .famlink { color: var(--green); text-decoration: underline dotted; text-underline-offset: 3px; }
 .filters #fam { flex: none; width: 100%; }
+
+/* ===== אישור ידני ===== */
+.manualbox { border: 1px dashed #3b6f9c; border-radius: 4px; padding: 10px 12px; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.manualbox p { margin: 0; }
+.manualbox .btn { border-color: #3b6f9c; color: #3b6f9c; }
+.manualbox .btn.primary { background: #3b6f9c; color: #fff; }
+.manualtag { color: #3b6f9c; }
+.stamp.manual { border-color: #3b6f9c; color: #3b6f9c; border-style: dashed; box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4.5px #3b6f9c; }
+.tag.tg-ok { }

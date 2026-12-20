@@ -5,6 +5,7 @@ const DEFAULTS = {
   apiKey: '',
   model: 'claude-opus-5-5',
   threshold: 80,           // סף ביטחון מינימלי לאישור (0-100)
+  manualMin: 45,           // מתחת לסף: מעל ערך זה אפשר לאשר ידנית (0-100)
   saveLocation: false,
   year: 'current',         // 'current' | 'all' | מספר שנה
 };

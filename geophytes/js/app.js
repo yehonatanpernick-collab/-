@@ -153,6 +153,11 @@ function stampSign(code) {
   const os = db.observations().filter((x) => x.code === code);
   return os.length > 0 && os.every((o) => SIGN_EV.has(o.ev));
 }
+// כל התצפיות במין אושרו ידנית (ללא אישור אוטומטי של ה-AI)
+function stampManual(code) {
+  const os = db.observations().filter((x) => x.code === code);
+  return os.length > 0 && os.every((o) => o.manual);
+}
 function stampDate(code) {
   const o = db.observations().find((x) => x.code === code);
   return o ? new Date(o.ts).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) : '';
@@ -434,7 +439,7 @@ function renderRegion(code, home) {
             : `<div class="spmonths"><span class="mlbl">${isMammal(sp) ? 'חודשי פעילות' : 'חודשי פריחה'}</span>${monthsBar(sp.f)}</div>`}
           ${(r || sp.t.replace('R', '') || elsewhere) ? `<div class="meta">${r ? abBadge(sp.r[code]) : ''}${tagChips(sp.t.replace('R', ''))}${elsewhere ? '<span class="tag tg-else">נמצא באזור אחר</span>' : ''}</div>` : ''}
         </a>
-        ${isSeen ? `<span class="stamp${stampSign(sp.c) ? ' sign' : ''}" title="${stampSign(sp.c) ? 'נמצא סימן נוכחות' : 'נמצא ואומת'}"><i>${stampSign(sp.c) ? 'סימן' : 'נמצא'}</i><b>${stampDate(sp.c)}</b></span>` : `<button class="cam" data-c="${sp.c}" aria-label="צלם ${esc(sp.he)}">${ic('camera', 'solo')}</button>`}
+        ${isSeen ? `<span class="stamp${stampSign(sp.c) ? ' sign' : ''}${stampManual(sp.c) ? ' manual' : ''}" title="${stampManual(sp.c) ? 'אושר ידנית על ידי המשתמש (ה-AI לא היה בטוח מספיק)' : stampSign(sp.c) ? 'נמצא סימן נוכחות' : 'נמצא ואומת'}"><i>${stampManual(sp.c) ? 'ידני' : stampSign(sp.c) ? 'סימן' : 'נמצא'}</i><b>${stampDate(sp.c)}</b></span>` : `<button class="cam" data-c="${sp.c}" aria-label="צלם ${esc(sp.he)}">${ic('camera', 'solo')}</button>`}
       </li>`;
     }).join('') : '<li class="empty">אין מינים שתואמים לסינון.</li>';
     reveal($list);
@@ -638,7 +643,7 @@ function renderSpecies(sp, regionCtx) {
         <h2>${esc(sp.he)}</h2>
         <p class="latin">${esc(sp.la)}</p>
         <p class="muted"><a href="#/" data-fam="${esc(g.fam || '')}" class="famlink">משפחת ה${esc(g.famHe || '')} (${esc(g.fam || '')})</a> · סוג ${esc(g.he || sp.g)}</p>
-        <div class="meta">${rarBadge(rarity(sp, regionCtx && sp.r[regionCtx] != null ? regionCtx : null))}${tagChips(sp.t)}${myObs.length ? `<span class="tag tg-ok">${ic('tick', 'sm')}${stampSign(sp.c) ? 'נמצא סימן נוכחות' : 'נמצא ואומת'}</span>` : ''}</div>
+        <div class="meta">${rarBadge(rarity(sp, regionCtx && sp.r[regionCtx] != null ? regionCtx : null))}${tagChips(sp.t)}${myObs.length ? `<span class="tag tg-ok">${ic('tick', 'sm')}${stampManual(sp.c) ? 'אושר ידנית' : stampSign(sp.c) ? 'נמצא סימן נוכחות' : 'נמצא ואומת'}</span>` : ''}</div>
       </div>
     </section>
 
@@ -795,7 +800,7 @@ function obsCard(o) {
     <figcaption>
       <a href="#/s/${o.code}"><b>${esc(sp?.he || o.code)}</b></a>
       <small>${d.toLocaleDateString('he-IL')} · ${esc(REGION[o.region]?.name || '')}</small>
-      <small>ביטחון AI: ${o.ai?.confidence ?? '—'}%</small>
+      <small>${o.manual ? `<b class="manualtag">אושרה ידנית</b> · ` : ''}ביטחון AI: ${o.ai?.confidence ?? '—'}%</small>
       <button class="link danger" data-del="${o.id}">מחיקה</button>
     </figcaption>
   </figure>`;
@@ -880,6 +885,10 @@ function renderSettings() {
       <label>סף ביטחון לאישור: <b id="thv">${s.threshold}%</b>
         <input type="range" id="threshold" min="60" max="95" step="5" value="${s.threshold}">
       </label>
+      <label>סף לאישור ידני: <b id="mmv">${s.manualMin}%</b>
+        <input type="range" id="manualmin" min="20" max="70" step="5" value="${s.manualMin}">
+        <small class="muted">אם הזיהוי של ה-AI מעל סף זה אבל מתחת לסף האישור, תוכלו לאשר בעצמכם. התצפית תסומן "אושרה ידנית".</small>
+      </label>
       <div class="row"><button class="btn primary" id="save">שמירה</button><button class="btn" id="test">בדיקת חיבור</button></div>
       <p id="testres" class="muted"></p>
     </section>` : `<section class="card">
@@ -899,6 +908,10 @@ function renderSettings() {
       </label>
       <label>סף ביטחון לאישור: <b id="thv">${s.threshold}%</b>
         <input type="range" id="threshold" min="60" max="95" step="5" value="${s.threshold}">
+      </label>
+      <label>סף לאישור ידני: <b id="mmv">${s.manualMin}%</b>
+        <input type="range" id="manualmin" min="20" max="70" step="5" value="${s.manualMin}">
+        <small class="muted">אם הזיהוי של ה-AI מעל סף זה אבל מתחת לסף האישור, תוכלו לאשר בעצמכם. התצפית תסומן "אושרה ידנית".</small>
       </label>
       <label class="toggle"><input type="checkbox" id="loc"${s.saveLocation ? ' checked' : ''}> לצרף מיקום GPS לתצפית (עוזר לאימות)</label>
       <div class="row">
@@ -930,13 +943,15 @@ function renderSettings() {
   if ($mode) $mode.onchange = syncMode;
   syncMode();
   document.getElementById('threshold').oninput = (e) => { document.getElementById('thv').textContent = `${e.target.value}%`; };
+  document.getElementById('manualmin').oninput = (e) => { document.getElementById('mmv').textContent = `${e.target.value}%`; };
   const collect = () => saveSettings(hosted
-    ? { threshold: Number(document.getElementById('threshold').value) }
+    ? { threshold: Number(document.getElementById('threshold').value), manualMin: Number(document.getElementById('manualmin').value) }
     : {
       mode: $mode.value,
       apiKey: document.getElementById('apikey').value.trim(),
       model: document.getElementById('model').value,
       threshold: Number(document.getElementById('threshold').value),
+      manualMin: Number(document.getElementById('manualmin').value),
       saveLocation: document.getElementById('loc').checked,
     });
   document.getElementById('save').onclick = () => { collect(); toast('נשמר'); };
@@ -1054,10 +1069,16 @@ function openCapture({ species, region }) {
 
   function showResult(res, reg, pos) {
     const threshold = getSettings().threshold;
+    const manualMin = Math.min(getSettings().manualMin, threshold - 5);
     const idSp = BY_CODE[res.identified_code] || null;
     const solid = res.is_plant_photo && res.looks_like_live_photo && res.identification_rank === 'species' && res.confidence >= threshold;
     const targetOk = species && solid && (res.identified_code === species.c || (res.matches_target && !res.identified_code));
     const otherOk = solid && idSp && (!species || idSp.c !== species.c);
+    // אישור ידני: זיהוי ברמת מין של טקסון מהרשימה, בתמונה חיה, בביטחון בין הסף הידני לסף האוטומטי
+    const live = res.is_plant_photo && res.looks_like_live_photo && res.identification_rank === 'species';
+    const maybeSp = !solid && live && res.confidence >= manualMin && res.confidence < threshold
+      ? (species ? ((res.identified_code === species.c || (res.matches_target && !res.identified_code)) ? species : null) : idSp)
+      : null;
     let verdict;
     if (targetOk) verdict = `<div class="verdict ok">${ic('check')}אושר! זהו ${esc(species.he)}</div>`;
     else if (!res.is_plant_photo) verdict = `<div class="verdict bad">${(species ? isMammal(species) : KIND === 'mam') ? 'לא נראה יונק או סימן של יונק בתמונה' : 'לא נראה צמח בתמונה'}</div>`;
@@ -1076,11 +1097,17 @@ function openCapture({ species, region }) {
         ${res.tips_he ? `<p class="tip">${ic('tip')}${esc(res.tips_he)}</p>` : ''}
       </div>
       ${targetOk ? `<button class="btn primary wide" type="button" id="mark">${ic('tick')}סמנו ברשימה</button>` : ''}
-      ${otherOk ? `<button class="btn primary wide" type="button" id="markother">${ic('tick')}סמנו את ${esc(idSp.he)}</button>` : ''}`;
+      ${otherOk ? `<button class="btn primary wide" type="button" id="markother">${ic('tick')}סמנו את ${esc(idSp.he)}</button>` : ''}
+      ${maybeSp ? `<div class="manualbox">
+        <p>Claude בטוח ב-<b>${res.confidence}%</b> שזה <b>${esc(maybeSp.he)}</b>, פחות מסף האישור האוטומטי (${threshold}%).</p>
+        <button class="btn wide" type="button" id="manualask">אני חושב שזה ${esc(maybeSp.he)} – אשר בעצמי</button>
+        <div class="manualconfirm" hidden><p class="muted">האישור על אחריותך. התצפית תיספר ברשימה ותסומן "אושרה ידנית".</p>
+          <button class="btn primary wide" type="button" id="manualyes">כן, אני מאשר</button></div>
+      </div>` : ''}`;
 
-    const save = async (sp) => {
+    const save = async (sp, manual = false) => {
       await db.addObservation({
-        code: sp.c, region: reg, thumb: images[0].thumb,
+        code: sp.c, region: reg, thumb: images[0].thumb, manual,
         lat: pos?.lat ?? null, lon: pos?.lon ?? null,
         ev: res.evidence_type || (isMammal(sp) ? 'animal' : 'plant'),
         ai: { confidence: res.confidence, evidence_he: res.evidence_he, identified_latin: res.identified_latin, model: res.model },
@@ -1091,6 +1118,8 @@ function openCapture({ species, region }) {
     };
     dlg.querySelector('#mark')?.addEventListener('click', () => save(species));
     dlg.querySelector('#markother')?.addEventListener('click', () => save(idSp));
+    dlg.querySelector('#manualask')?.addEventListener('click', (e) => { e.currentTarget.hidden = true; dlg.querySelector('.manualconfirm').hidden = false; });
+    dlg.querySelector('#manualyes')?.addEventListener('click', () => save(maybeSp, true));
   }
 }
 
