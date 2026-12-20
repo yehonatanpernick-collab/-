@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { diagnose, partPrice, MODELS, ISSUES, PARTS, SYMPTOMS, INCIDENTS } from '../public/engine.js';
+import { diagnose, partPrice, issuesFor, MODELS, ISSUES, PARTS, SYMPTOMS, SYMPTOM_GROUPS, INCIDENTS, TIERS, SERIES } from '../public/engine.js';
 
 test('water landing points to water damage with high severity', () => {
   const r = diagnose({ model: 'mini3', incident: 'water', symptoms: ['corrosion'] });
@@ -10,7 +10,7 @@ test('water landing points to water damage with high severity', () => {
 });
 
 test('crash with gimbal overload and tilted horizon points to the gimbal', () => {
-  const r = diagnose({ model: 'air3', incident: 'crash', symptoms: ['gimbal_overload', 'horizon_tilt'] });
+  const r = diagnose({ model: 'air3', incident: 'crash', symptoms: ['err_gimbal', 'horizon_tilt'] });
   assert.equal(r.likely[0].id, 'gimbal_mech');
   assert.ok(r.zones.includes('gimbal'));
 });
@@ -46,7 +46,7 @@ test('pro tier parts cost more than mini tier', () => {
 });
 
 test('heavy damage on a cheap drone suggests replacing it', () => {
-  const r = diagnose({ model: 'neo', incident: 'water', symptoms: ['corrosion', 'no_power', 'lens_damage', 'no_video', 'motor_error'] });
+  const r = diagnose({ model: 'neo', incident: 'water', symptoms: ['corrosion', 'no_power', 'lens_damage', 'no_video', 'err_motor'] });
   assert.equal(r.verdict, 'replace');
 });
 
@@ -73,6 +73,53 @@ test('data integrity: every issue references known parts, incidents and symptoms
     Object.keys(i.incidents).forEach((k) => assert.ok(inc.has(k), `${i.id}: incident ${k}`));
     Object.keys(i.symptoms).forEach((k) => assert.ok(sym.has(k), `${i.id}: symptom ${k}`));
   }
+  for (const m of MODELS) {
+    assert.ok(TIERS[m.tier], `${m.id}: tier`);
+    assert.ok(SERIES.includes(m.series), `${m.id}: series`);
+  }
+  const groups = new Set(SYMPTOM_GROUPS.map((g) => g.id));
+  for (const s of SYMPTOMS) assert.ok(groups.has(s.group), `${s.id}: group`);
+  assert.equal(new Set(MODELS.map((m) => m.id)).size, MODELS.length, 'duplicate model id');
   // every symptom leads somewhere
   for (const s of sym) assert.ok(ISSUES.some((i) => i.symptoms[s]), `orphan symptom ${s}`);
+});
+
+test('Lito 1 and Lito X1 are supported', () => {
+  for (const id of ['lito1', 'litox1']) {
+    const r = diagnose({ model: id, incident: 'crash', symptoms: ['props_broken'] });
+    assert.equal(r.likely[0].id, 'props');
+  }
+});
+
+test('model features gate issues: no LiDAR fault on a drone without LiDAR', () => {
+  const mini3 = MODELS.find((m) => m.id === 'mini3');
+  const air3s = MODELS.find((m) => m.id === 'air3s');
+  assert.ok(!issuesFor(mini3).some((i) => i.id === 'lidar'));
+  assert.ok(issuesFor(air3s).some((i) => i.id === 'lidar'));
+  assert.ok(!issuesFor(mini3).some((i) => i.id === 'guards'));
+});
+
+test('calibration-first faults do not raise the low estimate', () => {
+  const r = diagnose({ model: 'mini4pro', incident: 'sudden', symptoms: ['err_compass'] });
+  assert.equal(r.likely[0].id, 'compass');
+  const compass = r.parts.find((p) => p.id === 'compass');
+  assert.equal(compass.certain, false);
+  assert.ok(r.price.min < compass.min + 200);
+});
+
+test('sea water on a mini drone points to replacing it', () => {
+  const r = diagnose({ model: 'mini3', incident: 'sea', symptoms: [] });
+  assert.equal(r.likely[0].id, 'saltwater');
+  assert.equal(r.verdict, 'replace');
+});
+
+test('a torn flex cable is far cheaper than a new camera', () => {
+  const cable = diagnose({ model: 'mavic3', incident: 'crash', symptoms: ['no_video'] });
+  assert.equal(cable.likely[0].id, 'gimbal_cable');
+  assert.ok(cable.price.min < partPrice('camera', 'pro').min);
+});
+
+test('sand landing with grinding motor points to motor cleaning', () => {
+  const r = diagnose({ model: 'air3', incident: 'sand', symptoms: ['motor_noise', 'sand_inside'] });
+  assert.equal(r.likely[0].id, 'motor_dirt');
 });

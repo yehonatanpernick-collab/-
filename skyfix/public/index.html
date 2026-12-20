@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>SkyFix — אבחון חכם לרחפני DJI</title>
-  <meta name="claude:search" content="Hebrew landing page and diagnosis wizard for damaged DJI drones. Pick a model, the incident and symptoms, optionally upload a photo, and get likely faults, a damage map on a drone illustration and an estimated repair price range in shekels. Minimal black-and-white product design with scroll animations and an exploded drone view." />
-  <meta name="description" content="תארו או צלמו את הרחפן וקבלו תוך שניות מה קרה, אילו חלקים נפגעו וכמה יעלה לתקן." />
-  <meta name="theme-color" content="#000000" />
+  <meta name="claude:search" content="Hebrew diagnosis website for damaged DJI drones in a minimal white Apple-like style with a realistic 3D drone. Pick a model from every DJI series including Lito, describe the incident and symptoms or app error messages, optionally upload a photo, and get likely faults, a 3D damage map and an estimated repair price range in shekels." />
+  <meta name="description" content="תארו או צלמו את הרחפן וקבלו תוך דקה מה קרה, אילו חלקים נפגעו וכמה יעלה לתקן." />
+  <meta name="theme-color" content="#ffffff" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
   <script type="module" src="app.js"></script>
@@ -14,83 +14,83 @@
 <body>
   <nav class="nav" id="nav">
     <div class="nav-inner">
-      <a href="#top" class="logo" aria-label="SkyFix">Sky<span>Fix</span></a>
+      <a href="#top" class="logo" aria-label="SkyFix">SkyFix</a>
       <div class="nav-links">
-        <a href="#how">איך זה עובד</a>
         <a href="#inside">מבפנים</a>
+        <a href="#brain">איך זה חושב</a>
         <a href="#faq">שאלות</a>
       </div>
-      <a href="#diagnose" class="nav-cta">התחילו אבחון</a>
+      <a href="#diagnose" class="nav-cta">לאבחון</a>
     </div>
   </nav>
 
   <main id="top">
-    <!-- Hero -->
-    <section class="hero dark">
-      <p class="eyebrow reveal">לרחפני DJI</p>
-      <h1 class="reveal">מה קרה לרחפן.<br /><span class="grad">ומה יעלה לתקן.</span></h1>
-      <p class="lede reveal">תארו את התקלה או צלמו את הנזק. תוך שניות תקבלו אבחון, את החלקים שנפגעו והערכת מחיר שקופה.</p>
-      <div class="hero-actions reveal">
-        <a href="#diagnose" class="btn btn-primary">התחילו אבחון</a>
-        <a href="#how" class="btn btn-link">איך זה עובד ‹</a>
-      </div>
-      <div class="hero-drone" id="heroDrone" aria-hidden="true"></div>
-    </section>
-
-    <!-- Stats strip -->
-    <section class="stats">
-      <div class="stat reveal"><b data-count-of="models">0</b><span>דגמי DJI נתמכים</span></div>
-      <div class="stat reveal"><b data-count-of="issues">0</b><span>תקלות מוכרות במנוע האבחון</span></div>
-      <div class="stat reveal"><b data-count-of="free" data-prefix="₪">0</b><span>עלות האבחון באתר</span></div>
-    </section>
-
-    <!-- How it works -->
-    <section class="how" id="how">
-      <h2 class="reveal">שלושה צעדים. בלי לפתוח בורג.</h2>
-      <div class="cards">
-        <article class="card reveal">
-          <span class="num">01</span>
-          <h3>בחרו דגם</h3>
-          <p>מ-Neo ועד Mavic 4 Pro. המחיר מותאם לחלקים של הדגם שלכם.</p>
-        </article>
-        <article class="card reveal">
-          <span class="num">02</span>
-          <h3>תארו או צלמו</h3>
-          <p>מה קרה ומה אתם רואים. תמונה של הנזק מוסיפה ראיות לאבחון.</p>
-        </article>
-        <article class="card reveal">
-          <span class="num">03</span>
-          <h3>קבלו אבחון ומחיר</h3>
-          <p>התקלות הסבירות, מפת נזק על הרחפן, וטווח מחיר לחלקים ולעבודה.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- Exploded view -->
-    <section class="inside dark" id="inside">
-      <div class="inside-sticky">
-        <div class="inside-text">
-          <p class="eyebrow">מבפנים</p>
-          <h2>אנחנו מכירים כל חלק.</h2>
-          <p class="lede">מדחפים, זרועות, מנועים, גימבל ומצלמה. המנוע שלנו יודע איך מכה בכל אחד מהם נראית, ומה היא עולה.</p>
-          <ul class="legend" id="legend">
-            <li data-zone="props">מדחפים</li>
-            <li data-zone="motors">מנועים</li>
-            <li data-zone="arms">זרועות ואנטנות</li>
-            <li data-zone="gimbal">גימבל ומצלמה</li>
-            <li data-zone="body">גוף, לוח ראשי וחיישנים</li>
-            <li data-zone="battery">סוללה</li>
-          </ul>
+    <!-- Hero: pinned while the drone turns -->
+    <section class="hero" id="hero">
+      <div class="hero-sticky">
+        <div class="hero-copy" id="heroCopy">
+          <p class="eyebrow reveal">לכל רחפני DJI</p>
+          <h1 class="reveal" style="--d:.08s">מה קרה לרחפן.<br />ומה יעלה לתקן.</h1>
+          <p class="lede reveal" style="--d:.16s">תארו או צלמו את הנזק. תוך דקה תקבלו אבחון, את החלקים שנפגעו וטווח מחיר שקוף.</p>
+          <div class="hero-actions reveal" style="--d:.24s">
+            <a href="#diagnose" class="btn btn-primary">התחילו אבחון</a>
+            <a href="#brain" class="btn btn-link">איך זה עובד</a>
+          </div>
         </div>
-        <div class="inside-drone" id="explodedDrone" aria-hidden="true"></div>
+        <div class="stage hero-stage" id="hero3d" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- Black band: the numbers -->
+    <section class="band dark">
+      <div class="figures">
+        <div class="figure reveal"><b data-count-of="models">0</b><span>דגמי DJI, מ-Neo ועד Mavic 4 Pro</span></div>
+        <div class="figure reveal" style="--d:.1s"><b data-count-of="issues">0</b><span>תקלות ונזקים במאגר הידע</span></div>
+        <div class="figure reveal" style="--d:.2s"><b data-count-of="symptoms">0</b><span>תסמינים והודעות שגיאה</span></div>
+      </div>
+    </section>
+
+    <!-- Exploded view: scroll takes the drone apart -->
+    <section class="inside" id="inside">
+      <div class="inside-sticky">
+        <div class="stage inside-stage" id="explode3d" aria-hidden="true"></div>
+        <div class="captions" id="captions">
+          <p class="eyebrow">מבפנים</p>
+          <div class="caption" data-zone="props"><h2>מדחפים.</h2><p>החלק הראשון שנפגע, והזול ביותר להחליף.</p></div>
+          <div class="caption" data-zone="motors"><h2>מנועים.</h2><p>חול, מכה או ציר עקום. אנחנו מבדילים בין ניקוי להחלפה.</p></div>
+          <div class="caption" data-zone="arms"><h2>זרועות.</h2><p>בתוכן עוברים כבלי המנועים והאנטנות.</p></div>
+          <div class="caption" data-zone="gimbal"><h2>גימבל ומצלמה.</h2><p>לפעמים כבל זול. לפעמים המודול כולו.</p></div>
+          <div class="caption" data-zone="battery"><h2>סוללה.</h2><p>תא נפוח, מגעים כפופים, ניתוק באוויר.</p></div>
+          <div class="caption" data-zone="body"><h2>הלב.</h2><p>לוח ראשי, IMU, מצפן, GPS וחיישני ראייה.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it thinks -->
+    <section class="brain" id="brain">
+      <div class="wrap">
+        <p class="eyebrow reveal">איך זה חושב</p>
+        <h2 class="reveal" style="--d:.08s">ידע של מעבדה.<br />ועין שרואה.</h2>
+        <div class="brain-grid">
+          <article class="brain-card reveal">
+            <h3>מאגר ידע ואלגוריתם</h3>
+            <p>כל תקלה מוכרת שמורה עם הסימנים שמעידים עליה, החלקים שהיא דורשת וזמן העבודה. האלגוריתם שוקל את כל מה שסימנתם ומדרג את התקלות לפי עוצמת הראיות.</p>
+            <ul class="facts"><li>תמיד אותה תשובה לאותם נתונים</li><li>כל מסקנה מוסברת</li><li>המחיר מגיע מהמחירון, לא מניחוש</li></ul>
+          </article>
+          <article class="brain-card reveal" style="--d:.1s">
+            <h3>ראייה ממוחשבת</h3>
+            <p>כשאתם מעלים תמונה, מודל AI מסתכל עליה ומזהה נזק גלוי: מדחף שבור, עדשה סדוקה, זרוע פגועה. מה שהוא מוצא נכנס לאלגוריתם כראיה נוספת.</p>
+            <ul class="facts"><li>רק נזק שרואים בבירור</li><li>בוחר מתוך רשימה סגורה של תסמינים</li><li>התמונה לא נשמרת</li></ul>
+          </article>
+        </div>
       </div>
     </section>
 
     <!-- Diagnosis wizard -->
     <section class="diagnose" id="diagnose">
-      <div class="wizard-head reveal">
-        <p class="eyebrow">אבחון</p>
-        <h2>בואו נבין מה קרה.</h2>
+      <div class="wizard-head">
+        <p class="eyebrow reveal">אבחון</p>
+        <h2 class="reveal" style="--d:.08s">בואו נבין מה קרה.</h2>
         <ol class="steps" id="steps" aria-label="שלבי האבחון">
           <li class="active">דגם</li><li>אירוע</li><li>תסמינים</li><li>תוצאה</li>
         </ol>
@@ -98,31 +98,30 @@
       </div>
 
       <div class="wizard" id="wizard">
-        <!-- Step 1 -->
         <div class="panel active" data-step="1">
-          <h3>איזה רחפן יש לכם?</h3>
+          <div class="panel-top">
+            <h3>איזה רחפן יש לכם?</h3>
+            <input type="search" id="modelSearch" class="search" placeholder="חיפוש דגם" aria-label="חיפוש דגם" autocomplete="off" />
+          </div>
+          <div class="segments" id="seriesChips" role="tablist" aria-label="סדרה"></div>
           <div class="model-grid" id="modelGrid" role="radiogroup" aria-label="דגם רחפן"></div>
         </div>
 
-        <!-- Step 2 -->
         <div class="panel" data-step="2">
           <h3>מה קרה?</h3>
-          <div class="chips big" id="incidentChips" role="radiogroup" aria-label="סוג אירוע"></div>
-          <div class="panel-nav">
-            <button class="btn btn-ghost" data-back>חזרה</button>
-          </div>
+          <div class="incident-grid" id="incidentChips" role="radiogroup" aria-label="סוג אירוע"></div>
+          <div class="panel-nav"><button class="btn btn-ghost" data-back>חזרה</button></div>
         </div>
 
-        <!-- Step 3 -->
         <div class="panel" data-step="3">
           <h3>מה אתם רואים?</h3>
-          <p class="hint">סמנו כל מה שמתאים. אפשר גם להעלות תמונה של הנזק.</p>
-          <div class="chips" id="symptomChips" role="group" aria-label="תסמינים"></div>
+          <p class="hint">סמנו כל מה שמתאים. אם הופיעה הודעה באפליקציה, היא עוזרת מאוד.</p>
+          <div id="symptomGroups"></div>
 
           <label class="drop" id="drop">
             <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden />
             <img id="photoPreview" alt="" hidden />
-            <span class="drop-text" id="dropText"><b>העלו תמונה של הנזק</b><br />גררו לכאן או לחצו לבחירה. JPG, PNG או WebP.</span>
+            <span class="drop-text"><b>הוסיפו תמונה של הנזק</b><span>גררו לכאן או לחצו לבחירה. JPG, PNG או WebP.</span></span>
           </label>
           <div class="photo-result" id="photoResult" hidden></div>
 
@@ -132,7 +131,6 @@
           </div>
         </div>
 
-        <!-- Step 4 -->
         <div class="panel" data-step="4">
           <div class="result" id="result"></div>
           <div class="panel-nav no-print">
@@ -144,22 +142,23 @@
       </div>
     </section>
 
-    <!-- FAQ -->
     <section class="faq" id="faq">
       <h2 class="reveal">שאלות נפוצות</h2>
       <details class="reveal"><summary>כמה מדויקת הערכת המחיר?</summary>
-        <p>ההערכה מבוססת על מחירי חלקים ועבודה טיפוסיים לכל קטגוריית דגם. המחיר הסופי נקבע רק אחרי בדיקה במעבדה, ולכן אנחנו מציגים טווח ולא מספר אחד.</p></details>
+        <p>ההערכה מבוססת על מחירי חלקים ועבודה טיפוסיים לכל סדרת דגמים. המחיר הסופי נקבע רק אחרי בדיקה במעבדה, ולכן אנחנו מציגים טווח ולא מספר אחד.</p></details>
+      <details class="reveal"><summary>זה AI או אלגוריתם?</summary>
+        <p>שניהם, כל אחד בתפקיד אחר. האבחון והמחיר מגיעים ממאגר ידע ואלגוריתם קבוע, כך שאפשר להסביר כל תוצאה. AI משמש רק כדי להסתכל על התמונה שהעליתם ולזהות נזק גלוי.</p></details>
       <details class="reveal"><summary>מה קורה עם התמונה שאני מעלה?</summary>
-        <p>התמונה נשלחת לניתוח בלבד ולא נשמרת אצלנו. אם אין לכם תמונה, האבחון עובד גם רק לפי התסמינים.</p></details>
+        <p>התמונה מוקטנת בדפדפן, נשלחת לניתוח ולא נשמרת. בלי תמונה, האבחון עובד לפי התסמינים בלבד.</p></details>
       <details class="reveal"><summary>יש לי DJI Care Refresh. כדאי לתקן דרכו?</summary>
         <p>אם הכיסוי בתוקף ונשארו החלפות, לרוב זה יוצא זול יותר מתיקון פרטי בנזק כבד. לנזק קטן כמו מדחפים או זרוע, תיקון רגיל בדרך כלל עדיף.</p></details>
       <details class="reveal"><summary>הרחפן נפל למים. מה לעשות עכשיו?</summary>
-        <p>לא להדליק אותו. להוציא את הסוללה, לייבש מבחוץ ולהביא לניקוי מהר ככל האפשר. קורוזיה ממשיכה להתפשט גם אחרי שהרחפן נראה יבש.</p></details>
+        <p>לא להדליק ולא לטעון. להוציא את הסוללה, לייבש מבחוץ ולהביא לניקוי מהר ככל האפשר. במי ים, לשטוף קודם במים מתוקים.</p></details>
     </section>
   </main>
 
   <footer class="footer">
-    <p>SkyFix הוא שירות עצמאי ואינו קשור ל-DJI. DJI והשמות של דגמיה הם סימנים מסחריים של בעליהם.</p>
+    <p>SkyFix הוא שירות עצמאי ואינו קשור ל-DJI. DJI ושמות דגמיה הם סימנים מסחריים של בעליהם.</p>
     <p>האבחון וההערכה הם אינדיקציה בלבד ואינם מחליפים בדיקה במעבדה.</p>
   </footer>
 </body>

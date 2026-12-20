@@ -20,7 +20,7 @@ test('serves the site', async () => {
   assert.equal(res.status, 200);
   assert.match(res.headers.get('content-type'), /text\/html/);
   assert.match(await res.text(), /SkyFix/);
-  for (const f of ['/app.js', '/engine.js', '/drone.js', '/styles.css', '/favicon.svg']) {
+  for (const f of ['/app.js', '/engine.js', '/drone.js', '/styles.css', '/favicon.svg', '/drone3d.js', '/vendor/three.module.min.js', '/vendor/RoomEnvironment.js', '/vendor/RoundedBoxGeometry.js']) {
     assert.equal((await fetch(base + f)).status, 200, f);
   }
 });

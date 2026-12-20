@@ -1,5 +1,5 @@
-import { MODELS, TIERS, INCIDENTS, SYMPTOMS, ISSUES, DIAGNOSTIC_FEE, diagnose } from './engine.js';
-import { droneSVG, explode, highlight } from './drone.js';
+import { MODELS, SERIES, INCIDENTS, SYMPTOMS, SYMPTOM_GROUPS, ISSUES, DIAGNOSTIC_FEE, diagnose, issuesFor } from './engine.js';
+import { droneSVG, explode as explodeSVG, highlight as highlightSVG } from './drone.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -9,90 +9,169 @@ const ils = (n) => `${num(n)} ₪`;
 // Ranges stay left-to-right so "420–840" is not flipped by the RTL layout.
 const range = (a, b) => `<span dir="ltr">${num(a)}–${num(b)} ₪</span>`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-const state = { step: 1, model: null, incident: null, symptoms: new Set(), photoSymptoms: new Set(), photoBusy: false };
+const state = { step: 1, series: 'all', query: '', model: null, incident: null, symptoms: new Set(), photoSymptoms: new Set() };
 
-/* ---------- Ambient: nav, reveal, counters, drones ---------- */
+/* ---------- 3D views (SVG fallback when WebGL is missing) ---------- */
+let make3D = null;
+async function load3D() {
+  try {
+    const mod = await import('./drone3d.js');
+    if (mod.webglAvailable()) make3D = mod.createDroneView;
+  } catch { /* fall back to SVG */ }
+}
+
+function makeView(el, opts) {
+  if (make3D) {
+    try { return make3D(el, opts); } catch { /* fall through */ }
+  }
+  el.innerHTML = droneSVG({ idPrefix: el.id, spin: !!opts.spin });
+  const svg = el.querySelector('svg');
+  return {
+    set: (p) => { if ('explode' in p) explodeSVG(svg, p.explode); },
+    focus: (zone) => svg.querySelectorAll('.part').forEach((g) => { g.style.opacity = !zone || g.dataset.zone === zone ? 1 : 0.2; }),
+    highlight: (z, m) => highlightSVG(svg, z, m),
+    destroy: () => { el.innerHTML = ''; },
+  };
+}
+
+let hero, exploded, resultView;
+
+/* ---------- Scroll choreography ---------- */
 const nav = $('#nav');
+function sectionProgress(el) {
+  const r = el.getBoundingClientRect();
+  return clamp(-r.top / (r.height - innerHeight));
+}
+
+const captionOrder = $$('#captions .caption').map((c) => c.dataset.zone);
+let lastCaption = -1;
+
 function onScroll() {
-  nav.classList.toggle('scrolled', scrollY > 40);
-  // Nav turns dark while it sits over a dark section.
+  nav.classList.toggle('scrolled', scrollY > 10);
   nav.classList.toggle('on-dark', $$('.dark').some((sec) => {
     const r = sec.getBoundingClientRect();
-    return r.top <= 26 && r.bottom >= 26;
+    return r.top <= 24 && r.bottom >= 24;
   }));
-  updateExploded();
+
+  // Hero: the copy lifts and softens while the drone turns toward you and grows.
+  const hp = sectionProgress($('#hero'));
+  const copy = $('#heroCopy');
+  if (!reduceMotion) {
+    copy.style.transform = `translateY(${-hp * 80}px) scale(${1 - hp * 0.06})`;
+    copy.style.opacity = String(1 - clamp(hp * 1.6));
+    copy.style.filter = `blur(${clamp(hp * 1.6) * 6}px)`;
+  }
+  const fit = innerWidth < 700 ? 0.6 : 1;
+  hero?.set({ yaw: -0.55 + hp * 1.5, pitch: 0.3 + hp * 0.38, scale: (0.95 + hp * 0.3) * fit, lift: -1 + hp * 1.05 });
+
+  // Exploded view: apart in the first third, then one part at a time.
+  const ip = sectionProgress($('#inside'));
+  exploded?.set({ explode: clamp(ip / 0.25), yaw: -0.7 + ip * 1.1, pitch: 0.55 });
+  const idx = ip <= 0.02 ? -1 : Math.min(captionOrder.length - 1, Math.floor(clamp((ip - 0.05) / 0.9) * captionOrder.length));
+  if (idx !== lastCaption) {
+    lastCaption = idx;
+    $$('#captions .caption').forEach((c, i) => c.classList.toggle('on', i === Math.max(0, idx)));
+    exploded?.focus(idx >= 0 ? captionOrder[idx] : null);
+  }
 }
 addEventListener('scroll', () => requestAnimationFrame(onScroll), { passive: true });
+addEventListener('resize', () => requestAnimationFrame(onScroll));
 
-function countUp(el, to, { prefix = '', suffix = '', format = (n) => n, ms = 1200 } = {}) {
-  if (reduceMotion) { el.textContent = prefix + format(to) + suffix; return; }
+/* ---------- Reveal and counters ---------- */
+function countUp(el, to, { format = (n) => num(n), ms = 1400 } = {}) {
+  if (reduceMotion) { el.textContent = format(to); return; }
   const start = performance.now();
   const tick = (now) => {
-    const t = Math.min(1, (now - start) / ms);
-    const eased = 1 - Math.pow(1 - t, 3);
-    el.textContent = prefix + format(to * eased) + suffix;
+    const t = clamp((now - start) / ms);
+    el.textContent = format(to * (1 - Math.pow(1 - t, 4)));
     if (t < 1) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 }
 
-const counts = { models: MODELS.length, issues: ISSUES.length, free: 0 };
+const counts = { models: MODELS.length, issues: ISSUES.length, symptoms: SYMPTOMS.length };
 const io = new IntersectionObserver((entries) => {
   for (const e of entries) {
     if (!e.isIntersecting) continue;
     e.target.classList.add('in');
     const b = e.target.querySelector('[data-count-of]');
-    if (b) countUp(b, counts[b.dataset.countOf], { prefix: b.dataset.prefix || '', format: Math.round });
+    if (b) countUp(b, counts[b.dataset.countOf]);
     io.unobserve(e.target);
   }
-}, { threshold: 0.15 });
+}, { threshold: 0.2 });
 $$('.reveal').forEach((el) => io.observe(el));
 
-$('#heroDrone').innerHTML = droneSVG({ idPrefix: 'hero' });
-$('#explodedDrone').innerHTML = droneSVG({ idPrefix: 'exp', spin: false });
-const expSvg = $('#explodedDrone svg');
-const legendOrder = ['props', 'motors', 'arms', 'gimbal', 'body', 'battery'];
-
-function updateExploded() {
-  const sec = $('#inside');
-  const r = sec.getBoundingClientRect();
-  const total = r.height - innerHeight;
-  const p = Math.min(1, Math.max(0, -r.top / total));
-  // Explode during the first 60% of the scroll, then hold.
-  const e = Math.min(1, p / 0.6);
-  explode(expSvg, reduceMotion ? 1 : e);
-  const idx = Math.min(legendOrder.length - 1, Math.floor(p * legendOrder.length));
-  const zone = p > 0.02 ? legendOrder[idx] : null;
-  $$('#legend li').forEach((li) => li.classList.toggle('on', li.dataset.zone === zone));
-  highlightSoft(zone);
+/* ---------- Step 1: model ---------- */
+function renderSeries() {
+  $('#seriesChips').innerHTML = ['all', ...SERIES].map((s) =>
+    `<button class="seg" role="tab" aria-selected="${state.series === s}" data-s="${s}">${s === 'all' ? 'הכל' : esc(s)}</button>`).join('');
 }
-function highlightSoft(zone) {
-  for (const el of expSvg.querySelectorAll('.part')) {
-    el.classList.toggle('focus', el.dataset.zone === zone);
-    el.style.opacity = !zone || el.dataset.zone === zone ? 1 : 0.45;
-  }
-}
-
-/* ---------- Wizard ---------- */
 function renderModels() {
-  $('#modelGrid').innerHTML = MODELS.map((m) => `
-    <button class="model" role="radio" aria-checked="false" data-id="${m.id}">
-      <b>${esc(m.name)}</b><span>סדרת ${esc(TIERS[m.tier].label)}</span>
-    </button>`).join('');
+  const q = state.query.trim().toLowerCase();
+  const list = MODELS.filter((m) => (state.series === 'all' || m.series === state.series)
+    && (!q || m.name.toLowerCase().includes(q)));
+  const year = new Date().getFullYear();
+  $('#modelGrid').innerHTML = list.length ? list.map((m, i) => `
+    <button class="model" role="radio" aria-checked="${state.model === m.id}" data-id="${m.id}" style="--i:${i}">
+      <b>${esc(m.name)}</b><span>${m.year >= year - 1 ? `<em class="new">חדש</em> · ` : ''}${m.year}</span>
+    </button>`).join('') : '<p class="empty-models">לא מצאנו דגם בשם הזה.</p>';
 }
+$('#seriesChips').addEventListener('click', (e) => {
+  const b = e.target.closest('.seg'); if (!b) return;
+  state.series = b.dataset.s; renderSeries(); renderModels();
+});
+$('#modelSearch').addEventListener('input', (e) => { state.query = e.target.value; if (state.query) state.series = 'all'; renderSeries(); renderModels(); });
+$('#modelGrid').addEventListener('click', (e) => {
+  const b = e.target.closest('.model'); if (!b) return;
+  state.model = b.dataset.id;
+  $$('.model').forEach((m) => m.setAttribute('aria-checked', String(m === b)));
+  renderSymptoms();
+  setTimeout(() => go(2), reduceMotion ? 0 : 260);
+});
+
+/* ---------- Step 2: incident ---------- */
 function renderIncidents() {
-  $('#incidentChips').innerHTML = INCIDENTS.map((i) => `
-    <button class="chip" role="radio" aria-checked="false" data-id="${i.id}">${esc(i.label)}<small>${esc(i.hint)}</small></button>`).join('');
+  $('#incidentChips').innerHTML = INCIDENTS.map((i, n) => `
+    <button class="incident" role="radio" aria-checked="${state.incident === i.id}" data-id="${i.id}" style="--i:${n}">
+      <b>${esc(i.label)}</b><small>${esc(i.hint)}</small></button>`).join('');
+}
+$('#incidentChips').addEventListener('click', (e) => {
+  const b = e.target.closest('.incident'); if (!b) return;
+  state.incident = b.dataset.id;
+  $$('#incidentChips .incident').forEach((c) => c.setAttribute('aria-checked', String(c === b)));
+  setTimeout(() => go(3), reduceMotion ? 0 : 260);
+});
+
+/* ---------- Step 3: symptoms ---------- */
+// Only symptoms that point to an issue this model can have (no "guard cracked" on a Mavic).
+function relevantSymptoms() {
+  const drone = MODELS.find((m) => m.id === state.model);
+  if (!drone) return SYMPTOMS;
+  const ids = new Set(issuesFor(drone).flatMap((i) => Object.keys(i.symptoms)));
+  return SYMPTOMS.filter((s) => ids.has(s.id));
 }
 function renderSymptoms() {
-  $('#symptomChips').innerHTML = SYMPTOMS.map((s) => {
-    const on = state.symptoms.has(s.id) || state.photoSymptoms.has(s.id);
-    const tag = state.photoSymptoms.has(s.id) ? '<span class="tag">זוהה בתמונה</span>' : '';
-    return `<button class="chip" aria-pressed="${on}" data-id="${s.id}">${esc(s.label)}${tag}</button>`;
+  const list = relevantSymptoms();
+  $('#symptomGroups').innerHTML = SYMPTOM_GROUPS.map((g) => {
+    const items = list.filter((s) => s.group === g.id);
+    if (!items.length) return '';
+    return `<div class="sym-group"><h4>${esc(g.label)}</h4><div class="chips">${items.map((s) => {
+      const on = state.symptoms.has(s.id) || state.photoSymptoms.has(s.id);
+      const tag = state.photoSymptoms.has(s.id) ? '<span class="tag">מהתמונה</span>' : '';
+      return `<button class="chip ${g.id === 'app' ? 'code' : ''}" aria-pressed="${on}" data-id="${s.id}">${esc(s.label)}${tag}</button>`;
+    }).join('')}</div></div>`;
   }).join('');
 }
+$('#symptomGroups').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const id = b.dataset.id;
+  if (b.getAttribute('aria-pressed') === 'true') { state.symptoms.delete(id); state.photoSymptoms.delete(id); } else state.symptoms.add(id);
+  renderSymptoms();
+});
 
+/* ---------- Navigation ---------- */
 function go(step) {
   state.step = step;
   $$('.panel').forEach((p) => p.classList.toggle('active', Number(p.dataset.step) === step));
@@ -101,36 +180,16 @@ function go(step) {
     li.classList.toggle('done', i + 1 < step);
   });
   $('#progressBar').style.width = `${step * 25}%`;
-  const top = $('#diagnose').getBoundingClientRect().top + scrollY - 20;
-  if (Math.abs(scrollY - top) > 200) scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+  const top = $('#diagnose').getBoundingClientRect().top + scrollY + 40;
+  if (Math.abs(scrollY - top) > 240) scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
 }
-
-$('#modelGrid').addEventListener('click', (e) => {
-  const b = e.target.closest('.model'); if (!b) return;
-  state.model = b.dataset.id;
-  $$('.model').forEach((m) => m.setAttribute('aria-checked', String(m === b)));
-  setTimeout(() => go(2), reduceMotion ? 0 : 220);
-});
-$('#incidentChips').addEventListener('click', (e) => {
-  const b = e.target.closest('.chip'); if (!b) return;
-  state.incident = b.dataset.id;
-  $$('#incidentChips .chip').forEach((c) => c.setAttribute('aria-checked', String(c === b)));
-  setTimeout(() => go(3), reduceMotion ? 0 : 220);
-});
-$('#symptomChips').addEventListener('click', (e) => {
-  const b = e.target.closest('.chip'); if (!b) return;
-  const id = b.dataset.id;
-  const on = b.getAttribute('aria-pressed') === 'true';
-  if (on) { state.symptoms.delete(id); state.photoSymptoms.delete(id); } else state.symptoms.add(id);
-  renderSymptoms();
-});
 $$('[data-back]').forEach((b) => b.addEventListener('click', () => go(state.step - 1)));
 $('#runBtn').addEventListener('click', showResult);
-$('#printBtn').addEventListener('click', () => print());
+$('#printBtn').addEventListener('click', () => { try { print(); } catch { /* blocked in some viewers */ } });
 $('#restartBtn').addEventListener('click', () => {
   Object.assign(state, { model: null, incident: null, symptoms: new Set(), photoSymptoms: new Set() });
   renderModels(); renderIncidents(); renderSymptoms();
-  const photoResult = $('#photoResult'); photoResult.hidden = true;
+  $('#photoResult').hidden = true;
   $('#photoPreview').hidden = true; input.value = '';
   go(1);
 });
@@ -143,7 +202,7 @@ input.addEventListener('change', () => input.files[0] && handlePhoto(input.files
 ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', (e) => e.dataTransfer.files[0] && handlePhoto(e.dataTransfer.files[0]));
 
-// Downscale in the browser: faster upload, and the model does not need more than ~1500px.
+// Downscale in the browser: faster upload, no location metadata, and ~1500px is enough for the model.
 async function shrink(file, maxSide = 1568) {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
@@ -154,72 +213,51 @@ async function shrink(file, maxSide = 1568) {
   return canvas.toDataURL('image/jpeg', 0.86);
 }
 
+function photoMessage(text) {
+  const box = $('#photoResult');
+  box.hidden = false; box.className = 'photo-result'; box.textContent = text;
+}
+
 async function handlePhoto(file) {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return photoMessage('אפשר להעלות רק JPG, PNG או WebP.');
-  const box = $('#photoResult');
   let dataUrl;
   try { dataUrl = await shrink(file); } catch { return photoMessage('לא הצלחנו לקרוא את התמונה.'); }
   const preview = $('#photoPreview');
   preview.src = dataUrl; preview.hidden = false;
-  box.hidden = false; box.className = 'photo-result loading'; box.textContent = 'מנתחים את התמונה…';
-  state.photoBusy = true; $('#runBtn').disabled = true;
+  const box = $('#photoResult');
+  box.hidden = false; box.className = 'photo-result loading'; box.textContent = 'מסתכלים על התמונה…';
+  $('#runBtn').disabled = true;
   try {
     const res = await fetch('api/analyze-photo', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ image: dataUrl.split(',')[1], mediaType: 'image/jpeg', model: state.model }),
     });
-    if (res.status === 503 || res.status === 404 || res.status === 405) throw new Error('unavailable');
+    if ([404, 405, 503].includes(res.status)) throw new Error('unavailable');
     if (!res.ok) throw new Error('failed');
     const data = await res.json();
     box.className = 'photo-result';
-    if (!data.is_drone) { box.textContent = 'לא זיהינו רחפן בתמונה. נסו תמונה קרובה יותר של האזור הפגוע.'; return; }
+    if (!data.is_drone) { box.textContent = 'לא זיהינו רחפן בתמונה. נסו צילום קרוב יותר של האזור הפגוע.'; return; }
     data.symptoms.forEach((s) => state.photoSymptoms.add(s));
     renderSymptoms();
-    box.innerHTML = `<b>מה ראינו בתמונה:</b> ${esc(data.summary)}${data.findings.length ? `<ul>${data.findings.map((f) => `<li><b>${esc(f.part)}</b>: ${esc(f.damage)}</li>`).join('')}</ul>` : ''}`;
+    box.innerHTML = `<b>מה ראינו:</b> ${esc(data.summary)}${data.findings.length ? `<ul>${data.findings.map((f) => `<li><b>${esc(f.part)}</b>: ${esc(f.damage)}</li>`).join('')}</ul>` : ''}`;
   } catch (err) {
     photoMessage(err.message === 'unavailable'
-      ? 'ניתוח תמונה לא זמין כרגע. אפשר להמשיך לפי התסמינים בלבד.'
+      ? 'ניתוח תמונה לא זמין כרגע. האבחון ימשיך לפי התסמינים.'
       : 'הניתוח נכשל. אפשר לנסות שוב או להמשיך לפי התסמינים.');
   } finally {
-    state.photoBusy = false; $('#runBtn').disabled = false;
+    $('#runBtn').disabled = false;
   }
 }
-function photoMessage(text) {
-  const box = $('#photoResult');
-  box.hidden = false; box.className = 'photo-result'; box.textContent = text;
-}
 
-/* ---------- Result ---------- */
-const VERDICTS = {
-  repair:   'כדאי לתקן',
-  consider: 'שקלו את האפשרויות',
-  replace:  'קרוב למחיר רחפן חדש',
-  inspect:  'נדרשת בדיקה',
-};
+/* ---------- Step 4: result ---------- */
+const VERDICTS = { repair: 'כדאי לתקן', consider: 'שווה לשקול', replace: 'קרוב למחיר רחפן חדש', inspect: 'נדרשת בדיקה' };
 
 function showResult() {
   if (!state.model) return go(1);
   const r = diagnose({ model: state.model, incident: state.incident, symptoms: [...state.symptoms], photoSymptoms: [...state.photoSymptoms] });
   const el = $('#result');
-
-  const issueCard = (i, possible) => `
-    <article class="issue ${possible ? 'possible' : ''}">
-      <div class="issue-head"><h4>${esc(i.title)}</h4><span class="conf">${Math.round(i.confidence * 100)}% התאמה</span></div>
-      <p>${esc(i.explain)}</p>
-      <div class="bar"><i data-w="${Math.round(i.confidence * 100)}"></i></div>
-    </article>`;
-
-  const rows = r.parts.map((p) => `
-    <tr class="${p.certain ? '' : 'maybe'}"><td>${esc(p.name)}${p.certain ? '' : ' · אם יידרש'}</td><td>${range(p.min, p.max)}</td></tr>`).join('');
-  const laborRow = r.labor.hoursMax > 0
-    ? `<tr><td>עבודה במעבדה (${ils(r.labor.rate)} לשעה)</td><td>${range(r.labor.min, r.labor.max)}</td></tr>` : '';
-
-  let advice = '';
-  if (r.verdict === 'replace') advice = 'עלות התיקון מתקרבת למחיר רחפן חדש. אם יש לכם DJI Care Refresh בתוקף, כדאי לבדוק אותו קודם.';
-  else if (r.verdict === 'consider') advice = 'תיקון משתלם, אבל אם יש לכם DJI Care Refresh בתוקף, השוו את דמי ההחלפה לפני שמחליטים.';
-  if (r.likely.some((i) => i.id === 'water')) advice += ' אל תדליקו את הרחפן עד הבדיקה.';
-  if (r.likely.some((i) => i.id === 'battery')) advice += ' אל תטענו סוללה נפוחה: יש סכנת שריפה.';
+  resultView?.destroy(); resultView = null;
 
   if (r.likely.length + r.possible.length === 0) {
     el.innerHTML = `
@@ -231,35 +269,57 @@ function showResult() {
     return go(4);
   }
 
+  const issueRow = (i, n, possible) => `
+    <article class="issue ${possible ? 'possible' : ''}" style="--i:${n}">
+      <div class="issue-head"><h4>${esc(i.title)}</h4><span class="conf">${Math.round(i.confidence * 100)}% התאמה</span></div>
+      <p>${esc(i.explain)}</p>
+      <div class="bar"><i data-w="${Math.round(i.confidence * 100)}"></i></div>
+    </article>`;
+  const rows = r.parts.map((p) => `<tr class="${p.certain ? '' : 'maybe'}"><td>${esc(p.name)}${p.certain ? '' : ' · אם יידרש'}</td><td>${range(p.min, p.max)}</td></tr>`).join('');
+  const laborRow = r.labor.max > 0 ? `<tr><td>עבודה במעבדה (${ils(r.labor.rate)} לשעה)</td><td>${range(r.labor.min, r.labor.max)}</td></tr>` : '';
+  let advice = '';
+  if (r.verdict === 'replace') advice = 'עלות התיקון מתקרבת למחיר רחפן חדש. אם יש לכם DJI Care Refresh בתוקף, בדקו אותו קודם.';
+  else if (r.verdict === 'consider') advice = 'תיקון אפשרי, אבל אם יש לכם DJI Care Refresh בתוקף, השוו את דמי ההחלפה לפני שמחליטים.';
+  const hasZones = r.zones.length + r.maybeZones.length > 0;
+
   el.innerHTML = `
     <div class="result-top">
       <div>
+        <div class="stage result-stage" id="result3d" aria-label="מפת נזק תלת-ממדית"></div>
+        ${hasZones ? `<div class="map-key"><span><i style="background:var(--blue)"></i>נזק סביר</span>${r.maybeZones.length ? '<span><i style="background:#8ec5ff"></i>כדאי לבדוק</span>' : ''}</div>` : ''}
+        <p class="drag-hint">גררו כדי לסובב</p>
+      </div>
+      <div>
         <span class="verdict ${r.verdict}">${VERDICTS[r.verdict]}</span>
         <h3>${esc(r.drone.name)}${r.likely[0] ? `: ${esc(r.likely[0].title)}` : ''}</h3>
-        <div class="price" dir="ltr"><span id="pMin">0</span>–<span id="pMax">0</span><small> ₪</small></div>
+        <div class="price" dir="ltr"><span id="pMin">0</span>–<span id="pMax">0</span><small>₪</small></div>
         <p class="price-note">הערכה לחלקים ועבודה. המחיר הסופי נקבע אחרי בדיקה במעבדה.</p>
       </div>
-      <div><div class="result-drone" id="resultDrone" aria-label="מפת נזק"></div>
-        <div class="map-key"><span><i style="background:var(--danger)"></i>נזק סביר</span>${r.maybeZones.length ? '<span><i style="background:var(--warn)"></i>כדאי לבדוק</span>' : ''}</div></div>
     </div>
-    ${r.likely.length ? `<p class="section-label">סביר</p><div class="issues">${r.likely.map((i) => issueCard(i, false)).join('')}</div>` : ''}
-    ${r.possible.length ? `<p class="section-label">אפשרי, כדאי לבדוק</p><div class="issues">${r.possible.map((i) => issueCard(i, true)).join('')}</div>` : ''}
+    ${r.likely.length ? `<p class="section-label">סביר</p><div class="issues">${r.likely.map((i, n) => issueRow(i, n, false)).join('')}</div>` : ''}
+    ${r.possible.length ? `<p class="section-label">אפשרי, כדאי לבדוק</p><div class="issues">${r.possible.map((i, n) => issueRow(i, n + r.likely.length, true)).join('')}</div>` : ''}
+    ${r.tips.length ? `<p class="section-label">מה אפשר לעשות עכשיו</p><ul class="tips">${r.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
     <p class="section-label">פירוט מחיר</p>
     <table class="breakdown"><tbody>${rows}${laborRow}
       <tr class="total"><td>סה״כ משוער</td><td>${range(r.price.min, r.price.max)}</td></tr>
     </tbody></table>
-    ${advice ? `<p class="notice">${esc(advice.trim())}</p>` : ''}
+    ${advice ? `<p class="notice">${esc(advice)}</p>` : ''}
     <p class="notice">ההערכה מבוססת על מחירי חלקים ועבודה טיפוסיים ואינה הצעת מחיר מחייבת.</p>`;
 
-  $('#resultDrone').innerHTML = droneSVG({ idPrefix: 'res', spin: false });
   go(4);
-  const svg = $('#resultDrone svg');
+  resultView = makeView($('#result3d'), { spin: 0, drag: true, turntable: 0.25 });
+  resultView.set({ pitch: 0.62, yaw: -0.4 });
   setTimeout(() => {
-    highlight(svg, r.zones, r.maybeZones);
+    resultView?.highlight(r.zones, r.maybeZones);
     $$('.bar i', el).forEach((i) => { i.style.width = `${i.dataset.w}%`; });
-    countUp($('#pMin'), r.price.min, { format: num });
-    countUp($('#pMax'), r.price.max, { format: num });
-  }, reduceMotion ? 0 : 350);
+    countUp($('#pMin'), r.price.min);
+    countUp($('#pMax'), r.price.max);
+  }, reduceMotion ? 0 : 450);
 }
 
-renderModels(); renderIncidents(); renderSymptoms(); onScroll();
+/* ---------- Boot ---------- */
+renderSeries(); renderModels(); renderIncidents(); renderSymptoms();
+await load3D();
+hero = makeView($('#hero3d'), { view: 'hero', spin: 1 });
+exploded = makeView($('#explode3d'), { spin: 0 });
+onScroll();
