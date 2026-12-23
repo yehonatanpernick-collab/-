@@ -28,9 +28,9 @@ import * as THREE from 'three';
 
 /* ---------- Time-of-day looks ---------- */
 export const TIMES = {
-  golden: { label: 'שעת זהב', el: 17, az: 258, sun: [1, .67, .37], sunI: 8.2, zen: [.055, .19, .52], mid: [.24, .44, .74], hor: [1.0, .66, .38], ground: [.30, .22, .16], fog: [.70, .56, .47], fogSun: [1.45, .78, .36], fogD: .00046, env: .88, exp: .90, night: .12, cloud: .40, sea: [.010, .080, .115] },
-  noon: { label: 'צהריים', el: 52, az: 215, sun: [1, .94, .84], sunI: 5.2, zen: [.07, .24, .62], mid: [.22, .46, .82], hor: [.66, .80, .92], ground: [.42, .38, .32], fog: [.62, .74, .86], fogSun: [.95, .92, .86], fogD: .00036, env: .95, exp: .80, night: 0, cloud: .42, sea: [.008, .13, .17] },
-  night: { label: 'לילה', el: 38, az: 235, sun: [.50, .64, 1], sunI: .55, zen: [.006, .010, .030], mid: [.016, .022, .05], hor: [.085, .062, .072], ground: [.06, .045, .035], fog: [.058, .046, .062], fogSun: [.10, .09, .11], fogD: .00062, env: 2.3, exp: 1.55, night: 1, cloud: .38, sea: [.002, .008, .016] }
+  golden: { label: 'שעת זהב', el: 31, az: 248, bounce: [.30, .245, .185], sun: [1, .67, .37], sunI: 6.8, zen: [.055, .19, .52], mid: [.24, .44, .74], hor: [1.0, .66, .38], ground: [.30, .22, .16], fog: [.70, .56, .47], fogSun: [1.45, .78, .36], fogD: .00046, env: 1.35, exp: 1.0, night: .12, cloud: .40, sea: [.010, .080, .115] },
+  noon: { label: 'צהריים', el: 56, az: 215, bounce: [.26, .24, .21], sun: [1, .94, .84], sunI: 4.6, zen: [.07, .24, .62], mid: [.22, .46, .82], hor: [.66, .80, .92], ground: [.42, .38, .32], fog: [.62, .74, .86], fogSun: [.95, .92, .86], fogD: .00036, env: 1.25, exp: .84, night: 0, cloud: .42, sea: [.008, .13, .17] },
+  night: { label: 'לילה', el: 38, az: 235, bounce: [.050, .036, .026], sun: [.50, .64, 1], sunI: .55, zen: [.006, .010, .030], mid: [.016, .022, .05], hor: [.085, .062, .072], ground: [.06, .045, .035], fog: [.058, .046, .062], fogSun: [.10, .09, .11], fogD: .00062, env: 2.3, exp: 1.55, night: 1, cloud: .38, sea: [.002, .008, .016] }
 };
 export function sunDir(t) { const e = t.el * Math.PI / 180, a = t.az * Math.PI / 180; return new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)).normalize(); }
 
@@ -103,7 +103,7 @@ export class Post {
 varying vec2 v; uniform sampler2D tD; uniform mat4 uIP,uP; uniform vec2 px;
 vec3 vp(vec2 u){ vec4 q=uIP*vec4(vec3(u,texture2D(tD,u).r)*2.-1.,1.); return q.xyz/q.w; }
 void main(){
-  float d=texture2D(tD,v).r; if(d>=.99999){ gl_FragColor=vec4(1.); return; }
+  vec2 vv=v; { vec2 v=(floor(vv/px)+.5)*px; float d=texture2D(tD,v).r; if(d>=.99999){ gl_FragColor=vec4(1.); return; }
   vec3 p=vp(v);
   vec3 r=vp(v+vec2(px.x,0.))-p,l=p-vp(v-vec2(px.x,0.)),t=vp(v+vec2(0.,px.y))-p,b=p-vp(v-vec2(0.,px.y));
   vec3 n=normalize(cross(abs(r.z)<abs(l.z)?r:l,abs(t.z)<abs(b.z)?t:b));
@@ -115,7 +115,7 @@ void main(){
     vec3 s=vp(u)-p; float L=length(s); o+=max(0.,dot(n,s)/L-.08-.0006*-p.z)*smoothstep(R*2.6,R*.6,L);
   }
   gl_FragColor=vec4(pow(clamp(1.-o/14.*2.5,0.,1.),1.35),clamp(-p.z/600.,0.,1.),0.,1.);
-}`, { tD: V(null), uIP: V(new THREE.Matrix4()), uP: V(new THREE.Matrix4()), px: V(new THREE.Vector2()) });
+}}`, { tD: V(null), uIP: V(new THREE.Matrix4()), uP: V(new THREE.Matrix4()), px: V(new THREE.Vector2()) });
     this.lit = M(/* glsl */`
 varying vec2 v; uniform sampler2D tC,tD,tA; uniform mat4 uIP; uniform mat3 uR; uniform vec3 uCam,uSun,uFog,uFogS,uHor,uSunC; uniform float uFD,uAO,uNight; uniform vec2 apx;
 void main(){
@@ -157,7 +157,7 @@ void main(){
     this.w = w; this.h = h; for (const t of this.rts || []) { t.depthTexture?.dispose(); t.dispose(); } this.rts = [];
     const H = THREE.HalfFloatType, mk = (a, b, o = {}) => { const t = new THREE.WebGLRenderTarget(Math.max(1, a | 0), Math.max(1, b | 0), { type: H, depthBuffer: false, ...o }); t.texture.generateMipmaps = false; this.rts.push(t); return t; };
     this.main = mk(w, h, { depthBuffer: true, samples: this.opt.samples }); this.main.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); this.main.depthTexture.minFilter = this.main.depthTexture.magFilter = THREE.NearestFilter;
-    this.rA = mk(w / 2, h / 2, { type: THREE.UnsignedByteType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.rL = mk(w, h); this.rS = mk(w / 4, h / 4);
+    this.rA = mk(w / 2, h / 2, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.rL = mk(w, h); this.rS = mk(w / 4, h / 4);
     this.dn = []; this.us = []; let a = w / 2, b = h / 2; for (let i = 0; i < 6; i++) { this.dn.push(mk(a, b)); this.us.push(mk(a, b)); a /= 2; b /= 2; }
   }
   look(t) { const u = this.lit.uniforms; u.uSun.value.copy(sunDir(t)); u.uFog.value.setRGB(...t.fog); u.uFogS.value.setRGB(...t.fogSun); u.uFD.value = t.fogD; u.uHor.value.setRGB(...t.hor); u.uSunC.value.setRGB(...t.sun); u.uNight.value = t.night; const o = this.out.uniforms; o.uExp.value = t.exp; o.uNight.value = t.night; o.uShC.value.setRGB(...t.sun); this.shK = t.night > .5 ? 0 : t.el < 30 ? .75 : .3; }
