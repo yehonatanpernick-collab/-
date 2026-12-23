@@ -27,7 +27,9 @@ function shadows() { for (const [l, s, h, b, nb] of [[sun, q.near, 62, -.0004, .
 /* ================= load & build ================= */
 const loader = new GLTFLoader(); loader.register(p => { p.textureLoader = new THREE.TextureLoader(p.options.manager); return { name: 'img-textures' }; }); // <img> decoding: works under strict page policies
 await load(.03, 'התוכי מתמתח'); try { await Promise.race([Promise.all(['800 40px Heebo', '700 40px Rubik', '700 40px Karantina'].map(f => document.fonts.load(f, 'אבג'))), new Promise(r => setTimeout(r, 2500))]); } catch { }
-const [gP, gT, gPalm, gC, wn] = await Promise.all(['parrot', 'tree', 'palm', 'crowd'].map(n => loader.loadAsync(`./assets/${n}.glb`)).concat(new THREE.TextureLoader().loadAsync('./assets/waternormals.jpg')));
+// Some hosts refuse .glb files; tools/pack.mjs makes script copies to fall back on.
+const model = n => loader.loadAsync(`./assets/${n}.glb`).catch(async () => loader.parseAsync(Uint8Array.from(atob((await import(`../assets/${n}.glb.js`)).default), c => c.charCodeAt(0)).buffer, ''));
+const [gP, gT, gPalm, gC, wn] = await Promise.all(['parrot', 'tree', 'palm', 'crowd'].map(n => model(n)).concat(new THREE.TextureLoader().loadAsync('./assets/waternormals.jpg')));
 wn.wrapS = wn.wrapT = THREE.RepeatWrapping; wn.anisotropy = 8; shared.uSign.value = signAtlas();
 const city = await buildCity((p, t) => load(.08 + p * .72, t)); const grid = new Grid(city.col), mat = cityMaterial(), decal = cityMaterial({ decal: true });
 const mesh = (g, m, cs = false) => { const o = new THREE.Mesh(g, m); o.castShadow = cs; o.receiveShadow = true; scene.add(o); return o; };
