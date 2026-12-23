@@ -1,5 +1,6 @@
 // Geometry builder + the one "everything" city material (each vertex carries a surface id, the shader paints it procedurally)
 import * as THREE from 'three';
+import { PUDDLE } from './gfx.js';
 export const S = { plaster: 0, window: 1, paint: 2, metal: 3, curtain: 4, shutter: 5, asphalt: 6, paver: 7, grass: 8, sand: 9, roof: 10, stone: 11, tile: 12, solar: 13, sign: 14, awning: 15, wood: 16, lamp: 17, curb: 18, far: 19, azrieli: 20, carpaint: 21, rubber: 22, shop: 23, rock: 24, rainbow: 25, headlight: 26, taillight: 27, promenade: 28, brick: 29, glass: 30, tyre: 31, trim: 32 };
 
 export class Builder {
@@ -61,7 +62,7 @@ export class Builder {
   }
 }
 
-export const shared = { uLamp: { value: null }, uTime: { value: 0 }, uNight: { value: 0 }, uNoise: { value: null }, uSign: { value: null }, uTile: { value: null }, uTileN: { value: null }, uShop: { value: null }, uEnvS: { value: null }, uEnvK: { value: null }, uEnvI: { value: 1 }, uEnvJ: { value: 1 }, uSR: { value: new THREE.Vector3(1, 0, 0) }, uSU: { value: new THREE.Vector3(0, 1, 0) } };
+export const shared = { uLamp: { value: null }, uWet: { value: 0 }, uTime: { value: 0 }, uNight: { value: 0 }, uNoise: { value: null }, uSign: { value: null }, uTile: { value: null }, uTileN: { value: null }, uShop: { value: null }, uEnvS: { value: null }, uEnvK: { value: null }, uEnvI: { value: 1 }, uEnvJ: { value: 1 }, uSR: { value: new THREE.Vector3(1, 0, 0) }, uSU: { value: new THREE.Vector3(0, 1, 0) } };
 export function cityMaterial(opts = {}) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, side: opts.side ?? THREE.FrontSide, ...(opts.decal ? { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 } : {}) });
   m.onBeforeCompile = s => {
@@ -77,10 +78,11 @@ vC=aC; vT=uv; vI=vec3(1.); { vec4 w=vec4(transformed,1.); vec3 nn=normal;
 #endif
  vWP=(modelMatrix*w).xyz; vWN=mat3(modelMatrix)*nn; }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec4 vC; varying vec3 vWP,vWN; varying vec2 vT; varying vec3 vI; uniform float uTime,uNight; uniform sampler2D uNoise,uSign,uShop,uLamp; uniform mediump sampler2DArray uTile,uTileN; uniform sampler2D uEnvS,uEnvK; uniform float uEnvI,uEnvJ;
+varying vec4 vC; varying vec3 vWP,vWN; varying vec2 vT; varying vec3 vI; uniform float uTime,uNight,uWet; uniform sampler2D uNoise,uSign,uShop,uLamp; uniform mediump sampler2DArray uTile,uTileN; uniform sampler2D uEnvS,uEnvK; uniform float uEnvI,uEnvJ;
 vec3 tl(float l,vec2 q){ return texture(uTile,vec3(q,l)).rgb*2.; }
 vec3 tn(float l,vec2 q){ vec3 n=texture(uTileN,vec3(q,l)).rgb; return vec3(n.xy*2.-1.,n.z); }
 float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+${PUDDLE}
 float ln(float x,float w){ float f=fwidth(x); float d=abs(fract(x+.5)-.5); return mix(1.-smoothstep(w,w+f*1.4,d),min(1.,w*2.),clamp(f*1.6-.25,0.,1.)); }
 float gRough,gMetal; vec3 gEmit,gBump;
 void paint(inout vec3 dc){
@@ -159,6 +161,9 @@ void paint(inout vec3 dc){
   else if(id==30){ c=vec3(.012,.016,.018)*(1.+b.r); R=.05; M=0.; }
   else if(id==31){ c*=.8+.5*g.g; R=.92; B=vec3(g.r-.5,g.g-.5,g.a-.5)*.3*near; }
   else if(id==32){ R=.52; c*=.9+.2*g.r; }
+  if(uWet>.01){ // after the rain: darker, glossy, water standing in the hollows
+    if(up&&vWP.y<.6&&vWP.x>-456.&&(id==6||id==7||id==18||id==28||id==2)){ float pu=puddle(vWP.xz); c*=mix(1.,mix(.62,.40,pu),uWet); R=mix(R,mix(.30,.035,pu),uWet); B*=1.-uWet*mix(.35,.97,pu); }
+    else if(up&&id!=9){ c*=1.-.32*uWet; R=mix(R,.32,uWet*.8); } else if(id==0||id==29||id==11||id==18) c*=1.-uWet*.20*smoothstep(3.,0.,vWP.y+b.r*1.5); }
   if(uNight>.01&&id!=17){ float up=normalize(vWN).y; E+=c*vec3(1.,.60,.29)*texture2D(uLamp,(vWP.xz+720.)/1440.).r*uNight*1.5*smoothstep(8.2,5.6,vWP.y)*mix(.34,1.,clamp(up,0.,1.)); } // street lamps
   dc=c; gRough=clamp(R,.03,1.); gMetal=M; gEmit=E; gBump=B;
 }`)

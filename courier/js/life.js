@@ -58,7 +58,7 @@ const CARC = [0xe9e9e6, 0xf2f2f0, 0xf2f2f0, 0xd9dadb, 0xa9adb1, 0x7b8086, 0x2a2c
 function fixCar(k, g) {
   const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.aC, hz = DIM[k][1] / 2;
   if (k == 'hatch') { for (const A of [P, N]) for (let i = 0; i < A.count; i++) { A.setX(i, -A.getX(i)); A.setZ(i, -A.getZ(i)); } g.computeBoundingSphere(); }
-  const I = g.index.array, LAMP = { hatch: { r: [.52, .60, 1.12, .34], f: [.48, .58, .86, .42] }, old: { r: [.45, .62, .92, .22], f: [.36, .52, .74, .22] }, suv: { f: [.45, .74, 1.0, .5] }, van: { f: [.5, .62, .88, .22] } }[k]; if (!LAMP) return;
+  for (let i = 0; i < C.count; i++) if (P.getZ(i) < 0 && Math.round(C.getW(i) * 255) == 26) C.setW(i, 27 / 255); const I = g.index.array, LAMP = { hatch: { r: [.52, .60, 1.12, .34], f: [.48, .58, .86, .42] }, old: { r: [.45, .62, .92, .22], f: [.36, .52, .74, .22] }, suv: { f: [.45, .74, 1.0, .5] }, van: { f: [.5, .62, .88, .22] } }[k]; if (!LAMP) return;
   const id = i => Math.round(C.getW(i) * 255); for (let t = 0; t < I.length; t += 3) { const a = [I[t], I[t + 1], I[t + 2]]; if (!a.every(i => id(i) == 32 || id(i) == 26 || id(i) == 27 || id(i) == 30)) continue; const m = c => (c(a[0]) + c(a[1]) + c(a[2])) / 3, x = Math.abs(m(i => P.getX(i))), y = m(i => P.getY(i)), z = m(i => P.getZ(i)); for (const [e, s, d] of [['f', 1, 26], ['r', -1, 27]]) { const q = LAMP[e]; if (q && x > q[0] && y > q[1] && y < q[2] && z * s > hz - q[3]) for (const i of a) C.setW(i, d / 255); } }
 }
 export class Life {
