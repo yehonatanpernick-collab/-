@@ -14,16 +14,16 @@ const touch = matchMedia('(pointer:coarse)').matches; if (touch) document.body.c
 const load = async (p, t) => { $('bar').style.transform = `scaleX(${p})`; $('ltxt').textContent = t; await new Promise(r => setTimeout(r, 16)); };
 
 /* ================= quality ================= */
-const QUAL = { low: { near: 1024, far: 2048, ao: false, sh: false, msaa: 0, scale: .75, lod: .7, det: 130, tex: 512, box: 34 }, mid: { near: 2048, far: 4096, ao: true, sh: true, msaa: 2, scale: 1, lod: 1, det: 200, tex: 1024, box: 40 }, high: { near: 4096, far: 4096, ao: true, sh: true, msaa: 4, scale: 1.5, lod: 1.45, det: 290, tex: 1024, box: 46 } };
+const QUAL = { low: { near: 1024, far: 2048, ao: false, sh: false, msaa: 0, scale: 1, lod: .7, det: 130, tex: 512, box: 34 }, mid: { near: 3072, far: 4096, ao: true, sh: true, msaa: 4, scale: 1.25, lod: 1, det: 165, tex: 1024, box: 40 }, high: { near: 4096, far: 4096, ao: true, sh: true, msaa: 4, scale: 2, lod: 1.35, det: 250, tex: 1024, box: 46 } };
 let qName = Q.get('q') || store.get('quality', touch ? 'low' : 'mid'), q = QUAL[qName] || QUAL.mid, dyn = 1;
 let tName = Q.get('t') || store.get('time', 'golden'); if (!TIMES[tName]) tName = 'golden';
 
 let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance', stencil: false }); } catch (e) { $('ltxt').textContent = 'הדפדפן לא הצליח להפעיל גרפיקה תלת־ממדית (WebGL). נסו דפדפן אחר או הפעילו האצת חומרה.'; throw e; }
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.info.autoReset = false;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.info.autoReset = false;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, .18, 9000), post = new Post(renderer), audio = new Audio();
 const noise = makeNoise(); shared.uNoise.value = noise; const sky = new Sky(noise); scene.add(sky.mesh);
 const sun = new THREE.DirectionalLight(0xffffff, 1), sunFar = new THREE.DirectionalLight(0xffffff, 0); scene.add(sun, sun.target, sunFar, sunFar.target);
-function shadows() { for (const [l, s, h, b, nb] of [[sun, q.near, q.box, -.0003, .022], [sunFar, q.far, 860, -.0012, .35]]) { l.castShadow = true; l.shadow.map?.dispose(); l.shadow.map = null; l.shadow.mapSize.set(s, s); const c = l.shadow.camera; c.left = c.bottom = -h; c.right = c.top = h; c.near = 1; c.far = h > 100 ? 2600 : 900; c.updateProjectionMatrix(); l.shadow.bias = b; l.shadow.normalBias = nb; l.shadow.radius = h > 100 ? 1 : 1.6; } sunFar.shadow.autoUpdate = false; }
+function shadows() { for (const [l, s, h, b, nb] of [[sun, q.near, q.box, -.0004, .05 + 45 / q.near], [sunFar, q.far, 860, -.0014, .75]]) { l.castShadow = true; l.shadow.map?.dispose(); l.shadow.map = null; l.shadow.mapSize.set(s, s); const c = l.shadow.camera; c.left = c.bottom = -h; c.right = c.top = h; c.near = 1; c.far = h > 100 ? 2600 : 900; c.updateProjectionMatrix(); l.shadow.bias = b; l.shadow.normalBias = nb; l.shadow.radius = h > 100 ? 1 : 1.6; } sunFar.shadow.autoUpdate = false; }
 
 /* ================= load & build ================= */
 const loader = new GLTFLoader(); loader.register(p => { p.textureLoader = new THREE.TextureLoader(p.options.manager); return { name: 'img-textures' }; }); // <img> decoding: works under strict page policies
@@ -40,8 +40,8 @@ function detail(p, budget = 1) { for (const c of chunks) { if (!c.db) continue; 
 await load(.86, 'ממלאים את הים');
 
 /* ---------- sea ---------- */
-const seaU = { uTime: shared.uTime, uWN: { value: wn }, uNoise: { value: noise }, uDeep: { value: new THREE.Color() } };
-{ const m = new THREE.MeshStandardMaterial({ roughness: .09, metalness: 0, envMapIntensity: 1.15 }); m.onBeforeCompile = s => { Object.assign(s.uniforms, seaU); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+let seaM; const seaU = { uTime: shared.uTime, uWN: { value: wn }, uNoise: { value: noise }, uDeep: { value: new THREE.Color() } };
+{ const m = seaM = new THREE.MeshStandardMaterial({ roughness: .09, metalness: 0 }); m.onBeforeCompile = s => { Object.assign(s.uniforms, seaU); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vW; uniform sampler2D uWN,uNoise; uniform float uTime; uniform vec3 uDeep; float foam; vec3 wN;
 float shore(float z){ float s=-520.+7.*sin(z*.011)+5.*sin(z*.027+1.); if(z>470.) s-=75.*sin(min(1.,(z-470.)/170.)*1.5708); return s; }`).replace('#include <map_fragment>', `
  float d=shore(vW.z)+7.-vW.x; if(vW.z<-660.) d=max(d,mix(d,60.,smoothstep(-660.,-690.,vW.z))); float dist=length(vViewPosition); vec2 p=vW.xz;
@@ -55,7 +55,9 @@ float shore(float z){ float s=-520.+7.*sin(z*.011)+5.*sin(z*.027+1.); if(z>470.)
  float cap=smoothstep(.70,.78,nf*.6+nz*.5)*smoothstep(90.,300.,d)*.35*fd; foam=clamp(foam+cap,0.,1.)*smoothstep(-14.,-7.,d); diffuseColor.rgb=mix(c,vec3(.86,.89,.90),foam);`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.07+.10*(1.-fd),.7,foam);').replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(mix(wN,vec3(0.,1.,0.),foam*.5),0.)).xyz);'); };
   const g = new THREE.PlaneGeometry(9000, 17000); g.rotateX(-Math.PI / 2); const s = mesh(g, m); s.position.set(-4945, -2.2, 0); const r = mesh(new THREE.PlaneGeometry(3100, 66).rotateX(-Math.PI / 2), m); r.position.set(1105, -2.2, -709); }
 /* ---------- street-lamp light pools (night) ---------- */
-const pool = new THREE.InstancedMesh(new THREE.PlaneGeometry(17, 17).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, uniforms: { uNight: shared.uNight }, vertexShader: 'varying vec2 v; void main(){ v=uv-.5; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 v; uniform float uNight; void main(){ float d=max(0.,1.-length(v)*2.); gl_FragColor=vec4(vec3(1.,.62,.28)*d*d*7.*uNight,1.); }' }), city.lamps.length); { const m = new THREE.Matrix4(); city.lamps.forEach((l, i) => pool.setMatrixAt(i, m.makeTranslation(l[0], .22, l[1]))); pool.frustumCulled = false; scene.add(pool); }
+{ // the light of every street lamp on the ground, summed into one map of the city that all surfaces read at night
+  const n = 1024, k = 1440 / n, a = new Float32Array(n * n), d = new Uint8Array(n * n); for (const l of city.lamps) { const cx = (l[2] + 720) / k - .5, cy = (l[3] + 720) / k - .5, R = 24 / k; for (let y = Math.max(0, Math.ceil(cy - R)); y <= Math.min(n - 1, cy + R); y++) for (let x = Math.max(0, Math.ceil(cx - R)); x <= Math.min(n - 1, cx + R); x++) { const r = Math.hypot(x - cx, y - cy) * k; a[y * n + x] += (1 + r * r / 42) ** -1.5 * Math.max(0, 1 - (r / 24) ** 2); } }
+  for (let i = 0; i < a.length; i++) d[i] = Math.min(255, a[i] * 170); const t = new THREE.DataTexture(d, n, n, THREE.RedFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; shared.uLamp.value = t; }
 
 const trees = foliage(scene, city.trees, gT, gPalm, city.palms); await load(.9, 'משחררים את התנועה באיילון'); const life = new Life(scene, city, mat, gC, gV); await load(.94, 'מנפחים גלגלים');
 const rider = new Courier(gR); scene.add(rider.root); let box = null; const basket = new Basket(); scene.add(basket.g);
@@ -67,14 +69,19 @@ const NC = 34, chevG = new THREE.BufferGeometry(); chevG.setAttribute('position'
 const chev = new THREE.InstancedMesh(chevG, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), NC); chev.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(NC * 3), 3); chev.frustumCulled = false; chev.count = 0; scene.add(chev);
 
 /* ================= look: time of day ================= */
-const sunV = V(); let envT = null;
-function setTime(n) { tName = n; const t = TIMES[n]; store.set('time', n); sky.set(t); post.look(t); shared.uNight.value = t.night; sunV.copy(sunDir(t)); sun.color.setRGB(...t.sun); sun.intensity = t.sunI; envT?.dispose(); envT = sky.env(renderer); scene.environment = envT; scene.environmentIntensity = t.env; shared.uBounce.value.setRGB(...t.bounce); rider.night(t.night); seaU.uDeep.value.setRGB(...t.sea); pool.visible = t.night > .5; bakeFar(); document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t == n)); }
+const sunV = V(); let envT = null, envS = null, atSea = null;
+function lightAt() { const b = S.p.x < -428; if (b === atSea) return; atSea = b; scene.environment = b ? envT : envS; scene.environmentIntensity = (b ? shared.uEnvJ : shared.uEnvI).value; }
+function probe() { // photograph the street without its moving parts
+  const at = V(-107.5, 2.4, 44), hide = [rider.root, basket.g, marker, chev, ...life.mv.flatMap(p => p.lv.flatMap(l => l.mesh)), ...life.pm.flatMap(p => p.lv), life.bm], was = hide.map(h => h.visible); hide.forEach(h => h.visible = false);
+  detail(at, 99); for (const p of [...trees, ...life.pools]) { const c = p.cull; p.cull = false; p.update(at, V(0, 0, 1), .8); p.cull = c; } shadowBox(at, V(0, 0, 1), 0); sky.mesh.position.copy(at); shared.uEnvS.value = shared.uEnvK.value = scene.environment = envT; const o = envS; envS = sky.probe(renderer, scene, at); o?.dispose(); shared.uEnvS.value = envS; hide.forEach((h, i) => h.visible = was[i]); slowT = 0; atSea = null; lightAt(); }
+function setTime(n) { tName = n; const t = TIMES[n]; store.set('time', n); sky.set(t); post.look(t); shared.uNight.value = t.night; sunV.copy(sunDir(t)); shared.uSR.value.set(0, 1, 0).cross(sunV).normalize(); shared.uSU.value.copy(sunV).cross(shared.uSR.value); sun.color.setRGB(...t.sun); sun.intensity = t.sunI; envT?.dispose(); envT = sky.env(renderer); shared.uEnvK.value = shared.uEnvS.value = scene.environment = envT; scene.environmentIntensity = shared.uEnvI.value = t.env; shared.uEnvJ.value = t.sky; seaM.envMap = envT; seaM.envMapIntensity = t.sky * 1.1; rider.night(t.night); seaU.uDeep.value.setRGB(...t.sea); bakeFar(); probe(); document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t == n)); }
 const tiny = new THREE.WebGLRenderTarget(8, 8);
 function bakeFar() { const t = V(-60, 0, 60); sunFar.position.copy(t).addScaledVector(sunV, 1300); sunFar.target.position.copy(t); sunFar.target.updateMatrixWorld(); const hide = [rider.root, basket.g, marker, chev, ...life.mv.flatMap(p => p.lv.flatMap(l => l.mesh)), ...life.pm.flatMap(p => p.lv), life.bm, ...chunks.map(c => c.det).filter(Boolean)], was = hide.map(h => h.visible); hide.forEach(h => h.visible = false); for (const p of trees) p.update(cam.position, V(0, 0, 1), 1, 1); sun.shadow.autoUpdate = false; sunFar.shadow.needsUpdate = true; renderer.setRenderTarget(tiny); renderer.render(scene, cam); renderer.setRenderTarget(null); sun.shadow.autoUpdate = true; hide.forEach((h, i) => h.visible = was[i]); slowT = 0; }
-let W = 0, H = 0, slowT = 0;
-function resize() { W = innerWidth; H = innerHeight; const pr = Math.min(devicePixelRatio || 1, q.scale) * (qName == 'low' ? 1 : 1) * dyn * (Q.get('s') || 1); renderer.setPixelRatio(1); renderer.setSize(Math.max(2, W * pr | 0), Math.max(2, H * pr | 0), false); cam.aspect = W / H; cam.updateProjectionMatrix(); post.opt = { ao: q.ao, shafts: q.sh, samples: q.msaa }; post.size(renderer.domElement.width, renderer.domElement.height); }
-function setQ(n) { qName = n; q = QUAL[n]; dyn = 1; store.set('quality', n); shadows(); resize(); bakeFar(); document.querySelectorAll('[data-q]').forEach(b => b.setAttribute('aria-pressed', b.dataset.q == n)); }
-addEventListener('resize', resize);
+let W = 0, H = 0, slowT = 0, dirty = false;
+// The canvas always has the screen's own resolution and is resized only right before a frame is drawn into it (resizing wipes it); the inner resolution may drop on slow machines.
+function resize() { dirty = false; W = innerWidth; H = innerHeight; const k = +Q.get('s') || 1, dpr = devicePixelRatio || 1, cp = Math.min(dpr, 2) * k, pr = Math.min(dpr, q.scale) * dyn * k, cw = Math.max(2, W * cp | 0), ch = Math.max(2, H * cp | 0); renderer.setPixelRatio(1); if (renderer.domElement.width != cw || renderer.domElement.height != ch) renderer.setSize(cw, ch, false); cam.aspect = W / H; cam.updateProjectionMatrix(); post.opt = { ao: q.ao, shafts: q.sh, samples: q.msaa }; post.size(Math.max(2, W * pr | 0), Math.max(2, H * pr | 0)); }
+function setQ(n) { qName = n; q = QUAL[n]; dyn = 1; store.set('quality', n); shadows(); dirty = true; tune.reset(); bakeFar(); document.querySelectorAll('[data-q]').forEach(b => b.setAttribute('aria-pressed', b.dataset.q == n)); }
+addEventListener('resize', () => dirty = true);
 
 /* ================= streets as a graph: ground height and navigation ================= */
 const nodes = [], nid = (i, j) => i * HZ.length + j; { for (const a of VX) for (const c of HZ) nodes.push({ x: a.x, z: c.z, e: [] }); } const link = (a, b, k = 1, off = 0) => { const d = Math.hypot(nodes[a].x - nodes[b].x, nodes[a].z - nodes[b].z) * k; nodes[a].e.push([b, d, off]); nodes[b].e.push([a, d, off]); };
@@ -189,8 +196,17 @@ $('go').onclick = () => begin(false); $('free').onclick = () => begin(true); $('
 life.onHorn = p => audio.horn(clamp(1.2 - hd(p, S.p) / 30, .3, 1));
 
 /* ================= frame ================= */
+// Finds the sharpest inner resolution the machine can hold, then leaves it alone.
+const tune = { L: [1, .88, .77, .67, .58, .5], i: 0, top: 0, acc: 0, n: 0, wait: 2, good: 0, last: 0, stop: false, low: 0,
+  reset() { Object.assign(this, { i: 0, top: 0, acc: 0, n: 0, wait: 2, good: 0, last: 0, stop: false, low: 0 }); dyn = 1; },
+  set(i) { this.i = i; dyn = this.L[i]; dirty = true; this.wait = 1.2; },
+  tick(dt) { if (this.stop) return; if (this.wait > 0) { this.wait -= dt; this.acc = this.n = 0; return; } this.acc += dt; this.n++; if (this.acc < 1.6) return; const fps = this.n / this.acc; this.acc = this.n = 0;
+    if (fps < 45) { this.good = 0; if (this.last && fps < this.last * 1.06 && ++this.low > 1) { this.stop = true; this.set(Math.max(0, this.i - 2)); return; } if (this.i < this.L.length - 1) { this.last = fps; this.top = Math.max(this.top, this.i + 1); this.set(Math.min(this.L.length - 1, this.i + (fps < 28 ? 2 : 1))); } else if (fps < 30 && !Q.get('q') && qName != 'low') setQ(qName == 'high' ? 'mid' : 'low'); else this.stop = true; }
+    else { this.last = 0; if (fps > 57 && this.i > this.top && ++this.good > 5) { this.good = 0; this.set(this.i - 1); } } } };
 const sR = V(), sU = V(), look = V(); let noDraw = false, last = performance.now(), T = 0, fr = 0, acc = 0, cnt = 0, slow2 = 0;
+function shadowBox(p, dir, k) { const c = tmp2.copy(p).addScaledVector(dir, k); c.y = 0; sR.set(0, 1, 0).cross(sunV).normalize(); sU.copy(sunV).cross(sR); const tx = q.box * 2 / q.near, a = Math.round(c.dot(sR) / tx) * tx, b = Math.round(c.dot(sU) / tx) * tx, e = c.dot(sunV); c.set(0, 0, 0).addScaledVector(sR, a).addScaledVector(sU, b).addScaledVector(sunV, e); sun.target.position.copy(c); sun.target.updateMatrixWorld(); sun.position.copy(c).addScaledVector(sunV, 450); sun.updateMatrixWorld(); }
 function step(dt) {
+  if (dirty) resize(); lightAt();
   T += dt; shared.uTime.value = T; sky.u.uTime.value = T; fr++;
   if (S.mode == 'title') { const s = S.yaw > 1.6 ? 1 : -1; if (S.p.z < -600 || S.p.z > 480) S.p.z = -262; ride(dt, { sx: clamp((S.p.x + 445.5) * -.25 * -s + (Math.atan2(Math.sin(S.yaw - Math.PI), Math.cos(S.yaw - Math.PI))) * 2.2, -1, 1), gas: .55, brake: 0, boost: 0 }); }
   else if (S.mode == 'play') ride(dt); else if (S.mode == 'over') ride(dt, { sx: 0, gas: 0, brake: 1, boost: 0 });
@@ -198,15 +214,16 @@ function step(dt) {
   life.player = { x: S.p.x, z: S.p.z, fx: fwd.x, fz: fwd.z, v: Math.abs(S.sp) }; world(dt, T); camera(dt, T); cam.updateMatrixWorld(); cam.getWorldDirection(look); const l2 = Math.hypot(look.x, look.z) || 1; tmp.set(look.x / l2, 0, look.z / l2);
   const slow = slowT <= 0; if (slow) { slowT = .16; for (const p of trees) p.update(cam.position, tmp, q.lod); } slowT -= dt; life.update(dt, cam.position, tmp, q.lod, slow); detail(cam.position);
   // near shadow box, snapped to its texels
-  const c = tmp2.copy(freeCam ? cam.position : S.p).addScaledVector(tmp, S.mode == 'title' ? 14 : q.box * .55); c.y = 0; sR.set(0, 1, 0).cross(sunV).normalize(); sU.copy(sunV).cross(sR); const tx = q.box * 2 / q.near, a = Math.round(c.dot(sR) / tx) * tx, b = Math.round(c.dot(sU) / tx) * tx, e = c.dot(sunV); c.set(0, 0, 0).addScaledVector(sR, a).addScaledVector(sU, b).addScaledVector(sunV, e); sun.target.position.copy(c); sun.target.updateMatrixWorld(); sun.position.copy(c).addScaledVector(sunV, 450);
+  shadowBox(freeCam ? cam.position : S.p, tmp, S.mode == 'title' ? 14 : q.box * .55);
   sky.mesh.position.copy(cam.position); post.out.uniforms.uFlash.value = Math.max(0, post.out.uniforms.uFlash.value - dt * .4); post.out.uniforms.uBlur.value *= S.mode == 'play' ? 1 : 0;
-  renderer.info.reset(); if (!noDraw) post.render(scene, cam, T);
+  renderer.info.reset(); if (!noDraw) post.render(scene, cam, T, sun);
   mark(); if (S.mode == 'play') { hudTick(); if (fr % 3 == 0) minimap(); if (fr % 15 == 0) location_(); } const V0 = Math.abs(S.sp); audio.tick(S.mode == 'play' || S.mode == 'over' ? V0 : 3, S.mode == 'play' ? S.power : .15, clamp(1 - Math.abs(S.p.x + 470) / 150, 0, 1), T, S.wh[0] > .1 ? .6 : 0);
 }
 function loop() { requestAnimationFrame(loop); if (document.hidden) { last = performance.now(); return; } const n = performance.now(), raw = (n - last) / 1000; last = n; if (S.mode != 'pause') step(Math.min(.05, raw)); // keep it smooth: scale resolution to the machine
-  if (S.mode != 'pause' && raw < .4) { acc += raw; cnt++; if (acc > 2) { const fps = cnt / acc; acc = cnt = 0; const o = dyn; if (fps < 38) dyn = Math.max(.5, dyn * .86); else if (fps > 57 && dyn < 1) dyn = Math.min(1, dyn * 1.08); if (Math.abs(o - dyn) > .02) resize(); if (dyn <= .5 && fps < 32 && !Q.get('q') && qName != 'low' && ++slow2 > 1) setQ(qName == 'high' ? 'mid' : 'low'); } } }
+  else if (dirty) { resize(); cam.updateMatrixWorld(); post.render(scene, cam, T, sun); }
+  if (S.mode != 'pause' && raw < .4) tune.tick(raw); }
 shadows(); resize(); await load(.97, 'יוצאים למשמרת'); detail(S.p, 99); setTime(tName); document.querySelectorAll('[data-q]').forEach(b => b.setAttribute('aria-pressed', b.dataset.q == qName)); title(); C.p.copy(S.p);
-window.game = { S, G, I, C, cam, scene, city, rider, life, route: () => route, okDoor, okShop, basket, step, begin, setTime, setQ, grid, sgrid, streetY, blocked, findRoute, renderer, post, detail, newJob, pickUp, deliver, shared };
+window.game = { S, G, I, C, cam, scene, city, rider, life, route: () => route, okDoor, okShop, basket, step, begin, setTime, setQ, grid, sgrid, streetY, blocked, findRoute, renderer, post, tune, probe, setDyn: i => tune.set(i), detail, newJob, pickUp, deliver, shared };
 if (!Q.has('test')) { step(.016); loop(); } $('load').classList.add('off'); setTimeout(() => $('load').remove(), 900); window.ready = 1;
 window.game.view = (x, y, z, a, b, c, f = 60) => { S.mode = 'pause'; cam.position.set(x, y, z); cam.lookAt(a, b, c); cam.fov = f; cam.updateProjectionMatrix(); freeCam = true; detail(cam.position, 99); slowT = 0; step(.016); freeCam = false; };
 window.game.look = (c, l, f = 40) => { S.mode = 'pause'; cam.position.set(...c); cam.lookAt(...l); cam.fov = f; cam.updateProjectionMatrix(); freeCam = true; slowT = 0; step(.016); freeCam = false; };
