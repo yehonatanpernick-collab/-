@@ -16,7 +16,7 @@ const touch = matchMedia('(pointer:coarse)').matches; if (touch) document.body.c
 const load = async (p, t) => { $('bar').style.transform = `scaleX(${p})`; $('ltxt').textContent = t; await new Promise(r => setTimeout(r, 16)); };
 
 /* ================= quality ================= */
-const QUAL = { low: { near: 1024, far: 2048, ao: false, sh: false, msaa: 0, scale: 1, lod: .7, det: 130, tex: 512, box: 34 }, mid: { near: 3072, far: 4096, ao: true, sh: true, msaa: 4, scale: 1.25, lod: 1, det: 165, tex: 1024, box: 40 }, high: { near: 4096, far: 4096, ao: true, sh: true, msaa: 4, scale: 2, lod: 1.35, det: 250, tex: 1024, box: 46 } };
+const QUAL = { low: { near: touch ? 2048 : 1024, far: 2048, ao: false, sh: false, msaa: touch ? 4 : 0, scale: touch ? 1.7 : 1, lod: .8, det: 130, tex: touch ? 1024 : 512, box: 34, shop: 2048 }, mid: { near: 3072, far: 4096, ao: true, sh: true, msaa: 4, scale: 1.25, lod: 1, det: 165, tex: 1024, box: 40, shop: 3072 }, high: { near: 4096, far: 4096, ao: true, sh: true, msaa: 4, scale: 2, lod: 1.35, det: 250, tex: 1024, box: 46, shop: 4096 } };
 let qName = Q.get('q') || store.get('quality', touch ? 'low' : 'mid'), q = QUAL[qName] || QUAL.mid, dyn = 1;
 let tName = Q.get('t') || store.get('time', 'golden'); if (!TIMES[tName]) tName = 'golden';
 
@@ -33,7 +33,7 @@ await load(.03, 'טוענים את הסוללה'); try { await Promise.race([Pro
 // Some hosts refuse .glb files; tools/pack.mjs makes script copies to fall back on.
 const model = n => loader.loadAsync(`./assets/${n}.glb`).catch(async () => loader.parseAsync(Uint8Array.from(atob((await import(`../assets/${n}.glb.js`)).default), c => c.charCodeAt(0)).buffer, ''));
 const [gR, gPalm, gC, gV, wn, tiles] = await Promise.all([...['rider', 'palm', 'people', 'cars'].map(n => model(n)), new THREE.TextureLoader().loadAsync('./assets/waternormals.jpg'), loadTiles(q.tex)]); [shared.uTile.value, shared.uTileN.value] = tiles;
-wn.wrapS = wn.wrapT = THREE.RepeatWrapping; wn.anisotropy = 8; shared.uSign.value = signAtlas(); shared.uShop.value = shopAtlas();
+wn.wrapS = wn.wrapT = THREE.RepeatWrapping; wn.anisotropy = 8; shared.uSign.value = signAtlas();
 const city = await buildCity((p, t) => load(.08 + p * .72, t)); const grid = new Grid(city.col), mat = cityMaterial(), decal = cityMaterial({ decal: true });
 const mesh = (g, m, cs = false) => { const o = new THREE.Mesh(g, m); o.castShadow = cs; o.receiveShadow = true; scene.add(o); return o; };
 mesh(city.ground.geometry(), mat); mesh(city.far.geometry(), mat); mesh(city.plates.geometry(), new THREE.MeshStandardMaterial({ map: city.plateTex, roughness: .35 }));
@@ -60,9 +60,11 @@ float shore(float z){ float s=-520.+7.*sin(z*.011)+5.*sin(z*.027+1.); if(z>470.)
 /* ---------- street-lamp light pools (night) ---------- */
 { // the light of every street lamp on the ground, summed into one map of the city that all surfaces read at night
   const n = 1024, k = 1440 / n, a = new Float32Array(n * n), d = new Uint8Array(n * n); for (const l of city.lamps) { const cx = (l[2] + 720) / k - .5, cy = (l[3] + 720) / k - .5, R = 24 / k; for (let y = Math.max(0, Math.ceil(cy - R)); y <= Math.min(n - 1, cy + R); y++) for (let x = Math.max(0, Math.ceil(cx - R)); x <= Math.min(n - 1, cx + R); x++) { const r = Math.hypot(x - cx, y - cy) * k; a[y * n + x] += (1 + r * r / 42) ** -1.5 * Math.max(0, 1 - (r / 24) ** 2); } }
+  for (const l of city.shops) if (!l.kiosk && !l.beach) { const cx = (l.x - l.nx * 1.5 + 720) / k - .5, cy = (l.z - l.nz * 1.5 + 720) / k - .5, R = 7.5 / k; for (let y = Math.max(0, Math.ceil(cy - R)); y <= Math.min(n - 1, cy + R); y++) for (let x = Math.max(0, Math.ceil(cx - R)); x <= Math.min(n - 1, cx + R); x++) { const r = Math.hypot(x - cx, y - cy) * k; a[y * n + x] += .30 * (1 - (r / 7.5) ** 2) ** 2; } } // shop windows spill onto the pavement
   for (let i = 0; i < a.length; i++) d[i] = Math.min(255, a[i] * 170); const t = new THREE.DataTexture(d, n, n, THREE.RedFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; shared.uLamp.value = t; }
 
 const trees = forest(scene, city.trees, city.palms, p => datePalms(scene, gPalm, p)); await load(.9, 'משחררים את התנועה באיילון'); const life = new Life(scene, city, mat, gC, gV); await load(.94, 'מנפחים גלגלים');
+shared.uShop.value = shopAtlas(renderer, life, q.shop); await load(.96, 'מסדרים את המדפים');
 const rider = new Courier(gR); scene.add(rider.root); let box = null; const basket = new Basket(); scene.add(basket.g);
 
 /* ---------- markers and the painted route ---------- */
