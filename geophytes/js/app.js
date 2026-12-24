@@ -8,6 +8,8 @@ import * as rep from './reports.js';
 import { ic } from './icons.js';
 import { habitatBaseline } from './habitat.js';
 import { provenanceCard } from './provenance.js';
+import { FAMILIES } from '../data/families.js';
+import { familiesOf, famKind, familyOrder, familyStats } from './families.js';
 import { siteFacts, inIsraelBox } from './sitecheck.js';
 import { MODELS, extractReports, habitatProfile, siteCheck, verifyObservation, identifyPlant, speciesProfile, testConnection, isHosted } from './ai.js';
 
@@ -232,6 +234,8 @@ function route() {
     : parts[0] === 's' && BY_CODE[parts[1]] ? () => renderSpecies(BY_CODE[parts[1]], params.get('r'))
       : parts[0] === 'all' ? () => renderRegion(null, true)
         : parts[0] === 'seen' ? renderSeen
+          : parts[0] === 'f' && famKind(decodeURIComponent(parts[1] || '')) ? () => renderFamily(decodeURIComponent(parts[1]))
+          : parts[0] === 'families' ? renderFamilies
           : parts[0] === 'reports' ? renderReports
           : parts[0] === 'settings' ? renderSettings : renderHome;
   view();
@@ -367,6 +371,7 @@ function renderRegion(code, home) {
         <option value="">כל המשפחות</option>
         ${famOptions(list)}
       </select>
+      <a class="famcardlink" id="famcardlink" href="${filters.fam ? `#/f/${encodeURIComponent(filters.fam)}` : '#/families'}">${filters.fam ? 'כרטיס המשפחה ›' : 'כל המשפחות ›'}</a>
       <input type="search" id="q" placeholder="חיפוש בשם עברי או לטיני…" value="${esc(filters.q)}">
       <div class="seg" id="status">
         ${[['all', 'הכל'], ['missing', 'חסרים'], ['seen', 'נמצאו']].map(([v, l]) => `<button data-v="${v}" class="${filters.status === v ? 'on' : ''}">${l}</button>`).join('')}
@@ -447,7 +452,7 @@ function renderRegion(code, home) {
   };
 
   bindHomeTop();
-  document.getElementById('fam').onchange = (e) => { filters.fam = e.target.value; draw(); };
+  document.getElementById('fam').onchange = (e) => { filters.fam = e.target.value; const l = document.getElementById('famcardlink'); l.href = filters.fam ? `#/f/${encodeURIComponent(filters.fam)}` : '#/families'; l.textContent = filters.fam ? 'כרטיס המשפחה ›' : 'כל המשפחות ›'; draw(); };
   document.getElementById('region').onchange = (e) => { renderRegion(e.target.value || null); window.scrollTo(0, document.getElementById('region').getBoundingClientRect().top + scrollY - 70); };
   document.getElementById('q').oninput = (e) => { filters.q = e.target.value; draw(); };
   document.querySelectorAll('#status button').forEach((b) => {
@@ -642,7 +647,7 @@ function renderSpecies(sp, regionCtx) {
       <div>
         <h2>${esc(sp.he)}</h2>
         <p class="latin">${esc(sp.la)}</p>
-        <p class="muted"><a href="#/" data-fam="${esc(g.fam || '')}" class="famlink">משפחת ה${esc(g.famHe || '')} (${esc(g.fam || '')})</a> · סוג ${esc(g.he || sp.g)}</p>
+        <p class="muted"><a href="#/f/${encodeURIComponent(g.fam || '')}" class="famlink">משפחת ה${esc(g.famHe || '')} (${esc(g.fam || '')})</a> · סוג ${esc(g.he || sp.g)}</p>
         <div class="meta">${rarBadge(rarity(sp, regionCtx && sp.r[regionCtx] != null ? regionCtx : null))}${tagChips(sp.t)}${myObs.length ? `<span class="tag tg-ok">${ic('tick', 'sm')}${stampManual(sp.c) ? 'אושר ידנית' : stampSign(sp.c) ? 'נמצא סימן נוכחות' : 'נמצא ואומת'}</span>` : ''}</div>
       </div>
     </section>
@@ -718,7 +723,6 @@ function renderSpecies(sp, regionCtx) {
   document.getElementById('capture').onclick = () => openCapture({ species: sp, region: regionCtx || regs[0]?.[0] });
   initSpeciesMap(sp);
   bindHabitat(sp);
-  document.querySelectorAll('.famlink').forEach((a) => { a.onclick = () => { filters.fam = a.dataset.fam; filters.region = ''; }; });
   document.querySelectorAll('.gallery3 .frame').forEach((b) => { b.onclick = () => openLightbox(sp, Number(b.dataset.i)); });
   bindObsDelete(() => renderSpecies(sp, regionCtx));
   const $p = document.getElementById('profile');
@@ -817,6 +821,78 @@ function bindObsDelete(rerender) {
 }
 
 // ---------- התצפיות שלי ----------
+// ---------- כרטיס משפחה ----------
+const TAG_LABEL = { P: 'מוגנים', D: 'בסכנת הכחדה', E: 'אנדמיים / תת-אנדמיים', I: 'מוכנסים / פולשים', X: 'נכחדים / אולי שרדו', H: 'הושבו לטבע' };
+function renderFamily(fam) {
+  const kind = famKind(fam);
+  if (kind !== KIND) setCollection(kind);
+  const f = familiesOf(kind).get(fam);
+  const meta = FAMILIES[fam] || {};
+  const st = familyStats(f, (c) => REGION[c]?.name || c);
+  const seen = seenSet();
+  const found = f.list.filter((x) => seen.has(x.c)).length;
+  const ord = familyOrder(kind), i = ord.findIndex((x) => x.fam === fam);
+  const prev = ord[(i - 1 + ord.length) % ord.length], next = ord[(i + 1) % ord.length];
+  const byRar = [...f.list].sort((a, b) => rarity(b) - rarity(a) || a.he.localeCompare(b.he, 'he'));
+  const mosaic = byRar.filter((x) => refPhoto(x.c)).slice(0, 4);
+  const mam = kind === 'mam';
+  $app.innerHTML = `${topbar(esc(f.he), '#/')}
+  <main class="family">
+    <section class="famhead">
+      ${mosaic.length ? `<div class="mosaic m${mosaic.length}">${mosaic.map((x) => avatar(x, 96)).join('')}</div>` : ''}
+      <p class="famlat">${esc(fam)}${mam && f.orderHe ? ` · סדרת ה${esc(f.orderHe)}` : ''}</p>
+      <h2>משפחת ה${esc(f.he)}</h2>
+      <p class="muted">${st.n} ${mam ? 'טקסונים' : 'מינים ותתי-מינים'} ברשימה · ${st.genera.size} ${st.genera.size === 1 ? 'סוג' : 'סוגים'}</p>
+      <div class="famprog"><div class="bar big"><span style="width:${(found / st.n) * 100}%"></span></div><b>${found} מתוך ${st.n} נמצאו</b></div>
+    </section>
+    <section class="card">
+      <h3>${ic(mam ? 'paw' : 'leaf')}על המשפחה</h3>
+      <p>${esc(meta.about || 'אין עדיין תיאור למשפחה זו.')}</p>
+      ${meta.traits?.length ? `<ul class="traits">${meta.traits.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+      ${meta.fun ? `<p class="fun">${ic('sprout')}${esc(meta.fun)}</p>` : ''}
+      <p class="muted habnote">${ic('spark', 'sm')}התיאור הכללי נכתב לפי ידע כללי ואינו מצוטט ממקור בודד, כדאי לאמת. המספרים והרשימות מחושבים מנתוני האפליקציה.</p>
+    </section>
+    <section class="card">
+      <h3>${ic('bloom')}${mam ? 'חודשי פעילות' : 'חודשי פריחה'} במשפחה</h3>
+      <div class="hist">${st.months.map((n, k) => `<div class="hbar${k + 1 === NOW_MONTH ? ' now' : ''}" title="${MONTHS[k]}: ${n}"><i style="height:${Math.round((n / st.maxMonth) * 100)}%"></i><span>${MONTHS_SHORT[k]}</span><b>${n}</b></div>`).join('')}</div>
+      <p class="muted">מספר הטקסונים במשפחה ${mam ? 'הפעילים' : 'הפורחים'} בכל חודש.</p>
+    </section>
+    <section class="card">
+      <h3>${ic('pin')}מעמד ותפוצה</h3>
+      <div class="chips">${Object.entries(st.tags).filter(([, n]) => n).map(([t, n]) => `<span class="chip">${TAG_LABEL[t]}: <b>${n}</b></span>`).join('') || '<span class="muted">אין תיוגי מעמד מיוחדים.</span>'}</div>
+      ${st.topRegions.length ? `<p class="muted">האזורים עם הכי הרבה טקסונים:</p><div class="chips">${st.topRegions.map((r) => `<a class="chip" href="#/r/${r.code}" data-fam="${esc(fam)}" data-region>${esc(r.name)} <b>${r.n}</b></a>`).join('')}</div>` : ''}
+      <p class="muted" id="famocc">טוען נתוני תצפיות…</p>
+    </section>
+    <section class="card">
+      <h3>${ic('folder')}הסוגים והמינים</h3>
+      ${[...st.genera.entries()].map(([g, list]) => `<div class="famgenus"><h4>${esc(GEN[g]?.he || g)} <small class="muted">${esc(g)} · ${list.length}</small></h4>
+        ${GEN[g]?.about ? `<p class="muted">${esc(GEN[g].about)}</p>` : ''}
+        <ul class="famrows">${list.map((sp) => `<li><a href="#/s/${sp.c}" class="famrow${seen.has(sp.c) ? ' seen' : ''}">${avatar(sp, 96)}<span class="ft"><b>${esc(sp.he)}</b><i>${esc(sp.la)}</i></span><span class="fr">${rarBadge(rarity(sp))}</span>${seen.has(sp.c) ? `<span class="fcheck">${ic('tick', 'solo')}</span>` : ''}</a></li>`).join('')}</ul></div>`).join('')}
+    </section>
+    <div class="actions"><button class="btn primary" id="famlist">${ic('search')}הצג ברשימה</button><a class="btn" href="#/families">${ic('folder')}כל המשפחות</a></div>
+    <nav class="spnav"><a class="btn" href="#/f/${encodeURIComponent(prev.fam)}">› ${esc(prev.he)}</a><a class="btn" href="#/f/${encodeURIComponent(next.fam)}">${esc(next.he)} ‹</a></nav>
+  </main>`;
+  document.getElementById('famlist').onclick = () => { filters.fam = fam; filters.region = ''; go('#/'); };
+  $app.querySelectorAll('[data-region]').forEach((a) => { a.onclick = () => { filters.fam = a.dataset.fam; }; });
+  loadOccurrences(kind).then((occ) => {
+    const el = document.getElementById('famocc'); if (!el) return;
+    let n = 0, v = 0, yrs = [];
+    for (const sp of f.list) for (const q of occ[sp.c] || []) { if (q[4] === 'x') continue; n++; if (q[6] === 1) v++; if (q[2] > 1700) yrs.push(q[2]); }
+    el.textContent = n ? `${n.toLocaleString('he-IL')} נקודות תצפית במפה לכל המשפחה · ${v.toLocaleString('he-IL')} מאומתות (${Math.round((v / n) * 100)}%)${yrs.length ? ` · ${Math.min(...yrs)}–${Math.max(...yrs)}` : ''}` : 'אין תצפיות ציבוריות מתועדות במשפחה זו.';
+  });
+}
+function renderFamilies() {
+  const seen = seenSet();
+  $app.innerHTML = `${topbar('משפחות', '#/')}
+  <main class="families">
+    <div class="kindsw" role="tablist">${Object.values(KINDS).map((k) => `<button type="button" data-kind="${k.id}" class="${k.id === KIND ? 'on' : ''}">${ic(k.icon)}${k.label}</button>`).join('')}</div>
+    <p class="muted">${familiesOf(KIND).size} משפחות ב${K().label}. לחצו על משפחה לכרטיס שלה.</p>
+    <ul class="famgrid">${familyOrder(KIND).map((f) => { const n = f.list.length, found = f.list.filter((x) => seen.has(x.c)).length;
+      return `<li><a class="famtile" href="#/f/${encodeURIComponent(f.fam)}"><b>${esc(f.he)}</b><i>${esc(f.fam)}</i><span class="muted">${n} · נמצאו ${found}</span><div class="bar"><span style="width:${(found / n) * 100}%"></span></div></a></li>`; }).join('')}</ul>
+  </main>`;
+  $app.querySelectorAll('.kindsw [data-kind]').forEach((b) => { b.onclick = () => { setCollection(b.dataset.kind); renderFamilies(); reveal($app); }; });
+}
+
 function renderSeen() {
   const obs = db.observations().map(withUrl);
   const uniq = new Set(obs.map((o) => o.code));

@@ -796,3 +796,32 @@ dialog.capture { border-radius: 8px; background: var(--bg); background-image: va
 .manualtag { color: #3b6f9c; }
 .stamp.manual { border-color: #3b6f9c; color: #3b6f9c; border-style: dashed; box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4.5px #3b6f9c; }
 .tag.tg-ok { }
+
+/* ===== כרטיס משפחה ===== */
+.famhead { padding: 18px 0 14px; display: flex; flex-direction: column; gap: 4px; }
+.famhead h2 { font-size: 2rem; font-weight: 900; color: var(--green); line-height: 1.1; }
+.famlat { margin: 6px 0 0; font-family: var(--serif); font-style: italic; color: var(--muted); }
+.mosaic { display: grid; gap: 4px; margin-bottom: 8px; border-radius: 4px; overflow: hidden; }
+.mosaic.m4 { grid-template-columns: 1fr 1fr 1fr 1fr; } .mosaic.m3 { grid-template-columns: 1fr 1fr 1fr; } .mosaic.m2 { grid-template-columns: 1fr 1fr; } .mosaic.m1 { grid-template-columns: 1fr; }
+.mosaic .thumb { width: 100%; min-width: 0; max-width: none; aspect-ratio: 1; height: auto; border-radius: 0; outline: 0; }
+.famprog { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.famprog b { font-family: var(--serif); color: var(--green); }
+.traits { margin: 8px 0; padding-inline-start: 20px; }
+.hist { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 110px; padding-top: 6px; }
+.hbar { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font-size: .68rem; color: var(--muted); }
+.hbar i { display: block; width: 100%; background: var(--petal); border-radius: 2px 2px 0 0; min-height: 1px; order: 1; transition: height .6s cubic-bezier(.2, .7, .3, 1); }
+.hbar span { order: 2; margin-top: 3px; } .hbar b { order: 0; font-weight: 600; color: var(--text); font-size: .7rem; }
+.hbar.now span { color: var(--green); font-weight: 700; }
+.famgenus h4 { font-family: var(--serif); font-size: 1.1rem; color: var(--green); margin: 14px 0 2px; }
+.famgenus h4 small { font-family: inherit; font-weight: 400; }
+.famrows { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
+.famrow { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px dotted var(--line); text-decoration: none; color: inherit; position: relative; }
+.famrow .thumb, .famrow .avatar { flex: none; width: 76px !important; min-width: 0 !important; height: 57px !important; max-width: none !important; border-radius: 2px; aspect-ratio: auto; }
+.famrow .ft { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.famrow .ft b { font-family: var(--serif); font-size: 1.05rem; } .famrow .ft i { font-family: var(--serif); color: var(--muted); font-size: .85rem; }
+.famrow .fr .rar-top small { display: none; } .famrow .fr .rar-bars i { width: 14px; }
+.famrow .fcheck { color: var(--ok); } .famrow.seen { background: color-mix(in srgb, var(--ok) 6%, transparent); }
+.famgrid { list-style: none; margin: 8px 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.famtile { display: flex; flex-direction: column; gap: 3px; border: 1px solid var(--line); border-radius: 4px; padding: 12px; background: var(--surface); text-decoration: none; color: inherit; }
+.famtile b { font-family: var(--serif); font-size: 1.15rem; color: var(--green); } .famtile i { font-family: var(--serif); font-size: .8rem; color: var(--muted); }
+.famcardlink { align-self: flex-start; font-family: var(--serif); color: var(--green); text-decoration: underline dotted; text-underline-offset: 3px; }
