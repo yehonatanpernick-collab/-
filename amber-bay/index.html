@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>מפרץ ענבר</title>
+<meta name="claude:search" content="מפרץ ענבר (Amber Bay) is an original 3D open-world driving and exploration game in Hebrew that runs in the browser. The player roams a fictional island city on foot, by car, speedboat or helicopter, with traffic, pedestrians, police alerts, day and night, rain and fog. Realistic sandbox look, no missions; keyboard and mouse or touch. An open-world crime-city style sandbox, WebGL free-roam game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<style>
+:root{--sea:#0b3f42;--deep:#062628;--foam:#eaf6f1;--coral:#ff6b4a;--glass:#8fded0;--sun:#ffd48a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:var(--foam);font:16px/1.5 Rubik,"Heebo","Arial Hebrew",Arial,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,.big{font-family:Karantina,Rubik,Arial,sans-serif;font-weight:700;margin:0;line-height:.9}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+/* title */
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,64px);background:linear-gradient(to top,rgba(4,30,32,.92),rgba(4,30,32,.35) 45%,rgba(4,30,32,0) 70%);transition:opacity .7s}
+#title.solid{background:linear-gradient(to top,#062628,#0d5558 55%,#ef8d63 100%)}
+#title h1{font-size:clamp(84px,17vw,216px);color:var(--foam);text-shadow:0 6px 40px rgba(0,30,30,.5);margin-inline-start:-.03em}
+#title p{margin:8px 0 20px;max-width:46ch;font-size:17px}
+.go{background:var(--coral);color:#2a0a02;font-weight:700;font-size:20px;padding:14px 40px;border-radius:4px}
+.go:hover{background:#ff8264}.go:disabled{background:#3b6a6a;color:#bfe0da;cursor:default}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.alt{background:rgba(234,246,241,.14);padding:10px 22px;border-radius:4px;font-weight:500}.alt:hover{background:rgba(234,246,241,.26)}
+#load{height:6px;background:rgba(234,246,241,.2);max-width:460px;margin-bottom:10px;border-radius:3px;overflow:hidden}#load i{display:block;height:100%;width:0;background:var(--sun);transition:width .3s}
+#stage{font-size:15px;margin-bottom:18px;min-height:24px}
+/* hud */
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.75);transition:opacity .4s}
+#mapbox{position:absolute;top:18px;right:18px;width:190px}
+#mini{width:190px;height:190px;border-radius:50%;display:block;border:3px solid rgba(234,246,241,.85);background:#17484b}
+#vit{margin-top:10px;display:grid;gap:6px}
+.bar{height:8px;background:rgba(0,20,20,.55);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--glass);transition:width .2s}
+#alert{display:flex;gap:4px;align-items:center;font-size:14px;font-weight:500}#alert b{flex:1;height:10px;background:rgba(0,20,20,.55);transform:skewX(-18deg)}#alert b.on{background:var(--coral)}#alert.lost b.on{animation:bl .8s infinite}
+@keyframes bl{50%{opacity:.25}}
+#place{position:absolute;top:18px;left:22px;text-align:left}#place .big{font-size:42px}#place span{font-size:15px}
+#clock{font-size:15px;font-variant-numeric:tabular-nums}
+#speed{position:absolute;bottom:20px;left:22px;text-align:left;direction:ltr}#speed .big{font-size:96px;font-variant-numeric:tabular-nums}#speed small{font-size:15px}#speed .nm{direction:rtl;font-size:15px}
+#dmg{width:150px;margin-top:4px}
+#hint{position:absolute;bottom:90px;left:0;right:0;text-align:center;font-size:17px}#hint span{background:rgba(6,38,40,.78);padding:8px 16px;border-radius:4px;display:inline-block}#hint kbd{background:var(--foam);color:var(--deep);padding:1px 9px;border-radius:3px;font:700 15px Rubik,Arial;margin-inline:4px;text-shadow:none}
+#radio{position:absolute;top:22px;left:0;right:0;text-align:center;font-size:18px;opacity:0;transition:opacity .4s}
+#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.5);opacity:0}
+#ammo{position:absolute;bottom:24px;right:22px;font-size:17px;font-variant-numeric:tabular-nums}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;opacity:0;transition:opacity .5s;background:radial-gradient(rgba(6,38,40,.2),rgba(6,38,40,.75))}#msg .big{font-size:clamp(64px,14vw,150px)}#msg.on{opacity:1}
+#bust{position:absolute;bottom:150px;left:50%;width:220px;margin-left:-110px;text-align:center;font-size:15px}
+#fps{position:absolute;bottom:4px;right:50%;font-size:13px;opacity:.8;direction:ltr}
+/* menu */
+#menu{position:fixed;inset:0;background:rgba(5,34,36,.94);display:grid;grid-template-rows:auto 1fr;padding:clamp(14px,3vw,36px);gap:16px;overflow:auto}
+#menu header{display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap}#menu header h2{font-size:52px;margin-inline-end:auto}
+.tab{background:none;padding:8px 4px;border-bottom:3px solid transparent;font-weight:500}.tab[aria-selected=true]{border-color:var(--coral)}
+.pane{overflow:auto;max-width:1180px;width:100%}
+#big{width:100%;max-height:calc(100vh - 210px);aspect-ratio:1.42;object-fit:contain;display:block;background:#186270;border-radius:4px;cursor:crosshair;touch-action:manipulation}
+@media(max-height:480px){#big{max-height:none}}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 40px}.set label{display:grid;gap:6px}
+.set select{background:#0f4b4e;border:1px solid #4c8a89;border-radius:4px;padding:10px;min-height:44px;font-size:16px}input[type=range]{width:100%;height:32px;accent-color:var(--coral)}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:4px 40px;padding:0;margin:0;list-style:none}.keys li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(234,246,241,.14)}.keys b{color:var(--sun);font-weight:500;text-align:left}
+.cred{font-size:15px;line-height:1.6;columns:2 320px;column-gap:40px}.cred a{color:var(--glass)}.cred p{margin:0 0 9px;break-inside:avoid}
+/* touch */
+#touch{position:fixed;inset:0;pointer-events:none}#stick{position:absolute;bottom:26px;left:26px;width:136px;height:136px;border-radius:50%;background:rgba(234,246,241,.13);border:2px solid rgba(234,246,241,.4);pointer-events:auto;touch-action:none}#stick i{position:absolute;left:41px;top:41px;width:54px;height:54px;border-radius:50%;background:rgba(234,246,241,.6)}
+#btns{position:absolute;bottom:22px;right:18px;display:grid;grid-template-columns:repeat(3,64px);gap:10px;direction:ltr}#btns button,#tm{width:64px;height:64px;border-radius:50%;background:rgba(6,38,40,.55);border:2px solid rgba(234,246,241,.45);font-size:14px;font-weight:500;pointer-events:auto;touch-action:none;padding:0}#btns button.on{background:var(--coral);color:#2a0a02}#tm{position:absolute;top:104px;left:20px;width:56px;height:48px;border-radius:4px}
+.t #speed{bottom:178px}.t #speed .big{font-size:60px}.t #mapbox,.t #mini{width:128px}.t #mini{height:128px}.t #ammo{bottom:250px}.t #hint{bottom:240px}
+@media(max-width:700px){#place .big{font-size:30px}#mapbox,#mini{width:128px}#mini{height:128px}#menu header h2{font-size:40px}#title p{font-size:16px}}
+@media(max-height:480px){#title h1{font-size:88px}#title p{margin:2px 0 10px}.t #hint{bottom:110px}.t #speed{bottom:auto;top:160px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="עולם המשחק"></canvas>
+<div id="hud" hidden>
+  <div id="mapbox"><canvas id="mini" width="380" height="380"></canvas><div id="vit"><div class="bar" title="בריאות"><i id="hp"></i></div><div id="alert"><span>כוננות</span><b></b><b></b><b></b><b></b><b></b></div></div></div>
+  <div id="place"><div class="big" id="street"></div><span id="dist"></span> <span id="clock"></span></div>
+  <div id="speed" hidden><div class="big" id="kmh">0</div><small>km/h</small> <span class="nm" id="vname"></span><div class="bar" id="dmg"><i id="vhp"></i></div></div>
+  <div id="radio"></div><div id="hint"></div><div id="cross"></div><div id="ammo"></div><div id="bust" hidden>נעצר…<div class="bar"><i id="bv" style="background:var(--coral)"></i></div></div><div id="fps"></div>
+  <div id="msg"><div class="big" id="mt"></div><div id="ms"></div></div>
+</div>
+<div id="touch" hidden><div id="stick"><i></i></div><button id="tm">תפריט</button><div id="btns"></div></div>
+<div id="title" class="solid"><h1>מפרץ ענבר</h1><p>אי שלם פתוח לפניכם: עיר, חוף, נמל והרים. בלי משימות. ברגל, ברכב, בסירה או במסוק.</p><div id="load"><i></i></div><div id="stage" role="status">טוען…</div><div class="row"><button class="go" id="go" disabled>יוצאים לדרך</button><button class="alt" id="tset" disabled>הגדרות ושליטה</button></div></div>
+<div id="menu" hidden><header><h2>מפרץ ענבר</h2><button class="tab" data-p="pmap" aria-selected="true">מפה</button><button class="tab" data-p="pset">הגדרות</button><button class="tab" data-p="pkey">שליטה</button><button class="tab" data-p="pcred">קרדיטים</button><button class="go" id="resume">המשך</button></header>
+  <section class="pane" id="pmap"><canvas id="big" width="1420" height="1000"></canvas><p>לחיצה על המפה מסמנת יעד. לחיצה על הסימון מוחקת אותו.</p></section>
+  <section class="pane" id="pset" hidden><div class="set" id="set"></div></section>
+  <section class="pane" id="pkey" hidden><ul class="keys" id="keys"></ul></section>
+  <section class="pane" id="pcred" hidden><div class="cred" id="cred"></div></section>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
