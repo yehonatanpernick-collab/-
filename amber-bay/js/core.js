@@ -7,6 +7,8 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 export const TAU = Math.PI * 2;
+// smooth turning: the heading follows `to` like a critically damped spring, never faster than `mx` rad/s
+export const swing = (o, to, w, dt, mx = 9) => { if (dt <= 0) return; const x = -angDiff(o.yaw, to), v = o.yr || 0, j = v + w * x, e = Math.exp(-w * dt), d = clamp((x + j * dt) * e - x, -mx * dt, mx * dt); o.yr = clamp((v - w * j * dt) * e, -mx, mx); o.yaw += d; };
 export const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const pick = (r, a) => a[Math.floor(r() * a.length) % a.length];

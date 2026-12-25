@@ -1,5 +1,5 @@
 // AI drivers: lane following, signals, giving way, and keeping the streets populated around the player.
-import { G, U, clamp, lerp, angDiff, rng } from './core.js';
+import { G, U, clamp, lerp, damp, angDiff, rng } from './core.js';
 import * as L from './layout.js';
 import { world } from './world.js';
 import { Car, cars, V, randCol, SPEC } from './vehicles.js';
@@ -26,7 +26,7 @@ export function follow(car, dt, o = {}) { // pure pursuit along car.path with sp
   let gap = 1e9, lead = 0, who = null; const check = (x, z, r, sp, w) => { const rx = x - car.x, rz = z - car.z; if (rx * rx + rz * rz > (scan + 9) ** 2) return; let acc = 0, ax = car.x, az = car.z; for (let k = i + 1; k < P.length && acc < scan + 4; k++) { const b = P[k], dx = b.x - ax, dz = b.z - az, l = Math.hypot(dx, dz) || .01, t = ((x - ax) * dx + (z - az) * dz) / l; if (t > (k === i + 1 ? .5 : 0) && t <= l) { const lat = Math.abs((x - ax) * dz - (z - az) * dx) / l; if (lat < car.r + r + .32) { const g = acc + t - car.s.l * .5 - r; if (g < gap && g > -car.s.l * .4) { gap = g; lead = sp; who = w; } } } acc += l; ax = b.x; az = b.z; } };
   if (!o.ghost) { for (const c of cars) { if (c === car) continue; const dx = c.x - car.x, dz = c.z - car.z; if (dx * dx + dz * dz > (scan + 9) ** 2) continue; const co = Math.cos(c.yaw - car.yaw), sp = Math.max(0, c.speed * co), s = Math.sin(c.yaw), k = Math.cos(c.yaw); for (const q of c.cir) check(c.x + s * q, c.z + k * q, c.r, sp, c); } for (const p of T_.people) if (!p.inCar && !p.gone) check(p.x, p.z, p.down ? .5 : .45, 0, p); }
   if (gap < 1e8) vt = Math.min(vt, gap < 1.6 ? 0 : lead * .96 + Math.max(0, gap - 2.4) * .62); car.gap = gap; car.who = who;
-  const al = angDiff(car.yaw, Math.atan2(tx - car.x, tz - car.z)), ld = Math.hypot(tx - car.x, tz - car.z), st = Math.atan2(2 * car.s.wb * Math.sin(al), ld), ms = lerp(.62, .085, Math.min(1, Math.pow(v / 42, .72))); car.str = clamp(st / ms, -1, 1); const e = vt - v; car.thr = e > 0 ? clamp(e * .55, 0, o.rush ? 1 : .72) : e < -.35 ? clamp(e * .42, -1, 0) : 0; if (vt < .4 && v < .6) { car.thr = 0; car.hb = true; } else car.hb = false; car.vt = vt;
+  const al = angDiff(car.yaw, Math.atan2(tx - car.x, tz - car.z)), ld = Math.hypot(tx - car.x, tz - car.z), st = Math.atan2(2 * car.s.wb * Math.sin(al), ld), ms = lerp(.62, .085, Math.min(1, Math.pow(v / 42, .72))); car.str = damp(car.str, clamp(st / ms, -1, 1), 12, dt); const e = vt - v, th = e > 0 ? clamp(e * .55, 0, o.rush ? 1 : .72) : e < -.35 ? clamp(e * .42, -1, 0) : 0; car.thr = damp(car.thr, th, th < car.thr && gap < 7 ? 30 : 7, dt); if (vt < .4 && v < .6) { car.thr = 0; car.hb = true; } else car.hb = false; car.vt = vt;
 }
 export function driveAI(car, dt) {
   // a burst tyre or a burning engine: slide to a halt, then the driver gets out and runs

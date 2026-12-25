@@ -75,7 +75,7 @@ export const platforms = []; // {x,z,c,s,hx,hz,top}
 export const parks = new Set();
 export function ground(x, z, y = 1e9) {
   let h = heightAt(x, z), type = 'grass'; const [u, v] = unwarp(x, z);
-  if (u > E0 - SIDE && u < E1 + SIDE && v > F0 - SIDE && v < F1 + SIDE) {
+  if (u > E0 - SIDE && u < E1 + SIDE && v > F0 - SIDE && v < F1 + SIDE + (u > E0 && u < E1 ? 3 : 0)) { // the seafront pavement is wider
     if (u < E0 || u > E1 || v < F0 || v > F1) { if (!rimGap(u, v)) { h += CURB; type = 'walk'; } else type = 'road'; }
     else { const b = blockAt(u, v); if (b) { const r = blockRect(...b), R = 5, du = Math.max(r[0] + R - u, u - r[1] + R, 0), dv = Math.max(r[2] + R - v, v - r[3] + R, 0); if (du * du + dv * dv < R * R) { h += CURB; type = parks.has(b[0] + ',' + b[1]) && Math.min(u - r[0], r[1] - u, v - r[2], r[3] - v) > SIDE ? 'grass' : 'walk'; } else type = 'road'; } else type = 'road'; }
   } else { const rd = sample(RD, x, z); if (rd < .6) type = 'road'; else if (h < 3 && coastDist(x, z) < 80) type = h < -.3 ? 'water' : 'sand'; else if (x > PORT.x0 && x < PORT.x1 && z > PORT.z0 && z < PORT.z1) type = 'road'; }

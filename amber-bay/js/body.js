@@ -15,21 +15,20 @@ const setWorld = (o, w) => { o.parent.getWorldQuaternion(r).invert(); o.quaterni
 export const turn = (o, axis, ang) => { if (!o || Math.abs(ang) < 1e-4) return; o.updateWorldMatrix(true, false); o.getWorldQuaternion(q); p.setFromAxisAngle(axis, ang); setWorld(o, p.multiply(q)); };
 const basis = (x, y, z, out) => out.setFromRotationMatrix(m.makeBasis(x, y, z));
 export { basis };
-// two-bone arm: wrist to `t`, elbow bending towards `pole` (a direction)
-export function reach(R, s, t, pole, k = 1) {
-  if (k < .01) return; const U = R.b[s + '_UpperArm'], F = R.b[s + '_Forearm'], H = R.b[s + '_Hand']; U.updateWorldMatrix(true, false); U.getWorldPosition(a); F.getWorldPosition(b); H.getWorldPosition(c); const l1 = a.distanceTo(b), l2 = b.distanceTo(c);
-  if (k < 1) e.copy(c).lerp(t, k); else e.copy(t); d.copy(e).sub(a); let D = d.length(); const mx = (l1 + l2) * .998; if (D > mx) D = mx; D = Math.max(D, Math.abs(l1 - l2) + .02); d.normalize();
-  f.copy(pole).addScaledVector(d, -pole.dot(d)).normalize(); const co = clamp((l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), -1, 1), si = Math.sqrt(1 - co * co), el = b.copy(a).addScaledVector(d, l1 * co).addScaledVector(f, l1 * si); c.copy(a).addScaledVector(d, D);
-  const A = d.copy(el).sub(a).normalize().clone(), Bd = f.copy(c).sub(el).normalize().clone(); R.aim(s + '_UpperArm', A, 1); R.aim(s + '_Forearm', Bd, 1);
+// two-bone limb: its end to `t`, the middle joint bending towards `pole` (a direction)
+const A2 = v3(), B2 = v3();
+export function limb(R, un, fn, hn, t, pole, k = 1) {
+  if (k < .01) return; const U = R.b[un], F = R.b[fn], H = R.b[hn]; U.updateWorldMatrix(true, false); U.getWorldPosition(a); F.getWorldPosition(b); H.getWorldPosition(c); const l1 = a.distanceTo(b), l2 = b.distanceTo(c);
+  if (k < 1) e.copy(c).lerp(t, k); else e.copy(t); f.copy(pole); d.copy(e).sub(a); let D = d.length(); const LL = l1 + l2, so = LL * .968; if (D > so) D = so + LL * .03 * (1 - Math.exp(-(D - so) / (LL * .03))); D = Math.max(D, Math.abs(l1 - l2) + .02); d.normalize();
+  if (k < 1) { A2.copy(a).add(c).multiplyScalar(.5); A2.subVectors(b, A2); const n = A2.length(); f.normalize().multiplyScalar(k); if (n > .004) f.addScaledVector(A2, (1 - k) / n); }
+  f.addScaledVector(d, -f.dot(d)).normalize(); const co = clamp((l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), -1, 1), si = Math.sqrt(1 - co * co), el = b.copy(a).addScaledVector(d, l1 * co).addScaledVector(f, l1 * si); c.copy(a).addScaledVector(d, D);
+  A2.copy(el).sub(a).normalize(); B2.copy(c).sub(el).normalize(); R.aim(un, A2, 1); R.aim(fn, B2, 1);
 }
+export const reach = (R, s, t, pole, k = 1) => limb(R, s + '_UpperArm', s + '_Forearm', s + '_Hand', t, pole, k);
 export function handTo(R, s, x, y, k = 1) { // x: along the fingers, y: palm direction
   const H = R.b[s + '_Hand']; a.copy(x).normalize(); b.copy(y).addScaledVector(a, -y.dot(a)).normalize(); c.crossVectors(a, b); basis(a, b, c, q); H.updateWorldMatrix(true, false); H.getWorldQuaternion(p); p.slerp(q, k); setWorld(H, p); }
 const Zq = q4(), Z = new T.Vector3(0, 0, 1);
 export function curl(R, s, k) { for (const g of R.fing[s]) { Zq.setFromAxisAngle(Z, (g.n ? 1.35 : .5) * k); g.o.quaternion.copy(g.q).multiply(Zq); } }
-
-// ---------- pose cross-fade: remember the current pose and melt into whatever plays next
-export function remember(R, dur = .3) { R.old = { q: R.all.map(o => o.quaternion.clone()), p: R.hip.position.clone(), t: 0, d: dur }; }
-export function melt(R, dt) { const o = R.old; if (!o) return; o.t += dt; if (o.t >= o.d) { R.old = null; return; } let k = o.t / o.d; k = k * k * (3 - 2 * k); R.all.forEach((x, i) => { q.copy(o.q[i]).slerp(x.quaternion, k); x.quaternion.copy(q); }); R.hip.position.lerpVectors(o.p, R.hip.position, k); }
 
 // ---------- ragdoll: fifteen weighted points held together by stiff links
 const PT = ['Pelvis', 'Neck', 'Head', 'L_UpperArm', 'R_UpperArm', 'L_Forearm', 'R_Forearm', 'L_Hand', 'R_Hand', 'L_Thigh', 'R_Thigh', 'L_Calf', 'R_Calf', 'L_Foot', 'R_Foot'], RD = [.12, .1, .1, .1, .1, .05, .05, .045, .045, .11, .11, .065, .065, .07, .07], IM = [.5, .6, 1, .7, .7, 1.4, 1.4, 1.8, 1.8, .6, .6, 1, 1, 1.4, 1.4];
@@ -37,7 +36,8 @@ const LINK = [[0, 9], [0, 10], [9, 10], [0, 1], [1, 3], [1, 4], [3, 4], [9, 3], 
 export class Doll {
   constructor(h, R, vx, vy, vz) {
     R.root.updateMatrixWorld(true); this.p = PT.map(n => R.b[n].getWorldPosition(v3())); R.b.Head.getWorldQuaternion(q); this.p[2].add(a.set(1, 0, 0).applyQuaternion(q).multiplyScalar(.13)); this.len = LINK.map(([i, j]) => this.p[i].distanceTo(this.p[j])); this.loc = R.all.map(o => o.quaternion.clone()); this.sz = h.size || 1; this.acc = 0; this.t = 0; this.still = 0; this.sleep = false; this.hitV = 0; const y0 = h.y; const sd = h.seed * 9, dt = 1 / 60;
-    this.o = this.p.map((x, i) => { const k = .55 + .5 * clamp((x.y - y0) / 1.7, 0, 1); return v3().set(x.x - vx * k * dt, x.y - vy * .8 * dt, x.z - vz * k * dt).add(a.set(Math.sin(sd + i * 2.1) * .006, 0, Math.cos(sd * 1.7 + i * 3.3) * .006)); }); this.g = this.p.map(x => L.ground(x.x, x.z, x.y + .4).y);
+    this.o = this.p.map((x, i) => { const k = .55 + .5 * clamp((x.y - y0) / 1.7, 0, 1); return v3().set(x.x - vx * k * dt, x.y - vy * .8 * dt, x.z - vz * k * dt).add(a.set(Math.sin(sd + i * 2.1) * .006, 0, Math.cos(sd * 1.7 + i * 3.3) * .006)); }); if (Math.hypot(vx, vz) < 4.5 && !h.air) { const fs = Math.sin(h.yaw) * dt, fc = Math.cos(h.yaw) * dt, k = .7 + (h.seed * 13 % 1) * .7, e = h.seed * 29 % 1 > .5 ? 1 : 0; for (const [i, f, u] of [[11 + e, 2.1, .2], [12 - e, 1.1, 0], [0, -.25, 1.3], [9, 0, 1.1], [10, 0, 1.1], [2, .5, -.1]]) { this.o[i].x -= fs * f * k; this.o[i].z -= fc * f * k; this.o[i].y += u * k * dt; } } // the knees give way first
+    this.g = this.p.map(x => L.ground(x.x, x.z, x.y + .4).y);
   }
   push(x, y, z, i = 1) { const k = 1 / 60; for (const n of i === 2 ? [2, 1] : [i, 0, 1]) { const w = n === i ? 1 : .45; this.o[n].x -= x * k * w; this.o[n].y -= y * k * w; this.o[n].z -= z * k * w; } this.sleep = false; this.still = 0; }
   step(dt) {

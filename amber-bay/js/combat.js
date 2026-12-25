@@ -1,6 +1,6 @@
 // Shooting, explosions, thrown weapons, fire, and the shared fighting behaviour of every armed character.
 import * as T from 'three';
-import { G, U, clamp, lerp, damp, angDiff, TAU } from './core.js';
+import { G, U, clamp, lerp, damp, swing, angDiff, TAU } from './core.js';
 import * as L from './layout.js';
 import { raycast, resolveCircle, inside, near } from './world.js';
 import { cars, V } from './vehicles.js';
@@ -70,7 +70,8 @@ export function updateCombat(dt) {
 // ---------- walking and fighting
 export function pushCar(o, q, r) { const s = Math.sin(q.yaw), k = Math.cos(q.yaw), ex = o.x - q.x, ez = o.z - q.z, l = ex * k - ez * s, f = ex * s + ez * k, hw = q.s.w / 2 + r, hl = q.s.l / 2 + r; if (Math.abs(l) >= hw || Math.abs(f) >= hl || o.y > q.y + q.s.h - .1) return false; const a = hw - Math.abs(l), b = hl - Math.abs(f); if (a < b) { const m = a * (Math.sign(l) || 1); o.x += k * m; o.z -= s * m; } else { const m = b * (Math.sign(f) || 1); o.x += s * m; o.z += k * m; } return true; }
 export function move(o, gx, gz, sp, dt, face) { // run towards a point, sliding around obstacles; face = yaw to keep while sidestepping
-  let y = Math.atan2(gx - o.x, gz - o.z); if (o.sideT > 0) { o.sideT -= dt; y += 1.25 * o.sideS; } o.my = o.my === undefined ? y : o.my + angDiff(o.my, y) * Math.min(1, dt * 7); o.v = damp(o.v, sp, 6, dt); o.x += Math.sin(o.my) * o.v * dt; o.z += Math.cos(o.my) * o.v * dt; o.yaw += angDiff(o.yaw, face ?? o.my) * Math.min(1, dt * 9); const p = { x: o.x, z: o.z }, h = resolveCircle(p, .32, o.y + .3); let bl = h && Math.hypot(p.x - o.x, p.z - o.z) > .008; o.x = p.x; o.z = p.z; for (const q of cars) { const ex = o.x - q.x, ez = o.z - q.z; if (ex * ex + ez * ez < 45 && pushCar(o, q, .32)) bl = true; } if (bl && sp > 1 && !(o.sideT > 0)) { o.sideT = .8; o.sideS = Math.random() < .5 ? 1 : -1; }
+  let y = Math.atan2(gx - o.x, gz - o.z); if (o.sideT > 0) { o.sideT -= dt; y += 1.25 * o.sideS; } const fresh = !(o.mT > U.uTime.value - .25); o.mT = U.uTime.value; if (fresh) { o.wx = Math.sin(o.yaw) * o.v; o.wz = Math.cos(o.yaw) * o.v; } if (face === undefined && sp > 1) sp *= clamp(1.25 - Math.abs(angDiff(o.yaw, y)) * .5, .35, 1);
+  const k = sp > o.v ? 4.2 : 6.5; o.wx = damp(o.wx, Math.sin(y) * sp, k, dt); o.wz = damp(o.wz, Math.cos(y) * sp, k, dt); o.v = Math.hypot(o.wx, o.wz); if (o.v > .05) o.my = Math.atan2(o.wx, o.wz); else o.my ??= y; o.strafe = face !== undefined; o.x += o.wx * dt; o.z += o.wz * dt; swing(o, face ?? (o.v > .3 ? o.my : y), 9, dt, 7); const p = { x: o.x, z: o.z }, h = resolveCircle(p, .32, o.y + .3); let bl = h && Math.hypot(p.x - o.x, p.z - o.z) > .008; o.x = p.x; o.z = p.z; for (const q of cars) { const ex = o.x - q.x, ez = o.z - q.z; if (ex * ex + ez * ez < 45 && pushCar(o, q, .32)) bl = true; } if (bl && sp > 1 && !(o.sideT > 0)) { o.sideT = .8; o.sideS = Math.random() < .5 ? 1 : -1; }
 }
 const KEEP = [0, 13, 12, 7, 20, 45, 24, 14];
 // a fist, foot, knife or bat arriving where it was aimed
@@ -88,14 +89,14 @@ function strike(h, m, M) {
 }
 export function updateMoves(dt) { for (const p of people) { if (p.gone) continue; if (p.mv || p.guard > 0 || p.stun > 0 || p.bal < 100) p.moveTick(dt); if (p.shove) { const s = p.shove, k = Math.exp(-8 * dt); if (!p.down) { const c = { x: p.x + s[0] * dt * 8, z: p.z + s[1] * dt * 8 }; resolveCircle(c, .3, p.y + .3); p.x = c.x; p.z = c.z; } s[0] *= k; s[1] *= k; if (Math.abs(s[0]) + Math.abs(s[1]) < .02) p.shove = null; } } }
 function brawl(h, t, dt, F, d, yaw, w) { // hand to hand: close in, circle, pick a moment, strike
-  h.aiming = false; const q = t.person, R = (h.wep === 'bat' ? 1.45 : 1.12); if (h.stun > 0 && !h.mv) { h.v = damp(h.v, 0, 10, dt); h.yaw += angDiff(h.yaw, yaw) * Math.min(1, dt * 4); h.physics(dt); return; }
-  if (h.mv) { h.v = 0; h.yaw += angDiff(h.yaw, yaw) * Math.min(1, dt * 7); if (d > .95 && !h.mv.done) { h.x += Math.sin(yaw) * 1.8 * dt; h.z += Math.cos(yaw) * 1.8 * dt; } h.physics(dt); return; }
+  h.aiming = false; const q = t.person, R = (h.wep === 'bat' ? 1.45 : 1.12); if (h.stun > 0 && !h.mv) { h.v = damp(h.v, 0, 10, dt); swing(h, yaw, 5, dt); h.physics(dt); return; }
+  if (h.mv) { h.v = 0; h.mT = 0; swing(h, yaw, 9, dt); if (d > .95 && !h.mv.done) { h.x += Math.sin(yaw) * 1.8 * dt; h.z += Math.cos(yaw) * 1.8 * dt; } h.physics(dt); return; }
   if (d < 3.4) h.guard = Math.max(h.guard, .6); if (d > (t.veh ? 2.4 : 2.3)) { move(h, t.x, t.z, d > 6 ? 5.4 : d > 3.2 ? 4.2 : 2.3, dt, d < 3.2 ? yaw : undefined); h.physics(dt); return; }
   const free = !t.veh && q && !q.inCar && (q.atk || 0) < U.uTime.value; if (F.cd < 0 && free && (F.rush = (F.rush || 0) + dt) < 1.4) { if (d > R) move(h, t.x, t.z, 2.6, dt, yaw); else { const low = q.down; if (low && !(h.gang !== undefined || h.seed > .7)) { F.cd = 1; } else { const l = low ? ['stomp'] : w.id === 'fists' ? (Math.random() < .72 ? PUNCH : KICK) : PUNCH.slice(1); h.hitAt(l[Math.random() * l.length | 0], { tgt: q }); h.v = 0; F.combo = (F.combo ?? 0) + 1; F.cd = F.combo % 3 && Math.random() < .6 ? .12 : .8 + Math.random() * 1.1; F.rush = 0; q.atk = U.uTime.value + .5; } } }
   else { if (F.cd >= 0) F.rush = 0; else F.cd = .5; if ((F.sw -= dt) < 0) { F.sw = .8 + Math.random() * 1.4; F.sd = Math.random() < .35 ? 0 : Math.random() < .5 ? 1 : -1; } const c = Math.cos(yaw), s = Math.sin(yaw), b = d < 1.25 ? -1 : d > 1.8 ? .6 : 0; move(h, h.x + c * F.sd * 2 + s * b * 2, h.z - s * F.sd * 2 + c * b * 2, F.sd || b ? 1.1 : 0, dt, yaw); } h.physics(dt);
 }
 export function fight(h, t, dt, o = {}) { // t: {x,y,z,v,person,veh}
-  const w = W[h.wep], F = h.F ||= { cd: .5 + Math.random() * .7, st: 0, see: false, n: 0, sd: 1, sw: 0 }, dx = t.x - h.x, dz = t.z - h.z, d = Math.hypot(dx, dz), yaw = Math.atan2(dx, dz); h.drawn = true; h.pose = null; F.cd -= dt; if ((F.st -= dt) < 0) { F.st = .35 + Math.random() * .2; F.see = los(h, t, 1.45, t.veh ? .9 : 1.1); }
+  const w = W[h.wep], F = h.F ||= { cd: .5 + Math.random() * .7, st: 0, see: false, n: 0, sd: 1, sw: 0 }, dx = t.x - h.x, dz = t.z - h.z, d = Math.hypot(dx, dz), yaw = Math.atan2(dx, dz); h.drawn = true; h.pose = null; h.eye = t.person || t; F.cd -= dt; if ((F.st -= dt) < 0) { F.st = .35 + Math.random() * .2; F.see = los(h, t, 1.45, t.veh ? .9 : 1.1); }
   if (!w.ammo && !w.thrown && !w.proj) { brawl(h, t, dt, F, d, yaw, w); return; } if (h.stun > .12) { h.v = damp(h.v, 0, 8, dt); h.physics(dt); return; }
   const keep = o.keep ?? KEEP[w.cls], rg = Math.min((w.range || 40) * .8, 95); h.aiming = F.see && d < rg; (h.aimDir ||= new T.Vector3()).set(dx, t.y + (t.veh ? .9 : t.person?.down ? .3 : 1.15) - (h.y + 1.42), dz).normalize();
   if (!F.see || d > keep) move(h, t.x, t.z, d > keep * 1.6 || !F.see ? 5.1 : 2.4, dt, h.aiming ? yaw : undefined); else { if ((F.sw -= dt) < 0) { F.sw = 1.2 + Math.random() * 2; F.sd = Math.random() < .3 ? 0 : Math.random() < .5 ? 1 : -1; } const c = Math.cos(yaw), s = Math.sin(yaw), b = d < keep * .45 ? -1 : 0; move(h, h.x + c * F.sd * 3 + s * b * 3, h.z - s * F.sd * 3 + c * b * 3, F.sd || b ? 1.7 : 0, dt, yaw); }
