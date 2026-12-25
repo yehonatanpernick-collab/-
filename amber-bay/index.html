@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>מפרץ ענבר</title>
-<meta name="claude:search" content="מפרץ ענבר (Amber Bay) is an original 3D open-world driving and exploration game in Hebrew that runs in the browser. The player roams a fictional island city on foot, by car, speedboat or helicopter, with traffic, pedestrians, police alerts, day and night, rain and fog. Realistic sandbox look, no missions; keyboard and mouse or touch. An open-world crime-city style sandbox, WebGL free-roam game.">
+<meta name="claude:search" content="מפרץ ענבר (Amber Bay) is an original 3D open-world crime sandbox game in Hebrew that runs in the browser. The player starts with nothing on a fictional island, by foot, car, speedboat or helicopter, loots cash and weapons, buys from gun shops, garages and pharmacies, meets gangs and crowds, and escapes a five-star police pursuit with roadblocks, spikes, special forces and helicopters. Day, night and weather. No missions; keyboard and mouse or touch. WebGL free-roam shooter and driving game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
@@ -34,16 +34,27 @@ button{cursor:pointer;border:0;min-height:44px}
 #mini{width:190px;height:190px;border-radius:50%;display:block;border:3px solid rgba(234,246,241,.85);background:#17484b}
 #vit{margin-top:10px;display:grid;gap:6px}
 .bar{height:8px;background:rgba(0,20,20,.55);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--glass);transition:width .2s}
-#alert{display:flex;gap:4px;align-items:center;font-size:14px;font-weight:500}#alert b{flex:1;height:10px;background:rgba(0,20,20,.55);transform:skewX(-18deg)}#alert b.on{background:var(--coral)}#alert.lost b.on{animation:bl .8s infinite}
+#feed{margin-top:8px;display:grid;gap:4px;font-size:15px}#feed div{background:rgba(6,38,40,.72);border-radius:4px;padding:4px 10px;display:flex;align-items:center;gap:8px;transition:opacity .5s}#feed svg{height:18px;max-width:46px}.g{color:#8ce29b;font-weight:700}
+#stat{position:absolute;top:16px;left:22px;text-align:left;direction:ltr}#alert{display:flex;gap:3px;height:34px}#alert svg{width:34px;height:34px;fill:rgba(0,16,16,.42);stroke:rgba(234,246,241,.4);stroke-width:1.2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}#alert svg.on{fill:#fff;stroke:#0b2a2c}#alert.lost svg.on{animation:bl .7s infinite}#alert.max svg.on{fill:var(--sun)}
+#cash{font-family:Karantina,Rubik,Arial;font-weight:700;font-size:46px;line-height:1;color:#9beaa8;font-variant-numeric:tabular-nums}
+#gunbox{display:flex;align-items:center;gap:12px;margin-top:4px;min-height:44px}#gunbox svg{width:104px;height:44px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}#ammo{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}#ammo small{opacity:.75;font-size:16px}
+#sub{position:absolute;bottom:140px;left:0;right:0;text-align:center;font-size:19px;opacity:0;transition:opacity .25s}#sub span{background:rgba(4,22,24,.72);padding:4px 14px;border-radius:4px}#sub b{color:var(--sun)}
+#hitm{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:0}#hitm.on{opacity:1}#hitm.kill path{stroke:var(--coral)}
+#dir{position:absolute;left:50%;top:50%;width:340px;height:340px;margin:-170px;opacity:0;transition:opacity .5s}
+#scope{position:absolute;inset:0;display:none;background:radial-gradient(circle at center,transparent 0 37vmin,#000 38vmin)}#scope:before,#scope:after{content:"";position:absolute;background:#000;left:50%;top:0;bottom:0;width:1.5px}#scope:after{left:0;right:0;top:50%;bottom:auto;width:auto;height:1.5px}#scope.on{display:block}
+#wheel{position:fixed;inset:0;display:grid;place-items:center;background:rgba(3,24,26,.5);z-index:3}#wheel>div{position:relative;width:min(520px,92vmin);aspect-ratio:1}#wheel button{position:absolute;width:27%;min-height:0;aspect-ratio:1.25;transform:translate(-50%,-50%);background:rgba(6,38,40,.86);border:2px solid rgba(234,246,241,.25);border-radius:8px;font-size:13px;line-height:1.2;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}#wheel button svg{width:80%;height:38%}#wheel button.on{border-color:var(--coral);background:#0f4b4e}#wheel button.no{opacity:.4}#wh{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:40%;font-size:15px}#wh .big{font-size:34px}
+#shop{position:fixed;inset:0;display:grid;place-items:center;background:rgba(3,24,26,.55);padding:12px;z-index:4}#shop>section{width:min(780px,100%);max-height:calc(100vh - 24px);background:#0a3437;border-radius:6px;display:grid;grid-template-rows:auto auto 1fr auto;padding:clamp(14px,2.5vw,26px);gap:10px}#shop header{display:flex;align-items:center;gap:16px}#shop h2{font-size:46px;margin-inline-end:auto}#shc{font-size:22px;font-weight:700;color:#9beaa8;direction:ltr}
+#shtabs{display:flex;flex-wrap:wrap;gap:0 14px}#shl{list-style:none;margin:0;padding:0;overflow:auto;min-height:0}#shl li{display:grid;grid-template-columns:92px 1fr auto;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(234,246,241,.13)}#shl .ic svg{width:92px;height:42px;display:block}.sw{display:block;width:64px;height:34px;border-radius:4px;border:2px solid rgba(255,255,255,.4)}.nm2 small{display:block;font-size:14px;opacity:.88}.st{display:inline-flex;align-items:center;gap:6px;margin-inline-start:12px;font-style:normal}.st u{text-decoration:none}.st b{display:inline-block;width:64px;height:6px;background:rgba(0,0,0,.4);border-radius:3px;overflow:hidden}.st s{display:block;height:100%;background:var(--glass)}
+#shl button{background:var(--coral);color:#2a0a02;font-weight:700;border-radius:4px;padding:6px 16px;min-width:112px}#shl button span{display:block;font-size:14px;direction:ltr}#shl button:disabled{background:#174a4c;color:#b7d5d0;font-weight:400;cursor:default}#shop footer{display:flex;gap:12px;flex-wrap:wrap;align-items:center}#shn{color:var(--sun);font-size:15px;flex:1 1 200px}
+@media(max-width:560px){#shl li{grid-template-columns:62px 1fr auto;gap:10px}#shl .ic svg{width:62px}.st{margin-inline-start:0;margin-inline-end:8px}#shl button{min-width:84px;padding:6px 10px}}
 @keyframes bl{50%{opacity:.25}}
-#place{position:absolute;top:18px;left:22px;text-align:left}#place .big{font-size:42px}#place span{font-size:15px}
+#place{position:absolute;bottom:20px;right:22px;text-align:right}#place .big{font-size:42px}#place span{font-size:15px}
 #clock{font-size:15px;font-variant-numeric:tabular-nums}
 #speed{position:absolute;bottom:20px;left:22px;text-align:left;direction:ltr}#speed .big{font-size:96px;font-variant-numeric:tabular-nums}#speed small{font-size:15px}#speed .nm{direction:rtl;font-size:15px}
 #dmg{width:150px;margin-top:4px}
 #hint{position:absolute;bottom:90px;left:0;right:0;text-align:center;font-size:17px}#hint span{background:rgba(6,38,40,.78);padding:8px 16px;border-radius:4px;display:inline-block}#hint kbd{background:var(--foam);color:var(--deep);padding:1px 9px;border-radius:3px;font:700 15px Rubik,Arial;margin-inline:4px;text-shadow:none}
 #radio{position:absolute;top:22px;left:0;right:0;text-align:center;font-size:18px;opacity:0;transition:opacity .4s}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.5);opacity:0}
-#ammo{position:absolute;bottom:24px;right:22px;font-size:17px;font-variant-numeric:tabular-nums}
 #msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;opacity:0;transition:opacity .5s;background:radial-gradient(rgba(6,38,40,.2),rgba(6,38,40,.75))}#msg .big{font-size:clamp(64px,14vw,150px)}#msg.on{opacity:1}
 #bust{position:absolute;bottom:150px;left:50%;width:220px;margin-left:-110px;text-align:center;font-size:15px}
 #fps{position:absolute;bottom:4px;right:50%;font-size:13px;opacity:.8;direction:ltr}
@@ -59,31 +70,37 @@ button{cursor:pointer;border:0;min-height:44px}
 .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:4px 40px;padding:0;margin:0;list-style:none}.keys li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(234,246,241,.14)}.keys b{color:var(--sun);font-weight:500;text-align:left}
 .cred{font-size:15px;line-height:1.6;columns:2 320px;column-gap:40px}.cred a{color:var(--glass)}.cred p{margin:0 0 9px;break-inside:avoid}
 /* touch */
-#touch{position:fixed;inset:0;pointer-events:none}#stick{position:absolute;bottom:26px;left:26px;width:136px;height:136px;border-radius:50%;background:rgba(234,246,241,.13);border:2px solid rgba(234,246,241,.4);pointer-events:auto;touch-action:none}#stick i{position:absolute;left:41px;top:41px;width:54px;height:54px;border-radius:50%;background:rgba(234,246,241,.6)}
-#btns{position:absolute;bottom:22px;right:18px;display:grid;grid-template-columns:repeat(3,64px);gap:10px;direction:ltr}#btns button,#tm{width:64px;height:64px;border-radius:50%;background:rgba(6,38,40,.55);border:2px solid rgba(234,246,241,.45);font-size:14px;font-weight:500;pointer-events:auto;touch-action:none;padding:0}#btns button.on{background:var(--coral);color:#2a0a02}#tm{position:absolute;top:104px;left:20px;width:56px;height:48px;border-radius:4px}
-.t #speed{bottom:178px}.t #speed .big{font-size:60px}.t #mapbox,.t #mini{width:128px}.t #mini{height:128px}.t #ammo{bottom:250px}.t #hint{bottom:240px}
+body:has(#title:not([hidden])) #touch{visibility:hidden!important}#touch{position:fixed;inset:0;pointer-events:none}#stick{position:absolute;bottom:26px;left:26px;width:136px;height:136px;border-radius:50%;background:rgba(234,246,241,.13);border:2px solid rgba(234,246,241,.4);pointer-events:auto;touch-action:none}#stick i{position:absolute;left:41px;top:41px;width:54px;height:54px;border-radius:50%;background:rgba(234,246,241,.6)}
+#btns{position:absolute;bottom:22px;right:18px;display:grid;grid-template-columns:repeat(3,64px);gap:10px;direction:ltr}#btns button,#tm{width:64px;height:64px;border-radius:50%;background:rgba(6,38,40,.55);border:2px solid rgba(234,246,241,.45);font-size:14px;font-weight:500;pointer-events:auto;touch-action:none;padding:0}#btns button.on{background:var(--coral);color:#2a0a02}#tm{position:absolute;top:150px;left:20px;width:62px;height:46px;border-radius:4px}
+.t #speed{bottom:178px}.t #speed .big{font-size:60px}.t #mapbox,.t #mini{width:128px}.t #mini{height:128px}.t #place{bottom:auto;top:14px;right:0;left:0;text-align:center}.t #ammo small.md{display:block}.t #place .big{font-size:26px}.t #radio{top:64px}.t #hint{bottom:262px}.t #sub{bottom:310px}.t #alert svg{width:26px;height:26px}.t #alert{height:26px}.t #cash{font-size:34px}.t #gunbox svg{width:72px;height:32px}#title p{max-width:50ch}
 @media(max-width:700px){#place .big{font-size:30px}#mapbox,#mini{width:128px}#mini{height:128px}#menu header h2{font-size:40px}#title p{font-size:16px}}
-@media(max-height:480px){#title h1{font-size:88px}#title p{margin:2px 0 10px}.t #hint{bottom:110px}.t #speed{bottom:auto;top:160px}}
+@media(max-width:560px){.t #place{top:176px;right:20px;left:auto;text-align:right}.t #radio{top:236px}}
+@media(max-height:480px){.t #mapbox,.t #mini{width:104px}.t #mini{height:104px}.t #speed .big{font-size:44px}#title h1{font-size:88px}#title p{margin:2px 0 10px}.t #hint,.t #sub{bottom:96px;right:250px;left:180px}.t #speed{bottom:14px;left:190px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="עולם המשחק"></canvas>
 <div id="hud" hidden>
-  <div id="mapbox"><canvas id="mini" width="380" height="380"></canvas><div id="vit"><div class="bar" title="בריאות"><i id="hp"></i></div><div id="alert"><span>כוננות</span><b></b><b></b><b></b><b></b><b></b></div></div></div>
+  <div id="mapbox"><canvas id="mini" width="380" height="380"></canvas><div id="vit"><div class="bar" title="בריאות"><i id="hp"></i></div><div class="bar" title="אפוד מגן" id="arb"><i id="arm" style="background:#6db3ff"></i></div></div><div id="feed" aria-live="polite"></div></div>
+  <div id="stat"><div id="alert" role="img" aria-label="כוכבי משטרה"></div><div id="cash">$0</div><div id="gunbox"><span id="gunic"></span><span id="ammo"></span></div></div>
+  <svg id="dir" viewBox="0 0 340 340" aria-hidden="true"><path d="M110 34a150 150 0 0 1 120 0l-7 17a130 130 0 0 0-106 0z" fill="#ff4a33"/></svg><div id="scope"></div><svg id="hitm" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 3l6 6M23 3l-6 6M3 23l6-6M23 23l-6-6" stroke="#fff" stroke-width="2.4"/></svg><div id="sub"></div>
   <div id="place"><div class="big" id="street"></div><span id="dist"></span> <span id="clock"></span></div>
   <div id="speed" hidden><div class="big" id="kmh">0</div><small>km/h</small> <span class="nm" id="vname"></span><div class="bar" id="dmg"><i id="vhp"></i></div></div>
-  <div id="radio"></div><div id="hint"></div><div id="cross"></div><div id="ammo"></div><div id="bust" hidden>נעצר…<div class="bar"><i id="bv" style="background:var(--coral)"></i></div></div><div id="fps"></div>
+  <div id="radio"></div><div id="hint"></div><div id="cross"></div><div id="bust" hidden>אזיקים…<div class="bar"><i id="bv" style="background:var(--coral)"></i></div></div><div id="fps"></div>
   <div id="msg"><div class="big" id="mt"></div><div id="ms"></div></div>
 </div>
 <div id="touch" hidden><div id="stick"><i></i></div><button id="tm">תפריט</button><div id="btns"></div></div>
-<div id="title" class="solid"><h1>מפרץ ענבר</h1><p>אי שלם פתוח לפניכם: עיר, חוף, נמל והרים. בלי משימות. ברגל, ברכב, בסירה או במסוק.</p><div id="load"><i></i></div><div id="stage" role="status">טוען…</div><div class="row"><button class="go" id="go" disabled>יוצאים לדרך</button><button class="alt" id="tset" disabled>הגדרות ושליטה</button></div></div>
-<div id="menu" hidden><header><h2>מפרץ ענבר</h2><button class="tab" data-p="pmap" aria-selected="true">מפה</button><button class="tab" data-p="pset">הגדרות</button><button class="tab" data-p="pkey">שליטה</button><button class="tab" data-p="pcred">קרדיטים</button><button class="go" id="resume">המשך</button></header>
+<div id="title" class="solid"><h1>מפרץ ענבר</h1><p>מתחילים בלי כסף ובלי נשק באי שלם פתוח: כנופיות, חנויות נשק, מוסכים, ומשטרה שלא מוותרת. בלי משימות.</p><div id="load"><i></i></div><div id="stage" role="status">טוען…</div><div class="row"><button class="go" id="go" disabled>יוצאים לדרך</button><button class="alt" id="newg" hidden>משחק חדש מאפס</button><button class="alt" id="tset" disabled>הגדרות ושליטה</button></div></div>
+<div id="menu" hidden><header><h2>מפרץ ענבר</h2><button class="tab" data-p="pmap" aria-selected="true">מפה</button><button class="tab" data-p="pset">הגדרות</button><button class="tab" data-p="pkey">שליטה</button><button class="tab" data-p="pstat">הדרך שלי</button><button class="tab" data-p="pcred">קרדיטים</button><button class="go" id="resume">המשך</button></header>
   <section class="pane" id="pmap"><canvas id="big" width="1420" height="1000"></canvas><p>לחיצה על המפה מסמנת יעד. לחיצה על הסימון מוחקת אותו.</p></section>
   <section class="pane" id="pset" hidden><div class="set" id="set"></div></section>
   <section class="pane" id="pkey" hidden><ul class="keys" id="keys"></ul></section>
+  <section class="pane" id="pstat" hidden><ul class="keys" id="stats"></ul></section>
   <section class="pane" id="pcred" hidden><div class="cred" id="cred"></div></section>
 </div>
+<div id="wheel" hidden><div id="wc"></div></div>
+<div id="shop" hidden><section role="dialog" aria-modal="true" aria-labelledby="sht"><header><h2 id="sht"></h2><span id="shc"></span><button class="alt" id="shx">יציאה</button></header><div id="shtabs"></div><ul id="shl"></ul><footer><span id="shn"></span><button class="alt" id="shr">לשדוד את הקופה</button></footer></section></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
