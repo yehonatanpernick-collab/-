@@ -18,7 +18,7 @@ python3 -m http.server 8000
 - `index.html` – הדף, העיצוב והתפריטים
 - `js/main.js` – אתחול, קלט, שחקן, מצלמה ולולאת המשחק
 - `js/layout.js`, `js/world.js`, `js/materials.js`, `js/grass.js` – מפת האי, הבנייה והחומרים
-- `js/sky.js`, `js/render.js`, `js/fx.js` – שמיים, מזג אוויר, מים, עיבוד תמונה ואפקטים
+- `js/sky.js`, `js/render.js`, `js/fx.js` – שמיים, מזג אוויר, מים, עיבוד תמונה ואפקטים (כולל אש ועשן)
 - `js/vehicles.js`, `js/traffic.js`, `js/graph.js` – פיזיקת רכב, סירה ומסוק, ותנועה ברחובות
 - `js/people.js`, `js/crowd.js` – הולכי רגל, וקהל מרוחק ביעילות גבוהה
 - `js/body.js` – מהלכי אגרוף ובעיטה, אחיזת נשק בשתי ידיים ונפילות פיזיקליות
