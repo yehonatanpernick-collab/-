@@ -72,6 +72,8 @@ export function blockAt(u, v) { // -> [i,j] when standing on a kerbed block, els
 }
 export const blockRect = (i, j) => [GU[i] + hwU[i], GU[i + 1] - hwU[i + 1], GV[j] + hwV[j], GV[j + 1] - hwV[j + 1]];
 export const platforms = []; // {x,z,c,s,hx,hz,top}
+// shops that take the ground floor of a real building: block -> [kind, where along its south side]
+export const SITES = { '4,8': [['gun', .78]], '5,8': [['wear', .3], ['med', .75]], '6,8': [['moto', .4]], '7,8': [['auto', .45]], '8,5': [['gun', .5]], '6,6': [['wear', .5]], '6,0': [['gun', .5]], '7,3': [['med', .5]], '7,7': [['med', .4]] };
 export const parks = new Set();
 export function ground(x, z, y = 1e9) {
   let h = heightAt(x, z), type = 'grass'; const [u, v] = unwarp(x, z);
@@ -79,7 +81,7 @@ export function ground(x, z, y = 1e9) {
     if (u < E0 || u > E1 || v < F0 || v > F1) { if (!rimGap(u, v)) { h += CURB; type = 'walk'; } else type = 'road'; }
     else { const b = blockAt(u, v); if (b) { const r = blockRect(...b), R = 5, du = Math.max(r[0] + R - u, u - r[1] + R, 0), dv = Math.max(r[2] + R - v, v - r[3] + R, 0); if (du * du + dv * dv < R * R) { h += CURB; type = parks.has(b[0] + ',' + b[1]) && Math.min(u - r[0], r[1] - u, v - r[2], r[3] - v) > SIDE ? 'grass' : 'walk'; } else type = 'road'; } else type = 'road'; }
   } else { const rd = sample(RD, x, z); if (rd < .6) type = 'road'; else if (h < 3 && coastDist(x, z) < 80) type = h < -.3 ? 'water' : 'sand'; else if (x > PORT.x0 && x < PORT.x1 && z > PORT.z0 && z < PORT.z1) type = 'road'; }
-  for (const p of platforms) { const dx = x - p.x, dz = z - p.z, a = dx * p.c - dz * p.s, b = dx * p.s + dz * p.c; if (Math.abs(a) < p.hx && Math.abs(b) < p.hz && p.top > h && y > p.top - .8) { h = p.top; type = 'wood'; } }
+  for (const p of platforms) { const dx = x - p.x, dz = z - p.z, a = dx * p.c - dz * p.s, b = dx * p.s + dz * p.c; if (Math.abs(a) < p.hx && Math.abs(b) < p.hz && p.top > h && y > p.top - .8) { h = p.top; type = p.type || 'wood'; } }
   return { y: h, type };
 }
 const gaps = defs.flatMap(d => [d.a, d.b]);

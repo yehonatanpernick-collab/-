@@ -159,14 +159,19 @@ vec3 nc=vDirectionalShadowCoord[0].xyz/vDirectionalShadowCoord[0].w;vec2 ne=abs(
 #endif
 if(inN<1.)directLight.color*=mix(farS(vLW,normal),1.,inN);}
 #endif`);
+// The room the camera is in or next to: ceiling strips light everything inside its box (walls, people, cars, weapons), daylight fades in from the glass front.
+export const ROOM = { a: { value: new T.Vector4() }, b: { value: new T.Vector4() }, c: { value: new T.Vector4(1, 1, 1, 1) } };
+const ROOM_FN = `uniform vec4 uRa,uRb,uRc;
+vec2 roomSpec(vec3 p,vec3 r,float ro){if(r.y<.02)return vec2(0.);vec2 h=p.xz+r.xz*((uRb.w-p.y)/r.y);float w=.09+ro*ro*2.6+ro*.25,s=0.;for(int k=-1;k<=1;k++){float d=abs(h.y-float(k)*uRb.y*.6);s+=1.-smoothstep(w*.55,w*1.35+.02,d);}s*=1.-smoothstep(uRb.x*.86-w*.4,uRb.x*.86+w+.05,abs(h.x));return vec2(s*.16/(w+.06),1.);}`;
 export function lampHook(m) {
   if (m.userData.lh) return m; m.userData.lh = true; const prev = m.onBeforeCompile, own = Object.hasOwn(m, 'onBeforeCompile'), k = own ? m.customProgramCacheKey() : 'std', skin = !!m.userData.skin;
   m.onBeforeCompile = (s, r) => {
-    if (own) prev.call(m, s, r); s.uniforms.tLamp = lampTex; s.uniforms.uNt = U.uNight; s.uniforms.tFar = FAR.t; s.uniforms.uFar = FAR.m; s.uniforms.uFarOn = FAR.on;
+    if (own) prev.call(m, s, r); s.uniforms.tLamp = lampTex; s.uniforms.uNt = U.uNight; s.uniforms.tFar = FAR.t; s.uniforms.uFar = FAR.m; s.uniforms.uFarOn = FAR.on; s.uniforms.uRa = ROOM.a; s.uniforms.uRb = ROOM.b; s.uniforms.uRc = ROOM.c;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLW;').replace('#include <fog_vertex>', '#include <fog_vertex>\n{vec4 lw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nlw=instanceMatrix*lw;\n#endif\nvLW=(modelMatrix*lw).xyz;}');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 #define FARSH
-varying vec3 vLW;uniform sampler2D tLamp;uniform float uNt,uFarOn;uniform highp sampler2D tFar;uniform mat4 uFar;
+varying vec3 vLW;${ROOM_FN}
+uniform sampler2D tLamp;uniform float uNt,uFarOn;uniform highp sampler2D tFar;uniform mat4 uFar;
 float farS(vec3 w,vec3 n){if(uFarOn<.5)return 1.;vec3 p=(uFar*vec4(w+inverseTransformDirection(n,viewMatrix)*.55,1.)).xyz;if(p.x<.01||p.x>.99||p.y<.01||p.y>.99||p.z>1.)return 1.;p.z-=.0011;ivec2 z=textureSize(tFar,0);vec2 q=p.xy*vec2(z)-.5,f=fract(q);ivec2 i=ivec2(q);
 vec4 d=vec4(texelFetch(tFar,i,0).x,texelFetch(tFar,i+ivec2(1,0),0).x,texelFetch(tFar,i+ivec2(0,1),0).x,texelFetch(tFar,i+ivec2(1,1),0).x);vec4 v=step(vec4(p.z),d);f=smoothstep(0.,1.,f);return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);}`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       ${skin ? `#if NUM_DIR_LIGHTS>0
@@ -177,7 +182,18 @@ vec4 d=vec4(texelFetch(tFar,i,0).x,texelFetch(tFar,i+ivec2(1,0),0).x,texelFetch(
       reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*wr*sh*vec3(.30,.15,.11);
       float fr=pow(1.-clamp(dot(normal,geometryViewDir),0.,1.),3.5);reflectedLight.indirectDiffuse*=1.+fr*1.1;}
       #endif` : ''}
-      if(uNt>.02){vec2 lu=(vLW.xz-vec2(${LAMP.x.toFixed(1)},${LAMP.z.toFixed(1)}))/${LAMP.size.toFixed(1)}+.5;if(lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.){float lg=4.4+12.*smoothstep(430.,-470.,vLW.z);float lh=vLW.y-lg;vec3 wn=inverseTransformDirection(normal,viewMatrix);vec2 lm=texture2D(tLamp,lu).rg;float gl=textureLod(tLamp,lu,4.6).r+textureLod(tLamp,lu,6.).r;
+      float inR=0.;if(uRb.x>0.){vec2 rd=vLW.xz-uRa.xy;vec3 rp=vec3(rd.x*uRa.z-rd.y*uRa.w,vLW.y-uRb.z,rd.x*uRa.w+rd.y*uRa.z);
+        if(abs(rp.x)<uRb.x&&abs(rp.z)<uRb.y&&rp.y>-.3&&rp.y<uRb.w+.12){inR=1.;vec3 wn=inverseTransformDirection(normal,viewMatrix),wv=inverseTransformDirection(geometryViewDir,viewMatrix);vec3 rn=vec3(wn.x*uRa.z-wn.z*uRa.w,wn.y,wn.x*uRa.w+wn.z*uRa.z),rv=vec3(wv.x*uRa.z-wv.z*uRa.w,wv.y,wv.x*uRa.w+wv.z*uRa.z);
+        float wi=exp(-(uRb.y-rp.z)/3.4)*uRc.w;reflectedLight.indirectDiffuse*=.07+.6*wi;reflectedLight.indirectSpecular*=.07+.55*wi;
+        float e=.30+.10*abs(rn.y);for(int k=-1;k<=1;k++){vec3 l=vec3(clamp(rp.x,-uRb.x*.84,uRb.x*.84)-rp.x,uRb.w-rp.y+.12,float(k)*uRb.y*.6-rp.z);float d=length(l);e+=max(dot(rn,l)/d*${skin ? '.8+.2' : '.94+.06'},0.)*.72/(.45+d*.62);}
+        vec2 cn=vec2(uRb.x,uRb.y)-abs(rp.xz);e*=.72+.28*smoothstep(0.,.9,min(cn.x,cn.y));e*=.86+.14*smoothstep(0.,.5,rp.y);
+        reflectedLight.directDiffuse+=diffuseColor.rgb*uRc.rgb*e*(1.-metalnessFactor*.9);
+        float nv=clamp(dot(normal,geometryViewDir),0.,1.),fr=pow(1.-nv,5.);vec3 rr=reflect(-rv,rn);vec3 F=material.specularColor+(1.-material.specularColor)*fr*(1.-material.roughness);reflectedLight.directSpecular+=F*uRc.rgb*(roomSpec(rp,rr,material.roughness).x*2.6+.26*(.7+.3*rr.y));
+        #ifdef USE_CLEARCOAT
+        clearcoatSpecularDirect+=uRc.rgb*(.04+.96*fr)*(roomSpec(rp,rr,.05).x*2.6+.22);clearcoatSpecularIndirect*=.1+.5*wi;
+        #endif
+        }}
+      if(uNt>.02&&inR<.5){vec2 lu=(vLW.xz-vec2(${LAMP.x.toFixed(1)},${LAMP.z.toFixed(1)}))/${LAMP.size.toFixed(1)}+.5;if(lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.){float lg=4.4+12.*smoothstep(430.,-470.,vLW.z);float lh=vLW.y-lg;vec3 wn=inverseTransformDirection(normal,viewMatrix);vec2 lm=texture2D(tLamp,lu).rg;float gl=textureLod(tLamp,lu,4.6).r+textureLod(tLamp,lu,6.).r;
         float li=lm.r*exp(-max(lh-6.,0.)*.34)*(.55+.45*max(wn.y,0.));float sp=lm.g*exp(-max(lh-2.6,0.)*.9)*(.75+.25*wn.y);float cg=gl*exp(-max(lh-10.,0.)*.045)*(.62+.38*abs(wn.y));
         reflectedLight.directDiffuse+=diffuseColor.rgb*uNt*${skin ? '.62' : '1.'}*(vec3(1.,.72,.45)*li*3.3+vec3(1.,.84,.62)*sp*1.9+vec3(.80,.72,.70)*cg*.42);}}`);
   }; m.customProgramCacheKey = () => (skin ? 'LS|' : 'L|') + k; return m;

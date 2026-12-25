@@ -34,6 +34,8 @@ export function initFx(scene) {
 export function puff(o) { if (P.length > 700) P.shift(); P.push({ t: 0, vx: 0, vy: 0, vz: 0, s0: .3, s1: 1.4, life: 1.2, r: .7, g: .7, b: .7, a: .5, drag: 1.2, grav: 0, rot: Math.random() * 6, spin: (Math.random() - .5) * 1.4, add: 0, ...o }); }
 const rn = () => Math.random() - .5;
 const amb = () => lerp(.55, .05, U.uNight.value);
+// a pane coming down in pieces
+export function glass(x, y, z, n = 46) { for (let i = 0; i < n; i++) { const b = Math.random(); puff({ x: x + rn() * 1.2, y: y + rn() * 1.1, z: z + rn() * 1.2, vx: rn() * 2.6, vy: Math.random() * 1.6, vz: rn() * 2.6, s0: .05 + b * .06, s1: .03, life: .7 + Math.random() * .7, r: .75, g: .9, b: .92, a: .75, grav: 9, drag: .3 }); } }
 export function sparks(x, y, z, n = 10, sp = 6) { for (let i = 0; i < n; i++) puff({ x, y, z, vx: rn() * sp, vy: Math.random() * sp * .6, vz: rn() * sp, s0: .05, s1: .02, life: .25 + Math.random() * .4, r: 7, g: 4, b: 1.4, a: 1, add: 1, grav: 9, drag: .4 }); }
 export function dust(x, y, z, k = 1, c = [.5, .43, .33]) { const m = amb() * 1.5; puff({ x: x + rn() * .5, y: y + .15, z: z + rn() * .5, vx: rn(), vy: .5 + Math.random() * .6, vz: rn(), s0: .3 * k, s1: 1.9 * k, life: 1.1 + Math.random() * .6, r: c[0] * m, g: c[1] * m, b: c[2] * m, a: .34 }); }
 export function splash(x, y, z, n = 8, k = 1) { const m = amb(); for (let i = 0; i < n; i++) puff({ x: x + rn() * k, y, z: z + rn() * k, vx: rn() * 4 * k, vy: 1.5 + Math.random() * 4 * k, vz: rn() * 4 * k, s0: .12 * k, s1: .7 * k, life: .5 + Math.random() * .4, r: .8 * m + .03, g: .88 * m + .035, b: .95 * m + .04, a: .5, grav: 8 }); }
