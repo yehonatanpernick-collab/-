@@ -33,7 +33,7 @@ const KEY = [ // sin(elevation), zenith, horizon, sun colour, sun intensity
   [.2, [.085, .19, .42], [.76, .60, .45], [1, .68, .40], 6.4], [.45, [.085, .195, .44], [.60, .66, .72], [1, .82, .60], 8], [1, [.07, .18, .44], [.54, .67, .81], [1, .92, .80], 8.8]];
 const mix3 = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 function key(e) { let i = 0; while (i < KEY.length - 2 && e > KEY[i + 1][0]) i++; const a = KEY[i], b = KEY[i + 1], t = clamp((e - a[0]) / (b[0] - a[0]), 0, 1); return [mix3(a[1], b[1], t), mix3(a[2], b[2], t), mix3(a[3], b[3], t), lerp(a[4], b[4], t)]; }
-let mat, dome, sun, pm, envRT, envScene, envT = 0, envKey = '', rain, water, ren, scn, flashT = 14;
+let mat, dome, sun, pm, envRT, envScene, envT = 0, envH = -1, envKey = '', rain, water, ren, scn, flashT = 14;
 function noiseTex() { const n = 256, d = new Uint8Array(n * n * 4); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) for (let c = 0; c < 4; c++) { const f = [4, 8, 16, 32][c], per = f, x = i / n * per, y = j / n * per; // tileable by blending
       const u = i / n, v = j / n, o = c * 37.3; const s = lerp(lerp(noise(x + o, y + o), noise(x - per + o, y + o), u), lerp(noise(x + o, y - per + o), noise(x - per + o, y - per + o), u), v); d[(j * n + i) * 4 + c] = clamp(.5 + s * .62, 0, 1) * 255; } const t = new T.DataTexture(d, n, n); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; }
 
@@ -85,7 +85,7 @@ export function farShadow(dt, cam, force) {
   const rt = ren.getRenderTarget(), au = ren.shadowMap.autoUpdate, ov = scn.overrideMaterial, ev = scn.environment, bg = scn.background; ren.shadowMap.autoUpdate = false; scn.overrideMaterial = farMat; scn.environment = null; ren.setRenderTarget(farRT); ren.clear(); ren.render(scn, farCam); ren.setRenderTarget(rt); scn.overrideMaterial = ov; scn.environment = ev; scn.background = bg; ren.shadowMap.autoUpdate = au;
   FAR.m.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(farCam.projectionMatrix).multiply(farCam.matrixWorldInverse); FAR.on.value = 1;
 }
-export function updateSky(dt, cam) { U.uTime.value += dt; stepSky(dt, cam); farShadow(dt, cam); dome.position.copy(cam.position); envT -= dt; const k = G.time.toFixed(1) + W.cloud.toFixed(1) + W.fog.toFixed(1); if (envT < 0 && k !== envKey) { envT = 2.5; envKey = k; refreshEnv(); } if (water) { const s = 8; water.position.x = Math.round(cam.position.x / s) * s; water.position.z = Math.round(cam.position.z / s) * s; } }
+export function updateSky(dt, cam) { U.uTime.value += dt; stepSky(dt, cam); farShadow(dt, cam); dome.position.copy(cam.position); envT -= dt; const tj = Math.abs(G.time - envH); if (tj > .25 && tj < 23.75) envT = -1; const k = G.time.toFixed(1) + W.cloud.toFixed(1) + W.fog.toFixed(1); if (envT < 0 && k !== envKey) { envT = 2.5; envKey = k; envH = G.time; refreshEnv(); } if (water) { const s = 8; water.position.x = Math.round(cam.position.x / s) * s; water.position.z = Math.round(cam.position.z / s) * s; } }
 
 // ---------- sea
 export const waveAt = (x, z, t = U.uTime.value) => (.16 * Math.sin(x * .11 + t * .9) + .13 * Math.sin(z * .14 - x * .05 + t * 1.15) + .07 * Math.sin((x + z) * .29 + t * 1.9)) * sstep(-.2, -4, L.heightAt(x, z)) * (1 + W.rain * .8);
