@@ -25,7 +25,7 @@ const coil = (x0, z0, x1, z1, y, to) => { for (const a of [.75, -.75]) strip(x0,
 export function initPrison(sc) {
   scene = sc; const y = C.y + .03, R = rng(4711); K = new Kit(F0(), y); jail.group = K.g; wireM = lampHook(new T.MeshStandardMaterial({ map: wireTex(), alphaTest: .35, metalness: .7, roughness: .4, side: T.DoubleSide })); linkM = lampHook(new T.MeshStandardMaterial({ map: linkTex(), alphaTest: .42, metalness: .6, roughness: .45, side: T.DoubleSide }));
   const G2 = [.30, .30, .31], WALL = [.95, .93, .88], wall = (x, z, w, d, h = 5.2) => { K.box('conc', x, -1, z, w, h + 1, d, WALL); K.box('conc', x, h, z, w + .12, .14, d + .12, [.7, .69, .66]); K.solid(x, z, w, d, h + .1); };
-  K.box('asph', 0, -.3, 0, HX * 2, .3, HZ * 2, [1.5, 1.48, 1.44]); K.box('asph', (C.w - C.x - HX) / 2, -.31, 4, C.x - HX - C.w + .6, .3, 9, [1.2, 1.2, 1.2]);
+  K.box('asph', 0, -.3, 0, HX * 2, .3, HZ * 2, [.5, .49, .48]); K.box('asph', (C.w - C.x - HX) / 2, -.31, 4, C.x - HX - C.w + .6, .3, 9, [.4, .4, .4]);
   // concrete aprons and walks, worn earth along the fence, parking bays, warning lines
   K.box('rough', 8, .001, -24.6, 37, .012, 5.4, [.8, .79, .76]); K.box('rough', 8, .001, -8, 4, .012, 28, [.8, .79, .76]); K.box('rough', -42, .001, -23, 30, .012, 5.6, [.8, .79, .76]); K.box('dirt', 20, .001, HZ - 3.2, 81, .01, 5.6, [1, 1, 1]); K.box('dirt', -4, .001, 27, 22, .008, 26, [1, 1, 1]); for (let i = 0; i < 6; i++) K.box('plain', -57 + i * 4.4, .003, 31, .12, .004, 9, [.75, .74, .68]); for (const s of [-1, 1]) K.box('plain', 20 + (s < 0 ? 0 : 0), .012, s < 0 ? HZ - 6.2 : HZ - 6.6, 81, .004, .16, s < 0 ? [.75, .6, .05] : [.7, .1, .05]);
   // painted lines, a running track of worn ground, the court
