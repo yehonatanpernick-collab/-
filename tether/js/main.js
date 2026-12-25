@@ -1,19 +1,21 @@
 import * as THREE from 'three';import {fetchBuf,unpack,image,layers,clamp,damp} from './util.js';import {U,facade,ground,water,skyDome} from './shaders.js';import {build,groundMesh,aveTexture,World,PARK,AVE} from './city.js';import {Props,screens} from './props.js';import {Body} from './hero.js';import {Traffic,Crowd} from './traffic.js';import {Player} from './player.js';import {FX} from './fx.js';import {Sound} from './sound.js';
 const $=i=>document.getElementById(i),V=THREE.Vector3,store={get(k){try{return localStorage.getItem('tether.'+k)}catch{return null}},set(k,v){try{localStorage.setItem('tether.'+k,v)}catch{}}};
-const touch=matchMedia('(pointer:coarse)').matches,SIZE={'cars.bin':641352,'people.bin':487296,'cars.jpg':210072,'albedo.jpg':374179,'detail.jpg':889425,'sky_gold.jpg':181e3,'sky_day.jpg':198e3,'sky_night.jpg':115e3};
+const touch=matchMedia('(pointer:coarse)').matches,SIZE={'cars.json':855140,'people.json':649732,'cars.jpg':210072,'albedo.jpg':374179,'detail.jpg':889425,'sky_gold.jpg':181e3,'sky_day.jpg':198e3,'sky_night.jpg':115e3};
 const QUAL={low:{pr:1,ms:0,cars:34,ped:34,prop:.65,near:1024},mid:{pr:1.5,ms:4,cars:50,ped:60,prop:.85,near:2048},high:{pr:2,ms:4,cars:74,ped:110,prop:1.15,near:2048}};
 let qn=store.get('q');if(!QUAL[qn])qn=touch?'mid':'high';const q={...QUAL[qn]};
 const TOD={gold:{az:222,el:13,sun:[10.5,6.1,2.9],g:[.16,.13,.11],fog:.00030,night:.14,exp:1.0,amb:1.0},day:{az:222,el:46,sun:[7.6,7.1,6.3],g:[.17,.165,.155],fog:.00016,night:0,exp:.80,amb:1.0},night:{az:222,el:38,sun:[.20,.25,.36],g:[.018,.016,.016],fog:.00030,night:1,exp:2.0,amb:1.5}};
 const say=(p,t)=>{$('bar').style.width=(p*100).toFixed(1)+'%';if(t)$('ltxt').textContent=t},tick=()=>new Promise(r=>setTimeout(r,0));
 // shop names for the storefronts, 2 x 16 cells
 const signs=()=>{const N='CORNER DELI,PIZZA,COFFEE,FLOWERS,BOOKS,LAUNDROMAT,NOODLE BAR,BAGELS,HARDWARE,PHARMACY,TAILOR,RECORDS,GROCERY,SHOE REPAIR,BAKERY,WINE & SPIRITS,DINER,OPTICIAN,BARBER,JUICE BAR,TACOS,DUMPLINGS,CAMERAS,VINTAGE,STATIONERY,FISH MARKET,LOCKSMITH,GALLERY,TEA HOUSE,CLEANERS,GUITARS,ESPRESSO'.split(','),F=['900 50px "Barlow Condensed",Impact,sans-serif','700 44px Georgia,serif','600 50px "Barlow Condensed",Arial,sans-serif','italic 700 46px Georgia,serif','700 42px Arial,sans-serif'];const c=document.createElement('canvas');c.width=1024;c.height=1024;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,1024,1024);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';N.forEach((n,i)=>{x.font=F[i*7%5];try{x.letterSpacing=(i%3)*3+'px'}catch{}x.fillText(n,(i%2)*512+256,1024-((i>>1)*64+32)+2,490)});const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.NoColorSpace;return t};
+// meshes are binary, carried as base64 in a JSON array of one string
+const b64=b=>{const s=atob(JSON.parse(new TextDecoder().decode(b))[0]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
 async function boot(saved){
  let r;try{r=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance',stencil:false})}catch(e){$('ltxt').textContent='הדפדפן הזה לא מריץ WebGL 2, ולכן המשחק לא יכול להיפתח כאן.';return}
  r.toneMapping=THREE.NoToneMapping;r.outputColorSpace=THREE.LinearSRGBColorSpace;r.autoClear=true;
  let got=0;const tot=Object.values(SIZE).reduce((a,b)=>a+b),load=async f=>fetchBuf('assets/'+f,n=>{got+=n;say(Math.min(.7,got/tot*.7))});
  const names=Object.keys(SIZE),B={};await Promise.all(names.map(async n=>B[n]=await load(n)));
  say(.72,'בונה את מנהטן');await Promise.race([document.fonts?.load?.('900 50px "Barlow Condensed"'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});await tick();
- const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.25,9000),carp=unpack(B['cars.bin']),pp=unpack(B['people.bin']);
+ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.25,9000),carp=unpack(b64(B['cars.json'])),pp=unpack(b64(B['people.json']));
  const skies={};for(const k in TOD){const t=new THREE.Texture(await image(B[`sky_${k}.jpg`]));t.colorSpace=THREE.NoColorSpace;t.wrapS=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;skies[k]=t}
  U.uAlb.value=layers(await image(B['albedo.jpg']),512);U.uDet.value=layers(await image(B['detail.jpg']),512);for(const k of['uAlb','uDet'])U[k].value.anisotropy=touch?4:8;
  const ct=new THREE.Texture(await image(B['cars.jpg']));ct.flipY=false;ct.colorSpace=THREE.NoColorSpace;ct.generateMipmaps=true;ct.minFilter=THREE.LinearMipmapLinearFilter;ct.anisotropy=4;ct.needsUpdate=true;

@@ -39,7 +39,7 @@ for(const n of ['taxi','sedan','wagon','modern']){
    const map=new Map(),w=fi.map(i=>{const k=[0,1,2].map(j=>Math.round(fp[i*3+j]*200)).join()+mat[i];if(!map.has(k))map.set(k,i);return map.get(k)});r=MS.simplifyWithAttributes(w,fp,3,at,4,[.05,.05,.05,.6],null,t*3,er,['Prune'])[0];if(r.length>t*4)r=MS.simplifySloppy(w,fp,3,null,t*3,.3)[0]}
   const c=compact(r,mat.length);console.log(n,'lod',L,c.idx.length/3,'tris',c.src.length,'verts');
   P.add(`${n}${L}_p`,i16(pick(pos,c.src,3),8000),3);P.add(`${n}${L}_n`,i8(pick(nor,c.src,3)),3);P.add(`${n}${L}_u`,Uint16Array.from(pick(uv,c.src,2),x=>x*65535),2);P.add(`${n}${L}_m`,Uint8Array.from(pick(mat,c.src,1)),1);P.add(`${n}${L}_i`,Uint16Array.from(c.idx),1)})}
-P.save(out+'/cars.bin');
+P.save(out+'/cars.bin');toJson('cars');
 const im=async(k,s)=>sharp(tex[k]).flatten({background:'#fff'}).resize(s,s).toBuffer();
 await sharp({create:{width:2048,height:1024,channels:3,background:'#fff'}}).composite([{input:await im('body',1024),left:0,top:0},{input:await im('gt',512),left:1024,top:0},{input:await im('tyre',512),left:1536,top:0},{input:await im('lights',512),left:1024,top:512},{input:await im('lt',512),left:1536,top:512}]).jpeg({quality:86}).toFile(out+'/cars.jpg');
 // ---- people
@@ -50,4 +50,7 @@ for(const n of ['hero','pedm','pedf']){const b=JSON.parse(fs.readFileSync(`${raw
  Q.meta(n,{names:b.names,par:b.par,head:b.head});Q.add(n+'_p',i16(pick(b.pos,c.src,3),16000),3);Q.add(n+'_n',i8(pick(b.nor,c.src,3)),3);Q.add(n+'_e',i16(pick(b.ext,c.src,3),8000),3);
  Q.add(n+'_si',Uint8Array.from(pick(b.si,c.src,4)),4);Q.add(n+'_sw',Uint8Array.from(pick(b.sw,c.src,4),x=>Math.round(x*255)),4);Q.add(n+'_i',Uint16Array.from(c.idx),1)}
 for(const k of ['walk','run','jog']){const{q,...m}=mo[k];Q.meta(k,m);Q.add(k+'_q',i16(q,32767),4)}
-Q.save(out+'/people.bin');
+Q.save(out+'/people.bin');toJson('people');
+
+// the game loads each pack as base64 in a JSON array of one string
+function toJson(n){fs.writeFileSync(out+`/${n}.json`,JSON.stringify([fs.readFileSync(out+`/${n}.bin`).toString('base64')]));fs.unlinkSync(out+`/${n}.bin`)}
