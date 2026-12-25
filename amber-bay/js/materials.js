@@ -64,7 +64,7 @@ export const SHOP_GLSL = `
         c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.72);return c*(1.-.34*zz/D)*(.72+.28*smoothstep(0.,1.2,min(min(q.x,sz.x-q.x),q.y)+.25));
       }`;
 export function makeFacade() {
-  const WS = G.quality === 'low' ? 512 : 1024;
+  const WS = { low: 512, medium: 768 }[G.quality] || 1024;
   const m = new T.MeshStandardMaterial({ vertexColors: true });
   const wall = arrayTex(['plaster', 'concrete', 'brick', 'stone', 'roof'], WS, true), wn = arrayTex(['plaster_n', 'concrete_n', 'brick_n', 'stone_n', 'roof_n'], WS, false);
   m.ready = Promise.all([wall.ready, wn.ready]);

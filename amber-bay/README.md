@@ -25,7 +25,9 @@ python3 -m http.server 8000
 - `js/motion.js` – תנועה זורמת: מעגל צעד משותף להליכה וריצה, מעברים עם תאוצה, כפות רגליים שנשארות על הקרקע, משקל, ומבט
 - `js/weapons.js`, `js/combat.js` – טבלת הנשקים, ירי, פיצוצים, פנצ׳רים ונזק
 - `js/police.js`, `js/gangs.js` – כוכבים, מחסומים, דוקרנים, כוח מיוחד ומסוקים; כנופיות
-- `js/loot.js`, `js/shops.js` – כסף, ביזה, מלאי וחנויות
+- `js/loot.js`, `js/shops.js`, `js/rooms.js` – כסף, ביזה, מלאי, וחנויות שנכנסים אליהן ברגל
+- `js/prison.js` – הכלא: תאים, חצר, סוהרים, אסירים ודרכי הבריחה
+- `js/doors.js` – דלתות רכב נפתחות, כניסה ויציאה
 - `js/audio.js`, `js/ui.js` – סאונד ורדיו מסונתזים, תצוגה ותפריטים
 - `js/credits.js` – קרדיטים למודלים של צד שלישי (CC BY 4.0). מוצגים גם בתוך המשחק, בלשונית "קרדיטים"
 - `lib/` – three.js (רישיון MIT)
@@ -37,3 +39,5 @@ python3 -m http.server 8000
 - מגע: כפתור מכות אחד והגנה בידיים ריקות; אש, כוונת וטעינה עם נשק. כפתורים שלא רלוונטיים כרגע מוסתרים
 
 הדמויות ורוב התנועות מבוססות על Microsoft Rocketbox (רישיון MIT). תנועות הקרב מבוססות על לכידת תנועה של CMU: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
+טקסטורות הקירות, הכבישים והקרקע מבוססות על צילומים של Poly Haven (polyhaven.com, רישיון CC0).

@@ -137,5 +137,47 @@ export default [
   "author": "r2detta",
   "url": "https://sketchfab.com/3d-models/low-poly-weapon-asset-pack-762c43cc1532421eb0452b64e2bdd483",
   "license": "CC BY 4.0"
+ },
+ {
+  "name": "Motorcycle - Custom Bike \"JAWA\" (LOW-POLY)",
+  "author": "kreems",
+  "url": "https://sketchfab.com/3d-models/motorcycle-custom-bike-jawa-low-poly-13771fe558604aedae09b5157029e790",
+  "license": "CC BY 4.0"
+ },
+ {
+  "name": "Enduro bike",
+  "author": "Zaborchik",
+  "url": "https://sketchfab.com/3d-models/enduro-bike-5bb654aed341477b8878f1e2ffd6fcd2",
+  "license": "CC BY 4.0"
+ },
+ {
+  "name": "Honda NR750 1994",
+  "author": "Comrade1280",
+  "url": "https://sketchfab.com/3d-models/honda-nr750-1994-89a79e0a3c334b23830561961f9644c8",
+  "license": "CC BY 4.0"
+ },
+ {
+  "name": "Harley Davidson Breakout",
+  "author": "FWSean",
+  "url": "https://sketchfab.com/3d-models/harley-davidson-breakout-7d446ec9135c4e35892714d117b37268",
+  "license": "CC BY 4.0"
+ },
+ {
+  "name": "Vintage Pink Retro Scooter – Classic 3D Model",
+  "author": "mata",
+  "url": "https://sketchfab.com/3d-models/vintage-pink-retro-scooter-classic-3d-model-faa545431ea14e9eaac98802e06271e6",
+  "license": "CC BY 4.0"
+ },
+ {
+  "name": "CC0 - Shirt On Hanger",
+  "author": "plaggy",
+  "url": "https://sketchfab.com/3d-models/cc0-shirt-on-hanger-846d8f285fcb426498033ae67aee2d10",
+  "license": "CC BY 4.0"
+ },
+ {
+  "name": "Guard Tower [Free Asset]",
+  "author": "Lex713",
+  "url": "https://sketchfab.com/3d-models/guard-tower-free-asset-963071f5fe404970a40b166bcee430b8",
+  "license": "CC BY 4.0"
  }
 ];

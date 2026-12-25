@@ -10,7 +10,7 @@ import { Ped, people, Pp } from './people.js';
 import { fire, los, move } from './combat.js';
 import { crime, police, searchCone, wanted } from './police.js';
 import { fx } from './fx.js';
-const C = L.PRISON, HX = C.hx, HZ = C.hz, F0 = () => ({ x: C.x, z: C.z, c: 1, s: 0, yaw: 0 }), ORANGE = [1.75, .5, .06, 1], BLUE = [.09, .13, .2, 1];
+const C = L.PRISON, HX = C.hx, HZ = C.hz, F0 = () => ({ x: C.x, z: C.z, c: 1, s: 0, yaw: 0 }), ORANGE = [1.35, .36, .045, 2], BLUE = [.09, .13, .2, 1];
 const BX = 8, BZ = -34, CW = 3.2, MY = 5, cellX = i => -14.4 + i * CW; // the block's centre in the compound, and which cell is the player's
 export const jail = { in: false, t: 0, alarm: 0, act: null, yard: 0, cut: null, note: null, say: null, on: null, dug: 0, cutters: 0, key: 0, group: null };
 let scene, K, room, cells = [], towers = [], gate = null, fence = [], guards = [], mates = [], van = null, det, hole, mound, poster, tool, dig = 0, cutT = 0, yT = 50, visit = null, bt = 0, warn = 0, rs = 0, shift = 0;
@@ -98,7 +98,7 @@ const guard = (x, z, y, ya, post, wep = 'bat', o = {}) => { const g = person('co
 function staffUp() {
   shift = 1; guards = []; mates = []; const y = C.y + .035, Y0 = C.y + .034; let [x, z] = B2(-9, .2); guard(x, z, Y0, Math.PI / 2, 'hall'); [x, z] = B2(-3.4, 4.1); guard(x, z, Y0, 0, 'desk', 'p9'); [x, z] = W2(-6, -14); guard(x, z, y, 0, 'yard'); [x, z] = W2(28, 6); guard(x, z, y, 2, 'yard', 'p9'); [x, z] = W2(-55, 0); guard(x, z, y, -1.57, 'gate', 'p9');
   for (const t of towers) { const g = t.g = guard(t.x, t.z, t.y, t.ya, 'tower', 'ar'); g.step = dt => towerStep(t, g, dt); }
-  const M = ['m1', 'm3', 'm5', 'm2', 'm4']; for (const [i, n] of [[1, 0], [3, 2], [4, 1], [7, 3], [9, 4]]) { [x, z] = B2(cellX(i) + .35, -3.4 + (i % 2) * .5); mates.push(person(M[n], x, z, Y0, (i % 3 - 1) * .7, { tint: ORANGE, cell: i, cash: 4, pose: i === 4 ? 'talk' : null })); }
+  const M = ['m1', 'm4', 'm5', 'm4', 'm1']; for (const [i, n] of [[1, 0], [3, 2], [4, 1], [7, 3], [9, 4]]) { [x, z] = B2(cellX(i) + .35, -3.4 + (i % 2) * .5); mates.push(person(M[n], x, z, Y0, (i % 3 - 1) * .7, { tint: ORANGE, cell: i, cash: 4, pose: i === 4 ? 'talk' : null })); }
   for (const [i, x0, z0, a, p] of [[0, 28, 21, 1.2], [1, 40, 24, -1.6], [2, 33, 26, 3], [3, -9.6, 5.4, 3.1, 'talk'], [4, -10.6, 2.5, .1, 'nod'], [0, 7.8, 38, .4], [2, 13.8, 6, 3]]) { [x, z] = W2(x0, z0); mates.push(person(M[i], x, z, y, a, { tint: ORANGE, yard: i < 3 && x0 > 20 ? 1 : 0, cash: 4, pose: p || null })); }
   for (const m of mates) { m.scare = () => { }; m.brave = Math.random() < .5; }
 }

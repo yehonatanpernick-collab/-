@@ -5,7 +5,7 @@ import { gait, GA } from './motion.js';
 import { lampHook } from './materials.js';
 const BOTH = { phone: 24, text: 24, talk: 36, talk2: 36, nod: 22, sprint: 14 }, MEN = { ...BOTH, idle: 32, idle2: 30, waitm: 34, walk: 22, walkn: 22, walkc: 22, walks: 24, walkf: 22, jog: 16, run: 16 }, WOMEN = { ...BOTH, fidle: 32, fwait: 34, ftalk: 36, fwalk: 22, fwalkn: 22, fwalkc: 22, fwalks: 24, fwalkf: 22, fjog: 16, frun: 16 }, CAP = 72;
 const DUR = {}, START = [{}, {}], kinds = {};
-export const TINT_GLSL = 'vec3 dye(vec3 c,vec4 t){float l=dot(c,vec3(.3,.59,.11));l/=1.+l*.7;float skin=smoothstep(.02,.07,c.r-c.g)*smoothstep(-.01,.03,c.g-c.b)*smoothstep(.03,.12,c.r);return mix(c,(l*1.25+.012)*t.rgb*1.7,t.a*(1.-skin));}';
+export const TINT_GLSL = 'vec3 dye(vec3 c,vec4 t){float l=dot(c,vec3(.3,.59,.11));l/=1.+l*.7;if(t.a>1.5)l=mix(l,.27,.72);float skin=smoothstep(.02,.07,c.r-c.g)*smoothstep(-.01,.03,c.g-c.b)*smoothstep(.03,.12,c.r);return mix(c,(l*1.25+.012)*t.rgb*1.7,min(t.a,1.)*(1.-skin));}';
 // two rows of the pose table are mixed: neighbouring frames of one clip, or two clips while changing from one to the other
 const head = 'attribute vec4 skinIndex,skinWeight,aT;attribute vec3 aF;varying vec4 vT;uniform highp sampler2D tB;vec4 rw(int x){return mix(texelFetch(tB,ivec2(x,int(aF.x+.5)),0),texelFetch(tB,ivec2(x,int(aF.y+.5)),0),aF.z);}mat4 bone(float i){int x=int(i+.5)*3;vec4 a=rw(x),b=rw(x+1),c=rw(x+2);return mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);}mat4 skM(){mat4 m=bone(skinIndex.x)*skinWeight.x+bone(skinIndex.y)*skinWeight.y;if(skinWeight.z>.02)m+=bone(skinIndex.z)*skinWeight.z;if(skinWeight.w>.02)m+=bone(skinIndex.w)*skinWeight.w;return m/m[3][3];}';
 // merge nearby vertices; only the index buffer changes
