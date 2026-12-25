@@ -47,6 +47,9 @@ export const roads = defs.map(d => {
   const nx = [], nz = []; for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); nx[i] = -(b[1] - a[1]) / l; nz[i] = (b[0] - a[0]) / l; }
   return { ...d, pts, s, h, L, nx, nz };
 });
+// ---- the prison: a level yard beside the vineyard road, with a strip leading to its gate
+export const PRISON = { x: -975, z: 172, hx: 62, hz: 52, y: 0, w: -1085 };
+export const prisonDist = (x, z) => Math.min(Math.hypot(Math.max(Math.abs(x - PRISON.x) - PRISON.hx, 0), Math.max(Math.abs(z - PRISON.z) - PRISON.hz, 0)), Math.hypot(Math.max(PRISON.w - x, 0, x - PRISON.x), Math.max(Math.abs(z - PRISON.z - 4) - 4.5, 0)));
 // ---- height field
 export const H = new Float32Array(N * N), RD = new Float32Array(N * N).fill(99);
 export function buildHeights() {
@@ -62,6 +65,8 @@ export function buildHeights() {
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = i * CELL - HALF, z = j * CELL - HALF, t = clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1), d = Math.hypot(x - ax - dx * t, z - az - dz * t) - r.hw, q = j * N + i; if (d < RD[q]) { RD[q] = d; RH[q] = lerp(r.h[k], r.h[k + 1], t); } }
   }
   for (let q = 0; q < N * N; q++) if (RD[q] < 25) { const x = (q % N) * CELL - HALF, z = (q / N | 0) * CELL - HALF; if (inCity(x, z, 0)) continue; H[q] = lerp(RH[q], H[q], sstep(2.5, 25, RD[q])); }
+  { let b = 1e9; for (const r of roads) r.pts.forEach((p, k) => { const d = Math.hypot(p[0] - PRISON.w, p[1] - PRISON.z - 4); if (d < b) { b = d; PRISON.y = r.h[k] + .05; } }); }
+  for (let j = 0; j < N; j++) { const z = j * CELL - HALF; if (Math.abs(z - PRISON.z) > PRISON.hz + 48) continue; for (let i = 0; i < N; i++) { const x = i * CELL - HALF, d = prisonDist(x, z), q = j * N + i; if (d < 44) H[q] = lerp(PRISON.y, H[q], Math.max(sstep(7, 44, d), 1 - sstep(1.5, 7, RD[q]))); } }
 }
 export function sample(A, x, z) { const fx = clamp((x + HALF) / CELL, 0, N - 1.001), fz = clamp((z + HALF) / CELL, 0, N - 1.001), i = fx | 0, j = fz | 0, a = fx - i, b = fz - j, q = j * N + i; return (A[q] * (1 - a) + A[q + 1] * a) * (1 - b) + (A[q + N] * (1 - a) + A[q + N + 1] * a) * b; }
 export const heightAt = (x, z) => sample(H, x, z);
@@ -80,7 +85,7 @@ export function ground(x, z, y = 1e9) {
   if (u > E0 - SIDE && u < E1 + SIDE && v > F0 - SIDE && v < F1 + SIDE + (u > E0 && u < E1 ? 3 : 0)) { // the seafront pavement is wider
     if (u < E0 || u > E1 || v < F0 || v > F1) { if (!rimGap(u, v)) { h += CURB; type = 'walk'; } else type = 'road'; }
     else { const b = blockAt(u, v); if (b) { const r = blockRect(...b), R = 5, du = Math.max(r[0] + R - u, u - r[1] + R, 0), dv = Math.max(r[2] + R - v, v - r[3] + R, 0); if (du * du + dv * dv < R * R) { h += CURB; type = parks.has(b[0] + ',' + b[1]) && Math.min(u - r[0], r[1] - u, v - r[2], r[3] - v) > SIDE ? 'grass' : 'walk'; } else type = 'road'; } else type = 'road'; }
-  } else { const rd = sample(RD, x, z); if (rd < .6) type = 'road'; else if (h < 3 && coastDist(x, z) < 80) type = h < -.3 ? 'water' : 'sand'; else if (x > PORT.x0 && x < PORT.x1 && z > PORT.z0 && z < PORT.z1) type = 'road'; }
+  } else { const rd = sample(RD, x, z); if (rd < .6) type = 'road'; else if (h < 3 && coastDist(x, z) < 80) type = h < -.3 ? 'water' : 'sand'; else if (x > PORT.x0 && x < PORT.x1 && z > PORT.z0 && z < PORT.z1) type = 'road'; else if (prisonDist(x, z) < .3) { type = 'road'; h = Math.max(h, PRISON.y + .03); } }
   for (const p of platforms) { const dx = x - p.x, dz = z - p.z, a = dx * p.c - dz * p.s, b = dx * p.s + dz * p.c; if (Math.abs(a) < p.hx && Math.abs(b) < p.hz && p.top > h && y > p.top - .8) { h = p.top; type = p.type || 'wood'; } }
   return { y: h, type };
 }
@@ -93,5 +98,5 @@ const nV = ['רחוב הצפון', 'רחוב הזית', 'רחוב האלון', '
 export function placeName(x, z) {
   if (inCity(x, z, 4)) { const [u, v] = unwarp(x, z); let best = 1e9, n = ''; GU.forEach((g, i) => { const d = Math.abs(u - g); if (d < best) { best = d; n = nU[i]; } }); GV.forEach((g, j) => { const d = Math.abs(v - g); if (d < best) { best = d; n = nV[j]; } }); let i = clamp(GU.findIndex(g => g > u) - 1, 0, NU - 2), j = clamp(GV.findIndex(g => g > v) - 1, 0, NV - 2); if (u > GU[NU - 1]) i = NU - 2; if (v > GV[NV - 1]) j = NV - 2; return [n, districtNames[districtOf(i, j)]]; }
   for (const r of roads) for (let k = 0; k < r.pts.length; k += 4) if (Math.hypot(r.pts[k][0] - x, r.pts[k][1] - z) < 26) return [r.name, z < -430 ? 'הרי הרכס' : x > 600 ? 'הנמל' : 'הכפרים'];
-  if (coastDist(x, z) < 0) return ['הים הפתוח', 'מפרץ ענבר']; if (x > 690 && z > 200) return ['רציף המכולות', 'הנמל']; if (z > 500) return ['חוף הזהב', 'הטיילת']; return [z < -430 ? 'שביל ההר' : 'שדות', z < -430 ? 'הרי הרכס' : 'הכפרים'];
+  if (prisonDist(x, z) < 12) return ['כלא הכרמים', 'הכפרים']; if (coastDist(x, z) < 0) return ['הים הפתוח', 'מפרץ ענבר']; if (x > 690 && z > 200) return ['רציף המכולות', 'הנמל']; if (z > 500) return ['חוף הזהב', 'הטיילת']; return [z < -430 ? 'שביל ההר' : 'שדות', z < -430 ? 'הרי הרכס' : 'הכפרים'];
 }

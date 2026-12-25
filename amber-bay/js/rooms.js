@@ -9,7 +9,7 @@ import { W, AMMO, weaponMesh } from './weapons.js';
 export const rooms = []; let scene, shirt, hanger; export const props = {};
 export const loadRooms = async () => { const g = (await new GLTFLoader(load.mgr).loadAsync('assets/shop.glb')).scene; g.traverse(o => { if (o.isMesh) { props[o.name] = o; lampHook(o.material); o.material.envMapIntensity = .8; } }); shirt = props.shirt; hanger = props.hanger; };
 // ---------- materials: [map, size in metres, roughness, metalness, normal strength]
-const DEF = { plain: [0, 1, .62, 0], gloss: [0, 1, .22, 0], metal: [0, 1, .34, .85], plaster: ['plaster', 2.4, .85, 0, .5], conc: ['concrete', 3, .32, 0, .35], rough: ['concrete', 2.6, .9, 0, 1], planks: ['planks', 1.7, .42, 0, .6], block: ['block', 1.6, .7, 0, .8], brick: ['brick', 2.2, .88, 0, 1], cloth: [0, 1, .95, 0] }, mats = {};
+const DEF = { plain: [0, 1, .62, 0], gloss: [0, 1, .22, 0], metal: [0, 1, .34, .85], plaster: ['plaster', 2.4, .85, 0, .5], conc: ['concrete', 3, .32, 0, .35], rough: ['concrete', 2.6, .9, 0, 1], asph: ['asphalt', 5, .92, 0, 1], dirt: ['dirt', 4, .97, 0, 1], planks: ['planks', 1.7, .42, 0, .6], block: ['block', 1.6, .7, 0, .8], brick: ['brick', 2.2, .88, 0, 1], cloth: [0, 1, .95, 0] }, mats = {};
 export function matOf(k) { if (mats[k]) return mats[k]; const [t, , r, m, n] = DEF[k] || DEF.plain; if (k === 'lamp') { const q = mats[k] = new T.MeshBasicMaterial({ vertexColors: true }); q.color.setScalar(2.6); return q; } if (k === 'glass') { const q = mats[k] = new T.MeshStandardMaterial({ color: 0x0c1412, transparent: true, opacity: .16, roughness: .04, metalness: 0, envMapIntensity: 1.5, depthWrite: false, side: T.DoubleSide }); return lampHook(q); } const q = mats[k] = new T.MeshStandardMaterial({ vertexColors: true, roughness: r, metalness: m }); if (t) { q.map = tex(t, { srgb: true }); q.normalMap = tex(t + '_n'); q.normalScale.set(n, n); } return lampHook(q); }
 // collects simple solids in a room's own frame and merges them per material
 export class Kit {
@@ -21,7 +21,7 @@ export class Kit {
   solid(x, z, w, d, top, ry = 0, bottom = -1, o) { const [X, Z] = this.at(x, z), b = addBox(X, Z, w / 2, d / 2, this.f.yaw + ry, this.y + top, this.y + bottom); if (o) Object.assign(b, o); this.solids.push(b); return b; }
   flush(into = this.g, cast = true) { const out = []; for (const k in this.by) { const m = new T.Mesh(BGU.mergeGeometries(this.by[k]), matOf(k)); m.castShadow = cast && k !== 'glass' && k !== 'lamp'; m.receiveShadow = k !== 'lamp'; if (k === 'glass') m.renderOrder = 2; into.add(m); out.push(m); } this.by = {}; return out; }
 }
-const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl'; draw(g); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+export const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl'; draw(g); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 // price cards: one sheet per room
 class Cards {
   constructor() { this.n = 0; this.c = document.createElement('canvas'); this.c.width = this.c.height = 1024; this.g = this.c.getContext('2d'); this.geo = []; }
@@ -37,6 +37,7 @@ const STYLE = {
   moto: { s: 'אופנועי הרכס', c: '#7d1a12', t: '#fff1dc', L: [1.2, 1.08, .9], floor: ['conc', [.95, .95, .95]], wall: ['brick', [.95, .88, .84]], ceil: [.06, .06, .065], fr: [.04, .04, .045] }
 };
 export const NAMES = { gun: 'חנות נשק', wear: 'חנות בגדים', med: 'בית מרקחת', auto: 'סוכנות מכוניות', moto: 'סוכנות אופנועים' };
+export { DK, STEEL, plant };
 // ---------- shared shell: floor, walls, ceiling, light strips, glass front with sliding doors, sign
 function shell(rm, K) {
   const st = STYLE[rm.k], { hx, hz, h } = rm, w = hx * 2, d = hz * 2, GH = 2.85, D = 1.05; rm.st = st;

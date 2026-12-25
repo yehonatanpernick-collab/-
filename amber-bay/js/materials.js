@@ -161,12 +161,14 @@ if(inN<1.)directLight.color*=mix(farS(vLW,normal),1.,inN);}
 #endif`);
 // The room the camera is in or next to: ceiling strips light everything inside its box (walls, people, cars, weapons), daylight fades in from the glass front.
 export const ROOM = { a: { value: new T.Vector4() }, b: { value: new T.Vector4() }, c: { value: new T.Vector4(1, 1, 1, 1) } };
-const ROOM_FN = `uniform vec4 uRa,uRb,uRc;
+// flood lights of the prison yard: x, y, z, on
+export const FLOOD = { value: Array.from({ length: 5 }, () => new T.Vector4()) };
+const ROOM_FN = `uniform vec4 uRa,uRb,uRc;uniform vec4 uFl[5];
 vec2 roomSpec(vec3 p,vec3 r,float ro){if(r.y<.02)return vec2(0.);vec2 h=p.xz+r.xz*((uRb.w-p.y)/r.y);float w=.09+ro*ro*2.6+ro*.25,s=0.;for(int k=-1;k<=1;k++){float d=abs(h.y-float(k)*uRb.y*.6);s+=1.-smoothstep(w*.55,w*1.35+.02,d);}s*=1.-smoothstep(uRb.x*.86-w*.4,uRb.x*.86+w+.05,abs(h.x));return vec2(s*.16/(w+.06),1.);}`;
 export function lampHook(m) {
   if (m.userData.lh) return m; m.userData.lh = true; const prev = m.onBeforeCompile, own = Object.hasOwn(m, 'onBeforeCompile'), k = own ? m.customProgramCacheKey() : 'std', skin = !!m.userData.skin;
   m.onBeforeCompile = (s, r) => {
-    if (own) prev.call(m, s, r); s.uniforms.tLamp = lampTex; s.uniforms.uNt = U.uNight; s.uniforms.tFar = FAR.t; s.uniforms.uFar = FAR.m; s.uniforms.uFarOn = FAR.on; s.uniforms.uRa = ROOM.a; s.uniforms.uRb = ROOM.b; s.uniforms.uRc = ROOM.c;
+    if (own) prev.call(m, s, r); s.uniforms.tLamp = lampTex; s.uniforms.uNt = U.uNight; s.uniforms.tFar = FAR.t; s.uniforms.uFar = FAR.m; s.uniforms.uFarOn = FAR.on; s.uniforms.uRa = ROOM.a; s.uniforms.uRb = ROOM.b; s.uniforms.uRc = ROOM.c; s.uniforms.uFl = FLOOD;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLW;').replace('#include <fog_vertex>', '#include <fog_vertex>\n{vec4 lw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nlw=instanceMatrix*lw;\n#endif\nvLW=(modelMatrix*lw).xyz;}');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 #define FARSH
@@ -193,6 +195,7 @@ vec4 d=vec4(texelFetch(tFar,i,0).x,texelFetch(tFar,i+ivec2(1,0),0).x,texelFetch(
         clearcoatSpecularDirect+=uRc.rgb*(.04+.96*fr)*(roomSpec(rp,rr,.05).x*2.6+.22);clearcoatSpecularIndirect*=.1+.5*wi;
         #endif
         }}
+      if(uFl[0].w>.02&&inR<.5){vec3 wn=inverseTransformDirection(normal,viewMatrix);float fl=0.;for(int i=0;i<5;i++){vec3 d=uFl[i].xyz-vLW;float q=dot(d,d);fl+=(.25+.75*max(dot(wn,d)/sqrt(q),0.))*uFl[i].w*exp(-q*.0011)/(1.+q*.012);}reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.93,.78)*fl*4.6;}
       if(uNt>.02&&inR<.5){vec2 lu=(vLW.xz-vec2(${LAMP.x.toFixed(1)},${LAMP.z.toFixed(1)}))/${LAMP.size.toFixed(1)}+.5;if(lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.){float lg=4.4+12.*smoothstep(430.,-470.,vLW.z);float lh=vLW.y-lg;vec3 wn=inverseTransformDirection(normal,viewMatrix);vec2 lm=texture2D(tLamp,lu).rg;float gl=textureLod(tLamp,lu,4.6).r+textureLod(tLamp,lu,6.).r;
         float li=lm.r*exp(-max(lh-6.,0.)*.34)*(.55+.45*max(wn.y,0.));float sp=lm.g*exp(-max(lh-2.6,0.)*.9)*(.75+.25*wn.y);float cg=gl*exp(-max(lh-10.,0.)*.045)*(.62+.38*abs(wn.y));
         reflectedLight.directDiffuse+=diffuseColor.rgb*uNt*${skin ? '.62' : '1.'}*(vec3(1.,.72,.45)*li*3.3+vec3(1.,.84,.62)*sp*1.9+vec3(.80,.72,.70)*cg*.42);}}`);
