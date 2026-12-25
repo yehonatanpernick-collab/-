@@ -56,7 +56,7 @@ export function weigh(h, dt) {
   let vx = (h.x - m.x) / dt, vz = (h.z - m.z) / dt; m.x = h.x; m.z = h.z; if (vx * vx + vz * vz > 200) { vx = m.vx; vz = m.vz; } const k = 1 - Math.exp(-14 * dt), ox = m.vx, oz = m.vz; m.vx += (vx - ox) * k; m.vz += (vz - oz) * k; const kk = 1 - Math.exp(-9 * dt); m.ax += (clamp((m.vx - ox) / dt, -14, 14) - m.ax) * kk; m.az += (clamp((m.vz - oz) / dt, -14, 14) - m.az) * kk;
   const s = Math.sin(h.yaw), co = Math.cos(h.yaw), f = m.ax * s + m.az * co, l = m.ax * co - m.az * s, sp = Math.hypot(m.vx, m.vz), run = sstep(2, 6, sp), g = h.air ? 0 : 1; m.lx = damp(m.lx, clamp(f * .017 + run * .075, -.13, .2) * g, 9, dt); m.lz = damp(m.lz, clamp(-l * .024, -.21, .21) * g, 9, dt);
   let r = angDiff(m.yw, h.yaw) / dt; m.yw = h.yaw; if (Math.abs(r) > 14) r = 0; m.yr = damp(m.yr, r, 10, dt);
-  if (m.air && !h.air) m.sv -= Math.min(2.6, .5 + Math.abs(m.vy || 0) * .3); m.air = damp(m.air, h.air ? 1 : 0, h.air ? 9 : 16, dt); if (!h.air) { if (m.air < .02) m.air = 0; } else m.vy = h.vy;
+  if (m.fly && !h.air) m.sv -= Math.min(5.6, Math.abs(m.vy || 0) * .9); m.fly = h.air; /* the landing gives one push, on the frame of touchdown */ m.air = damp(m.air, h.air ? 1 : 0, h.air ? 9 : 16, dt); if (!h.air) { if (m.air < .02) m.air = 0; } else m.vy = h.vy;
   const y = 11, j = m.sv + y * m.sq, e = Math.exp(-y * dt); m.sq = clamp((m.sq + j * dt) * e, -.42, .1); m.sv = (m.sv - y * j * dt) * e; m.tired = clamp(m.tired + (sp > 4.8 || h.mv ? dt * .12 : -dt * .06), 0, 1); return m;
 }
 // ---------- eyes: head, neck and chest share the turn towards a point or direction

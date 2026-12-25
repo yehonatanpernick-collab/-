@@ -17,7 +17,7 @@ python3 -m http.server 8000
 
 - `index.html` – הדף, העיצוב והתפריטים
 - `js/main.js` – אתחול, קלט, שחקן, מצלמה ולולאת המשחק
-- `js/layout.js`, `js/world.js`, `js/materials.js`, `js/grass.js` – מפת האי, הבנייה והחומרים
+- `js/layout.js`, `js/world.js`, `js/materials.js`, `js/grass.js`, `js/courts.js` – מפת האי, הבנייה והחומרים, והחצרות, החניונים, הגינות, השוק והטיילת
 - `js/sky.js`, `js/render.js`, `js/fx.js` – שמיים, מזג אוויר, מים, עיבוד תמונה (הגדלה והחלקה בין פריימים, חשיפה אוטומטית, עקומת צבע צילומית) ואפקטים (כולל אש ועשן)
 - `js/vehicles.js`, `js/traffic.js`, `js/graph.js` – פיזיקת רכב, סירה ומסוק, ותנועה ברחובות
 - `js/people.js`, `js/crowd.js` – הולכי רגל, וקהל מרוחק ביעילות גבוהה
@@ -40,4 +40,4 @@ python3 -m http.server 8000
 
 הדמויות ורוב התנועות מבוססות על Microsoft Rocketbox (רישיון MIT). תנועות הקרב מבוססות על לכידת תנועה של CMU: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
-טקסטורות הקירות, הכבישים והקרקע מבוססות על צילומים של Poly Haven (polyhaven.com, רישיון CC0).
+טקסטורות הקירות, הכבישים והקרקע, וגם פנים החדרים שמאחורי החלונות (`assets/room*.webp`), מבוססים על צילומים של Poly Haven (polyhaven.com, רישיון CC0).

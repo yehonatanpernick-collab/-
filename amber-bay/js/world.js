@@ -7,7 +7,7 @@ import * as L from './layout.js';
 import { courts, seafront, portYard, paved, extra as CT } from './courts.js';
 import { makeFacade, groundMat, terrainMat, leafMat, bakeLamps, lampHook } from './materials.js';
 const { GU, GV, hwU, hwV, NU, NV, SIDE, CURB, warp, heightAt } = L;
-export const world = { pots: [], group: new T.Group(), blocks: [], scatters: {}, signals: [], lampPts: [], doors: [], parking: [], breakables: [], rooms: [], track: [], masts: [], slots: [] };
+export const world = { pots: [], group: new T.Group(), blocks: [], scatters: {}, signals: [], lampPts: [], doors: [], parking: [], breakables: [], rooms: [], track: [], masts: [], slots: [], hang: [] };
 const R = rng(4242);
 
 // ---------- collision grid: oriented boxes and circles

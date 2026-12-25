@@ -23,7 +23,7 @@ function panoTex(w, h) {
   return t;
 }
 const ROOM_GLSL = `
-      const float YAW[20]=float[20](.62,.92,.86,.40,.55,.33,.42,.22,.30,.90,.62,.50,.62,.14,.30,.88,.22,.36,.14,.34);
+      const float YAW[20]=float[20](.62,.92,.86,.40,.55,.80,.42,.22,.30,.90,.62,.50,.62,.14,.30,.88,.22,.36,.14,.34);
       const int SHOPK[16]=int[16](${SHOPK.join()});
       vec3 photo(vec2 p,vec3 b,vec3 v,int k,float flip,float lod){
         vec3 d=vec3(v.xy,max(-v.z,.02)),inv=1./(d+vec3(equal(d,vec3(0.)))*1e-4),o=vec3(p,0.);vec3 t=max((b-o)*inv,-o*inv);float q=min(min(t.x,t.y),t.z);
@@ -73,7 +73,7 @@ export function makeFacade() {
         vec3 gc=mix(gcol,fr,isF);float gr=mix(.045,.45,isF);float gmm=mix(gm,wt<2.5&&wt>1.5?.6:.1,isF);
         vec3 rev=col*.62;vec3 op=mix(rev,gc,gl);float ro=mix(.9,gr,gl);gE*=gl*(1.-isF)*open;
         {vec3 L=(vec4(sunV(),0.)*viewMatrix).xyz;vec3 lt=vec3(dot(L,fT),dot(L,fB),dot(L,fN));if(lt.z>.02&&fade<.9){vec2 fs=f+lt.xy/max(lt.z,.12)*dep;vec2 si=smoothstep(r.xy-.03,r.xy+.03,fs)*(1.-smoothstep(r.zw-.03,r.zw+.03,fs));op*=mix(mix(.42,1.,si.x*si.y),1.,max(fade,gl*(1.-isF)*.75));}
-          float g2=gl*(1.-isF);vec3 rf=reflect(vw,fN);float az=atan(rf.x,rf.z);float sk=.10+.34*h11(floor(az*9.)+floor(seed*31.))*step(.25,h11(floor(az*9.)*3.7+floor(seed*31.)));float bd=smoothstep(sk+.012,sk-.012,rf.y);vec2 wq=vec2(az*34.,rf.y*30.);vec2 wa=max(fwidth(wq),vec2(.02));vec2 wt2=smoothstep(vec2(.45)-wa,vec2(.45)+wa,fract(wq))*(1.-smoothstep(vec2(1.)-wa,vec2(1.),fract(wq)));vec3 bc=mix(vec3(.31,.30,.28),vec3(.17,.19,.22),mix(wt2.x*wt2.y,.3,max(smoothstep(.15,.5,max(wa.x,wa.y)),wt>3.5?.82:.45)))*(.8+.4*vn(vec2(az*5.,rf.y*4.)+seed*9.));float fre=(wt>3.5?.16:.07)+.93*pow(1.-clamp(-dot(vw,fN),0.,1.),5.);gE+=bc*skyC()*g2*bd*mix(fre,.55,gm)*(1.-uNight)*.9;gRef=1.-g2*bd*open*.85;}
+          float g2=gl*(1.-isF);vec3 rf=reflect(vw,fN);float az=atan(rf.x,rf.z);float sk=.10+.34*h11(floor(az*9.)+floor(seed*31.))*step(.25,h11(floor(az*9.)*3.7+floor(seed*31.)));float bd=smoothstep(sk+.05,sk-.05,rf.y);vec2 wq=vec2(az*34.,rf.y*30.);vec2 wa=max(fwidth(wq),vec2(.02));vec2 wt2=smoothstep(vec2(.45)-wa,vec2(.45)+wa,fract(wq))*(1.-smoothstep(vec2(1.)-wa,vec2(1.),fract(wq)));vec3 bc=mix(vec3(.31,.30,.28),vec3(.17,.19,.22),mix(wt2.x*wt2.y,.3,max(smoothstep(.15,.5,max(wa.x,wa.y)),wt>3.5?.82:.45)))*(.8+.4*vn(vec2(az*5.,rf.y*4.)+seed*9.));float fre=(wt>3.5?.16:.07)+.93*pow(1.-clamp(-dot(vw,fN),0.,1.),5.);gE+=bc*skyC()*g2*bd*mix(fre,.55,gm)*(1.-uNight)*.9;gRef=1.-g2*bd*open*.85;}
         if(wt<1.5||wt>2.5&&wt<3.5){float st=vn(vec2(vF.x*5.,floor(vF.y/vBay.y)*3.+seed*40.));col*=1.-.20*st*smoothstep(r.y,.0,f.y)*step(f.y,r.y)*(1.-fade);}
         col=mix(col,op,open);gR=mix(gR,ro,open);gM=gmm*gl*open;nxy*=1.-open;nxy+=(h.yz-.5)*.016*open*gl*(1.-isF);
         if(wt<1.5){float sl=smoothstep(.0,.02,f.y-(r.y-.1))*(1.-smoothstep(.0,.02,f.y-r.y))*step(r.x-.08,f.x)*step(f.x,r.z+.08);col=mix(col,vec3(.62,.6,.57),sl*(1.-fade));}
@@ -169,7 +169,7 @@ export function groundMat(name, scale, o = {}) {
     s.uniforms.uWet = U.uWet; s.uniforms.uTime = U.uTime;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP;uniform float uWet,uTime;float pud;${HASH}`)
-      .replace('#include <map_fragment>', `vec2 guv=vec2(vWP.x,-vWP.z)*${(1 / scale).toFixed(5)};vec3 gc=texture2D(map,guv).rgb;vec3 gc2=texture2D(map,guv*.23+.37).rgb;gc=gc*mix(vec3(1.),gc2/(dot(gc2,vec3(.333))+.02),.25)*mix(.82,1.16,vn(vWP.xz*.07));
+      .replace('#include <map_fragment>', `vec3 fgn=abs(cross(dFdx(vWP),dFdy(vWP)));vec2 guv=(fgn.y<max(fgn.x,fgn.z)?vec2(fgn.x>fgn.z?vWP.z:vWP.x,vWP.y):vec2(vWP.x,-vWP.z))*${(1 / scale).toFixed(5)};vec3 gc=texture2D(map,guv).rgb;vec3 gc2=texture2D(map,guv*.23+.37).rgb;gc=gc*mix(vec3(1.),gc2/(dot(gc2,vec3(.333))+.02),.25)*mix(.82,1.16,vn(vWP.xz*.07));
         ${o.lawn ? `gc=mix(vec3(dot(gc,vec3(.3,.6,.1))),gc,.48)*mix(vec3(1.22,1.05,.80),vec3(.86,.98,.88),smoothstep(.25,.75,vn(vWP.xz*.05)*.65+vn(vWP.xz*.22)*.35));gc*=.86+.3*vn(vWP.xz*3.1);` : ''}${o.track ? `gc*=mix(1.,.86,smoothstep(.35,.75,vn(vWP.xz*.9))*.6);{vec2 pc=vWP.xz/vec2(6.3,4.1);vec2 pi=floor(pc),pf=fract(pc);float ph=h21(pi);if(ph>.9){vec2 e=min(pf,1.-pf)*vec2(6.3,4.1);float in1=smoothstep(.35,.45,min(e.x,e.y)-ph*.3);gc*=mix(1.,ph>.95?.72:1.14,in1);gc*=1.-.45*smoothstep(.07,.0,abs(min(e.x,e.y)-.4-ph*.3));}
           float dst=length(vWP-cameraPosition);if(dst<45.){float ck=abs(vn(vWP.xz*.55+vn(vWP.xz*2.1)*.35)-.5);gc*=1.-.5*smoothstep(.012,.002,ck)*smoothstep(.42,.6,vn(vWP.xz*.06+9.))*(1.-dst/45.);}
           float oil=smoothstep(.76,.9,vn(vWP.xz*.42+31.));gc*=1.-.35*oil;
