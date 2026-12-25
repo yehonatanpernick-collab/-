@@ -16,7 +16,7 @@ Run it locally with `node tether/tools/serve.mjs` and open http://localhost:8090
 
 ## Credits
 
-- Cars: Daniel Zhabotinsky on Sketchfab ("Fairheaven LT '80 Taxi", "Fairheaven LT '80", "Fairheaven SW '84", "Kiri '10"), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplified, re-atlased and recoloured.
+- Cars: Daniel Zhabotinsky on Sketchfab ("Fairheaven LT '80 Taxi", "Fairheaven LT '80", "Fairheaven SW '84", "Kiri '10"), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplified to three levels of detail, re-atlased and recoloured.
 - Bodies: MakeHuman / MPFB2, CC0.
 - Motion: CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, created with funding from NSF EIA-0196217.
 - Engine: three.js, MIT.

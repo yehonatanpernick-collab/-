@@ -1,7 +1,7 @@
 import * as THREE from 'three';import {fetchBuf,unpack,image,layers,clamp,damp} from './util.js';import {U,facade,ground,water,skyDome} from './shaders.js';import {build,groundMesh,aveTexture,World,PARK,AVE} from './city.js';import {Props,screens} from './props.js';import {Body} from './hero.js';import {Traffic,Crowd} from './traffic.js';import {Player} from './player.js';import {FX} from './fx.js';import {Sound} from './sound.js';
 const $=i=>document.getElementById(i),V=THREE.Vector3,store={get(k){try{return localStorage.getItem('tether.'+k)}catch{return null}},set(k,v){try{localStorage.setItem('tether.'+k,v)}catch{}}};
-const touch=matchMedia('(pointer:coarse)').matches,SIZE={'cars.json':855140,'people.json':649732,'cars.jpg':210072,'albedo.jpg':374179,'detail.jpg':889425,'sky_gold.jpg':181e3,'sky_day.jpg':198e3,'sky_night.jpg':115e3};
-const QUAL={low:{pr:1,ms:0,cars:34,ped:34,prop:.65,near:1024},mid:{pr:1.5,ms:4,cars:50,ped:60,prop:.85,near:2048},high:{pr:2,ms:4,cars:74,ped:110,prop:1.15,near:2048}};
+const touch=matchMedia('(pointer:coarse)').matches,SIZE={'cars.json':1187068,'people.json':649732,'cars.jpg':210072,'albedo.jpg':374179,'detail.jpg':889425,'sky_gold.jpg':181e3,'sky_day.jpg':198e3,'sky_night.jpg':115e3};
+const QUAL={low:{pr:1,ms:0,cars:55,ped:40,prop:.65,near:1024},mid:{pr:1.5,ms:4,cars:85,ped:75,prop:.85,near:2048},high:{pr:2,ms:4,cars:130,ped:115,prop:1.15,near:2048}};
 let qn=store.get('q');if(!QUAL[qn])qn=touch?'mid':'high';const q={...QUAL[qn]};
 const TOD={gold:{az:222,el:13,sun:[10.5,6.1,2.9],g:[.16,.13,.11],fog:.00030,night:.14,exp:1.0,amb:1.0},day:{az:222,el:46,sun:[7.6,7.1,6.3],g:[.17,.165,.155],fog:.00016,night:0,exp:.80,amb:1.0},night:{az:222,el:38,sun:[.20,.25,.36],g:[.018,.016,.016],fog:.00030,night:1,exp:2.0,amb:1.5}};
 const say=(p,t)=>{$('bar').style.width=(p*100).toFixed(1)+'%';if(t)$('ltxt').textContent=t},tick=()=>new Promise(r=>setTimeout(r,0));
@@ -20,13 +20,13 @@ async function boot(saved){
  U.uAlb.value=layers(await image(B['albedo.jpg']),512);U.uDet.value=layers(await image(B['detail.jpg']),512);for(const k of['uAlb','uDet'])U[k].value.anisotropy=touch?4:8;
  const ct=new THREE.Texture(await image(B['cars.jpg']));ct.flipY=false;ct.colorSpace=THREE.NoColorSpace;ct.generateMipmaps=true;ct.minFilter=THREE.LinearMipmapLinearFilter;ct.anisotropy=4;ct.needsUpdate=true;
  await tick();const city=build();say(.84);await tick();
- const fm=facade(signs());for(const[k,g]of city.chunks){const m=g.mesh(fm);m.layers.enable(2);scene.add(m)}
+ const fm=facade(signs()),tiles=[];for(const[k,g]of city.chunks){const m=g.mesh(fm);m.layers.enable(2);scene.add(m);m.geometry.computeBoundingSphere();tiles.push(m)}
  const world=new World(city.solids);world.setPads(city.pads);scene.add(groundMesh(city.pads,ground(aveTexture(),new THREE.Vector4(...PARK))));scene.add(screens(city.ads));
  {const g=new THREE.PlaneGeometry(18000,18000,1,1);g.rotateX(-Math.PI/2);g.translate(0,-2.6,0);const m=new THREE.Mesh(g,water());m.frustumCulled=false;scene.add(m)}
  const dome=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),skyDome());dome.frustumCulled=false;dome.renderOrder=4;scene.add(dome);
  say(.92,'מפעיל את התנועה');await tick();
  const snd=new Sound(),props=new Props(city.props,scene,q.prop),body=new Body(pp);scene.add(body.g);const fx=new FX(scene,snd),tr=new Traffic(carp,ct,scene,world,q.cars,fx),cr=new Crowd(pp,scene,city.pads,120),pl=new Player(world,body,fx,tr,cr,snd);
- cr.cap=120;cr.n=q.ped;
+ tr.bind(props,scene);cr.cap=120;cr.n=q.ped;
  // start on a ledge looking down the avenue
  let best=null;for(const s of city.solids){if(!s.par||s.y1<85||s.y1>150)continue;const x=s.x1,z=s.z1;const d=Math.abs(x-(-190))+Math.abs(z+330)*.7;if(!best||d<best.d)best={d,s,x,z}}
  const home=()=>pl.place(best.x-.25,best.s.par,best.z-.25,.35);home();
@@ -74,8 +74,8 @@ async function boot(saved){
  document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(!e.target.closest('#help'))e.preventDefault()},{passive:false});
  const cycle=()=>{const k=['gold','day','night'];fade=0;setTod(k[(k.indexOf(tod)+1)%3])},mute=()=>{snd.set(!snd.on);$('mute').classList.toggle('off',!snd.on);$('mute').setAttribute('aria-pressed',!snd.on)},toggleHelp=()=>{help=!help;$('help').hidden=!help;if(help)document.exitPointerLock?.()};
  $('tod').onclick=cycle;$('mute').onclick=mute;$('hb').onclick=toggleHelp;$('hx').onclick=toggleHelp;document.querySelectorAll('[data-q]').forEach(b=>{b.classList.toggle('sel',b.dataset.q===qn);b.onclick=()=>{store.set('q',b.dataset.q);Object.assign(q,QUAL[b.dataset.q]);tr.n=q.cars;cr.n=Math.min(q.ped,cr.cap);scale=1;size();document.querySelectorAll('[data-q]').forEach(o=>o.classList.toggle('sel',o===b));b.blur()}});$('home').onclick=()=>{home();toggleHelp()};
- const start=()=>{play=true;document.body.classList.add('play');snd.start();if(!store.get('seen')&&touch){store.set('seen',1);hint()}};$('go').onclick=start;
- const hint=()=>{const L=['החזק ״קור״ כדי להתנדנד בין הבניינים','החזק ״קפיצה״ כדי לטעון קפיצה גבוהה','רוץ אל קיר כדי לטפס עליו','כוון למכונית ולחץ ״תפיסה״, ושוב כדי להעיף'];let i=0;const f=()=>{$('hint').textContent=L[i]||'';$('hint').classList.toggle('on',i<L.length);if(i++<L.length)setTimeout(f,4600)};f()};
+ const start=()=>{play=true;document.body.classList.add('play');snd.start();if(!store.get('seen2')){store.set('seen2',1);hint()}};$('go').onclick=start;
+ const hint=()=>{const L=touch?['החזק ״קור״ כדי להתנדנד בין הבניינים','החזק ״קפיצה״ כדי לטעון קפיצה גבוהה','רוץ אל קיר כדי לטפס עליו','״תפיסה״ מרימה את מה שמסומן: מכונית, פח, ספסל או מכל מים','לחיצה נוספת מעיפה אותו']:['WASD לתנועה, החזק Shift כדי להתנדנד','החזק רווח כדי לטעון קפיצה גבוהה','רוץ אל קיר כדי לטפס עליו','F תופס את מה שמסומן, ושוב F מעיף אותו'];let i=0;const f=()=>{$('hint').textContent=L[i]||'';$('hint').classList.toggle('on',i<L.length);if(i++<L.length)setTimeout(f,4600)};f()};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)snd.c?.suspend?.();else if(play)snd.c?.resume?.()});
  setTod(TOD[saved?.tod]?saved.tod:TOD[store.get('tod')]?store.get('tod'):'gold');if(saved?.p){pl.place(...saved.p,saved.cy||0);pl.st='air'}window.claude?.hot?.snapshot(()=>({p:pl.p.toArray(),cy:pl.cy,tod}));
  say(.97,'מצייר את האור');await tick();pl.update(.016,I,cam);tr.update(.016,0,pl,cam.position);cr.update(.016,pl);props.update(cam.position,true);
@@ -83,7 +83,9 @@ async function boot(saved){
  const mark=(el,p,on)=>{if(on){pv.copy(p).project(cam);on=pv.z<1&&Math.abs(pv.x)<1&&Math.abs(pv.y)<1}el.style.opacity=on?1:0;if(on)el.style.transform=`translate(${(pv.x*.5+.5)*W}px,${(-.5*pv.y+.5)*H}px)`};
  // steam from the manholes at the nearest crossings
  let sT=0;const steam=dt=>{if((sT-=dt)>0||pl.p.y>140)return;sT=.09;const k=Math.round((pl.p.z+pl.cf.z*30)/80)+(Math.random()<.4?1:0);let a=AVE[0];for(const q of AVE)if(Math.abs(q[0]-pl.p.x-pl.cf.x*30)<Math.abs(a[0]-pl.p.x-pl.cf.x*30))a=q;const x=a[0]+(k%2?4:-4),z=k*80+(k%3-1)*4;if(k%4===1||world.land(x,z)<-1)return;fx.e(x+Math.random()*.5,.2,z+Math.random()*.5,.5+Math.random()*.5,1.6+Math.random(),.3*Math.random(),.45,3.2+Math.random(),3,-.35,5)};
- const step=dt=>{T+=dt;U.uTime.value=T;const kx=(key.KeyD||key.ArrowRight?1:0)-(key.KeyA||key.ArrowLeft?1:0),ky=(key.KeyW||key.ArrowUp?1:0)-(key.KeyS||key.ArrowDown?1:0),kl=Math.hypot(kx,ky)||1;I.mx=play?kx/kl+(I.jx||0):0;I.my=play?ky/kl+(I.jy||0):0;I.sprint=false;
+ // near blocks first, so hidden walls are never shaded
+ let oT=0;const order=()=>{for(const m of tiles)m.renderOrder=-1e4+m.geometry.boundingSphere.center.distanceTo(cam.position)};
+ const step=dt=>{T+=dt;if((oT-=dt)<0){oT=.4;order()}U.uTime.value=T;const kx=(key.KeyD||key.ArrowRight?1:0)-(key.KeyA||key.ArrowLeft?1:0),ky=(key.KeyW||key.ArrowUp?1:0)-(key.KeyS||key.ArrowDown?1:0),kl=Math.hypot(kx,ky)||1;I.mx=play?kx/kl+(I.jx||0):0;I.my=play?ky/kl+(I.jy||0):0;I.sprint=false;
   if(!play){I.lx=dt*.035}pl.update(dt,I,cam);I.lx=I.ly=0;tr.update(dt,T,pl,cam.position);cr.update(dt,pl);tr.people=cr.a;steam(dt);fx.update(dt,pl,cam.position);props.update(cam.position);snd.update(dt,pl.v.length(),pl.p.y);
   const t=TOD[tod],shade=1;fade=Math.min(1,fade+dt*1.6);const f=fin.uniforms;f.fade.value=fade;f.sp.value=play?damp(f.sp.value,clamp((pl.v.length()-20)/45,0,1),5,dt):0;f.tm.value=T%100;f.ng.value=t.night;
   // eyes adapt: brighter deep in the street, darker up in the light
