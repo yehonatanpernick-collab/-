@@ -7,10 +7,10 @@ export const RARITY = [
 export const CLASSES = ['ידיים וקרב מגע', 'אקדחים', 'תת־מקלעים', 'שוטגאנים', 'רובי סער', 'צלפים', 'נשק כבד', 'השלכה'];
 // dmg per bullet, rate seconds between shots, spr spread (radians), car = damage to a vehicle's 100 hit points per bullet
 export const W = {
-  fists: { n: 'ידיים', cls: 0, dmg: 26, rate: .4, melee: 1.0, rar: 0 },
-  knife: { n: 'סכין', cls: 0, dmg: 60, rate: .42, melee: 1.15, rar: 0, price: 150 },
-  bat: { n: 'אלה', cls: 0, dmg: 48, rate: .55, melee: 1.5, rar: 0, price: 220, car: 3 },
-  p9: { n: 'אקדח שחף 9', cls: 1, dmg: 26, rate: .17, mag: 12, spr: .011, range: 110, car: .8, ammo: 'pistol', price: 900, rar: 0, rec: .008, snd: 0 },
+  fists: { n: 'ידיים', cls: 0, dmg: 11, rate: .4, melee: 1.0, rar: 0 },
+  knife: { n: 'סכין', cls: 0, dmg: 25, rate: .42, melee: 1.15, rar: 0, price: 150 },
+  bat: { n: 'אלה', cls: 0, dmg: 24, rate: .55, melee: 1.5, rar: 0, price: 220, car: 3 },
+  p9: { n: 'אקדח שחף 9', cls: 1, dmg: 24, rate: .17, mag: 12, spr: .011, range: 110, car: .8, ammo: 'pistol', price: 900, rar: 0, rec: .008, snd: 0 },
   p50: { n: 'אקדח כבד נשר', cls: 1, dmg: 62, rate: .36, mag: 7, spr: .009, range: 130, car: 2.2, ammo: 'pistol', price: 4200, rar: 2, rec: .026, snd: 3 },
   smg: { n: 'תת־מקלע צרעה', cls: 2, dmg: 17, rate: .078, mag: 30, spr: .024, range: 90, car: 1.1, ammo: 'smg', price: 3200, rar: 1, auto: 1, rec: .006, snd: 1 },
   pdw: { n: 'תת־מקלע סופר', cls: 2, dmg: 21, rate: .064, mag: 40, spr: .018, range: 110, car: 1.6, ammo: 'smg', price: 7500, rar: 2, auto: 1, rec: .005, snd: 1, long: 1 },

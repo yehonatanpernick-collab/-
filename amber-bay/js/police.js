@@ -10,15 +10,15 @@ import { Human, people, Pp } from './people.js';
 import { fire, fight, move, los, puncture } from './combat.js';
 import { W, roll } from './weapons.js';
 import { fx } from './fx.js';
-export const police = { heat: 0, level: 0, seen: 0, lost: 0, need: 1, last: { x: 0, z: 0 }, R: 0, units: [], helis: [], strips: [], blocks: [], bust: 0, hot: 0, P: { x: 0, z: 0 }, onLevel: null, onBust: null, onSay: null };
-const LV = [0, 10, 42, 100, 190, 310], HIDE = [0, 13, 22, 34, 48, 72], RAD = [0, 95, 140, 200, 270, 360], CARS = [0, 1, 3, 5, 7, 8], HEL = [0, 0, 0, 1, 1, 2]; const _o = new T.Vector3(), _d = new T.Vector3(); let scene; const few = () => G.quality === 'low' ? .7 : 1;
+export const police = { heat: 0, level: 0, age: 0, seen: 0, lost: 0, need: 1, last: { x: 0, z: 0 }, R: 0, units: [], helis: [], strips: [], blocks: [], bust: 0, hot: 0, P: { x: 0, z: 0 }, onLevel: null, onBust: null, onSay: null };
+const LV = [0, 10, 50, 125, 235, 380], HOLD = [0, 22, 50, 80, 120] /* least seconds on a level before the next star */, HIDE = [0, 13, 22, 34, 48, 72], RAD = [0, 95, 140, 200, 270, 360], CARS = [0, 1, 3, 5, 7, 8], HEL = [0, 0, 0, 1, 1, 2]; const _o = new T.Vector3(), _d = new T.Vector3(); let scene; const few = () => G.quality === 'low' ? .7 : 1;
 export const initPolice = s => { scene = s; };
 // n = seriousness; min = stars this crime is worth at once
 export function crime(n, min = 0, sure = false) {
   const P = police.P; if (!police.level && !sure) { let w = false; for (const p of people) if (!p.isPlayer && !p.down && !p.dead && Math.hypot(p.x - P.x, p.z - P.z) < (n > 20 ? 75 : 38)) { w = true; break; } if (!w) for (const c of cars) if (c.driver === 'ai' && Math.hypot(c.x - P.x, c.z - P.z) < 40) { w = true; break; } if (!w) return; }
-  police.heat = Math.min(420, Math.max(police.heat + n, LV[min] || 0)); setLevel(); if (police.level) { police.lost = 0; police.seen = 1; police.last = { x: P.x, z: P.z }; }
+  const l = police.level; let h = Math.min(460, Math.max(police.heat + n, LV[min] || 0)); if (h >= (LV[l + 1] ?? 1e9) && l && police.age < HOLD[l]) { police.due = Math.min(l + 1, 5); h = Math.min(h, LV[l + 1] - .5); } else if (h >= (LV[l + 2] ?? 1e9)) h = LV[l + 2] - .5; police.heat = h; setLevel(); if (police.level) { police.lost = 0; police.seen = 1; police.last = { x: P.x, z: P.z }; }
 }
-function setLevel() { let l = 0; for (let i = 1; i < 6; i++) if (police.heat >= LV[i]) l = i; if (l !== police.level) { const up = l > police.level; police.level = l; police.onLevel?.(l, up); } }
+function setLevel() { let l = 0; for (let i = 1; i < 6; i++) if (police.heat >= LV[i]) l = i; if (l !== police.level) { const up = l > police.level; police.level = l; police.age = 0; police.onLevel?.(l, up); } }
 export function clearPolice(all) {
   police.heat = 0; police.bust = 0; police.lost = 0; police.hot = 0; setLevel(); for (const u of police.units) u.off = 1; for (const h of police.helis) h.off = 1; for (const b of police.blocks) b.t = Math.min(b.t, 6);
   if (all) { for (const u of police.units) { for (const o of u.crew) o.remove(); if (!u.car.dead && !u.car.player) u.car.remove(); } police.units.length = 0; for (const h of police.helis) h.t = 99; for (const s of police.strips) scene.remove(s.m); police.strips.length = police.blocks.length = 0; }
@@ -92,7 +92,7 @@ function deploy(u, tgt) { const c = u.car, s = Math.sin(c.yaw), k = Math.cos(c.y
 export function updatePolice(dt, P, veh) {
   police.P = P; const tgt = Pp.tgt, U_ = police.units, lvl = police.level, pv = veh ? Math.hypot(veh.vx, veh.vz) : P.v; police.hot = Math.max(0, police.hot - dt); st -= dt;
   if (st < 0) { st = .3; let vis = false, nr = 1e9; const eye = (a, r) => { const d = Math.hypot(a.x - tgt.x, a.z - tgt.z); nr = Math.min(nr, d); if (!vis && d < r && (d < 12 || los(a, tgt, 1.45, tgt.veh ? 1 : 1.2))) vis = true; }; for (const u of U_) { if (u.off) continue; let any = false; for (const o of u.crew) if (!o.dead && !o.down) { any = true; eye(o, 95); } if (!any && u.n && !u.car.dead && !u.car.blown) eye(u.car, 100); } for (const h of police.helis) if (!h.off && h.h.hp > 0) eye(h.h, 150); if (!lvl) { arr = false; police.R = 0; } else { if (nr < 70) arr = true; F.to(police.seen || police.lost < 4 ? tgt : police.last); if (vis) { police.lost = 0; police.last = { x: tgt.x, z: tgt.z }; police.seen = 1; } else police.seen = 0; police.R = RAD[lvl]; } }
-  if (lvl) { police.need = HIDE[lvl]; if (!police.seen) { const out = Math.hypot(tgt.x - police.last.x, tgt.z - police.last.z) > RAD[lvl]; police.lost += dt * (arr ? 1 : .5) * (out ? 1.7 : .55); } if (police.lost > police.need) { clearPolice(); return; } } else if (police.heat > 0) police.heat = Math.max(0, police.heat - dt * .35);
+  police.age += dt; if (lvl) { police.need = HIDE[lvl]; if (!police.seen) { const out = Math.hypot(tgt.x - police.last.x, tgt.z - police.last.z) > RAD[lvl]; police.lost += dt * (arr ? 1 : .5) * (out ? 1.7 : .55); } if (police.lost > police.need) { clearPolice(); return; } } else if (police.heat > 0) police.heat = Math.max(0, police.heat - dt * .35);
   // patrol cars already in the street join in
   if (lvl) for (const c of cars) if (c.type === 'police' && c.driver === 'ai' && c.path && Math.hypot(c.x - tgt.x, c.z - tgt.z) < 130 && U_.length < 12) { c.driver = 'cop'; c.siren = true; c.keep = true; reroute(c, F.best); U_.push({ car: c, crew: [], n: 2, t: 0 }); }
   const want = Math.ceil(CARS[lvl] * few()); let act = 0; for (const u of U_) if (!u.off && !u.post && (u.n || u.crew.some(o => !o.dead))) act++; sp -= dt;
