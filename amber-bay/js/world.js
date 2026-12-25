@@ -62,7 +62,7 @@ class Builder {
 const frame = (u, v, extra = 0) => { const [x, z] = warp(u, v), yaw = L.cityYaw(u, v) + extra; return { x, z, y: 0, c: Math.cos(yaw), s: Math.sin(yaw), yaw }; };
 const sub = (f, lx, lz, extra = 0) => { const yaw = f.yaw + extra; return { x: f.x + lx * f.c + lz * f.s, z: f.z - lx * f.s + lz * f.c, y: f.y, c: Math.cos(yaw), s: Math.sin(yaw), yaw }; };
 const PAL = { coast: [[.98, .74, .66], [.60, .84, .79], [.99, .88, .62], [.68, .82, .94], [.98, .96, .92], [.95, .77, .84], [.99, .80, .58], [.97, .95, .90]], mid: [[.94, .80, .64], [.72, .80, .74], [.95, .93, .88], [.90, .70, .58], [.70, .77, .84], [.96, .87, .70], [.84, .78, .70], [.93, .90, .84], [.88, .84, .76], [.95, .94, .92], [.86, .80, .70], [.80, .83, .84], [.93, .86, .76]], old: [[.98, .92, .80], [1, .95, .86], [.96, .80, .62], [.92, .72, .58], [.80, .86, .80], [.98, .86, .66]], tower: [[.75, .77, .8], [.86, .86, .85], [.6, .62, .65]], homes: [[.95, .93, .89], [.92, .87, .78], [.88, .80, .70], [.85, .88, .88]] };
-for (const k of ['coast', 'mid', 'old', 'homes']) PAL[k] = PAL[k].map(c => c.map(v => .96 * v ** (k === 'old' ? 1.35 : 1.7))); // authored by eye, stored as linear light
+for (const k of ['coast', 'mid', 'old', 'homes']) PAL[k] = PAL[k].map(c => { const l = c[0] * .3 + c[1] * .59 + c[2] * .11, q = k === 'coast' ? .52 : k === 'mid' ? .7 : .85; return c.map((v, i) => .93 * (l * [1.03, 1, .95][i] + (v - l) * q) ** (k === 'old' ? 1.35 : 1.7)); }); // authored by eye, stored as linear light
 const TILE = [[.62, .27, .15], [.56, .25, .16], [.68, .33, .19]];
 
 // ---------- shop signs (original, fictional names)
