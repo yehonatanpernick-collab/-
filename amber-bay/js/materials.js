@@ -66,7 +66,7 @@ export const SHOP_GLSL = `
 export function makeFacade() {
   const WS = G.quality === 'low' ? 512 : 1024;
   const m = new T.MeshStandardMaterial({ vertexColors: true });
-  const wall = arrayTex(['plaster', 'concrete', 'brick', 'stone'], WS, true), wn = arrayTex(['plaster_n', 'concrete_n', 'brick_n', 'stone_n'], WS, false);
+  const wall = arrayTex(['plaster', 'concrete', 'brick', 'stone', 'roof'], WS, true), wn = arrayTex(['plaster_n', 'concrete_n', 'brick_n', 'stone_n', 'roof_n'], WS, false);
   m.ready = Promise.all([wall.ready, wn.ready]);
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { tWall: { value: wall }, tWallN: { value: wn }, uNight: U.uNight, uWet: U.uWet, uTm: U.uTime });
@@ -119,7 +119,7 @@ export function makeFacade() {
         col=mix(col,op,open);gR=mix(gR,ro,open);gM=gmm*gl*open;nxy*=1.-open;nxy+=(h.yz-.5)*.016*open*gl*(1.-isF);
         if(wt<1.5){float sl=smoothstep(.0,.02,f.y-(r.y-.1))*(1.-smoothstep(.0,.02,f.y-r.y))*step(r.x-.08,f.x)*step(f.x,r.z+.08);col=mix(col,vec3(.62,.6,.57),sl*(1.-fade));}
         col*=mix(1.,.82+.18*smoothstep(0.,.5,abs(f.y-r.w)),(1.-open)*step(r.w,f.y)*0.);
-      }else if(wt>4.5&&wt<5.5){float s=fract(vF.y*3.1);float t=fract(vF.x*4.6);float k=.62+.38*sin(t*3.1416);col=vColor.rgb*k*(.72+.28*s)*(.82+.3*h21(floor(vec2(vF.x*4.6,vF.y*3.1))));nxy=vec2(cos(t*3.1416)*.55,.18);gR=.8;}
+      }else if(wt>4.5&&wt<5.5){vec2 ru=vF/3.2+seed*3.;col=texture(tWall,vec3(ru,4.)).rgb*mix(vec3(1.),vColor.rgb/max(dot(vColor.rgb,vec3(.333)),.02),.3)*(.75+.5*vn(vF*.6+seed*20.));vec3 rn=texture(tWallN,vec3(ru,4.)).xyz*2.-1.;nxy=rn.xy*1.2;gR=.82;}
       else if(wt>5.5&&wt<6.5){col=vec3(.16,.2,.22);gM=.7;gR=.06;}
       else if(wt>6.5){col=vColor.rgb;gR=.42;gM=.55;nxy=vec2(0.);if(wt>7.5){gE=vColor.rgb*uNight*3.;gM=0.;}}
       if(up&&wt<.5){gR=mix(gR,.25,uWet*.8);col*=1.-.35*uWet;}
