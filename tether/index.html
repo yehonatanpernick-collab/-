@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>Tether: New York</title>
+<meta name="claude:search" content="An open-world web-swinging action game in a realistic Manhattan, playable in the browser on a phone or computer. An original masked acrobat swings on lines between towers, runs up walls, makes charged leaps and throws cars. No missions, only free roam, at sunset, by day or at night. Hebrew interface.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;900&family=Assistant:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fbf4ea;--hot:#ff6a2b;--glass:rgba(16,15,18,.42)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#17120f;color:var(--ink);font:600 16px/1.45 Assistant,Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+[hidden]{display:none!important}
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:18px;padding:0 24px max(38px,7vh);background:linear-gradient(to top,rgba(12,8,8,.88),rgba(12,8,8,.28) 45%,rgba(12,8,8,0) 70%);transition:opacity .7s,visibility .7s}
+#intro h1{margin:0;font:900 clamp(84px,25vw,210px)/.78 "Barlow Condensed","Arial Narrow",Impact,sans-serif;letter-spacing:-.02em;direction:ltr;text-align:right}
+#intro p{margin:0;max-width:30em;font-size:18px;text-wrap:pretty}
+#load{height:5px;background:rgba(255,255,255,.18);max-width:420px}#load.done,#load.done+#ltxt{display:none}#bar{height:100%;width:0;background:var(--hot)}
+#ltxt{font-size:15px;opacity:.85}
+#go{align-self:flex-start;background:var(--hot);color:#1a0b04;font-weight:700;font-size:20px;padding:13px 34px;border-radius:4px}
+.play #intro{opacity:0;visibility:hidden;pointer-events:none}
+.hud{opacity:0;pointer-events:none;transition:opacity .5s}.play .hud{opacity:1}.play .hud button{pointer-events:auto}
+#top{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;display:flex;gap:8px}
+#top button{min-width:44px;height:44px;padding:0 13px;border-radius:22px;background:var(--glass);display:flex;align-items:center;gap:8px;font-size:15px}
+#top svg{width:20px;height:20px}#mute.off{opacity:.45}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#pad{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));width:246px;height:286px;direction:ltr}
+#pad button{position:absolute;width:68px;height:68px;border-radius:50%;background:var(--glass);border:1.5px solid rgba(255,246,235,.42);display:grid;place-content:center;justify-items:center;font-size:13px;line-height:1.1;gap:2px}
+#pad svg{width:25px;height:25px}#pad button.on{background:rgba(255,106,43,.75);border-color:#ffd8c2}
+#pad .big{width:104px;height:104px;font-size:16px}#pad .big svg{width:40px;height:40px}
+.cand #g{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}#g .b{display:none}.held #g .a{display:none}.held #g .b{display:inline}
+#joy{position:fixed;left:86px;top:calc(100% - 118px);width:0;height:0}#joy:before{content:"";position:absolute;inset:-56px;border:1.5px solid rgba(255,246,235,.34);border-radius:50%;background:rgba(16,15,18,.18)}#nub{position:absolute;inset:-24px;border-radius:50%;background:rgba(255,246,235,.5)}
+@media(hover:hover) and (pointer:fine){#pad,#joy{display:none}}
+#ret,#cret{position:fixed;left:0;top:0;width:0;height:0;opacity:0;pointer-events:none;transition:opacity .15s}
+#ret:before{content:"";position:absolute;inset:-7px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 6px rgba(0,0,0,.6)}
+#cret:before{content:"";position:absolute;inset:-15px;border:2.5px solid var(--hot);transform:rotate(45deg);box-shadow:0 0 6px rgba(0,0,0,.5)}
+#hint{position:fixed;left:16px;right:16px;top:19%;text-align:center;font-size:19px;font-weight:700;text-shadow:0 1px 10px #000,0 0 3px #000;opacity:0;transition:opacity .4s;pointer-events:none}#hint.on{opacity:1}
+#help{position:fixed;inset:0;background:rgba(18,13,12,.93);overflow:auto;touch-action:pan-y;padding:max(22px,env(safe-area-inset-top)) 22px 40px}
+#help>div{max-width:680px;margin:auto}#help h2{font-size:32px;line-height:1.1;margin:4px 0 14px}#help dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 16px;margin:0 0 22px}#help dt{color:#ffa273;font-weight:700}#help dd{margin:0;font-weight:400}#help kbd{font:600 14px Assistant,sans-serif;border:1px solid #8a7568;border-radius:4px;padding:0 6px;direction:ltr;display:inline-block}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.row button{min-height:44px;padding:0 18px;border-radius:4px;background:#3a2c26}.row .sel{background:var(--hot);color:#1a0b04}#help small{display:block;font-weight:400;font-size:13px;color:#cdbdb0}#help a{color:#ffb592}
+@media(max-height:480px){#pad{transform:scale(.86);transform-origin:bottom right}#intro h1{font-size:92px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<canvas id="c" aria-label="משחק תלת־ממד"></canvas>
+<div id="intro"><h1>TETHER</h1><p>מנהטן פתוחה לגמרי. בלי משימות: רק אתה, הגגות והקורים.</p><div id="load"><div id="bar"></div></div><div id="ltxt">טוען את העיר</div><button id="go" hidden>יוצאים לדרך</button></div>
+<div class="hud"><div id="top"><button id="hb" aria-label="שליטה והגדרות"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button id="tod"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><span id="todn"></span></button><button id="mute" aria-label="קול" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg></button></div>
+<div id="joy"><div id="nub"></div></div><div id="ret"></div><div id="cret"></div><div id="hint" role="status"></div>
+<div id="pad">
+<button data-k="swing" class="big" style="right:0;bottom:62px"><svg viewBox="0 0 24 24"><path d="M20 3C17 14 10 19 4 15"/><circle cx="4" cy="15" r="2"/><path d="M16 3h6"/></svg>קור</button>
+<button data-k="jump" style="right:112px;bottom:22px"><svg viewBox="0 0 24 24"><path d="M12 20V6M6 11l6-6 6 6"/></svg>קפיצה</button>
+<button data-k="zip" style="right:122px;bottom:104px"><svg viewBox="0 0 24 24"><path d="M3 12h13M11 6l6 6-6 6M21 5v14"/></svg>זינוק</button>
+<button data-k="grab" id="g" style="right:84px;bottom:184px"><svg viewBox="0 0 24 24"><path d="M4 15l2-5h12l2 5v4H4zM12 10V3M9 5l3-3 3 3"/></svg><span class="a">תפיסה</span><span class="b">העפה!</span></button>
+<button data-k="smash" style="right:2px;bottom:184px"><svg viewBox="0 0 24 24"><path d="M12 3v10M8 9l4 4 4-4M3 19l4-2 2 3 3-4 3 4 2-3 4 2"/></svg>ריסוק</button>
+<button data-k="dive" style="right:36px;bottom:-10px;height:60px;width:60px"><svg viewBox="0 0 24 24"><path d="M6 5l6 6 6-6M6 13l6 6 6-6"/></svg>צלילה</button></div></div>
+<div id="help" hidden><div><h2>איך זזים</h2><dl>
+<dt>קור</dt><dd>מחזיקים כדי להתנדנד, משחררים בעלייה כדי לעוף. החזקה ממושכת מחליפה קורים לבד. <kbd>Shift</kbd> או כפתור ימני</dd>
+<dt>קפיצה</dt><dd>לחיצה קצרה, או החזקה לקפיצה גבוהה. באוויר: דחיפה קדימה. <kbd>רווח</kbd></dd>
+<dt>טיפוס</dt><dd>רצים אל קיר. ג׳ויסטיק מלא לריצה על הקיר, חצי לזחילה. <kbd>WASD</kbd></dd>
+<dt>זינוק</dt><dd>שני קורים שמושכים אל העיגול הלבן. קפיצה בדרך זורקת הלאה. <kbd>E</kbd></dd>
+<dt>תפיסה</dt><dd>תופסים את המכונית המסומנת, ולחיצה נוספת מעיפה אותה לאן שמסתכלים. <kbd>F</kbd> או כפתור שמאלי</dd>
+<dt>ריסוק</dt><dd>מכה בקרקע שמעיפה מכוניות. באוויר: צניחה ומכה חזקה יותר. <kbd>Q</kbd></dd>
+<dt>צלילה</dt><dd>צוללים מהר כדי לצבור מהירות. על קיר: עוזבים אותו. <kbd>C</kbd></dd></dl>
+<h2>גרפיקה</h2><div class="row"><button data-q="low">מהירה</button><button data-q="mid">מאוזנת</button><button data-q="high">מקסימום</button></div>
+<div class="row"><button id="home">חזרה לגג ההתחלה</button><button id="hx" class="sel">להמשיך לשחק</button></div>
+<small>מכוניות: <a href="https://sketchfab.com/DanielZhabotinsky">Daniel Zhabotinsky</a>, ‏CC BY 4.0, אחרי עיבוד. גוף הדמויות: MakeHuman, ‏CC0. לכידת תנועה: mocap.cs.cmu.edu, שמומן בידי NSF EIA-0196217. מנוע: three.js, ‏MIT. הדמות, העיר והמותגים על המסכים מקוריים.</small></div></div>
+<script type="module" src="js/main.js"></script>
+</body></html>

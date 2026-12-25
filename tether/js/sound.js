@@ -1,0 +1,13 @@
+// Everything you hear is synthesised.
+export class Sound{constructor(){this.on=true}
+ start(){if(this.c){this.c.resume?.();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{const c=this.c=new C();this.o=c.createGain();this.o.gain.value=this.on?.8:0;const cp=c.createDynamicsCompressor();this.o.connect(cp).connect(c.destination);const n=c.sampleRate*2,b=this.n=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+   const loop=(type,f,q)=>{const s=c.createBufferSource();s.buffer=b;s.loop=true;const l=c.createBiquadFilter();l.type=type;l.frequency.value=f;l.Q.value=q;const g=c.createGain();g.gain.value=0;s.connect(l).connect(g).connect(this.o);s.start();return{l,g}};this.wind=loop('bandpass',500,.6);this.city=loop('lowpass',210,.4);this.next=3}catch(e){this.c=null}}
+ set(v){this.on=v;if(this.o)this.o.gain.value=v?.8:0}
+ burst(f0,f1,t,g,type='bandpass',q=1){const c=this.c;if(!c||!this.on)return;const s=c.createBufferSource();s.buffer=this.n;const l=c.createBiquadFilter();l.type=type;l.Q.value=q;const n=c.currentTime;l.frequency.setValueAtTime(f0,n);l.frequency.exponentialRampToValueAtTime(f1,n+t);const a=c.createGain();a.gain.setValueAtTime(g,n);a.gain.exponentialRampToValueAtTime(.0008,n+t);s.connect(l).connect(a).connect(this.o);s.start(n,Math.random());s.stop(n+t)}
+ tone(f0,f1,t,g,type='sine',dl=0){const c=this.c;if(!c||!this.on)return;const o=c.createOscillator(),a=c.createGain(),n=c.currentTime+dl;o.type=type;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f1,n+t);a.gain.setValueAtTime(.0001,n);a.gain.linearRampToValueAtTime(g,n+.012);a.gain.exponentialRampToValueAtTime(.0008,n+t);o.connect(a).connect(this.o);o.start(n);o.stop(n+t)}
+ web(){this.burst(5200,900,.16,.5,'bandpass',2.2);this.tone(1500,240,.09,.10,'triangle')}
+ whoosh(){this.burst(300,1500,.35,.4,'bandpass',.8)}
+ step(g){this.burst(420,120,.07,.32*g,'lowpass')}
+ boom(g){this.tone(95,28,.7,.9*g);this.burst(900,60,.6,.7*g,'lowpass')}
+ crash(g){if(this.lc&&performance.now()-this.lc<70)return;this.lc=performance.now();this.burst(2600,300,.4,.55*g,'bandpass',.7);this.tone(150,45,.3,.5*g,'square');this.burst(6500,3500,.55,.16*g,'highpass')}
+ update(dt,sp,y){if(!this.c)return;const t=this.c.currentTime;this.wind.g.gain.setTargetAtTime(Math.min(.55,Math.max(0,(sp-6)/70)),t,.12);this.wind.l.frequency.setTargetAtTime(320+sp*17,t,.12);this.city.g.gain.setTargetAtTime(.42*Math.exp(-y/160)+.05,t,.4);this.next-=dt;if(this.next<0){this.next=4+Math.random()*9;const g=.05*Math.exp(-y/110);const f=300+Math.random()*130;for(let i=0;i<(Math.random()<.4?2:1);i++){this.tone(f,f*.995,.28,g,'sawtooth',i*.36);this.tone(f*1.26,f*1.255,.28,g,'sawtooth',i*.36)}}}}

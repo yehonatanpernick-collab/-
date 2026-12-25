@@ -1,0 +1,41 @@
+// The hero's body: motion-capture walk and run, authored air and wall poses, arm aimed at the line.
+import * as THREE from 'three';import {toF,clamp} from './util.js';import {suit} from './shaders.js';
+const Q=THREE.Quaternion,V=THREE.Vector3,E=THREE.Euler;
+export class Body{
+ constructor(pk){const h=pk.hero;this.names=h.names;this.par=h.par;this.H=h.head.map(a=>new V(...a));this.ix={};h.names.forEach((n,i)=>this.ix[n]=i);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(toF(pk.hero_p,16000),3));g.setAttribute('normal',new THREE.BufferAttribute(toF(pk.hero_n,127),3));g.setAttribute('aE',new THREE.BufferAttribute(toF(pk.hero_e,8000),3));g.setAttribute('skinIndex',new THREE.BufferAttribute(pk.hero_si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(toF(pk.hero_sw,255),4));g.setIndex(new THREE.BufferAttribute(pk.hero_i,1));
+  this.b=h.names.map((n,i)=>{const b=new THREE.Bone();b.position.copy(this.H[i]);if(h.par[i]>=0)b.position.sub(this.H[h.par[i]]);return b});h.par.forEach((p,i)=>p>=0&&this.b[p].add(this.b[i]));
+  this.mesh=new THREE.SkinnedMesh(g,suit());this.mesh.frustumCulled=false;this.mesh.layers.enable(1);this.mesh.add(this.b[0]);this.g=new THREE.Group();this.g.add(this.mesh);this.mesh.updateMatrixWorld(true);this.mesh.bind(new THREE.Skeleton(this.b));
+  this.hipY=this.H[0].y;this.n=this.b.length;this.cur=this.b.map(()=>new Q());this.tgt=this.b.map(()=>new Q());this.drop=0;this.phase=0;
+  this.clips={};for(const k of['walk','run','jog'])this.clips[k]={...pk[k],q:toF(pk[k+'_q'],32767)};
+  this.poses={};for(const k in POSES){this.poses[k]=this.make(POSES[k]);this.poses[k+'_m']=this.make(mirror(POSES[k]))}}
+ // limb directions in body space -> local rotations
+ make(p){const G=[],out=[];const eu=a=>new Q().setFromEuler(new E(...(a||[0,0,0]),'YXZ'));const dir=(n,c,d)=>new Q().setFromUnitVectors(this.H[this.ix[c]].clone().sub(this.H[this.ix[n]]).normalize(),new V(...d).normalize());const hips=eu(p.hips),chest=eu(p.chest),head=eu(p.head);
+  this.names.forEach((n,i)=>{const pa=this.par[i];let q=null;if(n==='Hips')q=hips;else if(n==='Spine')q=hips.clone().slerp(chest,.33);else if(n==='Spine1')q=hips.clone().slerp(chest,.66);else if(n==='Spine2')q=chest;else if(n==='Neck')q=chest.clone().slerp(head,.5);else if(n==='Head')q=head;
+   else{const s=n[0]==='L'?'L':'R',S=s==='L'?'Left':'Right',b=n.replace(S,'');if(b==='Shoulder'){const u=clamp(p[s+'A'][1]/Math.hypot(...p[s+'A']),0,1);q=chest.clone().multiply(new Q().setFromAxisAngle(new V(0,0,1),(s==='L'?1:-1)*u*.45))}else if(b==='Arm')q=dir(n,S+'ForeArm',p[s+'A']);else if(b==='ForeArm')q=dir(n,S+'Hand',p[s+'F']);else if(b==='Hand')q=G[pa].clone().multiply(eu(p[s+'H']));else if(b==='UpLeg')q=dir(n,S+'Leg',p[s+'U']);else if(b==='Leg')q=dir(n,S+'Foot',p[s+'L']);else if(b==='Foot')q=G[pa].clone().multiply(new Q().setFromAxisAngle(new V(1,0,0),p[s+'T']??.25));
+    else if(/Index|Middle|Ring|Pinky/.test(b)){const c=p[s+'C']??p.curl??.25;q=G[pa].clone().multiply(new Q().setFromAxisAngle(new V(.25,0,s==='L'?-1:1).normalize(),c*1.35))}}
+   G[i]=q||G[pa].clone();out[i]=pa<0?G[i].clone():G[pa].clone().invert().multiply(G[i])});out.drop=p.drop||0;return out}
+ sample(name,ph,out,w=1){const c=this.clips[name],f=((ph%1)+1)%1*c.n,a=f|0,b=(a+1)%c.n,t=f-a,A=new Q(),B=new Q();for(let i=0;i<this.n;i++){A.fromArray(c.q,(a*this.n+i)*4);B.fromArray(c.q,(b*this.n+i)*4);A.slerp(B,t);w>=1?out[i].copy(A):out[i].slerp(A,w)}return c.y[a]+(c.y[b]-c.y[a])*t}
+ pose(name,w=1){const p=this.poses[name];for(let i=0;i<this.n;i++)w>=1?this.tgt[i].copy(p[i]):this.tgt[i].slerp(p[i],w);this.dropT=w>=1?p.drop:this.dropT+(p.drop-this.dropT)*w}
+ apply(dt,k){const a=1-Math.exp(-k*dt);for(let i=0;i<this.n;i++){this.cur[i].slerp(this.tgt[i],a);this.b[i].quaternion.copy(this.cur[i])}this.drop+=(this.dropT-this.drop)*a;this.b[0].position.y=this.hipY-this.drop}
+ // aim a whole arm along a world direction
+ aim(side,dir,w){const S=side>0?'Left':'Right',d=new V(),wq=new Q(),pq=new Q();this.g.updateMatrixWorld(true);for(const[n,c,k]of[[S+'Arm',S+'ForeArm',w],[S+'ForeArm',S+'Hand',w]]){const b=this.b[this.ix[n]];b.parent.getWorldQuaternion(pq);d.copy(dir).applyQuaternion(pq.invert()).normalize();const r=this.H[this.ix[c]].clone().sub(this.H[this.ix[n]]).normalize();wq.setFromUnitVectors(r,d);b.quaternion.slerp(wq,k);b.updateMatrixWorld(true)}}
+ hand(side,o){return this.b[this.ix[(side>0?'Left':'Right')+'HandMiddle1']].getWorldPosition(o)}}
+const mirror=p=>{const o={};const m=a=>Array.isArray(a)?[-a[0],a[1],a[2]]:a,r=a=>a&&[a[0],-a[1],-a[2]];for(const k in p){if(['hips','chest','head'].includes(k))o[k]=r(p[k]);else if(/^[LR][A-Z]$/.test(k)){const t=(k[0]==='L'?'R':'L')+k[1];o[t]=k[1]==='H'?r(p[k]):m(p[k])}else o[k]=p[k]}return o};
+const POSES={
+ idle:{chest:[.03,0,0],LA:[.22,-1,-.02],LF:[.08,-1,.28],RA:[-.22,-1,-.02],RF:[-.08,-1,.28],LU:[.10,-1,.05],LL:[.05,-1,-.05],RU:[-.12,-1,-.03],RL:[-.06,-1,-.08],LT:0,RT:0,curl:.45},
+ fall:{hips:[.25,0,0],chest:[.1,0,0],head:[.2,0,0],LA:[1,.25,.05],LF:[.8,.35,.7],RA:[-1,.15,-.1],RF:[-.75,.5,.6],LU:[.32,-.75,.62],LL:[.12,-.65,-.75],RU:[-.28,-1,.05],RL:[-.12,-.6,-.85],LT:.6,RT:.8,curl:.15},
+ jump:{hips:[-.08,0,0],chest:[-.12,0,0],head:[-.3,0,0],LA:[.5,.35,.75],LF:[.2,1,.35],RA:[-.65,-.6,-.35],RF:[-.35,-.9,-.1],LU:[.1,-.25,1],LL:[.04,-1,-.25],RU:[-.08,-1,-.18],RL:[-.03,-1,-.3],LT:.7,RT:.9,curl:.4},
+ dive:{hips:[0,0,0],chest:[-.10,0,0],head:[-.55,0,0],LA:[.42,-1,-.30],LF:[.20,-1,-.22],RA:[-.42,-1,-.30],RF:[-.20,-1,-.22],LU:[.06,-1,.02],LL:[.02,-1,-.10],RU:[-.06,-1,-.03],RL:[-.02,-1,-.18],LT:1.1,RT:1.1,curl:.2},
+ swing:{hips:[.10,.15,0],chest:[-.05,.35,.12],head:[.05,0,0],LA:[.75,-.35,-.45],LF:[.6,-.2,.55],RA:[-.16,1,.10],RF:[-.02,1,.06],LU:[.16,-.55,.85],LL:[.05,-.85,-.55],RU:[-.12,-1,-.12],RL:[-.05,-.55,-.85],LT:.8,RT:.9,LC:.2,RC:1},
+ swingB:{hips:[-.30,.1,0],chest:[-.15,.2,.1],head:[.25,0,0],LA:[.55,.10,.75],LF:[.3,.45,.8],RA:[-.16,1,.05],RF:[-.02,1,0],LU:[.14,-.45,1],LL:[.06,-.35,1],RU:[-.10,-.62,.85],RL:[-.05,-.65,.6],LT:.8,RT:.8,LC:.2,RC:1},
+ zip:{hips:[.7,0,0],chest:[.55,0,0],head:[-.1,0,0],LA:[.22,.15,1],LF:[.02,.12,1],RA:[-.22,.15,1],RF:[-.02,.12,1],LU:[.12,-.85,-.15],LL:[.05,-.3,-1],RU:[-.12,-.45,.75],RL:[-.05,-.75,-.75],LT:.9,RT:.9,curl:1},
+ crouch:{hips:[.45,0,0],chest:[.62,0,0],head:[-.05,0,0],LA:[.55,-.75,-.35],LF:[.25,-.8,.4],RA:[-.55,-.75,-.35],RF:[-.25,-.8,.4],LU:[.42,-.18,.9],LL:[.02,-.86,-.52],RU:[-.42,-.18,.9],RL:[-.02,-.86,-.52],LT:-.45,RT:-.45,drop:.44,curl:.6},
+ land:{hips:[.55,-.15,0],chest:[.95,-.25,0],head:[.05,0,0],LA:[.28,-1,.30],LF:[.02,-1,.10],RA:[-.75,.25,-.55],RF:[-.55,.55,-.55],LU:[.55,-.10,.85],LL:[.05,-.92,-.42],RU:[-.75,-.35,.35],RL:[-.55,-.72,-.40],LT:-.5,RT:-.2,drop:.56,curl:.2},
+ perch:{hips:[.35,0,0],chest:[.45,.12,0],head:[-.02,.2,0],LA:[.32,-.72,.62],LF:[-.18,-.95,.12],RA:[-.35,-.85,.35],RF:[.05,-.55,.85],LU:[.62,.02,.8],LL:[-.02,-.95,-.32],RU:[-.62,.02,.8],RL:[.02,-.95,-.32],LT:-.35,RT:-.35,drop:.58,curl:.4},
+ crawlA:{hips:[1.30,0,0],chest:[1.35,.12,0],head:[.55,0,0],LA:[.62,-.45,.75],LF:[.05,-.75,.70],RA:[-.85,-.45,.05],RF:[-.10,-.95,.30],LU:[1,-.12,-.05],LL:[.10,-.62,-.75],RU:[-.85,-.05,.70],RL:[-.15,-.72,-.62],LT:-.2,RT:-.5,drop:.55,curl:.05},
+ tuck:{hips:[.5,0,0],chest:[.95,0,0],head:[1.1,0,0],LA:[.4,-.55,.7],LF:[-.25,-.8,.5],RA:[-.4,-.55,.7],RF:[.25,-.8,.5],LU:[.2,.15,1],LL:[.05,-.85,-.6],RU:[-.2,.15,1],RL:[-.05,-.85,-.6],LT:.5,RT:.5,curl:.7},
+ star:{hips:[-.15,0,0],chest:[-.28,0,0],head:[-.2,0,0],LA:[1,.45,-.25],LF:[1,.55,-.1],RA:[-1,.45,-.25],RF:[-1,.55,-.1],LU:[.55,-.9,-.25],LL:[.35,-.8,-.45],RU:[-.3,-.7,.6],RL:[-.12,-.8,-.55],LT:1,RT:1,curl:.05},
+ lift:{hips:[0,-.2,0],chest:[-.10,-.2,0],head:[-.25,0,0],LA:[.55,-.7,-.2],LF:[.35,-.55,.6],RA:[-.35,.75,.7],RF:[-.1,.85,.65],LU:[.28,-1,.2],LL:[.12,-1,-.1],RU:[-.28,-1,-.2],RL:[-.12,-1,-.25],LT:0,RT:0,RC:1,LC:.8},
+ throw:{hips:[.2,.35,0],chest:[.35,.7,0],head:[0,0,0],LA:[.75,-.2,-.6],LF:[.5,-.4,-.4],RA:[-.1,.1,1],RF:[.05,.05,1],LU:[.2,-.75,.6],LL:[.08,-.95,-.2],RU:[-.25,-.9,-.45],RL:[-.12,-.8,-.6],LT:-.1,RT:.4,drop:.12,RC:.1,LC:.8},
+ slam:{hips:[.8,0,0],chest:[1.05,0,0],head:[-.05,0,0],LA:[.55,.65,-.45],LF:[.3,.8,-.2],RA:[-.12,-.55,.85],RF:[0,-.9,.45],LU:[.3,-.05,1],LL:[.1,-.8,-.7],RU:[-.25,-.8,-.35],RL:[-.1,-.45,-1],LT:.6,RT:.8,curl:1}};
