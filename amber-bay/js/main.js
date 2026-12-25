@@ -222,7 +222,7 @@ function camera(dt) {
 function finish(dt) { if (shake > .01 && ui.S.shake) { const k = shake * shake * .16, t = U.uTime.value * 34; cam.position.x += Math.sin(t) * k; cam.position.y += Math.sin(t * 1.3 + 2) * k; cam.rotation.z += Math.sin(t * .9) * k * .12; } if (Math.abs(cam.fov - fov) > .02) { cam.fov = fov; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); }
 const SHOTS = [[[-140, 30, 700], [60, 24, 720], [40, 40, 200]], [[-260, 120, 330], [260, 150, 300], [0, 60, -120]], [[60, 6, 520], [-160, 7, 512], [-300, 6, 495]], [[-300, 150, -640], [120, 170, -720], [60, 30, 0]], [[620, 26, 560], [820, 34, 620], [860, 12, 330]]]; let shT = 0;
 function flyover(dt) { shT += dt / 13; const i = Math.floor(shT) % SHOTS.length, t = shT % 1, [a, b, c] = SHOTS[i]; cam.position.set(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)); cam.position.y = Math.max(cam.position.y, L.ground(cam.position.x, cam.position.z).y + 3); cam.lookAt(...c); fov = 52; finish(dt); }
-T_.seen = (x, z) => { const dx = x - cam.position.x, dz = z - cam.position.z, d = Math.hypot(dx, dz), e = cam.matrixWorld.elements; return d < 12 || (dx * -e[8] + dz * -e[10]) / d / (Math.hypot(e[8], e[10]) || 1) > Math.cos((cam.fov * cam.aspect * .5 + 12) * Math.PI / 180); };
+T_.eye = cam.position; T_.seen = (x, z) => { const dx = x - cam.position.x, dz = z - cam.position.z, d = Math.hypot(dx, dz), e = cam.matrixWorld.elements; return d < 12 || (dx * -e[8] + dz * -e[10]) / d / (Math.hypot(e[8], e[10]) || 1) > Math.cos((cam.fov * cam.aspect * .5 + 12) * Math.PI / 180); };
 // ---------- frame
 let last = 0, dts = 1 / 60, fr = 0, ft = 0, fpsS = '', slow = 0, fast = 0; const beams = { m: null, k: 0, o: new T.Object3D() };
 export function tick(dt) {

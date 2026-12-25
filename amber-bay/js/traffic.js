@@ -1,12 +1,12 @@
 // AI drivers: lane following, signals, giving way, and keeping the streets populated around the player.
 import { G, U, clamp, lerp, damp, angDiff, rng } from './core.js';
 import * as L from './layout.js';
-import { world } from './world.js';
+import { world, raycast } from './world.js';
 import { Car, cars, V, randCol, SPEC, BIKES } from './vehicles.js';
 import { edges, nk, lanePoints, turnPoints, turnOf, nextEdges, signalState } from './graph.js';
 const MIX = ['sedan', 'sedan', 'sedan', 'suv', 'suv', 'suv', 'pickup', 'van', 'taxi', 'taxi', 'taxi', 'muscle', 'sport', 'lux', 'bus', 'moped', 'moped', 'scram', 'superb', 'chop'];
 const pickType = () => Math.random() < .045 ? 'police' : MIX[Math.random() * MIX.length | 0];
-export const T_ = { density: 1, people: [], player: null, onHorn: null, onBail: null, crowd: 1, seen: () => false };
+export const T_ = { density: 1, people: [], player: null, onHorn: null, onBail: null, crowd: 1, eye: null, seen: () => false };
 export function plan(car, edge, lane, at = 0, want) { car.nav = { edge, lane }; car.path = lanePoints(edge, lane).slice(at); car.pi = 0; car.path.at(-1).stop = { node: edge.to, axis: edge.axis, edge, lane }; extend(car, want); }
 // drop everything planned after the next junction and choose again
 export function reroute(car, want) { const P = car.path; if (!P || car.jn) return; for (let k = car.pi + 1; k < P.length; k++) if (P[k].stop) { if (Math.hypot(P[k].x - car.x, P[k].z - car.z) < 12) return; P.length = k + 1; car.nav = { edge: P[k].stop.edge, lane: P[k].stop.lane }; extend(car, want); return; } }
@@ -42,9 +42,17 @@ const free = (x, z, r) => { for (const c of cars) if ((c.x - x) ** 2 + (c.z - z)
 const mid = (e, x, z) => { const m = e.m ||= L.warp((L.GU[e.from[0]] + L.GU[e.to[0]]) / 2, (L.GV[e.from[1]] + L.GV[e.to[1]]) / 2); return Math.hypot(m[0] - x, m[1] - z); };
 const allEdges = [...edges.values()].flat(); let st = 0, pt = 0;
 export function spawnOn(edge, x0, z0, dmin, dmax, type, hidden, color) { const lane = edge.main && Math.random() < .5 ? 1 : 0, pts = lanePoints(edge, lane), ks = []; for (let k = 1; k < pts.length - 3; k++) { const d = Math.hypot(pts[k].x - x0, pts[k].z - z0); if (d > dmin && d < dmax && free(pts[k].x, pts[k].z, 8) && !(hidden && T_.seen(pts[k].x, pts[k].z) && d < 190)) ks.push(k); } if (!ks.length) return null; const k = ks[Math.random() * ks.length | 0], a = pts[k], b = pts[k + 1]; const c = new Car(type, a.x, a.z, Math.atan2(b.x - a.x, b.z - a.z), color); c.asleep = false; c.driver = 'ai'; c.temper = .85 + Math.random() * .5; plan(c, edge, lane, k); const v = Math.min(9, a.sl * .7); c.vx = Math.sin(c.yaw) * v; c.vz = Math.cos(c.yaw) * v; return c; }
+// is there a building between the camera and this parking bay?
+const _o = { x: 0, y: 0, z: 0 }, _d = { x: 0, y: 0, z: 0 };
+function hidden(s) { const c = T_.eye; if (!c) return false; const y = L.ground(s.x, s.z).y + 1.7; for (const e of [-2.4, 2.4]) { Object.assign(_o, { x: c.x, y: c.y, z: c.z }); const x = s.x + Math.sin(s.yaw) * e - c.x, z = s.z + Math.cos(s.yaw) * e - c.z, h = y - c.y, l = Math.hypot(x, h, z); _d.x = x / l; _d.y = h / l; _d.z = z / l; if (!raycast(_o, _d, l - 3, 1.2, 0, false)) return false; } return true; }
 export function updateTraffic(dt, px, pz, first) {
   let n = 0; for (const c of cars) if (c.driver === 'ai') n++; const max = Math.round({ low: 14, medium: 22, high: 32, ultra: 40 }[G.quality] * T_.density * lerp(1, .6, G.time < 5 ? 1 : 0)); st -= dt;
   if ((st < 0 && n < max) || first) { st = .22; const ne = allEdges.filter(e => e.road || mid(e, px, pz) < 235); for (let t = 0; t < (first ? 500 : 6) && n < max; t++) { const e = ne[Math.random() * ne.length | 0], [x, z] = L.warp((L.GU[e.from[0]] + L.GU[e.to[0]]) / 2, (L.GV[e.from[1]] + L.GV[e.to[1]]) / 2); if (!e.road && Math.hypot(x - px, z - pz) > 300) continue; if (Math.random() > (e.main ? 1 : e.road ? .25 : .6)) continue; let ty = pickType(); if (ty === 'bus' && (!e.main || e.road)) ty = 'suv'; if (spawnOn(e, px, pz, first ? 22 : 60, 225, ty, !first)) n++; } }
   for (let i = cars.length - 1; i >= 0; i--) { const c = cars[i]; if (c.player || c.keep) continue; const d = Math.hypot(c.x - px, c.z - pz), out = !T_.seen(c.x, c.z); if (d > 330 || d > 265 && out || c.driver === 'ai' && c.idle > 26 && (out && d > 45) || c.slot && d > 175 || !c.driver && !c.slot && d > 170 && out) c.remove(); }
-  pt -= dt; if (pt < 0 || first) { pt = .5; let k = 0; const lim = { low: 14, medium: 24, high: 36, ultra: 46 }[G.quality]; for (const c of cars) if (c.slot) k++; for (const s of world.parking) { const d = Math.hypot(s.x - px, s.z - pz); if (!s.car && k < lim && d < 135 && (first || d > 60 || s.fresh === undefined) && (first || !(s.gone > U.uTime.value)) && free(s.x, s.z, 1.5)) { const r = rng(s.seed * 1e6 | 0), ty = MIX[Math.floor(r() * 14)], b = r(), q = b < .16 ? BIKES[b * 31.2 | 0] : ty === 'lux' || ty === 'taxi' ? 'sedan' : ty; if (!first && T_.seen(s.x, s.z) && d < 100) continue; s.car = new Car(q, s.x, s.z, s.yaw + (r() - .5) * .05, randCol(q, r)); s.car.slot = s; k++; } } }
+  pt -= dt; if (pt < 0 || first) { pt = .5; let k = 0; const lim = { low: 14, medium: 24, high: 36, ultra: 46 }[G.quality]; for (const c of cars) if (c.slot) k++; const near = []; for (const s of world.parking) if (!s.car) { const d = Math.hypot(s.x - px, s.z - pz); if (d < 135) near.push([d, s]); } near.sort((a, b) => a[0] - b[0]);
+    for (const [d, s] of near) {
+      if (!first && (s.gone > U.uTime.value || d < 100 && T_.seen(s.x, s.z) && !hidden(s)) || !free(s.x, s.z, 1.5)) continue;
+      if (k >= lim) { let far = null; for (const c of cars) if (c.slot && !c.player && !c.keep && !c.driver && c.dist > d + 40 && !T_.seen(c.x, c.z) && (!far || c.dist > far.dist)) far = c; if (first || !far) break; far.remove(); k--; } // the closest bays are filled first
+      const r = rng(s.seed * 1e6 | 0), ty = MIX[Math.floor(r() * 14)], b = r(), q = b < .16 ? BIKES[b * 31.2 | 0] : ty === 'lux' || ty === 'taxi' ? 'sedan' : ty; s.car = new Car(q, s.x, s.z, s.yaw + (r() - .5) * .05, randCol(q, r)); s.car.slot = s; k++;
+    } }
 }
