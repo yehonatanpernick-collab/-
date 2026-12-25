@@ -21,6 +21,7 @@ python3 -m http.server 8000
 - `js/sky.js`, `js/render.js`, `js/fx.js` – שמיים, מזג אוויר, מים, עיבוד תמונה ואפקטים
 - `js/vehicles.js`, `js/traffic.js`, `js/graph.js` – פיזיקת רכב, סירה ומסוק, ותנועה ברחובות
 - `js/people.js`, `js/crowd.js` – הולכי רגל, וקהל מרוחק ביעילות גבוהה
+- `js/body.js` – מהלכי אגרוף ובעיטה, אחיזת נשק בשתי ידיים ונפילות פיזיקליות
 - `js/weapons.js`, `js/combat.js` – טבלת הנשקים, ירי, פיצוצים, פנצ׳רים ונזק
 - `js/police.js`, `js/gangs.js` – כוכבים, מחסומים, דוקרנים, כוח מיוחד ומסוקים; כנופיות
 - `js/loot.js`, `js/shops.js` – כסף, ביזה, מלאי וחנויות
@@ -29,4 +30,9 @@ python3 -m http.server 8000
 - `lib/` – three.js (רישיון MIT)
 - `assets/` – מודלים, אנימציות וטקסטורות
 
-הדמויות והתנועות מבוססות על Microsoft Rocketbox (רישיון MIT).
+## שליטה בקרב
+
+- מחשב: לחצן שמאלי = אגרוף או אש, `C` = בעיטה, לחצן ימני = כוונת (או הגנה בידיים ריקות), `R` = טעינה
+- מגע: כפתורי אגרוף, בעיטה והגנה בידיים ריקות; אש, כוונת וטעינה עם נשק
+
+הדמויות ורוב התנועות מבוססות על Microsoft Rocketbox (רישיון MIT). תנועות הקרב מבוססות על לכידת תנועה של CMU: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.

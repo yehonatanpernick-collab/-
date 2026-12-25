@@ -2,6 +2,8 @@
 import * as T from 'three';
 import * as BGU from '../lib/utils/BufferGeometryUtils.js';
 
+import { lampHook } from './materials.js';
+import ICON from './icons.js';
 export const RARITY = [
   { n: 'נפוץ', c: '#cfd8d5' }, { n: 'שכיח', c: '#7fd08a' }, { n: 'נדיר', c: '#59a8ff' }, { n: 'נדיר מאוד', c: '#c07bff' }, { n: 'אגדי', c: '#ffb43c' }];
 export const CLASSES = ['ידיים וקרב מגע', 'אקדחים', 'תת־מקלעים', 'שוטגאנים', 'רובי סער', 'צלפים', 'נשק כבד', 'השלכה'];
@@ -33,7 +35,7 @@ export const isGun = id => !!W[id]?.ammo;
 // parts: b = box, c = cylinder along the barrel. [kind, z, y, length, height|radius, width, material, tilt]
 const P = {
   knife: [['b', -.02, 0, .12, .03, .022, 'b'], ['b', .05, 0, .012, .05, .03, 's'], ['b', .15, .004, .19, .032, .005, 's']],
-  bat: [['c', .06, 0, .3, .015, 0, 'w'], ['c', .36, 0, .34, .024, 0, 'w'], ['c', .56, 0, .14, .031, 0, 'w'], ['c', -.1, 0, .03, .024, 0, 'w']],
+  bat: [['l', 0, 0, [[0, -.13], [.024, -.128], [.024, -.108], [.0145, -.1], [.015, .1], [.02, .3], [.031, .48], [.0335, .6], [.03, .66], [.018, .685], [0, .69]], 0, 0, 'w'], ['l', 0, 0, [[.0165, -.09], [.0168, .1]], 0, 0, 'b']],
   p9: [['b', .065, .05, .185, .034, .028, 'd'], ['b', -.005, -.005, .042, .105, .026, 'b', .22], ['b', .06, .026, .13, .016, .024, 'b'], ['b', .05, .006, .05, .006, .008, 'b'], ['b', .148, .071, .008, .008, .006, 's']],
   p50: [['b', .09, .056, .25, .046, .034, 's'], ['b', -.005, -.005, .05, .115, .032, 'b', .22], ['b', .08, .026, .17, .02, .03, 's'], ['c', .225, .056, .03, .013, 0, 'd'], ['b', .055, .002, .055, .007, .01, 's']],
   smg: [['b', .06, .05, .27, .06, .042, 'd'], ['b', 0, -.01, .042, .1, .032, 'b', .15], ['b', .09, -.06, .036, .2, .024, 'd', .06], ['c', .24, .052, .1, .012, 0, 'd'], ['b', -.17, .055, .2, .012, .02, 's'], ['b', -.27, .025, .014, .08, .028, 'b']],
@@ -45,25 +47,30 @@ const P = {
   sn: [['b', .08, .045, .34, .055, .042, 'w'], ['b', .33, .036, .24, .042, .04, 'w'], ['c', .56, .06, .66, .012, 0, 'd'], ['b', -.18, .005, .3, .085, .038, 'w', .1], ['b', -.02, -.02, .04, .08, .03, 'w', .4], ['c', .08, .125, .3, .02, 0, 'b'], ['c', .245, .125, .06, .03, 0, 'b'], ['b', .04, .095, .03, .035, .016, 'd'], ['b', .14, .095, .03, .035, .016, 'd'], ['b', .1, .005, .07, .05, .026, 'd']],
   snx: [['b', .12, .055, .5, .08, .05, 'o'], ['c', .68, .066, .72, .017, 0, 'd'], ['b', 1.06, .066, .11, .05, .055, 'd'], ['b', -.22, .03, .22, .1, .045, 'o'], ['b', 0, -.02, .045, .11, .034, 'b', .22], ['b', .16, -.045, .1, .12, .034, 'd'], ['c', .12, .15, .34, .024, 0, 'b'], ['c', .31, .15, .07, .036, 0, 'b'], ['b', .06, .11, .03, .04, .018, 'd'], ['b', .2, .11, .03, .04, .018, 'd'], ['b', .5, -.02, .02, .15, .02, 'd', .5]],
   gl: [['b', .02, .05, .16, .07, .05, 'd'], ['c', .14, .035, .12, .07, 0, 'o'], ['c', .36, .06, .34, .026, 0, 'd'], ['b', 0, -.02, .042, .1, .032, 'b', .22], ['b', -.2, .02, .28, .065, .036, 'b', .08], ['b', .32, .0, .03, .09, .03, 'b']],
-  rpg: [['c', .12, .1, 1.1, .034, 0, 'o'], ['c', -.44, .1, .16, .058, 0, 'w'], ['c', .1, .1, .3, .046, 0, 'w'], ['b', 0, 0, .042, .12, .032, 'b', .2], ['b', .2, .02, .04, .1, .03, 'w', .1], ['c', .72, .1, .14, .03, 0, 'g'], ['c', .86, .1, .2, .056, 0, 'g'], ['c', 1.0, .1, .1, .03, 0, 'g'], ['b', .08, .17, .1, .05, .02, 'd']],
+  rpg: [['c', .12, .1, 1.1, .034, 0, 'o'], ['c', -.44, .1, .16, .058, 0, 'w'], ['c', .1, .1, .3, .046, 0, 'w'], ['b', 0, 0, .042, .12, .032, 'b', .2], ['b', .2, .02, .04, .1, .03, 'w', .1], ['l', 0, .1, [[.03, .66], [.028, .74], [.05, .8], [.056, .86], [.05, .92], [.03, 1.0], [.014, 1.06], [.012, 1.09], [0, 1.09]], 0, 0, 'g'], ['b', .08, .17, .1, .05, .02, 'd']],
   mini: [['b', .1, .0, .3, .16, .14, 'd'], ['c', .5, 0, .6, .013, 0, 's'], ['c', .5, .04, .6, .013, .035, 's'], ['c', .5, .04, .6, .013, -.035, 's'], ['c', .5, -.04, .6, .013, .035, 's'], ['c', .5, -.04, .6, .013, -.035, 's'], ['c', .78, 0, .03, .07, 0, 'd'], ['c', .3, 0, .06, .08, 0, 'd'], ['b', .02, .13, .2, .03, .03, 'b'], ['b', .1, -.14, .2, .16, .13, 'o']],
-  nade: [['c', .02, .0, .09, .036, 0, 'o'], ['c', .075, .0, .03, .02, 0, 's'], ['b', .05, .035, .09, .008, .014, 's']],
-  molo: [['c', .02, 0, .15, .036, 0, 'v'], ['c', .13, 0, .09, .014, 0, 'v'], ['c', .19, 0, .05, .018, 0, 'c']]
+  nade: [['l', 0, 0, [[0, -.045], [.02, -.042], [.032, -.028], [.036, -.005], [.034, .015], [.026, .032], [.016, .04], [.016, .05]], 0, 0, 'o'], ['c', .058, .0, .02, .013, 0, 's'], ['b', .02, .034, .085, .004, .012, 's', -.12], ['b', .064, .012, .012, .03, .012, 's']],
+  molo: [['l', 0, 0, [[0, -.075], [.034, -.075], [.036, -.068], [.036, .055], [.03, .078], [.0145, .1], [.013, .17], [.0155, .172], [.0155, .182]], 0, 0, 'v'], ['c', .2, 0, .05, .013, 0, 'c'], ['b', .19, .02, .05, .03, .018, 'c', .5], ['c', -.005, 0, .06, .0365, 0, 'c']]
 };
-const COL = { d: '#23272b', b: '#17191b', s: '#8d959a', w: '#6b3f20', o: '#4c5638', t: '#a08a62', g: '#4f5b2f', v: '#3f7a48', c: '#d8cdb4' };
-const mats = {}; const mat = k => mats[k] ||= new T.MeshStandardMaterial({ color: COL[k], roughness: { d: .4, b: .7, s: .28, w: .6, o: .7, t: .65, g: .6, v: .15, c: .9 }[k], metalness: { d: .75, s: .9 }[k] ?? .05 });
+const COL = { d: '#23272b', b: '#17191b', s: '#8d959a', w: '#6b3f20', o: '#4c5638', t: '#a08a62', g: '#4f5b2f', v: '#3f7a48', c: '#d8cdb4', glass: '#203a4c' };
+const TIP = {"p9":[0.159,0.056],"p50":[0.211,0.061],"smg":[0.272,0.064],"pdw":[0.39,0.021],"sgp":[0.776,0.116],"sga":[0.649,0.092],"ar":[0.628,0.098],"arx":[0.622,0.087],"sn":[0.933,0.075],"snx":[1.137,0.134],"mini":[1.079,-0.058]}; // muzzle: [forward, up] from the grip
+const mats = {}; const mat = k => mats[k] ||= lampHook(new T.MeshStandardMaterial({ color: COL[k], envMapIntensity: 1.25, roughness: { d: .4, b: .7, s: .28, w: .6, o: .7, t: .65, g: .6, v: .15, c: .9, glass: .06 }[k], metalness: { d: .75, s: .9 }[k] ?? .05 }));
 const protos = {};
+export function setGuns(g) { for (const n of [...g.children]) { n.traverse(m => { if (m.isMesh) { m.material = mat(m.material.name); m.castShadow = true; } }); const r = protos[n.name] = new T.Group(); r.add(n); } }
 export function weaponMesh(id) {
   if (!P[id]) return null; if (!protos[id]) {
-    const by = {}; for (const [k, z, y, len, h, w, m, rot = 0] of P[id]) { let g; if (k === 'b') { g = new T.BoxGeometry(w, h, len); g.rotateX(rot); g.translate(0, y, z); } else { g = new T.CylinderGeometry(h, h, len, h > .03 ? 14 : 8); g.rotateX(Math.PI / 2); g.translate(w, y, z); } (by[m] ||= []).push(g); }
+    const by = {}; for (const [k, z, y, len, h, w, m, rot = 0] of P[id]) { let g; if (k === 'b') { g = new T.BoxGeometry(w, h, len); g.rotateX(rot); g.translate(0, y, z); } else if (k === 'l') { g = new T.LatheGeometry(len.map(p => new T.Vector2(...p)), 18); g.rotateX(Math.PI / 2); g.translate(0, y, z); } else { g = new T.CylinderGeometry(h, h, len, h > .03 ? 14 : 8); g.rotateX(Math.PI / 2); g.translate(w, y, z); } (by[m] ||= []).push(g); }
     const r = protos[id] = new T.Group(); for (const m in by) { const e = new T.Mesh(BGU.mergeGeometries(by[m]), mat(m)); e.castShadow = true; r.add(e); }
   } return protos[id].clone();
 }
-export const tipOf = id => { let t = .1; for (const [k, z, , len] of P[id] || []) t = Math.max(t, z + len / 2); return t; };
+const ends = (k, z, len) => k === 'l' ? [len[0][1], len[len.length - 1][1]] : [z - len / 2, z + len / 2];
+export const tipOf = id => { if (TIP[id]) return TIP[id][0]; let t = .1; for (const [k, z, , len] of P[id] || []) t = Math.max(t, ends(k, z, len)[1]); return t; };
+export const tipY = id => TIP[id]?.[1] ?? (id === 'rpg' ? .1 : .06);
 const TINT = { d: '#dfe9e6', b: '#b4c4c0', s: '#ffffff', w: '#dba676', o: '#b6c795', t: '#e6d2a2', g: '#b6c795', v: '#8fd8a0', c: '#fff' };
 export function icon(id) { // side-view silhouette, barrel to the left
   if (id === 'fists') return '<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M14 14h24a7 7 0 0 1 7 7v7a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z" fill="#dfe9e6"/><path d="M20 14v9M27 14v9M34 14v9" stroke="#24484a" stroke-width="2"/><path d="M14 22h13a4 4 0 0 1 0 8H16" fill="#dfe9e6" stroke="#24484a" stroke-width="2"/></svg>';
-  let a = 9, b = -9, c = 9, d = -9; const el = P[id].map(([k, z, y, len, h, w, m, rot = 0]) => { const H = k === 'c' ? h * 2 : h, r = Math.abs(rot), ex = (len * Math.cos(r) + H * Math.sin(r)) / 2, ey = (H * Math.cos(r) + len * Math.sin(r)) / 2; a = Math.min(a, -z - ex); b = Math.max(b, -z + ex); c = Math.min(c, -y - ey); d = Math.max(d, -y + ey); return `<rect x="${(-z - len / 2).toFixed(3)}" y="${(-y - H / 2).toFixed(3)}" width="${len}" height="${H.toFixed(3)}" fill="${TINT[m]}" transform="rotate(${(-rot * 57.3).toFixed(1)} ${-z} ${-y})"/>`; }).join('');
+  if (ICON[id]) { const [w, h, u] = ICON[id]; return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><image href="${u}" width="${w}" height="${h}"/></svg>`; }
+  let a = 9, b = -9, c = 9, d = -9; const el = P[id].flatMap(p => p[0] !== 'l' ? [p] : p[3].slice(1).map((q, i) => { const o = p[3][i]; return ['c', (q[1] + o[1]) / 2, p[2], Math.max(.004, Math.abs(q[1] - o[1])), Math.max(q[0], o[0]), 0, p[6]]; })).map(([k, z, y, len, h, w, m, rot = 0]) => { const H = k === 'c' ? h * 2 : h, r = Math.abs(rot), ex = (len * Math.cos(r) + H * Math.sin(r)) / 2, ey = (H * Math.cos(r) + len * Math.sin(r)) / 2; a = Math.min(a, -z - ex); b = Math.max(b, -z + ex); c = Math.min(c, -y - ey); d = Math.max(d, -y + ey); return `<rect x="${(-z - len / 2).toFixed(3)}" y="${(-y - H / 2).toFixed(3)}" width="${len}" height="${H.toFixed(3)}" fill="${TINT[m]}" transform="rotate(${(-rot * 57.3).toFixed(1)} ${-z} ${-y})"/>`; }).join('');
   return `<svg viewBox="${a.toFixed(3)} ${c.toFixed(3)} ${(b - a).toFixed(3)} ${(d - c).toFixed(3)}" aria-hidden="true">${el}</svg>`;
 }
 // weapon carried by non-player characters; rarer guns are rarer

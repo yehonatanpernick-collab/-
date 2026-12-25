@@ -131,5 +131,11 @@ export default [
   "author": "plaggy",
   "url": "https://sketchfab.com/3d-models/cc0-stone-0d0a83bbf24a4269a1d9dcee64114876",
   "license": "CC BY 4.0"
+ },
+ {
+  "name": "Low-Poly Weapon Asset Pack",
+  "author": "r2detta",
+  "url": "https://sketchfab.com/3d-models/low-poly-weapon-asset-pack-762c43cc1532421eb0452b64e2bdd483",
+  "license": "CC BY 4.0"
  }
 ];
