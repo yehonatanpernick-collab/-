@@ -2,9 +2,9 @@
 import { G, U, clamp, lerp, damp, angDiff, rng } from './core.js';
 import * as L from './layout.js';
 import { world } from './world.js';
-import { Car, cars, V, randCol, SPEC } from './vehicles.js';
+import { Car, cars, V, randCol, SPEC, BIKES } from './vehicles.js';
 import { edges, nk, lanePoints, turnPoints, turnOf, nextEdges, signalState } from './graph.js';
-const MIX = ['sedan', 'sedan', 'sedan', 'suv', 'suv', 'suv', 'pickup', 'van', 'taxi', 'taxi', 'taxi', 'muscle', 'sport', 'lux', 'bus'];
+const MIX = ['sedan', 'sedan', 'sedan', 'suv', 'suv', 'suv', 'pickup', 'van', 'taxi', 'taxi', 'taxi', 'muscle', 'sport', 'lux', 'bus', 'moped', 'moped', 'scram', 'superb', 'chop'];
 const pickType = () => Math.random() < .045 ? 'police' : MIX[Math.random() * MIX.length | 0];
 export const T_ = { density: 1, people: [], player: null, onHorn: null, onBail: null, crowd: 1, seen: () => false };
 export function plan(car, edge, lane, at = 0, want) { car.nav = { edge, lane }; car.path = lanePoints(edge, lane).slice(at); car.pi = 0; car.path.at(-1).stop = { node: edge.to, axis: edge.axis, edge, lane }; extend(car, want); }
@@ -46,5 +46,5 @@ export function updateTraffic(dt, px, pz, first) {
   let n = 0; for (const c of cars) if (c.driver === 'ai') n++; const max = Math.round({ low: 14, medium: 22, high: 32, ultra: 40 }[G.quality] * T_.density * lerp(1, .6, G.time < 5 ? 1 : 0)); st -= dt;
   if ((st < 0 && n < max) || first) { st = .22; const ne = allEdges.filter(e => e.road || mid(e, px, pz) < 235); for (let t = 0; t < (first ? 500 : 6) && n < max; t++) { const e = ne[Math.random() * ne.length | 0], [x, z] = L.warp((L.GU[e.from[0]] + L.GU[e.to[0]]) / 2, (L.GV[e.from[1]] + L.GV[e.to[1]]) / 2); if (!e.road && Math.hypot(x - px, z - pz) > 300) continue; if (Math.random() > (e.main ? 1 : e.road ? .25 : .6)) continue; let ty = pickType(); if (ty === 'bus' && (!e.main || e.road)) ty = 'suv'; if (spawnOn(e, px, pz, first ? 22 : 60, 225, ty, !first)) n++; } }
   for (let i = cars.length - 1; i >= 0; i--) { const c = cars[i]; if (c.player || c.keep) continue; const d = Math.hypot(c.x - px, c.z - pz), out = !T_.seen(c.x, c.z); if (d > 330 || d > 265 && out || c.driver === 'ai' && c.idle > 26 && (out && d > 45) || c.slot && d > 175 || !c.driver && !c.slot && d > 170 && out) c.remove(); }
-  pt -= dt; if (pt < 0 || first) { pt = .5; let k = 0; const lim = { low: 14, medium: 24, high: 36, ultra: 46 }[G.quality]; for (const c of cars) if (c.slot) k++; for (const s of world.parking) { const d = Math.hypot(s.x - px, s.z - pz); if (!s.car && k < lim && d < 135 && (first || d > 60 || s.fresh === undefined) && (first || !(s.gone > U.uTime.value)) && free(s.x, s.z, 1.5)) { const r = rng(s.seed * 1e6 | 0), ty = MIX[Math.floor(r() * 14)]; const q = ty === 'lux' || ty === 'taxi' ? 'sedan' : ty; if (!first && T_.seen(s.x, s.z) && d < 100) continue; s.car = new Car(q, s.x, s.z, s.yaw + (r() - .5) * .05, randCol(q, r)); s.car.slot = s; k++; } } }
+  pt -= dt; if (pt < 0 || first) { pt = .5; let k = 0; const lim = { low: 14, medium: 24, high: 36, ultra: 46 }[G.quality]; for (const c of cars) if (c.slot) k++; for (const s of world.parking) { const d = Math.hypot(s.x - px, s.z - pz); if (!s.car && k < lim && d < 135 && (first || d > 60 || s.fresh === undefined) && (first || !(s.gone > U.uTime.value)) && free(s.x, s.z, 1.5)) { const r = rng(s.seed * 1e6 | 0), ty = MIX[Math.floor(r() * 14)], b = r(), q = b < .16 ? BIKES[b * 31.2 | 0] : ty === 'lux' || ty === 'taxi' ? 'sedan' : ty; if (!first && T_.seen(s.x, s.z) && d < 100) continue; s.car = new Car(q, s.x, s.z, s.yaw + (r() - .5) * .05, randCol(q, r)); s.car.slot = s; k++; } } }
 }
