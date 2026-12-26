@@ -37,21 +37,26 @@ let mat, dome, sun, pm, envRT, envScene, envT = 0, envH = -1, envKey = '', rain,
 function noiseTex() { const n = 256, d = new Uint8Array(n * n * 4); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) for (let c = 0; c < 4; c++) { const f = [4, 8, 16, 32][c], per = f, x = i / n * per, y = j / n * per; // tileable by blending
       const u = i / n, v = j / n, o = c * 37.3; const s = lerp(lerp(noise(x + o, y + o), noise(x - per + o, y + o), u), lerp(noise(x + o, y - per + o), noise(x - per + o, y - per + o), u), v); d[(j * n + i) * 4 + c] = clamp(.5 + s * .62, 0, 1) * 255; } const t = new T.DataTexture(d, n, n); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; }
 
+// half a sphere of real sky: no mipmaps, so the seam behind the viewer never shows; brightness-only sheets take a quarter of the memory
+const sheet = (n, one) => { const t = tex(n, { aniso: 1 }); t.generateMipmaps = false; t.minFilter = T.LinearFilter; if (one) t.format = T.RedFormat; return t; };
 export function initSky(renderer, scene) {
   ren = renderer; scn = scene; scene.fog = new T.FogExp2(0xa0b0c0, .0005); const nt = noiseTex();
-  const u = { uTime: U.uTime, uTop: { value: new T.Vector3() }, uHor: { value: new T.Vector3() }, uSunC: { value: new T.Vector3() }, uSun: { value: sky.sunDir }, uMoon: { value: new T.Vector3() }, uCloud: { value: .3 }, uNight: U.uNight, uDisc: { value: 1 }, uFlash: { value: 0 }, tN: { value: nt }, tMoon: { value: tex('moon', { srgb: true, rep: false }) } };
+  const u = { uTime: U.uTime, uTop: { value: new T.Vector3() }, uHor: { value: new T.Vector3() }, uSunC: { value: new T.Vector3() }, uSun: { value: sky.sunDir }, uMoon: { value: new T.Vector3() }, uCloud: { value: .3 }, uNight: U.uNight, uDisc: { value: 1 }, uFlash: { value: 0 }, tN: { value: nt }, tMoon: { value: tex('moon', { srgb: true, rep: false }) }, tDay: { value: sheet('sky_day', 1) }, tRain: { value: sheet('sky_rain', 1) }, tDusk: { value: sheet('sky_dusk') }, uAz: { value: 0 }, uDusk: { value: 0 }, uDuskK: { value: 1 } };
   mat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: true, uniforms: u, vertexShader: `varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`,
-    fragmentShader: `varying vec3 vD;uniform float uTime,uCloud,uNight,uDisc,uFlash;uniform vec3 uTop,uHor,uSunC,uSun,uMoon;uniform sampler2D tN,tMoon;${GLSL_HASH}
-    float cl(vec2 p){vec4 a=texture2D(tN,p*.021),b=texture2D(tN,p*.083+.31);float n=a.x*.42+a.y*.26+a.z*.13+b.y*.10+b.z*.06+b.w*.04;return n;}
+    fragmentShader: `varying vec3 vD;uniform float uTime,uCloud,uNight,uDisc,uFlash,uAz,uDusk,uDuskK;uniform vec3 uTop,uHor,uSunC,uSun,uMoon;uniform sampler2D tN,tMoon,tDay,tRain,tDusk;${GLSL_HASH}
     void main(){vec3 d=normalize(vD);float y=max(d.y,0.);float t=1.-exp(-y*5.2);vec3 c=mix(uHor,uTop,pow(t,.72));float sd=max(dot(d,uSun),0.);float up=smoothstep(-.18,.05,uSun.y);
       c+=uSunC*(.035*pow(sd,4.)+.05*pow(sd,24.)+.16*pow(sd,220.))*.8*up;
       if(uNight>.02&&d.y>0.){vec3 q=d*210.;vec3 id=floor(q);float h=h21(id.xy+id.z*17.31);float s=smoothstep(.985,1.,h)*smoothstep(.5,.0,length(fract(q)-.5));float tw=.7+.3*sin(uTime*2.+h*900.);c+=vec3(.8,.9,1.)*s*tw*1.4*uNight*smoothstep(.02,.3,d.y);float mw=pow(max(0.,1.-abs(dot(d,normalize(vec3(.6,.35,-.7))))*2.6),2.);c+=vec3(.010,.012,.02)*mw*uNight*(.4+texture2D(tN,d.xz*1.3).y);}
       float md=dot(d,uMoon);if(md>.9996-.0004&&uNight>.01){vec3 r=normalize(cross(vec3(0,1,0),uMoon)),b=cross(uMoon,r);vec2 m=vec2(dot(d,r),dot(d,b))/.028;if(dot(m,m)<1.){vec3 mt=texture2D(tMoon,m*.5+.5).rgb;c=mix(c,mt*1.35,uNight*smoothstep(1.,.93,length(m)));}}c+=vec3(.3,.4,.6)*.05*pow(max(md,0.),90.)*uNight;
       if(uDisc>.5)c+=uSunC*28.*smoothstep(.99988,.99995,dot(d,uSun))*up;
-      if(d.y>.005){vec2 p=d.xz/(d.y+.09)*9.+uTime*vec2(.035,.012);float n=cl(p);float lo=mix(.60,.30,uCloud);float k=smoothstep(lo,lo+mix(.17,.26,uCloud),n);
-        if(k>.001){vec2 sdv=uSun.xz/(abs(uSun.y)+.35);float n2=cl(p+sdv*1.1);float n3=cl(p+sdv*2.6);float sh=clamp(1.-(max(n2-lo,0.)*2.6+max(n3-lo,0.)*1.5),.0,1.);float dens=clamp((n-lo)*3.,0.,1.);
-          vec3 amb=mix(uHor,uTop,.45)*1.05+uHor*.12;vec3 lit=uSunC*(.115*sh+.05*pow(sd,8.)*(1.-dens))*mix(1.,.35,smoothstep(.55,1.,uCloud));vec3 cc=amb*mix(1.,.62,dens*uCloud)+lit;cc+=vec3(.6,.7,1.)*uFlash*(.3+n);
-          c=mix(c,cc,k*smoothstep(.0,.13,d.y)*.96);}}
+      if(d.y>.002){float az=atan(d.x,d.z)-uAz;vec2 q=vec2(fract(.5+az*.1591549),asin(min(d.y,1.))*.6366198);float hz=smoothstep(.002,.05,d.y),ov=smoothstep(.42,.92,uCloud);
+        // photographed clouds: how thick, and how bright; the sun and the sky of the hour colour them
+        float al=texture2D(tDay,vec2(q.x,min(.5+q.y*.5,.999))).r,s1=texture2D(tDay,vec2(q.x,clamp(q.y*.5,.001,.498))).r;vec3 amb=mix(uHor,uTop,.45)*1.02+uHor*.14;
+        vec3 cc=amb*(.62+.62*s1)+uSunC*(.012+.15*s1*s1)*(1.+.8*pow(sd,6.));float k=al*hz*(1.-.55*uNight)*mix(1.,.5,uDusk);
+        vec3 c0=mix(c,cc,k*.97);
+        if(uDusk>.004){vec3 ph=pow(texture2D(tDusk,q).rgb,vec3(2.1));vec3 dk=ph*uDuskK*mix(vec3(1.),vec3(1.22,.98,.86),pow(sd,3.));c0=mix(c0,dk,uDusk*smoothstep(-.01,.09,d.y));}
+        if(ov>.003){float r=texture2D(tRain,vec2(fract(q.x+uTime*.00035),q.y)).r;vec3 gc=amb*(.34+1.25*r*r+.25*r)+uSunC*.05*r*pow(sd,5.);gc+=vec3(.6,.7,1.)*uFlash*(.25+r);c0=mix(c0,gc,ov*hz*.985);}
+        c=c0;}
       if(d.y<0.)c=mix(uHor,uHor*.62,smoothstep(0.,-.3,d.y));
       gl_FragColor=vec4(max(c,0.),1.);}` });
   dome = new T.Mesh(new T.SphereGeometry(1, 48, 24), mat); dome.frustumCulled = false; dome.renderOrder = 900; dome.scale.setScalar(1); scene.add(dome);
@@ -76,7 +81,7 @@ const _r = new T.Vector3(), _u = new T.Vector3(), _f = new T.Vector3();
 function stepSky(dt, cam) {
   G.time = (G.time + dt * 24 / G.dayLen) % 24; const P = PRE[G.weather], k = dt ? .22 : 1e3; W.cloud = damp(W.cloud, P.cloud, k, dt || 1); W.rain = damp(W.rain, P.rain, k, dt || 1); W.fog = damp(W.fog, P.fog, k, dt || 1); W.wet = damp(W.wet, W.rain > .25 ? 1 : 0, W.rain > .25 ? .14 : .035, dt || 1); U.uWet.value = W.wet; U.uWind.value = 1 + W.rain * 1.8;
   const tt = G.time, a = tt >= 5.6 && tt <= 19.6 ? (tt - 5.6) / 14 * Math.PI : Math.PI + ((tt + 24 - 19.6) % 24) / 10 * Math.PI, sd = sky.sunDir.set(Math.cos(a) * .92, Math.sin(a), .46).normalize(), e = sd.y, K = key(e), ov = sstep(.45, 1, W.cloud); U.uNight.value = 1 - sstep(-.09, .17, e); const N = U.uNight.value;
-  const u = mat.uniforms, lum = (K[0][0] + K[0][1] + K[0][2]) / 3, lh = (K[1][0] + K[1][1] + K[1][2]) / 3, g = ov * .82; u.uTop.value.fromArray(mix3(K[0], [lum * 1.25, lum * 1.32, lum * 1.42], g)); u.uHor.value.fromArray(mix3(K[1], [lh * .66, lh * .69, lh * .72], g)); if (N > .3) { const gl = (.012 + .045 * ov) * N; u.uHor.value.x += gl * 1.25; u.uHor.value.y += gl * .8; u.uHor.value.z += gl * .5; u.uTop.value.x += gl * .5 * ov; u.uTop.value.y += gl * .36 * ov; u.uTop.value.z += gl * .3 * ov; } u.uCloud.value = W.cloud;
+  const u = mat.uniforms, lum = (K[0][0] + K[0][1] + K[0][2]) / 3, lh = (K[1][0] + K[1][1] + K[1][2]) / 3, g = ov * .82; u.uTop.value.fromArray(mix3(K[0], [lum * 1.25, lum * 1.32, lum * 1.42], g)); u.uHor.value.fromArray(mix3(K[1], [lh * .66, lh * .69, lh * .72], g)); if (N > .3) { const gl = (.012 + .045 * ov) * N; u.uHor.value.x += gl * 1.25; u.uHor.value.y += gl * .8; u.uHor.value.z += gl * .5; u.uTop.value.x += gl * .5 * ov; u.uTop.value.y += gl * .36 * ov; u.uTop.value.z += gl * .3 * ov; } u.uCloud.value = W.cloud; u.uAz.value = Math.atan2(sd.x, sd.z); u.uDusk.value = sstep(-.16, -.02, e) * (1 - sstep(.10, .27, e)); u.uDuskK.value = lerp(.25, 1.15, sstep(-.13, .05, e));
   u.uMoon.value.set(-sd.x * .8, Math.max(.12, -sd.y) + .1, -.52).normalize(); const up = e > -.03; sky.lightDir.copy(up ? sd : u.uMoon.value); if (sky.lightDir.y < .09) { sky.lightDir.y = .09; sky.lightDir.normalize(); }
   flashT -= dt * (W.rain > .8 ? 1 : 0); if (flashT < 0) { flashT = 12 + Math.random() * 22; sky.flash = 1; sky.onThunder?.(); } sky.flash = Math.max(0, sky.flash - dt * 3.2); const fl = sky.flash > .55 || sky.flash > .2 && sky.flash < .35 ? sky.flash : 0; u.uFlash.value = fl;
   const si = K[3] * (1 - .9 * ov) * (1 - .55 * W.fog); sun.color.setRGB(...K[2], T.LinearSRGBColorSpace); sun.intensity = si; u.uSunC.value.fromArray(K[2]).multiplyScalar(up ? K[3] * (1 - .75 * ov) : .1); sky.si = si;
