@@ -105,7 +105,7 @@ function staffUp() {
 function clear() { for (const p of [...guards, ...mates]) if (!p.gone) p.remove(); guards = []; mates = []; for (const t of towers) t.g = null; shift = 0; if (van && !van.player && !van.own) { van.keep = false; } van = null; }
 function towerStep(t, g, dt) { if (g.down) { g.updateDown(dt); return; } if (g.surr) g.surr = 0; g.x = t.x; g.z = t.z; g.y = t.y; g.v = 0; g.gt = 'floor'; const P = Pp.tgt, d = Math.hypot(P.x - g.x, P.z - g.z), hot = jail.alarm > 0 && d < 95 && P.person && !P.person.surr && !P.person.out; const a = hot || d < 60 && t.see > 0 ? Math.atan2(P.x - g.x, P.z - g.z) : Math.atan2(t.bx - g.x, t.bz - g.z); g.yaw += clamp(angDiff(g.yaw, a), -2.4 * dt, 2.4 * dt); g.aiming = hot; g.drawn = true; g.aimDir ||= new T.Vector3(); g.aimDir.set(P.x - g.x, P.y + 1.1 - g.y - 1.42, P.z - g.z).normalize(); if (!hot) { g.cd = 1.2; return; } if ((g.cd = (g.cd ?? 1.2) - dt) < 0) { g.n = g.n > 0 ? g.n - 1 : 3; g.cd = g.n > 0 ? .16 : 1.5 + Math.random(); if (los(g, P, 1.6, 1.1)) { const m = new T.Vector3(g.x + g.aimDir.x, g.y + 1.45 + g.aimDir.y, g.z + g.aimDir.z); fire(g, 'ar', m, m, g.aimDir.clone(), { spr: .03 + Math.min(.05, (P.v || 0) * .007), mul: .2 }); } } }
 // ---------- coming in and going out
-export function lockUp(P, sec) { Object.assign(jail, { in: true, t: sec, alarm: 0, act: null, yard: 0, key: 0, cutters: 0, loose: 0 }); dig = cutT = 0; yT = 38; visit = null; warn = 0; for (const c of cells) c.want = 0; room.main.want = 0; hole.visible = jail.dug > 0; for (const f of fence) if (f.cut) mend(f); fixGate(); tool.visible = true; clear(); staffUp(); P.tint = ORANGE; P._r?.uT.value.set(...ORANGE); P.yaw = 0; }
+export function lockUp(P, sec) { Object.assign(jail, { in: true, t: sec, alarm: 0, act: null, yard: 0, key: 0, cutters: 0, loose: 0, open: 0 }); dig = cutT = 0; yT = 38; visit = null; warn = 0; for (const c of cells) c.want = 0; room.main.want = 0; hole.visible = jail.dug > 0; for (const f of fence) if (f.cut) mend(f); fixGate(); tool.visible = true; clear(); staffUp(); P.tint = ORANGE; P._r?.uT.value.set(...ORANGE); P.yaw = 0; }
 const mend = f => { f.cut = 0; f.b.off = false; f.m.visible = true; if (f.torn) f.torn.visible = false; };
 function fixGate() { gate.broke = 0; gate.k = 0; gate.b.off = false; for (const l of gate.leaves) { l.g.rotation.set(0, 0, 0); l.g.position.set(-HX, 0, 4 + l.s * 1.98); } }
 export function release(P, how) { jail.in = false; if (how !== 'escape') jail.alarm = 0; jail.act = null; visit = null; for (const c of cells) c.want = 0; jail.on?.(how); }
@@ -133,14 +133,15 @@ export function updatePrison(dt, P, cam, veh) {
   routine(dt, P);
   if (!jail.in) { // a visitor who has no business here
     if (!out && P.y < C.y + 8 && !P.out && !jail.going) { warn += dt; if (warn > 1 && !jail.trespass) { jail.trespass = 1; jail.note?.('שטח סגור! השומרים ראו אותך', 3); crime(20, 2, true); alarm(); } } else if (out) { warn = 0; jail.trespass = 0; if (jail.alarm && dC > 130) calm(); } return; }
-  if (P.out) return; jail.t -= dt; if (jail.t <= 0 && !jail.alarm) { if (inRoom(room, P.x, P.y, P.z, 1) || !out) { release(P, 'free'); return; } }
+  if (P.out) return;
+  jail.t -= dt; if (jail.t <= 0 && !jail.alarm) { if (inRoom(room, P.x, P.y, P.z, 1) || !out) { release(P, 'free'); return; } }
   if (out) { jail.dugOut = 0; release(P, 'escape'); return; }
   const mine = cells[MY], inCell = Math.abs(px - BX - cellX(MY)) < 1.6 && pz < BZ - 2.4;
   // --- yard time comes and goes
   yT -= dt; if (!jail.alarm) { if (!jail.yard && yT < 0) { jail.yard = 1; yT = 75; jail.snd?.('alert', P.x, P.z); jail.note?.('שעת חצר: הדלתות נפתחו', 4); for (const c of cells) c.want = c.i === MY || !mates.some(m => m.cell === c.i) ? 1 : 0; room.main.want = 1; visit = null; } else if (jail.yard === 1 && yT < 0) { jail.yard = 2; yT = 24; jail.snd?.('alert', P.x, P.z); jail.note?.('שעת החצר נגמרה. חזרה לתא!', 4); } else if (jail.yard === 2 && (inCell || yT < 0)) { if (inCell) { jail.yard = 0; yT = 45; mine.want = 0; room.main.want = 0; for (const c of cells) c.want = 0; } else { jail.yard = 0; alarm(); } } }
   const quiet = !jail.alarm;
   // --- 1: call a guard and take the key off them
-  const hall = guards.find(g => g.post === 'hall'); if (visit) guardVisit(dt, P, hall, mine);
+  const hall = guards.find(g => g.post === 'hall'); if (visit) guardVisit(dt, P, hall, mine); fallen(P);
   if (inCell && quiet && mine.want === 0) {
     if (near(P, ...jail.hole, 1.05) || dig > 0 && near(P, ...jail.hole, 1.6)) jail.act = jail.dug >= 4 ? { t: 'לרדת למנהרה', fn: () => crawl(P) } : dig > 0 ? { t: `חופר… ${Math.round((1 - dig / 6) * 100)}%  (להפסיק)`, fn: () => { dig = 0; } } : { t: `לחפור מתחת לרצפה (${jail.dug}/4)`, fn: () => { dig = 6; } };
     else if (near(P, ...jail.phone, .95)) { const c = bail(); jail.act = { t: `טלפון: לשלם ערבות $${c.toLocaleString('en')}`, fn: () => jail.pay?.(c) }; }
@@ -156,6 +157,13 @@ export function updatePrison(dt, P, cam, veh) {
   if (quiet && jail.yard && px < -22 && guards.some(g => sees(g, P, g.post === 'tower' ? 45 : 20))) alarm(); if (veh && quiet) alarm();
   // --- caught again
   if (jail.alarm) { jail.alarm += dt; if ((jail.bz = (jail.bz || 0) - dt) < 0) { jail.bz = 1.15; jail.snd?.('alert', C.x + BX, C.z); } let c = false; for (const g of guards) if (!g.dead && !g.down && Math.hypot(g.x - P.x, g.z - P.z) < 1.9 && Math.abs(g.y - P.y) < 1.5) c = true; if (c && (P.surr || P.down)) { bt += dt; if (bt > 1.1) { bt = 0; jail.caught?.(); } } else bt = Math.max(0, bt - dt); }
+}
+// with the guards down their keys are yours: nobody is ever left locked in with no one to open up
+function fallen(P) {
+  const inner = guards.filter(g => !g.gone && (g.post === 'hall' || g.post === 'desk')), left = guards.filter(g => !g.gone && !g.dead && g.post !== 'tower').length;
+  if (!jail.key && (inner.some(g => g.dead) || !left)) { jail.key = 1; jail.note?.('לקחת מהסוהר את המפתחות. הדלתות נפתחו', 5); jail.snd?.('click', P.x, P.z); }
+  if (jail.key) { cells[MY].want = 1; room.main.want = 1; }
+  if (!left && !jail.open) { jail.open = 1; for (const c of cells) c.want = 1; visit = null; gate.broke = 1; gate.dir = -1; gate.b.off = true; for (const f of fence) if (f.ax && !f.cut && Math.abs(f.z - 4) < f.w / 2 + 2) open(f); jail.snd?.('crash', C.x - HX, C.z + 4); jail.note?.('כל הסוהרים נפלו! השער פתוח: צא מערבה, לכיוון השלט', 9); }
 }
 const bail = () => Math.round((300 + jail.t * 9) / 50) * 50;
 function calm() { jail.alarm = 0; for (const g of guards) if (!g.dead) { g.foe = null; g.aiming = false; if (g.post !== 'tower') g.goto = [g.hx0, g.hz0, 2.4, .6]; } }
