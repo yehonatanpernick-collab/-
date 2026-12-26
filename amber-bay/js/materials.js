@@ -126,7 +126,7 @@ export const FLOOD = { value: Array.from({ length: 5 }, () => new T.Vector4()) }
 const ROOM_FN = `uniform vec4 uRa,uRb,uRc;uniform vec4 uFl[5];
 vec2 roomSpec(vec3 p,vec3 r,float ro){if(r.y<.02)return vec2(0.);vec2 h=p.xz+r.xz*((uRb.w-p.y)/r.y);float w=.09+ro*ro*2.6+ro*.25,s=0.;for(int k=-1;k<=1;k++){float d=abs(h.y-float(k)*uRb.y*.6);s+=1.-smoothstep(w*.55,w*1.35+.02,d);}s*=1.-smoothstep(uRb.x*.86-w*.4,uRb.x*.86+w+.05,abs(h.x));return vec2(s*.16/(w+.06),1.);}`;
 export function lampHook(m) {
-  if (m.userData.lh) return m; m.userData.lh = true; const prev = m.onBeforeCompile, own = Object.hasOwn(m, 'onBeforeCompile'), k = own ? m.customProgramCacheKey() : 'std', skin = !!m.userData.skin;
+  if (m.userData.lh) return m; m.userData.lh = true; const prev = m.onBeforeCompile, own = Object.hasOwn(m, 'onBeforeCompile'), k = own ? m.customProgramCacheKey() : 'std', skin = !!m.userData.skin, cloth = skin && !/head/.test(m.name);
   m.onBeforeCompile = (s, r) => {
     if (own) prev.call(m, s, r); s.uniforms.tLamp = lampTex; s.uniforms.uNt = U.uNight; s.uniforms.tFar = FAR.t; s.uniforms.uFar = FAR.m; s.uniforms.uFarOn = FAR.on; s.uniforms.uRa = ROOM.a; s.uniforms.uRb = ROOM.b; s.uniforms.uRc = ROOM.c; s.uniforms.uFl = FLOOD;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLW;').replace('#include <fog_vertex>', '#include <fog_vertex>\n{vec4 lw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nlw=instanceMatrix*lw;\n#endif\nvLW=(modelMatrix*lw).xyz;}');
@@ -135,7 +135,10 @@ export function lampHook(m) {
 varying vec3 vLW;${ROOM_FN}
 uniform sampler2D tLamp;uniform float uNt,uFarOn;uniform highp sampler2D tFar;uniform mat4 uFar;
 float farS(vec3 w,vec3 n){if(uFarOn<.5)return 1.;vec3 p=(uFar*vec4(w+inverseTransformDirection(n,viewMatrix)*.55,1.)).xyz;if(p.x<.01||p.x>.99||p.y<.01||p.y>.99||p.z>1.)return 1.;p.z-=.0011;ivec2 z=textureSize(tFar,0);vec2 q=p.xy*vec2(z)-.5,f=fract(q);ivec2 i=ivec2(q);
-vec4 d=vec4(texelFetch(tFar,i,0).x,texelFetch(tFar,i+ivec2(1,0),0).x,texelFetch(tFar,i+ivec2(0,1),0).x,texelFetch(tFar,i+ivec2(1,1),0).x);vec4 v=step(vec4(p.z),d);f=smoothstep(0.,1.,f);return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);}`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+vec4 d=vec4(texelFetch(tFar,i,0).x,texelFetch(tFar,i+ivec2(1,0),0).x,texelFetch(tFar,i+ivec2(0,1),0).x,texelFetch(tFar,i+ivec2(1,1),0).x);vec4 v=step(vec4(p.z),d);f=smoothstep(0.,1.,f);return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);}`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${cloth ? `
+      #ifdef USE_MAP
+      {float dv=length(vViewPosition);if(dv<9.){vec2 bx=dFdx(vMapUv),by=dFdy(vMapUv);const vec3 lw=vec3(.3,.59,.11);float h0=dot(texture2D(map,vMapUv).rgb,lw);vec2 dh=vec2(dot(texture2D(map,vMapUv+bx).rgb,lw)-h0,dot(texture2D(map,vMapUv+by).rgb,lw)-h0);dh=clamp(dh,-.12,.12)*.009*(1.-smoothstep(4.,9.,dv));vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dh.x*r1+dh.y*r2);normal=normalize(abs(dt)*normal-gr);}}
+      #endif` : ''}`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       ${skin ? `#if NUM_DIR_LIGHTS>0
       {vec3 sd=directionalLights[0].direction;float nl=dot(normal,sd),wr=max((nl+.38)/1.38,0.)-max(nl,0.);float sh=1.;
       #if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0
@@ -157,9 +160,17 @@ vec4 d=vec4(texelFetch(tFar,i,0).x,texelFetch(tFar,i+ivec2(1,0),0).x,texelFetch(
         }}
       if(uFl[0].w>.02&&inR<.5){vec3 wn=inverseTransformDirection(normal,viewMatrix);float fl=0.;for(int i=0;i<5;i++){vec3 d=uFl[i].xyz-vLW;float q=dot(d,d);fl+=(.25+.75*max(dot(wn,d)/sqrt(q),0.))*uFl[i].w*exp(-q*.0011)/(1.+q*.012);}reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.93,.78)*fl*4.6;}
       if(uNt>.02&&inR<.5){vec2 lu=(vLW.xz-vec2(${LAMP.x.toFixed(1)},${LAMP.z.toFixed(1)}))/${LAMP.size.toFixed(1)}+.5;if(lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.){float lg=4.4+12.*smoothstep(430.,-470.,vLW.z);float lh=vLW.y-lg;vec3 wn=inverseTransformDirection(normal,viewMatrix);vec2 lm=texture2D(tLamp,lu).rg;float gl=textureLod(tLamp,lu,4.6).r+textureLod(tLamp,lu,6.).r;
-        float li=lm.r*exp(-max(lh-6.,0.)*.34)*(.55+.45*max(wn.y,0.));float sp=lm.g*exp(-max(lh-2.6,0.)*.9)*(.75+.25*wn.y);float cg=gl*exp(-max(lh-10.,0.)*.045)*(.62+.38*abs(wn.y));
-        reflectedLight.directDiffuse+=diffuseColor.rgb*uNt*${skin ? '.62' : '1.'}*(vec3(1.,.72,.45)*li*2.7+vec3(1.,.84,.62)*sp*1.9+vec3(.80,.72,.70)*cg*.42);}}`);
-  }; m.customProgramCacheKey = () => (skin ? 'LS|' : 'L|') + k; return m;
+        float li=lm.r*exp(-max(lh-6.,0.)*.34);
+        // which way the lamp is: uphill on the baked map. Gives faces a lit side, cars a moving highlight and wet roads a streak
+        vec3 ll=vec3(0.,1.,0.);if(lm.r>.012){vec2 gd=vec2(texture2D(tLamp,lu+vec2(.00195,0.)).r-texture2D(tLamp,lu-vec2(.00195,0.)).r,texture2D(tLamp,lu+vec2(0.,.00195)).r-texture2D(tLamp,lu-vec2(0.,.00195)).r)/((lm.r+.02)*5.46);float gm=length(gd);ll=normalize(vec3(gd.x,0.,gd.y)/max(gm,1e-4)*min(gm*17.,10.)+vec3(0.,max(7.4-lh,.7),0.));}
+        float ln=dot(wn,ll);li*=min(${skin ? 'max(ln*.72+.28,0.)' : 'max(ln*.92+.08,0.)'}/max(ll.y,.5),1.3);
+        {vec3 wv=inverseTransformDirection(geometryViewDir,viewMatrix),hv=normalize(wv+ll);float nh=max(dot(wn,hv),0.),a=max(material.roughness*material.roughness,.012),q=nh*nh*(a*a-1.)+1.,D=min(a*a/(3.1416*q*q),34.);vec3 F=material.specularColor+(1.-material.specularColor)*pow(1.-max(dot(wv,hv),0.),5.);reflectedLight.directSpecular+=F*D*.25*li*uNt*vec3(1.,.72,.45)*4.2*step(0.,ln);
+        #ifdef USE_CLEARCOAT
+        float q2=nh*nh*(.0009-1.)+1.;clearcoatSpecularDirect+=vec3(1.,.76,.5)*(.04+.5*pow(1.-max(dot(wv,wn),0.),5.))*min(.0009/(3.1416*q2*q2),60.)*li*uNt*1.2;
+        #endif
+        }float sp=lm.g*exp(-max(lh-2.6,0.)*.9)*(.75+.25*wn.y);float cg=gl*exp(-max(lh-10.,0.)*.045)*(.62+.38*abs(wn.y));
+        reflectedLight.directDiffuse+=diffuseColor.rgb*uNt*${skin ? '.72' : '1.'}*(vec3(1.,.70,.41)*li*3.7+vec3(1.,.82,.58)*sp*2.5+vec3(.66,.70,.86)*cg*.5);}}`);
+  }; m.customProgramCacheKey = () => (cloth ? 'LC|' : skin ? 'LS|' : 'L|') + k; return m;
 }
 // ground surfaces share a "wet" response: darker, glossier, with puddles
 export function groundMat(name, scale, o = {}) {
