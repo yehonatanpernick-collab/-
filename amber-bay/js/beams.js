@@ -16,7 +16,7 @@ export function initBeams(scene) {
 }
 const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(0, 0, 0, 'YXZ'), _p = new T.Vector3(), _s = new T.Vector3(1, 1, 1); let t = 0;
 export function updateBeams(dt, cam, cars) {
-  const N = U.uNight.value, on = N > .15 && G.quality !== 'low'; lampM.visible = carM.visible = on; if (!on) return; const w = sky.w, air = .13 + w.fog * .5 + w.rain * .34; u.uK.value = N * air * 1.15; v.uK.value = N * air * 1.25;
+  const N = U.uNight.value, on = N > .15 && G.quality !== 'low'; lampM.visible = carM.visible = on; if (!on) return; const w = sky.w, air = .13 + w.fog * .5 + w.rain * .15; u.uK.value = N * air * 1.15; v.uK.value = N * air * 1.25;
   if ((t -= dt) <= 0) { t = .4; const c = cam.position; let n = 0; const l = []; for (const p of world.lampPts) { if (p[3]?.down) continue; const d = (p[0] - c.x) ** 2 + (p[2] - c.z) ** 2; if (d < 15600) l.push([d, p]); } l.sort((a, b) => a[0] - b[0]); for (const [, p] of l) { if (n >= MAX) break; _m.makeTranslation(p[0], p[1], p[2]); lampM.setMatrixAt(n++, _m); } lampM.count = n; lampM.instanceMatrix.needsUpdate = true; }
   let k = 0; for (const c of cars) { if (k >= CARS * 2) break; if (!c.lights || c.blown || c.s.bike || !(c.dist < 90)) continue; const s = Math.sin(c.yaw), q = Math.cos(c.yaw), [x, Y, f] = lampsOf(c.type).f; _q.setFromEuler(_e.set(c.pitch || 0, c.yaw, 0)); for (const i of [-1, 1]) { _p.set(c.x + s * f + q * x * i, c.y + Y - Math.sin(c.pitch || 0) * f, c.z + q * f - s * x * i); _m.compose(_p, _q, _s); carM.setMatrixAt(k++, _m); } } carM.count = k; if (k) carM.instanceMatrix.needsUpdate = true;
 }
