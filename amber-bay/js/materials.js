@@ -44,7 +44,7 @@ export function makeFacade() {
       vF=uv;vFac=fac;vBay=bay;vWP=(modelMatrix*vec4(position,1.)).xyz;vWN=normal;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       precision highp sampler2DArray;uniform sampler2DArray tWall,tWallN,tRoom;uniform float uNight,uWet;
-      flat varying vec3 vFac;flat varying vec2 vBay;varying vec2 vF;varying vec3 vWP;flat varying vec3 vWN;float gR,gM,gRef;vec3 gN,gE;vec3 sunV();vec3 skyC();uniform float uTm;${HASH}${ROOM_GLSL}`)
+      flat varying vec3 vFac;flat varying vec2 vBay;varying vec2 vF;varying vec3 vWP;flat varying vec3 vWN;float gR,gM,gRef;vec3 gN,gE;vec3 sunV();vec3 skyC();uniform float uTm;${HASH}${WORN}${ROOM_GLSL}`)
       .replace('#include <map_fragment>', `
       vec3 fN=normalize(vWN);bool up=abs(fN.y)>.6;vec3 fT=up?vec3(1,0,0):normalize(cross(vec3(0,1,0),fN));vec3 fB=up?vec3(0,0,-1):vec3(0,1,0);
       vec3 vw=normalize(vWP-cameraPosition);vec3 vt=vec3(dot(vw,fT),dot(vw,fB),dot(vw,fN));
@@ -73,14 +73,16 @@ export function makeFacade() {
         vec3 gc=mix(gcol,fr,isF);float gr=mix(.045,.45,isF);float gmm=mix(gm,wt<2.5&&wt>1.5?.6:.1,isF);
         vec3 rev=col*.62;vec3 op=mix(rev,gc,gl);float ro=mix(.9,gr,gl);gE*=gl*(1.-isF)*open;
         {vec3 L=(vec4(sunV(),0.)*viewMatrix).xyz;vec3 lt=vec3(dot(L,fT),dot(L,fB),dot(L,fN));if(lt.z>.02&&fade<.9){vec2 fs=f+lt.xy/max(lt.z,.12)*dep;vec2 si=smoothstep(r.xy-.03,r.xy+.03,fs)*(1.-smoothstep(r.zw-.03,r.zw+.03,fs));op*=mix(mix(.42,1.,si.x*si.y),1.,max(fade,gl*(1.-isF)*.75));}
-          float g2=gl*(1.-isF);vec3 rf=reflect(vw,fN);float az=atan(rf.x,rf.z);float sk=.10+.34*h11(floor(az*9.)+floor(seed*31.))*step(.25,h11(floor(az*9.)*3.7+floor(seed*31.)));float bd=smoothstep(sk+.05,sk-.05,rf.y);vec2 wq=vec2(az*34.,rf.y*30.);vec2 wa=max(fwidth(wq),vec2(.02));vec2 wt2=smoothstep(vec2(.45)-wa,vec2(.45)+wa,fract(wq))*(1.-smoothstep(vec2(1.)-wa,vec2(1.),fract(wq)));vec3 bc=mix(vec3(.31,.30,.28),vec3(.17,.19,.22),mix(wt2.x*wt2.y,.3,max(smoothstep(.15,.5,max(wa.x,wa.y)),wt>3.5?.82:.45)))*(.8+.4*vn(vec2(az*5.,rf.y*4.)+seed*9.));float fre=(wt>3.5?.16:.07)+.93*pow(1.-clamp(-dot(vw,fN),0.,1.),5.);gE+=bc*skyC()*g2*bd*mix(fre,.55,gm)*(1.-uNight)*.9;gRef=1.-g2*bd*open*.85;}
+          float g2=gl*(1.-isF);vec3 rf=reflect(vw,fN);float az=atan(rf.x,rf.z);float sk=.10+.34*h11(floor(az*9.)+floor(seed*31.))*step(.25,h11(floor(az*9.)*3.7+floor(seed*31.)));float bd=smoothstep(sk+.05,sk-.05,rf.y);vec2 wq=vec2(az*34.,rf.y*30.);vec2 wa=max(fwidth(wq),vec2(.02));vec2 wt2=smoothstep(vec2(.45)-wa,vec2(.45)+wa,fract(wq))*(1.-smoothstep(vec2(1.)-wa,vec2(1.),fract(wq)));vec3 bc=mix(vec3(.29,.285,.27),vec3(.21,.22,.235),mix(wt2.x*wt2.y,.3,max(smoothstep(.15,.5,max(wa.x,wa.y)),wt>3.5?.82:.45)))*(.8+.4*vn(vec2(az*5.,rf.y*4.)+seed*9.));float fre=(wt>3.5?.16:.07)+.93*pow(1.-clamp(-dot(vw,fN),0.,1.),5.);gE+=bc*skyC()*g2*bd*mix(fre,.55,gm)*(1.-uNight)*.9;gRef=1.-g2*bd*open*.85;}
         if(wt<1.5||wt>2.5&&wt<3.5){float st=vn(vec2(vF.x*5.,floor(vF.y/vBay.y)*3.+seed*40.));col*=1.-.20*st*smoothstep(r.y,.0,f.y)*step(f.y,r.y)*(1.-fade);}
         col=mix(col,op,open);gR=mix(gR,ro,open);gM=gmm*gl*open;nxy*=1.-open;nxy+=(h.yz-.5)*.016*open*gl*(1.-isF);
         if(wt<1.5){float sl=smoothstep(.0,.02,f.y-(r.y-.1))*(1.-smoothstep(.0,.02,f.y-r.y))*step(r.x-.08,f.x)*step(f.x,r.z+.08);col=mix(col,vec3(.62,.6,.57),sl*(1.-fade));}
         col*=mix(1.,.82+.18*smoothstep(0.,.5,abs(f.y-r.w)),(1.-open)*step(r.w,f.y)*0.);
       }else if(wt>4.5&&wt<5.5){vec2 ru=vF/3.2+seed*3.;col=texture(tWall,vec3(ru,4.)).rgb*mix(vec3(1.),vColor.rgb/max(dot(vColor.rgb,vec3(.333)),.02),.3)*(.75+.5*vn(vF*.6+seed*20.));vec3 rn=texture(tWallN,vec3(ru,4.)).xyz*2.-1.;nxy=rn.xy*1.2;gR=.82;}
       else if(wt>5.5&&wt<6.5){col=vec3(.16,.2,.22);gM=.7;gR=.06;}
-      else if(wt>6.5){col=vColor.rgb;gR=.42;gM=.55;nxy=vec2(0.);if(wt>7.5){gE=vColor.rgb*uNight*3.;gM=0.;}}
+      else if(vFac.y>8.8){float dw=length(vWP-cameraPosition),nr=1.-smoothstep(1.,3.5,dw);vec2 wv=vF*vec2(330.,330.);float wea=(sin(wv.x)*sin(wv.y))*nr;float fo=vn(vec2(vF.x*3.1,vF.y*.7)+vWP.xz*.21);col=vColor.rgb*(1.+.09*wea)*(1.06-.2*fo-.16*vn(vWP.xz*.9)*smoothstep(.2,1.5,vF.y));nxy=vec2((vn(vec2(vF.x*3.1+.12,vF.y*.7)+vWP.xz*.21)-fo)*1.1,0.);gR=.93;if(vFac.y>9.2)col*=.40*vec3(1.05,1.,.9);}
+      else if(wt>6.5){float dw=length(vWP-cameraPosition);vec2 wq=up?vWP.xz:vec2(dot(vWP,fT),vWP.y);col=wt>7.5?vColor.rgb:worn(vColor.rgb,wq,up?1.:0.,dw);gR=.34+.3*vn(wq*4.3+7.);gM=.42;nxy=vec2(0.);if(wt>7.5){gE=vColor.rgb*uNight*3.;gM=0.;}}
+      else if(layer>3.5){vec2 wq=up?vWP.xz:vec2(dot(vWP,fT),vWP.y);col=worn(col,wq,up?1.:0.,length(vWP-cameraPosition));gR=.62+.3*vn(wq*4.3+7.);}
       if(up&&wt<.5){gR=mix(gR,.25,uWet*.8);col*=1.-.35*uWet;}
       diffuseColor.rgb=col;gN=normalize(fT*nxy.x+fB*nxy.y+fN*wnor.z);`)
       .replace('#include <color_fragment>', '').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gM;')
@@ -125,6 +127,11 @@ export const ROOM = { a: { value: new T.Vector4() }, b: { value: new T.Vector4()
 export const FLOOD = { value: Array.from({ length: 5 }, () => new T.Vector4()) };
 const ROOM_FN = `uniform vec4 uRa,uRb,uRc;uniform vec4 uFl[5];
 vec2 roomSpec(vec3 p,vec3 r,float ro){if(r.y<.02)return vec2(0.);vec2 h=p.xz+r.xz*((uRb.w-p.y)/r.y);float w=.09+ro*ro*2.6+ro*.25,s=0.;for(int k=-1;k<=1;k++){float d=abs(h.y-float(k)*uRb.y*.6);s+=1.-smoothstep(w*.55,w*1.35+.02,d);}s*=1.-smoothstep(uRb.x*.86-w*.4,uRb.x*.86+w+.05,abs(h.x));return vec2(s*.16/(w+.06),1.);}`;
+// paint that has stood outside: uneven tone, rain streaks, scuffs and small chips
+const WORN = `vec3 worn(vec3 c,vec2 q,float up,float dw){float fd=1.-smoothstep(9.,38.,dw);float a=vn(q*1.6+3.),b=vn(vec2(q.x*13.,q.y*1.1+a));c*=1.06-(.20*a+.13*b*(1.-up))*mix(.55,1.,fd);float nr=1.-smoothstep(4.,15.,dw),ch=vn(q*31.)*.55+vn(q*83.)*.45;c*=1.-.10*(vn(q*24.)-.5)*fd;return mix(c,c*.5+vec3(.03,.025,.02),smoothstep(.80,.86,ch)*smoothstep(.45,.75,vn(q*2.7+9.))*.6*nr);}`;
+export function weather(m) {
+  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${HASH}${WORN}`).replace('#include <color_fragment>', `#include <color_fragment>\nvec2 wq=vec2(vLW.x*.83+vLW.z*.61,vLW.y);diffuseColor.rgb=worn(diffuseColor.rgb,wq,0.,length(vLW-cameraPosition));`).replace('#include <roughnessmap_fragment>', `float roughnessFactor=clamp(roughness+.34*(vn(wq*4.3+7.)-.5),.2,1.);`); }; m.customProgramCacheKey = () => 'worn'; return m;
+}
 export function lampHook(m) {
   if (m.userData.lh) return m; m.userData.lh = true; const prev = m.onBeforeCompile, own = Object.hasOwn(m, 'onBeforeCompile'), k = own ? m.customProgramCacheKey() : 'std', skin = !!m.userData.skin, cloth = skin && !/head/.test(m.name);
   m.onBeforeCompile = (s, r) => {
@@ -147,6 +154,10 @@ vec4 d=vec4(texelFetch(tFar,i,0).x,texelFetch(tFar,i+ivec2(1,0),0).x,texelFetch(
       reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*wr*sh*vec3(.30,.15,.11);
       float fr=pow(1.-clamp(dot(normal,geometryViewDir),0.,1.),3.5);reflectedLight.indirectDiffuse*=1.+fr*1.1;}
       #endif` : ''}
+      #if NUM_DIR_LIGHTS>0
+      if(uNt<.9){vec3 bn=inverseTransformDirection(normal,viewMatrix);if(bn.y<.72){vec3 bd=inverseTransformDirection(directionalLights[0].direction,viewMatrix);vec2 bh=bn.xz/max(length(bn.xz),.25);vec3 bp=vec3(vLW.x+bh.x*3.2,vLW.y-1.,vLW.z+bh.y*3.2);float bv=farS(bp,normal)*.6+farS(bp+vec3(bh.x*5.5,1.,bh.y*5.5),normal)*.4;
+        reflectedLight.indirectDiffuse+=diffuseColor.rgb*directionalLights[0].color*vec3(.30,.26,.21)*max(bd.y,0.)*(.5-.5*bn.y)*bv*.42;}}
+      #endif
       float inR=0.;if(uRb.x>0.){vec2 rd=vLW.xz-uRa.xy;vec3 rp=vec3(rd.x*uRa.z-rd.y*uRa.w,vLW.y-uRb.z,rd.x*uRa.w+rd.y*uRa.z);
         if(abs(rp.x)<uRb.x&&abs(rp.z)<uRb.y&&rp.y>-.3&&rp.y<uRb.w+.12){inR=1.;vec3 wn=inverseTransformDirection(normal,viewMatrix),wv=inverseTransformDirection(geometryViewDir,viewMatrix);vec3 rn=vec3(wn.x*uRa.z-wn.z*uRa.w,wn.y,wn.x*uRa.w+wn.z*uRa.z),rv=vec3(wv.x*uRa.z-wv.z*uRa.w,wv.y,wv.x*uRa.w+wv.z*uRa.z);
         float wi=exp(-(uRb.y-rp.z)/3.4)*uRc.w;reflectedLight.indirectDiffuse*=.07+.6*wi;reflectedLight.indirectSpecular*=.07+.55*wi;
