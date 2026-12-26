@@ -86,7 +86,7 @@ export function ground(x, z, y = 1e9) {
     if (u < E0 || u > E1 || v < F0 || v > F1) { if (!rimGap(u, v)) { h += CURB; type = 'walk'; } else type = 'road'; }
     else { const b = blockAt(u, v); if (b) { const r = blockRect(...b), R = 5, du = Math.max(r[0] + R - u, u - r[1] + R, 0), dv = Math.max(r[2] + R - v, v - r[3] + R, 0); if (du * du + dv * dv < R * R) { h += CURB; type = parks.has(b[0] + ',' + b[1]) && Math.min(u - r[0], r[1] - u, v - r[2], r[3] - v) > SIDE ? 'grass' : 'walk'; } else type = 'road'; } else type = 'road'; }
   } else { const rd = sample(RD, x, z); if (rd < .6) type = 'road'; else if (h < 3 && coastDist(x, z) < 80) type = h < -.3 ? 'water' : 'sand'; else if (x > PORT.x0 && x < PORT.x1 && z > PORT.z0 && z < PORT.z1) type = 'road'; else if (prisonDist(x, z) < .3) { type = 'road'; h = Math.max(h, PRISON.y + .03); } }
-  for (const p of platforms) { const dx = x - p.x, dz = z - p.z, a = dx * p.c - dz * p.s, b = dx * p.s + dz * p.c; if (Math.abs(a) < p.hx && Math.abs(b) < p.hz && p.top > h && y > p.top - .8) { h = p.top; type = p.type || 'wood'; } }
+  for (const p of platforms) { const dx = x - p.x, dz = z - p.z, a = dx * p.c - dz * p.s, b = dx * p.s + dz * p.c; if (Math.abs(a) >= p.hx || Math.abs(b) >= p.hz) continue; const t = p.rise ? p.rise(b) : p.top; if (t > h && y > t - .8) { h = t; type = p.type || 'wood'; } }
   return { y: h, type };
 }
 const gaps = defs.flatMap(d => [d.a, d.b]);
