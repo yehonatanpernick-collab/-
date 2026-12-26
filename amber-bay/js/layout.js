@@ -78,7 +78,7 @@ export function blockAt(u, v) { // -> [i,j] when standing on a kerbed block, els
 export const blockRect = (i, j) => [GU[i] + hwU[i], GU[i + 1] - hwU[i + 1], GV[j] + hwV[j], GV[j + 1] - hwV[j + 1]];
 export const platforms = []; // {x,z,c,s,hx,hz,top}
 // shops that take the ground floor of a real building: block -> [kind, where along its south side]
-export const SITES = { '4,8': [['gun', .78]], '5,8': [['wear', .3], ['med', .75]], '6,8': [['moto', .4]], '7,8': [['auto', .45]], '8,5': [['gun', .5]], '6,6': [['wear', .5]], '6,0': [['gun', .5]], '7,3': [['med', .5]], '7,7': [['med', .4]] };
+export const SITES = { '4,8': [['gun', .78]], '5,8': [['wear', .3], ['med', .75]], '6,8': [['moto', .4]], '7,8': [['auto', .45]], '8,5': [['gun', .5]], '4,7': [['bank', .5]], '6,6': [['wear', .5]], '6,0': [['gun', .5]], '7,3': [['med', .5]], '7,7': [['med', .4]] };
 export const parks = new Set();
 export function ground(x, z, y = 1e9) {
   let h = heightAt(x, z), type = 'grass'; const [u, v] = unwarp(x, z);

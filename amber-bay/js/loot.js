@@ -5,14 +5,18 @@ import * as L from './layout.js';
 import { world, inside } from './world.js';
 import { W, AMMO, RARITY, weaponMesh, isGun, roll } from './weapons.js';
 import { fx } from './fx.js';
-export const inv = { cash: 0, armor: 0, meds: 0, guns: {}, ammo: {}, cur: 'fists', last: {}, stats: {} }; // guns: id -> rounds in magazine (count for thrown weapons, 1 for melee)
+export const inv = { cash: 0, bank: 0, mods: {}, armor: 0, meds: 0, guns: {}, ammo: {}, cur: 'fists', last: {}, stats: {} }; // guns: id -> rounds in magazine (count for thrown weapons, 1 for melee)
 export const Lt = { feed: null, sound: null, onArm: null };
 export const freshStats = () => ({ earned: 0, spent: 0, kills: 0, cops: 0, cars: 0, stars: 0, busted: 0, died: 0, km: 0, shots: 0, time: 0 });
-export function reset() { inv.cash = 0; inv.armor = 0; inv.meds = 0; inv.guns = { fists: 1 }; inv.ammo = {}; inv.cur = 'fists'; inv.last = {}; inv.stats = freshStats(); } reset();
-export function load(s) { reset(); if (!s) return; const num = (v, m) => clamp(Math.floor(+v || 0), 0, m); inv.cash = num(s.cash, 1e9); inv.armor = num(s.armor, 100); inv.meds = num(s.meds, 5); for (const k in s.guns || {}) if (W[k]) inv.guns[k] = num(s.guns[k], 999); for (const k in s.ammo || {}) if (AMMO[k]) inv.ammo[k] = num(s.ammo[k], AMMO[k].max); for (const k in inv.stats) inv.stats[k] = +s.stats?.[k] || 0; inv.cur = W[s.cur] && inv.guns[s.cur] ? s.cur : 'fists'; }
-export const dump = () => ({ cash: inv.cash, armor: Math.round(inv.armor), meds: inv.meds, guns: inv.guns, ammo: inv.ammo, cur: inv.cur, stats: inv.stats });
+export function reset() { inv.cash = 0; inv.bank = 0; inv.mods = {}; inv.armor = 0; inv.meds = 0; inv.guns = { fists: 1 }; inv.ammo = {}; inv.cur = 'fists'; inv.last = {}; inv.stats = freshStats(); } reset();
+export function load(s) { reset(); if (!s) return; const num = (v, m) => clamp(Math.floor(+v || 0), 0, m); inv.cash = num(s.cash, 1e9); inv.bank = num(s.bank, 1e9); for (const k in s.mods || {}) if (W[k] && s.mods[k]) { const m = {}; for (const q of ['sil', 'mag', 'grip', 'opt']) if (s.mods[k][q]) m[q] = 1; inv.mods[k] = m; } inv.armor = num(s.armor, 100); inv.meds = num(s.meds, 5); for (const k in s.guns || {}) if (W[k]) inv.guns[k] = num(s.guns[k], 999); for (const k in s.ammo || {}) if (AMMO[k]) inv.ammo[k] = num(s.ammo[k], AMMO[k].max); for (const k in inv.stats) inv.stats[k] = +s.stats?.[k] || 0; inv.cur = W[s.cur] && inv.guns[s.cur] ? s.cur : 'fists'; }
+export const dump = () => ({ cash: inv.cash, bank: inv.bank, mods: inv.mods, armor: Math.round(inv.armor), meds: inv.meds, guns: inv.guns, ammo: inv.ammo, cur: inv.cur, stats: inv.stats });
 export const has = id => id === 'fists' || (inv.guns[id] !== undefined && (!W[id].thrown || inv.guns[id] > 0));
-export function pay(n, why) { if (inv.cash < n) return false; inv.cash -= n; inv.stats.spent += n; return true; }
+export const funds = () => inv.cash + inv.bank;
+export function pay(n) { if (funds() < n) return false; const a = Math.min(inv.cash, n); inv.cash -= a; inv.bank -= n - a; inv.stats.spent += n; return true; }
+// ---------- weapon attachments: a fitted gun behaves like its own model
+const fit = {}; export const MODS = { sil: { n: 'משתיק קול', s: 'יריות שקטות. עוברים ושבים כמעט לא שומעים', p: 1800, z: [1, 2, 4, 5] }, mag: { n: 'מחסנית מוגדלת', s: 'חצי מחסנית יותר', p: 1400, z: [1, 2, 3, 4, 5] }, grip: { n: 'ידית יציבה', s: 'שליש פחות רתע ופיזור', p: 1100, z: [2, 3, 4] }, opt: { n: 'כוונת טלסקופית', s: 'זום קרוב בכיוון', p: 2200, z: [2, 4] } };
+export function gun(id) { const w = W[id], m = inv.mods[id]; if (!m) return w; const k = id + (m.sil ? 's' : '') + (m.mag ? 'm' : '') + (m.grip ? 'g' : '') + (m.opt ? 'o' : ''); return fit[k] ||= { ...w, mag: m.mag ? Math.ceil(w.mag * 1.5) : w.mag, spr: w.spr * (m.grip ? .67 : 1), rec: w.rec * (m.grip ? .67 : 1), sil: m.sil, zoom: m.opt && !w.scope ? 26 : w.zoom, snd: m.sil ? 7 : w.snd }; }
 export function earn(n, label) { n = Math.round(n); inv.cash += n; inv.stats.earned += n; Lt.feed?.(`<b class="g" dir="ltr">+$${n.toLocaleString('en')}</b>${label ? ' ' + label : ''}`, 'cash'); Lt.sound?.('cash'); }
 export function addAmmo(type, n) { const m = AMMO[type].max, a = inv.ammo[type] || 0, k = Math.min(m - a, n); inv.ammo[type] = a + k; return k; }
 export function give(id, rounds, quiet) { // returns false when nothing could be taken
