@@ -46,7 +46,7 @@ function initRamps() {
   const c = document.createElement('canvas'); c.width = 128; c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#e9b321'; g.fillRect(0, 0, 128, 32); g.fillStyle = '#17181a'; for (let i = -1; i < 5; i++) { g.beginPath(); g.moveTo(i * 32, 32); g.lineTo(i * 32 + 16, 32); g.lineTo(i * 32 + 48, 0); g.lineTo(i * 32 + 32, 0); g.fill(); } const st = new T.CanvasTexture(c); st.colorSpace = T.SRGBColorSpace; st.wrapS = T.RepeatWrapping;
   const geo = rampGeo(), M = [lampHook(new T.MeshStandardMaterial({ map: tex('planks', { srgb: true }), normalMap: tex('planks_n'), roughness: .82, side: T.DoubleSide })), lampHook(new T.MeshStandardMaterial({ color: 0x8b2f1c, roughness: .5, metalness: .55, side: T.DoubleSide })), lampHook(new T.MeshStandardMaterial({ map: st, roughness: .6, side: T.DoubleSide }))];
   fun.ramps.forEach((r, i) => { const m = new T.Mesh(geo, M); m.position.set(r.x, r.y - .02, r.z); m.rotation.y = r.yaw; m.castShadow = m.receiveShadow = true; scene.add(m); r.i = i; const s = Math.sin(r.yaw), k = Math.cos(r.yaw); r.p = { x: r.x, z: r.z, c: k, s, hx: RW / 2, hz: RL / 2, top: r.y, type: 'walk', rise: b => r.y + rise((b + RL / 2) / RL) }; L.platforms.push(r.p);
-    for (const [t, w] of [[.82, .14], [.96, .06]]) { const b = (t - .5) * RL; addBox(r.x + s * b, r.z + k * b, RW / 2 - .1, w * RL / 2, r.yaw, r.y + rise(t - w / 2) - 1.02, r.y - 2); } });
+    for (const [t, w] of [[.82, .14], [.96, .06]]) { const b = (t - .5) * RL; addBox(r.x + s * b, r.z + k * b, RW / 2 - .1, w * RL / 2, r.yaw, r.y + rise(t - w / 2) - 1.02, r.y - 2, { ramp: 1, s, c: k }); } });
 }
 // ---------- amber stones, hidden all over the island
 function initStones() {

@@ -25,6 +25,9 @@ python3 -m http.server 8000
 - `js/motion.js` – תנועה זורמת: מעגל צעד משותף להליכה וריצה, מעברים עם תאוצה, כפות רגליים שנשארות על הקרקע, משקל, ומבט
 - `js/weapons.js`, `js/combat.js` – טבלת הנשקים, ירי, פיצוצים, פנצ׳רים ונזק
 - `js/police.js`, `js/gangs.js` – כוכבים, מחסומים, דוקרנים, כוח מיוחד ומסוקים; כנופיות
+- `js/fun.js` – רמפות קפיצה, בונוסים, זמן איטי, ניטרו, משאית כספים, שודד תיקים ואבני ענבר חבויות
+- `js/cine.js` – המצלמה הקולנועית
+- `js/detail.js` – פרטי בניין ורחוב אמיתיים ליד השחקן: מסגרות, תריסים, מעקות, עציצים, כביסה וערוגות
 - `js/loot.js`, `js/shops.js`, `js/rooms.js` – כסף, ביזה, מלאי, וחנויות שנכנסים אליהן ברגל
 - `js/prison.js` – הכלא: תאים, חצר, סוהרים, אסירים ודרכי הבריחה
 - `js/doors.js` – דלתות רכב נפתחות, כניסה ויציאה
@@ -40,4 +43,4 @@ python3 -m http.server 8000
 
 הדמויות ורוב התנועות מבוססות על Microsoft Rocketbox (רישיון MIT). תנועות הקרב מבוססות על לכידת תנועה של CMU: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
-טקסטורות הקירות, הכבישים והקרקע, וגם פנים החדרים שמאחורי החלונות (`assets/room*.webp`), מבוססים על צילומים של Poly Haven (polyhaven.com, רישיון CC0).
+טקסטורות הקירות, הכבישים והקרקע, וגם פנים החדרים שמאחורי החלונות (`assets/room*.webp`) והשמיים (`assets/sky_*.webp`), מבוססים על צילומים של Poly Haven (polyhaven.com, רישיון CC0).
