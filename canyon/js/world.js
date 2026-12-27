@@ -189,7 +189,7 @@ void main() {
 }`;
 
 const TERRAIN_FRAG = /* glsl */`
-uniform sampler2D uMap, uRiver, uRock, uStrata;
+uniform sampler2D uMap, uRiver, uRock, uStrata, uAerial, uPhoto;
 uniform float uSize, uWorld, uNearWorld, uTime;
 uniform vec2 uCentre;
 uniform vec3 uSun;
@@ -218,6 +218,11 @@ void main() {
   vec2 bx = bigX.xy * 2.0 - 1.0 + (midX.xy * 2.0 - 1.0) * 0.7;
   vec2 by = bigY.xy * 2.0 - 1.0 + (midY.xy * 2.0 - 1.0) * 0.7;
   vec2 bz = bigZ.xy * 2.0 - 1.0 + (midZ.xy * 2.0 - 1.0) * 0.7;
+  // scanned rock: RG = normal, B = albedo detail
+  vec3 sx = texture2D(uPhoto, wp.zy / vec2(70.0, 52.0)).rgb, sy = texture2D(uPhoto, wp.xz / 64.0).rgb, sz = texture2D(uPhoto, wp.xy / vec2(70.0, 52.0)).rgb;
+  float photoK = 1.0 - smoothstep(600.0, 3200.0, dist);
+  float grain = mix(0.5, sx.b * w.x + sy.b * w.y + sz.b * w.z, photoK);
+  bx += (sx.xy * 2.0 - 1.0) * 0.55 * photoK; by += (sy.xy * 2.0 - 1.0) * 0.55 * photoK; bz += (sz.xy * 2.0 - 1.0) * 0.55 * photoK;
   float nearK = 1.0 - smoothstep(250.0, 1400.0, dist);
   if (nearK > 0.0) {
     vec4 fx = texture2D(uRock, wp.zy / vec2(17.0, 11.0)), fy = texture2D(uRock, wp.xz / 19.0), fz = texture2D(uRock, wp.xy / vec2(17.0, 11.0));
@@ -246,6 +251,17 @@ void main() {
   float cover = smoothstep(0.62, 0.9, slope) * smoothstep(0.36, 0.62, big.a + mid.a * 0.3 - 0.15) * smoothstep(1100.0, 2100.0, wp.y);
   float veg = mix(tuft * step(hash(floor(cellP) + 3.0), 0.75), 0.26, smoothstep(700.0, 2600.0, dist)) * cover;
   alb = mix(alb, vec3(0.028, 0.048, 0.018), veg);
+
+  // real aerial photography: strongest on ground seen from above, a tint on the walls
+  vec2 auv = (wp.xz - uCentre + uWorld * 0.5) / uWorld;
+  vec3 photo = texture2D(uAerial, auv).rgb;
+  float flatness = smoothstep(0.45, 0.88, slope);
+  float shade = clamp(sqrt(dot(photo, vec3(0.3, 0.59, 0.11)) / 0.17), 0.62, 1.3);   // gullies, ledges, scrub
+  alb *= mix(1.0, shade, mix(0.25, 0.8, flatness));
+  alb = mix(alb, photo * vec3(1.15, 0.9, 0.7), 0.22 * flatness);
+  float green = smoothstep(-0.008, 0.012, photo.g - photo.r) * flatness;               // forest on the rims
+  alb = mix(alb, photo * 0.8, green * 0.85);
+  alb *= 0.5 + grain;
 
   float ndl = max(dot(n, uSun), 0.0);
   float soft = max(dot(N, uSun), 0.0);
@@ -302,16 +318,21 @@ function gridGeometry(n) {
 
 export class World {
   static async load(scene, onProgress) {
+    const tex = new THREE.TextureLoader();
     const meta = await (await fetch('assets/world.json')).json();
     onProgress(0.15);
-    const [terrain, light, far] = await Promise.all([
+    const [terrain, light, far, aerial, aerialFar, photo] = await Promise.all([
       loadPixels('assets/terrain.png'), loadPixels('assets/light.png'), loadPixels('assets/far.png'),
+      tex.loadAsync('assets/aerial.jpg'), tex.loadAsync('assets/aerial_far.jpg'), tex.loadAsync('assets/rock.jpg'),
     ]);
+    for (const t of [aerial, aerialFar, photo]) { t.flipY = false; t.anisotropy = 8; }
+    aerial.colorSpace = aerialFar.colorSpace = THREE.SRGBColorSpace;
+    photo.wrapS = photo.wrapT = THREE.RepeatWrapping;
     onProgress(0.5);
-    return new World(scene, meta, terrain, light, far);
+    return new World(scene, meta, terrain, light, far, { aerial, aerialFar, photo });
   }
 
-  constructor(scene, meta, terrain, light, far) {
+  constructor(scene, meta, terrain, light, far, maps) {
     this.meta = meta;
     this.size = meta.size; this.world = meta.world; this.cell = meta.world / meta.size;
     this.half = meta.world / 2;
@@ -326,7 +347,8 @@ export class World {
     SUN.fromArray(meta.sun).normalize();
 
     const rock = rockTexture(), strata = strataTexture();
-    const base = (heights, size, world, normals, river, centre, drop) => ({
+    const base = (heights, size, world, normals, river, centre, drop, aerial) => ({
+      uAerial: { value: aerial }, uPhoto: { value: maps.photo },
       uHeight: { value: dataTex(heights, size, size, { format: THREE.RedFormat, type: THREE.FloatType, nearest: true }) },
       uMap: { value: dataTex(normals, size, size) },
       uRiver: { value: river },
@@ -339,7 +361,7 @@ export class World {
     const riverTex = dataTex(this.riverMask, this.size, this.size, { format: THREE.RedFormat });
     const material = new THREE.ShaderMaterial({
       vertexShader: TERRAIN_VERT, fragmentShader: TERRAIN_FRAG,
-      uniforms: base(this.heights, this.size, this.world, bakeNormals(this.heights, this.size, this.cell, light), riverTex, new THREE.Vector2(), 0),
+      uniforms: base(this.heights, this.size, this.world, bakeNormals(this.heights, this.size, this.cell, light), riverTex, new THREE.Vector2(), 0, maps.aerial),
     });
 
     // near field: chunks with distance based level of detail
@@ -370,7 +392,7 @@ export class World {
     const farRiver = dataTex(new Uint8Array(4), 1, 1);
     const farMat = new THREE.ShaderMaterial({
       vertexShader: TERRAIN_VERT, fragmentShader: TERRAIN_FRAG, defines: { FAR: '' },
-      uniforms: base(this.farHeights, this.farSize, F.world, bakeNormals(this.farHeights, this.farSize, F.world / this.farSize, null), farRiver, new THREE.Vector2(F.x, F.z), 14),
+      uniforms: base(this.farHeights, this.farSize, F.world, bakeNormals(this.farHeights, this.farSize, F.world / this.farSize, null), farRiver, new THREE.Vector2(F.x, F.z), 14, maps.aerialFar),
     });
     const farMesh = new THREE.Mesh(gridGeometry(448), farMat);
     farMesh.position.set(F.x - F.world / 2, 0, F.z - F.world / 2);

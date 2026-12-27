@@ -30,4 +30,5 @@ python3 -m http.server 8000
   [F-22](https://sketchfab.com/3d-models/lockheed-martin-f-22-raptor-7e7b3c372e374dda98e70208d09cfdcf),
   [Su-57](https://sketchfab.com/3d-models/sukhoi-su-57-felon-09d546b4355c4fa6882ca46e05069bee).
 - גובה: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (USGS 3DEP ואחרים). אפייה מחדש: `python3 tools/bake_terrain.py`.
-- צבעי הסלע, השמיים, המים, האפקטים והצליל נוצרים בקוד.
+- צילומי אוויר: USGS The National Map (נחלת הכלל). טקסטורת סלע: [ambientCG Rock029](https://ambientcg.com/view?id=Rock029) (CC0). אפייה מחדש: `python3 tools/bake_textures.py`.
+- שכבות הסלע, השמיים, המים, האפקטים והצליל נוצרים בקוד.
