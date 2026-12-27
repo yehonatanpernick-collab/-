@@ -304,23 +304,37 @@ vWN=normalize(mat3(modelMatrix)*qn);}`;
     for (let i = 0; i < 160 * b.trees; i++) { const R = 30 + 600 * r(), a = r() * 6.283, x = Math.cos(a) * R, z = Math.sin(a) * R; if (ter.base(x, z) < lake + .7 || ter.slope(x, z) > .4 || !free(x, z, 3)) continue; put({ t: 2, x, z, s: 2.4 + r() * 2.5, a: r() * 6.28, r: .5, w: 1 }); }
     // far billboards
     const m = new T.Matrix4(), im = this.im.imp; let n = 0; for (const o of its) if (o.t === 0 && n < this.q.imps) { m.makeScale(o.s * o.w, o.s, o.s * o.w).setPosition(o.x, o.y - .15, o.z); im.setMatrixAt(n++, m); } im.count = n; im.instanceMatrix.needsUpdate = true;
+    for (const o of its) o.m = this.mat(o, new T.Matrix4()); this.rocks = its.filter(o => o.t !== 0); this.trees = its.filter(o => o.t === 0); this.lastR = this.job = null;
     this.b = b; return its.filter(o => o.t === 0);
   }
   mat(o, m) { const q = new T.Quaternion().setFromEuler(new T.Euler(o.tx || 0, o.a, o.tz || 0)); return m.compose(new T.Vector3(o.x, o.y + (o.t === 1 ? o.s * .16 : o.t === 2 ? .12 : -.15), o.z), q, o.t === 1 ? new T.Vector3(o.s * o.w, o.s, o.s * o.w) : new T.Vector3(o.s * o.w, o.s, o.s * o.w)); }
+  // everything around the cat is refreshed in small portions, never all in one frame
   update(p) {
-    if (this.last && Math.hypot(p.x - this.last.x, p.z - this.last.z) < 4) return; this.last = { x: p.x, z: p.z };
-    const D = this.q.treeDist, m = new T.Matrix4(), c = { leaf: 0, trunk: 0, rock: 0, rockLo: 0, log: 0 }, L = [];
-    for (const o of this.items) { const d = (o.x - p.x) ** 2 + (o.z - p.z) ** 2; if (o.t === 0 ? d < D * D : d < 560 ** 2) { o.d = d; L.push(o); } } L.sort((a, b) => a.d - b.d);
-    { let n = 0, e = D; for (const o of L) if (o.t === 0 && ++n > this.q.trees) { e = Math.sqrt(o.d); break; } this.uNear.value = e; } const set = (k, m) => { const i = this.im[k]; if (c[k] < i.instanceMatrix.count) i.setMatrixAt(c[k]++, m); };
-    for (const o of L) { this.mat(o, m); if (o.t === 0) { set('leaf', m); set('trunk', m); } else if (o.t === 1) set(o.d < 70 * 70 || o.s > 3.4 && o.d < 200 ** 2 ? 'rock' : 'rockLo', m); else if (o.d < 150 ** 2) set('log', m); }
-    // grass on a jittered world grid
-    let n = 0; const g = 1.15, R = this.q.grassDist, im = this.im.grass, lake = this.b.lake ?? -1e9, mm = this.ter, q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), s = new T.Vector3(), i0 = Math.floor((p.x - R) / g), j0 = Math.floor((p.z - R) / g), K = Math.ceil(2 * R / g);
-    for (let i = i0; i < i0 + K; i++)for (let j = j0; j < j0 + K && n < im.instanceMatrix.count; j++) {
-      let h = Math.imul(i, 374761393) + Math.imul(j, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); h = (h ^ h >>> 16) >>> 0; const a = (h & 1023) / 1023, b = (h >>> 10 & 1023) / 1023, c1 = (h >>> 20 & 1023) / 1023, x = (i + a) * g, z = (j + b) * g;
-      const dn = Math.sin(x * .09 + 1.3) * Math.cos(z * .11) + Math.sin(x * .27 + z * .19) * .5 + .15; if (c1 > this.b.grass * smooth(-.1, 1, dn) * .8) continue; if ((x - p.x) ** 2 + (z - p.z) ** 2 > R * R) continue; const y = mm.height(x, z); if (y < lake + .35 || mm.slope(x, z) > .6) continue;
-      e.set(0, a * 6.28, 0); const k = .7 + b * 1.1; im.setMatrixAt(n++, m.compose(v.set(x, y - .04, z), q.setFromEuler(e), s.set(k, k, k)));
+    const far = (l, d) => !l || Math.hypot(p.x - l.x, p.z - l.z) >= d, jump = far(this.last, 40), at = { x: p.x, z: p.z };
+    if (jump) { this.last = this.lastR = at; this.setTrees(p); this.setRocks(p); this.job = null; this.grassJob(p); this.grassStep(1e9); return; }
+    if (this.job) { this.grassStep(700); return; }
+    if (far(this.lastR, 12)) { this.lastR = at; this.setRocks(p); return; }
+    if (far(this.last, 4)) { this.last = at; this.setTrees(p); this.grassJob(p); }
+  }
+  put(k, L) { const i = this.im[k], a = i.instanceMatrix.array, n = Math.min(L.length, i.instanceMatrix.count); for (let j = 0; j < n; j++) a.set(L[j].m.elements, j * 16); i.count = n; i.instanceMatrix.clearUpdateRanges(); i.instanceMatrix.addUpdateRange(0, n * 16); i.instanceMatrix.needsUpdate = true; }
+  setTrees(p) {
+    const D = this.q.treeDist, L = []; for (const o of this.trees) { const d = (o.x - p.x) ** 2 + (o.z - p.z) ** 2; if (d < D * D) { o.d = d; L.push(o); } } L.sort((a, b) => a.d - b.d);
+    this.uNear.value = L.length > this.q.trees ? Math.sqrt(L[this.q.trees].d) : D; this.put('leaf', L); this.put('trunk', L);
+  }
+  setRocks(p) {
+    const hi = [], lo = [], lg = []; for (const o of this.rocks) { const d = o.d = (o.x - p.x) ** 2 + (o.z - p.z) ** 2; if (o.t === 2) { if (d < 165 ** 2) lg.push(o); } else if (d < 82 * 82 || o.s > 3.4 && d < 200 ** 2) hi.push(o); else if (d < 572 ** 2) lo.push(o); }
+    const s = (a, b) => a.d - b.d; if (hi.length > 500) lo.push(...hi.sort(s).splice(500)); if (lo.length > 2600) lo.sort(s); if (lg.length > 60) lg.sort(s); this.put('rock', hi); this.put('rockLo', lo); this.put('log', lg);
+  }
+  // grass on a jittered world grid
+  grassJob(p) { const g = 1.15, R = this.q.grassDist, K = Math.ceil(2 * R / g); this.job = { x: p.x, z: p.z, R, g, K, i0: Math.floor((p.x - R) / g), j0: Math.floor((p.z - R) / g), k: 0, n: 0, buf: this.gBuf ||= new Float32Array(this.im.grass.instanceMatrix.array.length) }; }
+  grassStep(max) {
+    const J = this.job, { R, g, K } = J, im = this.im.grass, cap = im.instanceMatrix.count, lake = this.b.lake ?? -1e9, mm = this.ter;
+    for (let c = 0; c < max && J.k < K * K && J.n < cap; c++, J.k++) {
+      const i = J.i0 + (J.k / K | 0), j = J.j0 + J.k % K; let h = Math.imul(i, 374761393) + Math.imul(j, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); h = (h ^ h >>> 16) >>> 0; const a = (h & 1023) / 1023, b = (h >>> 10 & 1023) / 1023, c1 = (h >>> 20 & 1023) / 1023, x = (i + a) * g, z = (j + b) * g;
+      if ((x - J.x) ** 2 + (z - J.z) ** 2 > R * R) continue; const dn = Math.sin(x * .09 + 1.3) * Math.cos(z * .11) + Math.sin(x * .27 + z * .19) * .5 + .15; if (c1 > this.b.grass * smooth(-.1, 1, dn) * .8) continue; const y = mm.height(x, z); if (y < lake + .35 || mm.slope(x, z) > .6) continue;
+      const k = .7 + b * 1.1, s = Math.sin(a * 6.28) * k, e = Math.cos(a * 6.28) * k; J.buf.set([e, 0, -s, 0, 0, k, 0, 0, s, 0, e, 0, x, y - .04, z, 1], J.n++ * 16);
     }
-    c.grass = n; for (const k in c) { this.im[k].count = c[k]; this.im[k].instanceMatrix.needsUpdate = true; }
+    if (J.k >= K * K || J.n >= cap) { im.instanceMatrix.array.set(J.buf.subarray(0, J.n * 16)); im.count = J.n; im.instanceMatrix.clearUpdateRanges(); im.instanceMatrix.addUpdateRange(0, J.n * 16); im.instanceMatrix.needsUpdate = true; this.job = null; }
   }
   // push a circle out of trunks and boulders; returns true when touching
   collide(p, rad, skipLow = 0) {

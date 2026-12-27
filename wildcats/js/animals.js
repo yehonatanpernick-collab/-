@@ -143,8 +143,11 @@ export const PREY = {
   hare: { file: 'hare', name: 'ארנב שלג', size: .24, food: 22, run: 13.0, walk: 1.0, big: 0, herd: [1, 2], sense: 1.0, r: .2, fur: 1.1, shells: 12, pts: 40, voice: 2.4 },
 };
 export class PreyFactory {
-  constructor(gltfs, strand, q) { this.g = gltfs; this.strand = strand; this.q = q; this.m = {}; }
-  make(kind) {
+  constructor(gltfs, strand, q) { this.g = gltfs; this.strand = strand; this.q = q; this.m = {}; this.pool = {}; }
+  // animals that leave are kept and reused: building one mid-game would drop frames
+  free(p) { (this.pool[p.kind] ||= []).push(p); }
+  make(kind) { const p = this.pool[kind]?.pop(); return p ? p.fresh() : this.build(kind); }
+  build(kind) {
     const P = PREY[kind], g = this.g[kind]; plain(g.scene); const root = clone(g.scene), o = new T.Group(); root.scale.multiplyScalar(P.size); o.add(root); const M = this.m[kind] ||= {}, shells = [], list = []; root.traverse(x => { if (x.isMesh) list.push(x); });
     const n = Math.max(5, Math.round(P.shells * this.q.preyShells));
     for (const x of list) {
@@ -182,7 +185,9 @@ export class Prey {
     this.id = UID++; this.root = root; this.kind = kind; this.P = P; this.group = group; this.shells = shells; this.pos = V(); this.yaw = Math.random() * 6.28; this.oyaw = this.yaw; this.yr = 0; this.sp = 0; this.state = 'graze'; this.t = Math.random() * 10; this.timer = Math.random() * 4; this.sus = 0; this.fear = 0; this.nP = 0; this.home = V(); this.goal = null; this.dead = false; this.vis = true; this.roll = 0; this.look = null; this.ly = 0; this.lp = 0; this.scale = 1;
     const K = preyKit(kind, gltf); group.updateMatrixWorld(true); this.rig = new Rig(K.bk, root, group, K.G, P.size, 'idle'); this.w = this.rig.w; this.clip = Math.random() * 9;
     const by = r => this.rig.bones.find(b => r.test(b.name)); this.necks = kind === 'hare' ? [by(/^neck002/), by(/^Head001/)] : [by(/^RigNeck1/), by(/^RigNeck2/), by(/^RigNeck3/), by(/^RigHead/)]; this.sb = by(/^RigSpine1/) || null;
+    this.init = {}; for (const k in this) if (this[k] === null || typeof this[k] !== 'object') this.init[k] = this[k]; this.own = new Set([...Object.keys(this), 'own']);
   }
+  fresh() { for (const k of Object.keys(this)) if (!this.own.has(k)) delete this[k]; Object.assign(this, this.init); this.id = UID++; this.yaw = this.oyaw = Math.random() * 6.28; this.timer = Math.random() * 4; this.clip = Math.random() * 9; for (const k in this.w) this.w[k] = k === 'idle' ? 1 : 0; this.rig.tm.die = 0; this.group.scale.setScalar(1); this.group.visible = true; return this; }
   place(x, z, ter) { this.pos.set(x, ter.height(x, z), z); this.home.copy(this.pos); this.rig.reset(); }
   kill() { this.dead = true; this.state = 'dead'; this.sp = 0; this.deadT = 0; }
   body(v = V()) { return this.sb ? this.sb.getWorldPosition(v) : v.copy(this.pos); }

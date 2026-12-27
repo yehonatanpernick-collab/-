@@ -37,14 +37,15 @@ h1,h2,.serif{font-family:"Frank Ruhl Libre","David",serif;font-weight:800;line-h
 .bars{position:absolute;inset-inline-end:26px;bottom:24px;width:min(230px,38vw);display:grid;gap:9px;font-size:14px}.bars div{display:grid;gap:3px}.bars span{height:5px;background:#0007;position:relative;overflow:hidden}.bars i{position:absolute;inset-block:0;inset-inline-start:0;width:100%;background:#fff}
 #bH i{background:#e4574b}#bF i{background:var(--accent)}.low{animation:bl 1s infinite}@keyframes bl{50%{opacity:.45}}
 #goal{position:absolute;inset-inline-start:26px;top:22px;font-weight:600;font-size:18px}#goal small{display:block;color:var(--dim);font-weight:400;font-size:14px}
-#eye{position:absolute;top:20px;left:50%;transform:translateX(-50%);text-align:center;font-weight:600;transition:opacity .4s;opacity:0}#eye svg{width:64px;height:34px;display:block;margin:auto;overflow:visible}
+#eye{position:absolute;top:70px;left:50%;transform:translateX(-50%);text-align:center;font-weight:600;transition:opacity .4s;opacity:0}#eye svg{width:64px;height:34px;display:block;margin:auto;overflow:visible}
 #wind{position:absolute;inset-inline-end:26px;top:20px;text-align:center;font-size:14px}#wind svg{width:46px;height:46px;display:block;margin:0 auto 2px}
 #msg{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);width:min(620px,88vw);text-align:center;font-size:clamp(18px,2.2vw,23px);font-weight:600;transition:opacity .5s;opacity:0}
 #act{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);font-size:18px;font-weight:700;white-space:nowrap;opacity:0;transition:opacity .2s;background:#0a1016b0;padding:8px 18px;border-radius:3px}
 #act kbd,.keys kbd{font:inherit;font-weight:700;background:#fff;color:#10161c;border-radius:3px;padding:1px 9px;margin-inline-end:8px;text-shadow:none;display:inline-block;min-width:30px;text-align:center}
 #ring{position:absolute;left:50%;top:80%;transform:translate(-50%,-50%);width:132px;height:132px;opacity:0;transition:opacity .2s}#ring text{font:700 21px Assistant,sans-serif;fill:#fff}
 #big{position:absolute;top:24%;inset-inline:0;text-align:center;opacity:0;transition:opacity .6s;font-size:clamp(34px,6vw,68px)}#big small{display:block;font:600 19px Assistant,sans-serif;margin-top:8px}
-#marks{position:absolute;inset:0;overflow:hidden}#marks b{position:absolute;width:12px;height:12px;margin:-6px;border:2px solid var(--accent);transform:rotate(45deg);opacity:0}
+#marks{position:absolute;inset:0;overflow:hidden}#marks b{position:absolute;left:0;top:0;width:0;height:0;opacity:0;font-weight:700;font-size:14px}#marks i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border:3px solid var(--accent);transform:rotate(45deg);box-shadow:0 0 0 1px #000a,inset 0 0 0 1px #000a}#marks span{position:absolute;bottom:12px;left:0;transform:translateX(-50%);white-space:nowrap;text-shadow:0 0 4px #000,0 0 4px #000}
+#track{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#0a1016b0;border-radius:3px;padding:5px 14px 5px 10px;font-weight:700;font-size:17px;white-space:nowrap;opacity:0;transition:opacity .3s}#track svg{width:30px;height:30px}
 #corner{position:absolute;inset-inline-start:22px;bottom:18px;display:flex;gap:4px;pointer-events:auto;z-index:3}#corner button{width:46px;height:46px;opacity:.75}#corner button:hover{opacity:1}#corner svg{width:24px;height:24px}
 /* touch */
 #touch{display:none}.touch #touch{display:block}.touch #corner{bottom:auto;top:76px;inset-inline-start:14px}.touch .bars{bottom:auto;top:14px;inset-inline-end:auto;left:14px;width:32vw;font-size:12px;gap:4px}.touch #wind{top:106px;inset-inline-end:auto;left:16px}.touch #goal{inset-inline-start:16px;top:14px;font-size:15px}.touch #msg{bottom:auto;top:max(23%,112px)}.touch #act{bottom:44%}
@@ -69,6 +70,7 @@ h1,h2,.serif{font-family:"Frank Ruhl Libre","David",serif;font-weight:800;line-h
 <div id="hud" class="layer hide">
   <div id="marks"></div>
   <div id="goal"><span id="gN"></span><small id="gS"></small></div>
+  <div id="track"><svg viewBox="-15 -15 30 30"><g id="tA"><path d="M0-13L9 10L0 5L-9 10Z" fill="#ff9d4d"/></g></svg><span id="tT"></span></div>
   <div id="eye"><svg viewBox="0 0 64 34"><path d="M2 17Q32-10 62 17Q32 44 2 17Z" fill="#0a101699" stroke="#fff" stroke-width="2"/><clipPath id="ec"><path d="M2 17Q32-10 62 17Q32 44 2 17Z"/></clipPath><rect id="eR" x="0" y="34" width="64" height="34" fill="#ff9d4d" clip-path="url(#ec)"/><circle cx="32" cy="17" r="6" fill="#fff"/></svg><span id="eT"></span></div>
   <div id="wind"><svg viewBox="-23 -23 46 46"><circle r="21" fill="#0a101670" stroke="#ffffff60"/><g id="wA"><path d="M0-15L7 9L0 4L-7 9Z" fill="#fff"/></g></svg><span id="wT">רוח</span></div>
   <div id="big" class="serif"></div>
