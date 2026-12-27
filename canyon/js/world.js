@@ -13,8 +13,8 @@ vec3 skyBase(vec3 d, vec3 sun) {
   float up = clamp(d.y, 0.0, 1.0);
   float mu = max(dot(d, sun), 0.0);
   float side = dot(normalize(d.xz + 1e-5), normalize(sun.xz)) * 0.5 + 0.5;
-  vec3 horizon = mix(vec3(0.36, 0.47, 0.66), vec3(0.98, 0.60, 0.34), pow(side, 2.2));
-  vec3 mid = mix(vec3(0.16, 0.32, 0.62), vec3(0.42, 0.42, 0.56), pow(side, 3.0));
+  vec3 horizon = mix(vec3(0.36, 0.47, 0.66), vec3(0.98, 0.60, 0.34), pow(max(side, 0.0), 2.2));
+  vec3 mid = mix(vec3(0.16, 0.32, 0.62), vec3(0.42, 0.42, 0.56), pow(max(side, 0.0), 3.0));
   vec3 zenith = vec3(0.035, 0.11, 0.33);
   vec3 c = mix(horizon, mid, smoothstep(0.0, 0.22, up));
   c = mix(c, zenith, smoothstep(0.18, 0.85, up));
@@ -279,7 +279,7 @@ void main() {
     vec2 r2 = texture2D(uRock, wp.xz / 31.0 - uTime * vec2(0.012, 0.043)).xy * 2.0 - 1.0;
     vec3 wn = normalize(vec3((r1.x + r2.x) * 0.16, 1.0, (r1.y + r2.y) * 0.16));
     vec3 V = normalize(cameraPosition - wp);
-    float fres = 0.03 + 0.97 * pow(1.0 - max(dot(V, wn), 0.0), 5.0);
+    float fres = 0.03 + 0.97 * pow(clamp(1.0 - dot(V, wn), 0.0, 1.0), 5.0);
     vec3 R = reflect(-V, wn); R.y = abs(R.y);
     vec3 refl = skyBase(R, uSun);
     refl = mix(rock * 0.25, refl, smoothstep(0.05, 0.45, R.y));

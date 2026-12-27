@@ -164,8 +164,8 @@ export function makeFlame(radius) {
           float along = vUv.y; // 1 at nozzle end of the cylinder before rotation
           float x = 1.0 - along;
           float face = pow(abs(dot(normalize(vN), normalize(vV))), 2.0);
-          float dia = 1.0 + uDia * pow(0.5 + 0.5*cos(x*38.0), 6.0) * 2.2 * (1.0 - x);
-          float a = face * pow(1.0 - x, 1.6) * dia * (0.85 + 0.15*sin(uTime*70.0 + x*19.0));
+          float dia = 1.0 + uDia * pow(max(0.5 + 0.5*cos(x*38.0), 0.0), 6.0) * 2.2 * (1.0 - x);
+          float a = face * pow(max(1.0 - x, 0.0), 1.6) * dia * (0.85 + 0.15*sin(uTime*70.0 + x*19.0));
           gl_FragColor = vec4(uColor * a * uPower, 1.0);
         }`,
     });
@@ -235,7 +235,7 @@ export class Effects {
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       uniforms: { uA: { value: 1 } },
       vertexShader: `varying vec3 vN, vV; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = -mv.xyz; gl_Position = projectionMatrix*mv; }`,
-      fragmentShader: `uniform float uA; varying vec3 vN, vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 4.0); gl_FragColor = vec4(vec3(1.4,0.9,0.6)*f*uA, 1.0); }`,
+      fragmentShader: `uniform float uA; varying vec3 vN, vV; void main(){ float f = pow(max(1.0 - abs(dot(normalize(vN), normalize(vV))), 0.0), 4.0); gl_FragColor = vec4(vec3(1.4,0.9,0.6)*f*uA, 1.0); }`,
     }));
     w.position.copy(pos);
     this.scene.add(w);

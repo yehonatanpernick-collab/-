@@ -122,7 +122,7 @@ export class Hud {
           }
         }
       } else {
-        const a = Math.atan2(p.y - h / 2, p.x - w / 2), rad = Math.min(w, h) * 0.36;
+        const a = Math.atan2(p.y - h / 2, p.x - w / 2), rad = Math.min(w, h) * (S.touch ? 0.27 : 0.36);
         const x = w / 2 + Math.cos(a) * rad, y = h / 2 + Math.sin(a) * rad;
         g.beginPath();
         g.moveTo(x + Math.cos(a) * 12, y + Math.sin(a) * 12);
@@ -132,6 +132,11 @@ export class Hud {
       }
     }
     g.strokeStyle = G;
+    if (S.hit && !nose.behind) {   // hit marker
+      g.strokeStyle = '#fff'; g.lineWidth = 2.5;
+      for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) this.line(nose.x + a * 8, nose.y + b * 8, nose.x + a * 17, nose.y + b * 17);
+      g.strokeStyle = G; g.lineWidth = 1.5;
+    }
 
     // radar
     const rr = 62 * u, rx = rr + (S.touch ? 14 : 18), ry = S.touch ? rr + 60 : h - rr - 18;
@@ -156,15 +161,15 @@ export class Hud {
     g.restore();
 
     // stores and airframe
-    const sx = S.touch ? w / 2 : w - 24, sy = S.touch ? h - 24 : h - 92, al = S.touch ? 'center' : 'right';
+    const sx = w - (S.touch ? 20 : 24), sy = S.touch ? 70 : h - 92, al = 'right';
     const hp = Math.max(0, me.health);
-    const bw = 170 * u, bx = S.touch ? w / 2 - bw / 2 : w - 24 - bw;
+    const bw = (S.touch ? 130 : 170) * u, bx = sx - bw;
     if (S.mode === 'combat') {
-      this.text(`טילים ${'▮'.repeat(S.ammo)}${'▯'.repeat(6 - S.ammo)}   נורים ${S.flares}`, sx, sy + (S.touch ? -34 : 22), 13 * u, G, al);
-      g.strokeRect(bx, sy + (S.touch ? -20 : 42), bw, 9);
+      this.text(`טילים ${'▮'.repeat(S.ammo)}${'▯'.repeat(6 - S.ammo)}   נורים ${S.flares}`, sx, sy + (S.touch ? 0 : 22), (S.touch ? 14 : 13) * u, G, al);
+      g.strokeRect(bx, sy + (S.touch ? 14 : 42), bw, 9);
       g.fillStyle = hp > 50 ? G : hp > 25 ? A : R;
-      g.fillRect(bx + 2, sy + (S.touch ? -18 : 44), (bw - 4) * hp / 100, 5);
-      this.text(`שלד ${Math.round(hp)}%`, sx, sy + (S.touch ? -4 : 62), 12 * u, g.fillStyle, al);
+      g.fillRect(bx + 2, sy + (S.touch ? 16 : 44), (bw - 4) * hp / 100, 5);
+      this.text(`שלד ${Math.round(hp)}%`, sx, sy + (S.touch ? 34 : 62), 12 * u, g.fillStyle, al);
       this.text(`ניקוד ${S.score}`, w - 20, 26, 18 * u, '#fff', 'right');
       this.text(`גל ${S.wave}  ·  אויבים ${S.enemies.filter(e => e.alive).length}`, w - 20, 48, 12 * u, G, 'right');
     } else {

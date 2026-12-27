@@ -41,6 +41,14 @@ scene.add(sun, sun.target, new THREE.HemisphereLight(0x8fb0e8, 0x8a4a30, 0.75));
 
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: touch ? 0 : 4 }));
 composer.addPass(new RenderPass(scene, camera));
+// A single NaN or infinite pixel would be smeared by the bloom into a black screen.
+composer.addPass(new ShaderPass({
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+    float safe(float v){ return (isnan(v) || isinf(v)) ? 0.0 : clamp(v, 0.0, 64.0); }
+    void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; gl_FragColor = vec4(safe(c.r), safe(c.g), safe(c.b), 1.0); }`,
+}));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.55, 1.15);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
@@ -112,7 +120,7 @@ const G = {
   enemies: [], bullets: [], missiles: [], flarePts: [],
   score: 0, wave: 0, ammo: 6, flares: 30, reload: 0, gunT: 0, flareT: 0,
   target: null, lock: 0, beepT: 0, message: '', messageT: 0, lowBonus: 1, lowT: 0,
-  shake: 0, hurt: 0, slow: 0, deadT: 0, waveT: 0, respawn: false, fade: 0,
+  shake: 0, hitT: 0, hurt: 0, slow: 0, deadT: 0, waveT: 0, respawn: false, fade: 0,
 };
 let best = 0;
 try { best = +localStorage.getItem('canyon-best') || 0; } catch { /* storage unavailable */ }
@@ -263,7 +271,8 @@ function launchMissile(owner, target) {
 
 function damage(jet, amount) {
   if (!jet.alive) return;
-  jet.health -= amount;
+  jet.health -= jet === player && touch ? amount * 0.65 : amount;
+  if (jet !== player) G.hitT = 0.18;
   if (jet === player) {
     G.hurt = 0.75; G.shake = Math.max(G.shake, 0.7); sound.hit();
   }
@@ -288,11 +297,22 @@ function destroy(jet) {
 function updateWeapons(dt, input) {
   G.gunT -= dt; G.flareT -= dt; G.reload += dt;
   if (G.ammo < 6 && G.reload > 7) { G.ammo++; G.reload = 0; }
-  if (input.fire && G.gunT <= 0) { shoot(player, 6); G.gunT = 0.065; sound.gun(); G.shake = Math.max(G.shake, 0.12); }
+  // on touch screens the cannon fires by itself when the lead point is in the sight
+  let auto = false;
+  if (touch) {
+    player.forward(tmpF);
+    auto = G.enemies.some(e => {
+      if (!e.alive) return false;
+      const d = e.pos.distanceTo(player.pos);
+      return d < 1100 && tmpV.copy(e.pos).addScaledVector(e.vel, d / 1050).sub(player.pos).normalize().dot(tmpF) > 0.9993;
+    });
+  }
+  G.hitT -= dt;
+  if ((input.fire || auto) && G.gunT <= 0) { shoot(player, 6); G.gunT = 0.065; sound.gun(); G.shake = Math.max(G.shake, 0.12); }
 
   // missile seeker: the enemy closest to the nose
   player.forward(tmpF);
-  let pick = null, bestDot = 0.86;
+  let pick = null, bestDot = touch ? 0.8 : 0.86;
   for (const e of G.enemies) {
     if (!e.alive) continue;
     tmpV.subVectors(e.pos, player.pos);
@@ -302,7 +322,7 @@ function updateWeapons(dt, input) {
   if (pick !== G.target) { G.target = pick; G.lock = 0; }
   if (G.target) {
     const before = G.lock;
-    G.lock = Math.min(1, G.lock + dt / 1.1);
+    G.lock = Math.min(1, G.lock + dt / (touch ? 0.75 : 1.1));
     G.beepT -= dt;
     if (G.lock < 1 && G.beepT <= 0) { sound.tone(900, 0.06, 0.05); G.beepT = 0.18; }
     if (before < 1 && G.lock >= 1) sound.tone(1500, 0.3, 0.07);
@@ -735,12 +755,13 @@ function frame() {
   document.body.classList.toggle('cine', G.state === 'menu' || G.slow > 0 || (G.state === 'play' && G.camMode === 2) || G.state === 'dead');
 
   composer.render(real);
+  watchdog(real);
 
   if (G.state === 'play') {
     hud.draw({
       player, camera, enemies: G.enemies, missiles: G.missiles.filter(m => !m.dead), target: G.target, lock: G.lock,
       ammo: G.ammo, flares: G.flares, score: G.score, wave: G.wave, mode: G.mode, touch, time: performance.now() / 1000,
-      ground: world.height(player.pos.x, player.pos.z), lowBonus: G.lowBonus, message: G.message, messageT: G.messageT,
+      hit: G.hitT > 0, ground: world.height(player.pos.x, player.pos.z), lowBonus: G.lowBonus, message: G.message, messageT: G.messageT,
       incoming: G.missiles.some(m => !m.dead && m.target === player), pullUp: pullUpWarning(),
     });
     if (G.missiles.some(m => !m.dead && m.target === player) && (G.time * 6 | 0) % 2 && G.beepT <= 0) { sound.tone(620, 0.09, 0.09); G.beepT = 0.22; }
@@ -757,10 +778,31 @@ function frame() {
   fpsT += real; fpsN++;
   if (fpsT > 2.5) {
     const fps = fpsN / fpsT;
-    const next = fps < 40 ? Math.max(0.6, pixelRatio - 0.2) : fps > 57 ? Math.min(Math.min(devicePixelRatio || 1, 1.75), pixelRatio + 0.1) : pixelRatio;
+    const next = fps < 40 ? Math.max(0.6, pixelRatio - 0.2) : fps > 57 ? Math.min(Math.min(devicePixelRatio || 1, touch ? 1.5 : 1.75), pixelRatio + 0.1) : pixelRatio;
     if (Math.abs(next - pixelRatio) > 0.05 && !window.__noScale) { pixelRatio = next; resize(); }
     fpsT = 0; fpsN = 0;
   }
+}
+
+// ---------- black screen watchdog ----------
+let watchT = 0, blackCount = 0;
+const probe = new Uint8Array(4);
+function watchdog(dt) {
+  watchT += dt;
+  if (watchT < 0.7 || G.fade < 0.9 || (G.state !== 'play' && G.state !== 'menu')) return;
+  watchT = 0;
+  const gl = renderer.getContext();
+  renderer.setRenderTarget(null);
+  const black = [[0.25, 0.35], [0.5, 0.6], [0.75, 0.35], [0.2, 0.75], [0.8, 0.75]].every(([x, y]) => {
+    gl.readPixels(x * gl.drawingBufferWidth | 0, y * gl.drawingBufferHeight | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, probe);
+    return Math.max(probe[0], probe[1], probe[2]) < 10;
+  });
+  blackCount = black ? blackCount + 1 : 0;
+  if (blackCount < 2) return;
+  blackCount = 0;
+  if (bloom.enabled) bloom.enabled = false;
+  else film.enabled = false;
+  console.warn('black frame detected, post effects reduced');
 }
 
 // ---------- boot ----------
