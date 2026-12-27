@@ -74,7 +74,7 @@ export class Cat {
     const mx = this.mx = new T.AnimationMixer(m), clips = this.gltf.animations, get = n => clips.find(c => c.name === n), act = this.act = {};
     const inPlace = c => { c = c.clone(); for (const t of c.tracks) if (/position$/.test(t.name) && /(Pelvis|rootJoint)/.test(t.name)) { } return c; };
     for (const [k, n] of Object.entries({ walk: 'Walk', trot: 'Walk Fast', run: 'Run', attack: 'Attack', eat: 'Eat', roar: 'Howl', idle: 'Howl' })) { const c = inPlace(get(n)); c.name = k; const a = act[k] = mx.clipAction(c); a.play(); a.setEffectiveWeight(0); if (k === 'idle') a.timeScale = 0; if (k === 'attack' || k === 'roar' || k === 'eat') { a.timeScale = 0; } }
-    this.w = { idle: 1, walk: 0, trot: 0, run: 0, attack: 0, eat: 0, roar: 0 }; this.phase = 0; this.crouch = 0; this.jawOpen = 0; this.lookYaw = 0; this.lookPitch = 0; this.tgtLook = null; this.blink = 0; this.nextBlink = 2; this.t = 0; this.over = null; this.lean = 0; this.sp = 0; this.sink = 0; this.nP = 0; this.nR = 0;
+    this.pure = null; this.w = { idle: 1, walk: 0, trot: 0, run: 0, attack: 0, eat: 0, roar: 0 }; this.phase = 0; this.crouch = 0; this.jawOpen = 0; this.lookYaw = 0; this.lookPitch = 0; this.tgtLook = null; this.blink = 0; this.nextBlink = 2; this.t = 0; this.over = null; this.lean = 0; this.sp = 0; this.sink = 0; this.nP = 0; this.nR = 0;
     this.whiskers(); this.pose(0); this.group.position.set(0, 0, 0); this.group.updateMatrixWorld(true);
     let y = 0; for (const l of this.legs) y += l.b[3].getWorldPosition(_a).y; this.foot = y / 4 - .075 * S.size; m.position.y = -this.foot / S.size;
     this.group.position.copy(this.pos);
@@ -89,7 +89,9 @@ export class Cat {
   pose(dt) {
     const { act, w } = this; let s = 0; for (const k in w) s += w[k]; for (const k in w) act[k].setEffectiveWeight(w[k] / s);
     this.phase = (this.phase + dt * this.rate()) % 1; for (const k of ['walk', 'trot', 'run']) act[k].time = this.phase * act[k].getClip().duration; act.idle.time = 0;
-    this.mx.update(0);
+    // The mixer skips bones whose animated value did not change, so undo last frame's procedural turns first.
+    const P = this.pure ||= Object.values(this.B).map(b => [b, b.quaternion.clone()]); for (const [b, q] of P) b.quaternion.copy(q);
+    this.mx.update(0); for (const [b, q] of P) q.copy(b.quaternion);
   }
   rate() { const S = this.S, v = this.sp / S.size, W = this.w, st = 2.0 * W.walk + 2.9 * W.trot + 5.4 * W.run, d = W.walk + W.trot + W.run; return d < .02 ? 0 : v / Math.max(st / d, 1); }
   // sp: ground speed; mode weights eased here

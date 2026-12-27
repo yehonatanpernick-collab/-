@@ -47,7 +47,7 @@ h1,h2,.serif{font-family:"Frank Ruhl Libre","David",serif;font-weight:800;line-h
 #marks{position:absolute;inset:0;overflow:hidden}#marks b{position:absolute;width:12px;height:12px;margin:-6px;border:2px solid var(--accent);transform:rotate(45deg);opacity:0}
 #corner{position:absolute;inset-inline-start:22px;bottom:18px;display:flex;gap:4px;pointer-events:auto;z-index:3}#corner button{width:46px;height:46px;opacity:.75}#corner button:hover{opacity:1}#corner svg{width:24px;height:24px}
 /* touch */
-#touch{display:none}.touch #touch{display:block}.touch #corner{bottom:auto;top:76px;inset-inline-start:14px}.touch .bars{bottom:auto;top:14px;inset-inline-end:auto;left:14px;width:32vw;font-size:12px;gap:4px}.touch #wind{top:106px;inset-inline-end:auto;left:16px}.touch #goal{inset-inline-start:16px;top:14px;font-size:15px}.touch #msg{bottom:auto;top:23%}.touch #act{bottom:44%}
+#touch{display:none}.touch #touch{display:block}.touch #corner{bottom:auto;top:76px;inset-inline-start:14px}.touch .bars{bottom:auto;top:14px;inset-inline-end:auto;left:14px;width:32vw;font-size:12px;gap:4px}.touch #wind{top:106px;inset-inline-end:auto;left:16px}.touch #goal{inset-inline-start:16px;top:14px;font-size:15px}.touch #msg{bottom:auto;top:max(23%,112px)}.touch #act{bottom:44%}
 #stick{position:absolute;left:26px;bottom:34px;width:128px;height:128px;border-radius:50%;border:2px solid #ffffff55;background:#0a101640;pointer-events:none}#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#ffffffb0}
 .tb{position:absolute;border-radius:50%;background:#0a101678;border:2px solid #ffffff66;font-weight:700;font-size:14px;display:grid;place-items:center;pointer-events:auto;touch-action:none}.tb.on{background:var(--accent);color:#1c0f04;border-color:var(--accent)}
 #tP{right:26px;bottom:44px;width:92px;height:92px;font-size:18px;background:#ff9d4dcc;color:#1c0f04;border:0}#tR{right:128px;bottom:28px;width:68px;height:68px}#tC{right:128px;bottom:108px;width:68px;height:68px}#tE{right:36px;bottom:150px;width:68px;height:68px}#tS{right:118px;bottom:188px;width:56px;height:56px;font-size:13px}
@@ -56,9 +56,9 @@ h1,h2,.serif{font-family:"Frank Ruhl Libre","David",serif;font-weight:800;line-h
 .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px 26px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .seg{display:flex;flex-wrap:wrap;border:1px solid #ffffff40;border-radius:3px}.seg button{padding:9px 15px;min-height:44px;color:var(--dim)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:700}
 #credits{font-size:14px;color:var(--dim);user-select:text}#credits a{color:var(--ink)}
-@media(max-width:1100px){#msg{bottom:auto;top:15%}}
+@media(max-width:1100px){#msg{bottom:auto;top:max(17%,112px)}}
 @media(max-width:820px){.foot{grid-template-columns:1fr;gap:12px}#desc{min-height:0;font-size:15px}.stats{font-size:14px;gap:4px 12px}.cats{justify-content:space-between;gap:8px}.cats button{font-size:16px}.acts{grid-auto-flow:column;justify-content:space-between;align-items:center}#menu header p{display:none}}
-@media(max-height:480px){.foot{grid-template-columns:1.3fr 1fr auto}#desc{display:none}#tS{right:206px;bottom:28px}.touch #msg{top:18%}}
+@media(max-height:480px){.foot{grid-template-columns:1.3fr 1fr auto}#desc{display:none}#tS{right:206px;bottom:28px}.touch #msg{top:100px}}
 @media(prefers-reduced-motion:reduce){.low{animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>

@@ -35,6 +35,8 @@ const sky = makeSky(); scene.add(sky); const pmrem = new T.PMREMGenerator(render
 const man = { need: 0, got: 0 }; const prog = () => { $('lB').style.width = Math.min(100, man.got / Math.max(man.need, 1) * 100) + '%'; };
 const track = async p => { man.need++; const r = await p; man.got++; prog(); return r; };
 const TL = new T.TextureLoader(), GL = new GLTFLoader();
+// embedded textures go through <img>, which strict content policies allow, rather than fetch(blob:)
+GL.register(parser => { parser.textureLoader = new T.TextureLoader(parser.options.manager); return { name: 'image_textures' }; });
 const tex = (n, srgb, rep) => track(TL.loadAsync(`assets/${n}.webp`).then(t => { if (srgb) t.colorSpace = T.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t; }));
 const coats = {}, preyG = {}; let TX, terrain, trail, flora, snow, cat, factory, strand, envRT;
 const loadCoat = async k => coats[k] ||= await tex(k, true).then(t => (t.flipY = false, t.needsUpdate = true, t));
@@ -221,7 +223,7 @@ function player(dt, info) {
   // locomotion
   if (!g.air) {
     const locked = g.eating || g.hold > 0 || (cat.over && cat.over.k === 'roar');
-    if (cat.over && cat.over.k === 'roar') { cat.jawOpen = smooth(.2, .6, cat.over.t) * smooth(2.4, 1.6, cat.over.t); if (cat.over.done) cat.stop(); if (Math.random() < dt * 20) breath(1.4); } else if (cat.over && cat.over.k === 'eat' && !g.eating && !(g.hold > 0)) cat.stop(); else if (cat.over && cat.over.k === 'attack' && g.cd < .32) cat.stop();
+    if (cat.over && cat.over.k === 'roar') { cat.jawOpen = .22 * smooth(.2, .6, cat.over.t) * smooth(2.4, 1.6, cat.over.t); if (cat.over.done) cat.stop(); if (Math.random() < dt * 20) breath(1.4); } else if (cat.over && cat.over.k === 'eat' && !g.eating && !(g.hold > 0)) cat.stop(); else if (cat.over && cat.over.k === 'attack' && g.cd < .32) cat.stop();
     if (m > .05 && !locked) {
       const wy = cy - Math.atan2(ix, iy), da = angDiff(wy, cat.yaw), rt = lerp(5.2, 2.5, clamp(cat.sp / S.run, 0, 1)); cat.yaw += clamp(da * 6, -rt, rt) * dt;
       const [gx, gz] = terrain.grad(cat.pos.x, cat.pos.z, 1), up = gx * Math.sin(cat.yaw) + gz * Math.cos(cat.yaw); target = (inp.crouch ? S.walk * 1.45 : run ? S.run : S.trot) * m * clamp(1 - up * .45, .25, 1.12) * clamp(1.25 - Math.abs(da) * .45, .3, 1); if (terrain.onIce(cat.pos.x, cat.pos.z)) target *= .8; if (g.food < 12) target *= .85; if (up > 1.7) target = 0;
