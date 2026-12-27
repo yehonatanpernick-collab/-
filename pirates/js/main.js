@@ -31,7 +31,7 @@ const directTextures = parser => { const bmp = {}; return { name: 'EXT_texture_w
   bmp[src] ||= parser.getDependency('bufferView', im.bufferView).then(b => createImageBitmap(new Blob([b], { type: im.mimeType }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
   return bmp[src].then(b => { const x = new THREE.Texture(b); x.flipY = false; x.name = im.name || ''; x.wrapS = W[sm.wrapS] || THREE.RepeatWrapping; x.wrapT = W[sm.wrapT] || THREE.RepeatWrapping; x.needsUpdate = true; parser.associations.set(x, { textures: i }); return x; }); } }; };
 async function load() {
-  let got = 0; const total = 35.9e6, prog = b => { got += b; $('#bar i').style.width = Math.min(96, got / total * 96) + '%'; $('#lt').textContent = `מעמיסים אבק שריפה… ${(got / 1e6).toFixed(0)} מתוך 36 מ״ב`; };
+  let got = 0; const total = 34.15e6, prog = b => { got += b; $('#bar i').style.width = Math.min(96, got / total * 96) + '%'; $('#lt').textContent = `מעמיסים אבק שריפה… ${(got / 1e6).toFixed(0)} מתוך 34 מ״ב`; };
   const L = new GLTFLoader().register(directTextures), out = { tex: {}, sky: {}, anim: {} }, img = async (u, opt) => createImageBitmap(new Blob([await grab(u, prog)]), opt);
   await Promise.all([
     ...Object.entries(FILES).map(async ([k, [f]]) => { const g = await L.parseAsync(await grab('assets/' + f, prog), ''); out[k] = g.scene; out.anim[k] = g.animations; }),
