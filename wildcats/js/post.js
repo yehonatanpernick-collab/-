@@ -1,0 +1,52 @@
+// Film look: ambient occlusion, god rays, bloom, focus, tone curve, grain.
+import * as T from 'three';
+import { U } from './world.js';
+const VS = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
+export class Post {
+  constructor(r, q) {
+    this.r = r; this.q = q; this.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.sc = new T.Scene(); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); g.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2)); this.quad = new T.Mesh(g); this.quad.frustumCulled = false; this.sc.add(this.quad);
+    const M = (f, u) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false });
+    this.down = M(`varying vec2 v;uniform sampler2D t;uniform vec2 p;uniform float first;vec3 s(vec2 o){vec3 c=texture2D(t,v+o*p).rgb;return first>.5?min(c,vec3(24.)):c;}void main(){vec3 c=s(vec2(0.))*.25+(s(vec2(1.,1.))+s(vec2(-1.,1.))+s(vec2(1.,-1.))+s(vec2(-1.,-1.)))*.125+(s(vec2(2.,0.))+s(vec2(-2.,0.))+s(vec2(0.,2.))+s(vec2(0.,-2.)))*.0625;if(first>.5){float l=max(c.r,max(c.g,c.b));c*=smoothstep(.9,2.4,l);}gl_FragColor=vec4(c,1.);}`, { t: { value: null }, p: { value: new T.Vector2() }, first: { value: 0 } });
+    this.up = M(`varying vec2 v;uniform sampler2D t,b;uniform vec2 p;void main(){vec3 c=vec3(0.);for(int x=-1;x<2;x++)for(int y=-1;y<2;y++){float w=(x==0?2.:1.)*(y==0?2.:1.);c+=texture2D(t,v+vec2(x,y)*p*1.2).rgb*w;}gl_FragColor=vec4(c/16.*.82+texture2D(b,v).rgb,1.);}`, { t: { value: null }, b: { value: null }, p: { value: new T.Vector2() } });
+    // half-res: r = ambient occlusion, g = light shafts
+    this.aux = M(`varying vec2 v;uniform sampler2D tD;uniform mat4 iP;uniform vec2 px;uniform vec3 sun;uniform float nf,fr,sc,seed;
+ float lin(float d){float z=d*2.-1.;return 2.*nf*fr/(fr+nf-z*(fr-nf));}
+ vec3 vp(vec2 u){float d=texture2D(tD,u).r;vec4 p=iP*vec4(u*2.-1.,d*2.-1.,1.);return p.xyz/p.w;}
+ float h(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+ void main(){vec3 p=vp(v);float z=-p.z,n0=h(gl_FragCoord.xy);float ao=1.;
+ #if AO>0
+ if(z<140.){vec3 a=vp(v+vec2(px.x,0.))-p,a2=p-vp(v-vec2(px.x,0.)),b=vp(v+vec2(0.,px.y))-p,b2=p-vp(v-vec2(0.,px.y));if(abs(a2.z)<abs(a.z))a=a2;if(abs(b2.z)<abs(b.z))b=b2;vec3 n=normalize(cross(a,b));float o=0.;float R=.34+z*.012;for(int i=0;i<AO;i++){float f=(float(i)+.5+n0*.6)/float(AO);float an=float(i)*2.399+n0*6.28;vec2 u=v+vec2(cos(an),sin(an)*sc)*f*min(R/z*.9,.12);vec3 q=vp(u)-p;float l=length(q);o+=max(dot(n,q)/(l+1e-4)-.12-z*.0008,0.)*smoothstep(R*2.2,R*.4,l);}ao=clamp(1.-o/float(AO)*2.3,0.,1.);ao=mix(ao,1.,smoothstep(70.,140.,z));}
+ #endif
+ float g=0.;if(sun.z>0.){vec2 d=(sun.xy-v);float L=length(d*vec2(1.,sc));d*=min(1.,.75/max(L,.001));float w=1.;for(int i=0;i<RAYS;i++){vec2 u=v+d*(float(i)+n0)/float(RAYS);float s=step(.99999,texture2D(tD,clamp(u,0.001,.999)).r);g+=s*w;w*=.965;}g/=float(RAYS)*.68;g*=smoothstep(1.15,.0,L)*sun.z;}
+ gl_FragColor=vec4(ao,g,0.,1.);}`, { tD: { value: null }, iP: { value: new T.Matrix4() }, px: { value: new T.Vector2() }, sun: { value: new T.Vector3() }, nf: { value: .1 }, fr: { value: 100 }, sc: { value: 1 }, seed: { value: 0 } });
+    this.aux.defines = { AO: q.ao, RAYS: q.rays };
+    this.fin = M(`varying vec2 v;uniform sampler2D t,b,tD,tA;uniform vec2 px,apx;uniform float time,exposure,sense,hurt,foc,dof,fade,nf,fr,asp,kill;uniform vec3 uGlow;
+ float lin(float d){float z=d*2.-1.;return 2.*nf*fr/(fr+nf-z*(fr-nf));}
+ float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+ vec3 aces(vec3 c){const mat3 a=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=a*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);return clamp(b*c,0.,1.);}
+ void main(){vec2 c0=v-.5;float r2=dot(c0,c0);float z=lin(texture2D(tD,v).r);vec3 c=texture2D(t,v).rgb;
+ float coc=dof*clamp(abs(z-foc)/z-.05,0.,1.)*(z<foc?.6:1.)*.0085;
+ if(coc>.0006){vec3 s=c;float w=1.;float a0=h(gl_FragCoord.xy)*6.28;for(int i=0;i<DOF;i++){float f=sqrt((float(i)+.5)/float(DOF)),an=float(i)*2.39996+a0;vec2 u=v+vec2(cos(an),sin(an)*asp)*f*coc;float zz=lin(texture2D(tD,u).r);float k=(zz<foc*1.25&&z>foc*1.3)?.02:1.;s+=min(texture2D(t,u).rgb,vec3(14.))*k;w+=k;}c=s/w;}
+ else{vec3 e=c*4.-texture2D(t,v+vec2(px.x,0.)).rgb-texture2D(t,v-vec2(px.x,0.)).rgb-texture2D(t,v+vec2(0.,px.y)).rgb-texture2D(t,v-vec2(0.,px.y)).rgb;c=max(c+clamp(e*.10,-.06,.06)*min(c,1.),0.);}
+ vec2 A=vec2(0.);float wA=0.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++){vec2 u=v+vec2(x,y)*apx;float zz=lin(texture2D(tD,u).r);float k=1./(1.+abs(zz-z)*4./(1.+z*.1));A+=texture2D(tA,u).rg*k;wA+=k;}A/=wA;
+ c*=mix(vec3(.10,.13,.2),vec3(1.),mix(1.,A.x,.85));c+=uGlow*A.y*.30;c+=texture2D(b,v).rgb*.075;
+ c*=exposure;if(sense>0.){float l=dot(c,vec3(.3,.6,.1));c=mix(c,l*vec3(.62,.80,1.0),sense*.72);c*=mix(1.,smoothstep(.62,.1,r2)*.9+.25,sense);}
+ c=aces(c);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.10);c=mix(c,c*c*(3.-2.*c),.18);c+=vec3(-.006,.0,.012)*(1.-l)*(1.-l);c*=1.-r2*.55;c=mix(c,vec3(l*.6,.0,.0),hurt*smoothstep(.08,.5,r2)*.8);
+ c=mix(12.92*c,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));c+=(h(gl_FragCoord.xy+fract(time)*91.)-.5)*.018;gl_FragColor=vec4(c*fade,1.);}`, { t: { value: null }, b: { value: null }, tD: { value: null }, tA: { value: null }, px: { value: new T.Vector2() }, apx: { value: new T.Vector2() }, time: U.uTime, exposure: { value: 1.32 }, sense: U.uSense, hurt: { value: 0 }, foc: { value: 5 }, dof: { value: 0 }, fade: { value: 1 }, nf: { value: .1 }, fr: { value: 100 }, asp: { value: 1 }, kill: { value: 0 }, uGlow: U.uGlow });
+    this.fin.defines = { DOF: q.dof };
+  }
+  size(w, h) {
+    if (this.w === w && this.h === h) return; this.w = w; this.h = h; this.rt?.dispose(); this.a?.dispose(); this.mips?.forEach(m => m.forEach(x => x.dispose()));
+    const O = { type: T.HalfFloatType, depthBuffer: false }; this.rt = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: this.q.msaa, depthTexture: new T.DepthTexture(w, h, T.UnsignedIntType) }); const a = Math.max(2, w >> 1), b = Math.max(2, h >> 1); this.a = new T.WebGLRenderTarget(a, b, { depthBuffer: false });
+    this.mips = []; let x = w, y = h; for (let i = 0; i < 6; i++) { x = Math.max(2, x >> 1); y = Math.max(2, y >> 1); this.mips.push([new T.WebGLRenderTarget(x, y, O), new T.WebGLRenderTarget(x, y, O)]); }
+  }
+  pass(m, rt) { this.quad.material = m; this.r.setRenderTarget(rt); this.r.render(this.sc, this.cam); }
+  render(scene, cam) {
+    const r = this.r, { rt, mips } = this; r.setRenderTarget(rt); r.setClearColor(0, 1); r.clear(); r.render(scene, cam);
+    let src = rt.texture, sw = this.w, sh = this.h; mips.forEach((m, i) => { const u = this.down.uniforms; u.t.value = src; u.p.value.set(1 / sw, 1 / sh); u.first.value = i ? 0 : 1; this.pass(this.down, m[0]); src = m[0].texture; sw = m[0].width; sh = m[0].height; });
+    for (let i = mips.length - 2; i >= 0; i--) { const u = this.up.uniforms; u.t.value = i === mips.length - 2 ? mips[i + 1][0].texture : mips[i + 1][1].texture; u.b.value = mips[i][0].texture; u.p.value.set(1 / mips[i + 1][0].width, 1 / mips[i + 1][0].height); this.pass(this.up, mips[i][1]); }
+    const s = new T.Vector3().copy(U.uSun.value).multiplyScalar(1000).add(cam.position), f = new T.Vector3(); cam.getWorldDirection(f); const fd = f.dot(U.uSun.value); s.project(cam);
+    const a = this.aux.uniforms; a.tD.value = rt.depthTexture; a.iP.value.copy(cam.projectionMatrixInverse); a.px.value.set(2 / this.w, 2 / this.h); a.nf.value = cam.near; a.fr.value = cam.far; a.sc.value = cam.aspect; a.sun.value.set(s.x * .5 + .5, s.y * .5 + .5, fd > .05 ? Math.min(1, (fd - .05) * 2.5) : 0); this.pass(this.aux, this.a);
+    const u = this.fin.uniforms; u.t.value = rt.texture; u.b.value = mips[0][1].texture; u.tD.value = rt.depthTexture; u.tA.value = this.a.texture; u.px.value.set(1 / this.w, 1 / this.h); u.apx.value.set(1 / this.a.width, 1 / this.a.height); u.nf.value = cam.near; u.fr.value = cam.far; u.asp.value = cam.aspect; this.pass(this.fin, null);
+  }
+}
