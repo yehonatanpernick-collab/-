@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>דם ומלח</title>
+<meta name="claude:search" content="A photorealistic 3D pirate sailing and naval combat game in Hebrew that runs in the browser. The player captains a tall ship on a simulated ocean, fires broadsides, boards merchants, digs up island treasure, upgrades in port and fights a boss ship in a storm. Cinematic sunset, day, night and storm skies. Also: open-world ship battle, Black Flag style, sea adventure.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&family=Suez+One&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<style>
+:root{--bone:#f1e8d6;--dim:#cfc3ac;--blood:#b4251c;--ink:#17110d;--sea:#5fa8a0;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#17110d;color:var(--bone);font:400 16px/1.45 Heebo,Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+h1,h2,h3{font-family:"Suez One",Heebo,serif;font-weight:400;margin:0;line-height:1.05}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
+button{font:600 16px Heebo,Arial,sans-serif;color:var(--bone);background:rgba(23,17,13,.62);border:1px solid rgba(241,232,214,.32);min-height:46px;padding:9px 20px;border-radius:3px;cursor:pointer;transition:background .15s}
+button:hover:not(:disabled){background:rgba(80,54,38,.85)}button:focus-visible{outline:2px solid var(--bone);outline-offset:2px}button:disabled{opacity:.42;cursor:default}
+button.go{background:var(--blood);border-color:#d9574d;font-size:19px;padding:12px 38px}button.go:hover{background:#cf3127}
+.hide{display:none!important}.gx .panel{pointer-events:none}.sh{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.45)}
+.screen{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column}
+#title{justify-content:flex-end;padding:0 clamp(20px,6vw,90px) clamp(26px,7vh,76px);background:linear-gradient(to top,rgba(14,8,5,.82),rgba(14,8,5,.12) 52%,transparent)}
+#title h1{font-size:clamp(68px,14vw,168px);text-shadow:0 3px 30px rgba(20,5,0,.6)}#title p{max-width:540px;margin:10px 0 22px;font-size:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:5px 22px;max-width:860px;margin-top:22px;font-size:14px;color:var(--dim)}#keys b{color:var(--bone)}
+#load{background:#17110d;align-items:center;justify-content:center;gap:18px;z-index:30;transition:opacity .9s}#load h1{font-size:clamp(56px,11vw,110px)}#bar{width:min(420px,76vw);height:4px;background:#3a2c22}#bar i{display:block;height:100%;width:0;background:var(--blood)}#lt{color:var(--dim);font-size:15px;min-height:22px;text-align:center;max-width:80vw}
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none}
+#comp{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:min(560px,62vw);height:46px}
+#obj{position:absolute;top:18px;right:20px;max-width:min(290px,34vw)}#obj h3{font-size:21px}#obj p{margin:4px 0 0;font-size:14.5px}#obj b{color:var(--bone);font-variant-numeric:tabular-nums}
+#gold{position:absolute;top:16px;left:20px;text-align:left}#gold strong{font:400 32px/1 "Suez One";font-variant-numeric:tabular-nums}#gold small{display:block;font-size:13px;color:var(--dim)}
+#stat{position:absolute;bottom:22px;right:20px;width:min(270px,40vw)}.hp{height:9px;background:rgba(12,7,4,.66);margin:5px 0 9px;position:relative;overflow:hidden}.hp i{position:absolute;inset:0 0 0 auto;background:var(--blood);transition:width .25s}.hp.g i{background:var(--bone)}
+.lab{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+#sails{display:flex;gap:5px;margin-top:6px}#sails i{flex:1;height:7px;background:rgba(12,7,4,.6)}#sails i.on{background:var(--sea)}
+#guns{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:16px;align-items:flex-end}.side{width:118px;text-align:center;font-size:14px;font-weight:600;opacity:.62}.side.act{opacity:1}
+#ammo{display:flex;gap:6px;direction:rtl}#ammo span{padding:4px 9px;background:rgba(12,7,4,.5);font-size:13px;border-bottom:2px solid transparent;white-space:nowrap}#ammo span.on{border-color:var(--blood);background:rgba(12,7,4,.8)}
+#mini{position:absolute;bottom:20px;left:20px;width:148px;height:148px;border-radius:50%;border:2px solid rgba(241,232,214,.55);box-shadow:0 0 18px rgba(0,0,0,.5)}
+#act{position:absolute;bottom:128px;left:50%;transform:translateX(-50%);background:rgba(23,17,13,.74);padding:10px 20px;font-weight:600;white-space:nowrap;border-bottom:3px solid var(--blood)}#act i{position:absolute;bottom:-3px;right:0;height:3px;width:0;background:var(--bone)}
+#toast{position:absolute;top:21%;left:0;right:0;text-align:center;transition:opacity .5s;opacity:0;padding:0 20px}#toast h2{font-size:clamp(30px,5vw,54px)}#toast p{margin:6px 0 0;font-size:17px}
+#aim{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:.85}
+.mk{position:absolute;left:0;top:0;text-align:center;font-size:13px;font-weight:600;white-space:nowrap;will-change:transform}.mk .hp{width:96px;height:5px;margin:3px auto}.mk.o{font-size:14px}.mk.o::before{content:"";display:block;width:13px;height:13px;margin:0 auto 4px;background:var(--blood);border:2px solid var(--bone);transform:rotate(45deg)}
+#boss{position:absolute;top:72px;left:50%;transform:translateX(-50%);width:min(560px,70vw);text-align:center}#boss h3{font-size:25px}#boss .hp{height:10px}
+#touch{position:absolute;inset:0}#touch button{position:absolute;pointer-events:auto;width:66px;height:66px;padding:0;border-radius:50%;font-size:14px;line-height:1.1}#touch .f{width:88px;height:88px;background:rgba(180,37,28,.8);font-size:17px}
+.panel{align-items:center;justify-content:center;background:rgba(14,8,5,.62);padding:16px}.card{width:min(860px,100%);max-height:94vh;overflow:auto;padding:26px clamp(18px,4vw,38px);background:linear-gradient(rgba(28,18,12,.86),rgba(28,18,12,.9)),url(assets/planks_d.webp) center/420px;box-shadow:0 18px 70px rgba(0,0,0,.7);touch-action:pan-y}.card h2{font-size:38px;margin-bottom:6px}.card p{margin:0 0 14px;color:var(--dim)}
+.it{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;padding:11px 0;border-top:1px solid rgba(241,232,214,.16)}.it b{font-size:17px}.it span{font-size:14px;color:var(--dim)}.it button{grid-row:1/3;grid-column:2;min-width:104px;padding:9px 12px}
+@media(min-width:720px){#shop{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}}
+#chart canvas{width:min(86vh,94vw);height:min(86vh,94vw);box-shadow:0 14px 60px #000}
+#credits{font-size:13px;color:var(--dim);line-height:1.7}#credits a{color:var(--bone)}
+#touch [data-p=KeyP]{right:auto!important;left:114px!important;top:76px;bottom:auto!important;width:56px;height:56px}
+body:not(.t) #touch{display:none}body.t #mini{width:92px;height:92px;top:72px;bottom:auto}body.t #stat{top:auto;bottom:12px;right:50%;transform:translateX(50%);width:180px}body.t #guns{bottom:98px;gap:8px}body.t .side{width:74px;font-size:12px}body.t #keys{display:none}body.t #act{bottom:152px;pointer-events:auto}body.t #aim{display:none}
+@media(max-width:700px){#obj{max-width:46vw;top:62px;right:12px}#obj h3{font-size:17px}#obj p{font-size:13px}#gold{left:12px;top:60px}#gold strong{font-size:24px}#comp{width:94vw}#boss{top:150px}#ammo span{padding:4px 6px}body.t #mini{top:112px;left:12px}#touch [data-p=KeyP]{top:130px}body.t #stat{bottom:196px}body.t #guns{bottom:276px}body.t #act{bottom:330px}#keys{font-size:13px}}
+@media(max-height:460px){body.t #guns{bottom:94px}#title h1{font-size:64px}#title p{margin:4px 0 10px;font-size:15px}body.t #act{bottom:142px}}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="דם ומלח – משחק ספינות פיראטים"></canvas>
+<div id="hud" class="hide sh">
+  <canvas id="comp"></canvas>
+  <div id="obj"><h3></h3><p></p></div>
+  <div id="gold"><strong>0</strong><small>מטבעות זהב</small></div>
+  <div id="boss" class="hide"><h3>האלמנה השחורה</h3><div class="hp"><i></i></div></div>
+  <div id="marks"></div>
+  <svg id="aim" viewBox="0 0 26 26" fill="none" stroke="#f1e8d6" stroke-width="1.6"><circle cx="13" cy="13" r="8"/><path d="M13 1v6M13 19v6M1 13h6M19 13h6"/></svg>
+  <div id="toast"><h2></h2><p></p></div>
+  <div id="act" class="hide"><span></span><i></i></div>
+  <div id="stat"><div class="lab"><span>גוף הספינה</span><span id="hpn"></span></div><div class="hp"><i id="hpb"></i></div><div class="lab"><span>מפרשים</span><span id="spd"></span></div><div id="sails"><i></i><i></i><i></i></div></div>
+  <div id="guns"><div class="side" id="gR">ימין<div class="hp g"><i></i></div></div><div id="ammo"></div><div class="side" id="gL">שמאל<div class="hp g"><i></i></div></div></div>
+  <canvas id="mini" width="296" height="296"></canvas>
+  <div id="touch"><button data-k="KeyD" style="right:auto;left:92px;bottom:24px">ימינה</button><button data-k="KeyA" style="left:14px;bottom:24px">שמאלה</button><button data-p="KeyW" style="left:14px;bottom:104px">הרם מפרש</button><button data-p="KeyS" style="left:92px;bottom:104px">הורד מפרש</button><button class="f" data-k="Space" style="right:14px;bottom:26px">אש!</button><button data-p="KeyQ" style="right:112px;bottom:26px">תחמושת</button><button data-p="KeyC" style="right:14px;bottom:126px">מבט</button><button data-p="KeyM" style="right:92px;bottom:104px">מפה</button><button data-p="KeyP" style="right:14px;bottom:204px">עצור</button></div>
+</div>
+<section id="title" class="screen hide"><h1>דם ומלח</h1><p class="sh">שלושה קרעי מפה, אוצר אחד, וספינה שחורה שאיש לא שרד כדי לתאר. קח את ההגה, קפטן.</p>
+  <div class="row"><button class="go" id="bNew">הפלג לים</button><button class="go hide" id="bCont">המשך מסע</button><button id="bSet">הגדרות וקרדיטים</button></div>
+  <div id="keys"><span><b>W / S</b> הרמת והורדת מפרשים</span><span><b>A / D</b> היגוי</span><span><b>עכבר</b> מבט וכיוון</span><span><b>קליק / רווח</b> מטח תותחים</span><span><b>קליק ימני</b> משקפת</span><span><b>1 2 3</b> סוג תחמושת</span><span><b>E</b> איסוף, פשיטה, חפירה, נמל</span><span><b>M</b> מפה</span><span><b>C</b> מבט מההגה</span><span><b>P</b> עצירה</span></div></section>
+<section id="port" class="screen panel hide"><div class="card"><h2>נמל המלח</h2><p>כאן לא שואלים מאיפה הזהב. יש לך <b id="pg"></b> מטבעות.</p><div id="shop"></div><div class="row" style="margin-top:18px"><button class="go" id="bLeave">חזרה לים</button></div></div></section>
+<section id="chart" class="screen panel hide"><canvas width="1100" height="1100"></canvas></section>
+<section id="menu" class="screen panel hide"><div class="card"><h2>הספינה עוגנת</h2><p>המשחק נשמר אוטומטית בדפדפן הזה.</p><div class="it"><b>איכות גרפיקה</b><span id="qi">שינוי טוען את המשחק מחדש. הרזולוציה מתאימה את עצמה לביצועים.</span><button id="bQ"></button></div><div class="it"><b>צליל</b><span>ים, רוח, תותחים ומוזיקה</span><button id="bSnd">פועל</button></div>
+  <div class="row" style="margin:16px 0"><button class="go" id="bRes">חזרה</button></div>
+  <div id="credits">מודלים, שמיים וטקסטורות: Poly Haven (CC0). דקל: <a href="https://sketchfab.com/3d-models/coconut-palm-26e787f2ff2e4c0fb004c3b0210805a3" target="_blank" rel="noopener">Coconut Palm</a> מאת evolveduk. כריש: <a href="https://sketchfab.com/3d-models/great-white-shark-e4f107a6d87b424fb165aba9a53d0665" target="_blank" rel="noopener">Great White Shark</a> מאת Mateus Schwaab. שחפים: <a href="https://sketchfab.com/3d-models/seagulls-animated-73aed843190a4dfda55f2b65cc0f8d63" target="_blank" rel="noopener">Seagulls animated</a> מאת vicente betoret ferrero. שלושתם ברישיון <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, לאחר התאמה ודחיסה. מנוע: three.js (MIT).</div></div></section>
+<section id="end" class="screen panel hide"><div class="card" style="text-align:center;width:min(560px,100%)"><h2></h2><p></p><button class="go" id="bEnd"></button></div></section>
+<div id="load" class="screen"><h1>דם ומלח</h1><div id="bar"><i></i></div><div id="lt">מעמיסים אבק שריפה…</div></div>
+<script type="module" src="js/main.js"></script>
+</body></html>
