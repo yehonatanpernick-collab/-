@@ -6,7 +6,7 @@ const D2R = Math.PI / 180, SUN_AZ = 1.15; // every photo is rotated so its sun s
 const C = (r, g, b) => new THREE.Color(r, g, b);
 export const MOODS = {
   day: { u: .5951, el: 47.9, gain: 1.05, tint: C(.94, 1, 1.06), sun: C(1, .93, .82), si: 4.6, exp: .74, fog: .00021, env: 1.0, sat: 1.1, rain: 0 },
-  sunset: { u: .6046, el: 5, gain: .50, tint: C(1.16, .93, .80), sun: C(1, .56, .26), si: 3.4, exp: 1.02, fog: .00030, env: .95, sat: 1.18, rain: 0 },
+  sunset: { u: .6046, el: 5, gain: .50, tint: C(1.16, .93, .80), sun: C(1, .56, .26), si: 3.4, exp: .94, fog: .00030, env: .95, sat: 1.18, rain: 0 },
   storm: { u: .4669, el: 34, gain: .40, tint: C(.78, .93, 1.1), sun: C(.62, .74, .9), si: .75, exp: .98, fog: .00085, env: 1.1, sat: .88, rain: 1 },
   night: { u: .6007, el: 17, gain: .085, tint: C(.72, .92, 1.25), sun: C(.58, .74, 1), si: .85, exp: 1.25, fog: .00030, env: 1.2, sat: .95, rain: 0 },
 };
@@ -28,11 +28,11 @@ export class Sky {
     this.fs = new THREE.Scene(); this.fc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.dec = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false,
-      uniforms: { A: { value: null }, B: { value: null }, t: { value: 1 }, oa: { value: 0 }, ob: { value: 0 }, ga: { value: C(1, 1, 1) }, gb: { value: C(1, 1, 1) } },
+      uniforms: { A: { value: null }, B: { value: null }, t: { value: 1 }, oa: { value: 0 }, ob: { value: 0 }, ga: { value: C(1, 1, 1) }, gb: { value: C(1, 1, 1) }, knee: { value: 0 } },
       vertexShader: `out vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-      fragmentShader: `precision highp float; in vec2 v; out vec4 o; uniform sampler2D A,B; uniform float t,oa,ob; uniform vec3 ga,gb;
+      fragmentShader: `precision highp float; in vec2 v; out vec4 o; uniform sampler2D A,B; uniform float t,oa,ob; uniform vec3 ga,gb; uniform float knee;
       vec3 dec(sampler2D s,float off,vec3 g){ vec2 u=vec2(fract(v.x+off),1.-max(v.y,.503)); vec3 e=min(textureLod(s,u,0.).rgb,vec3(.996)); e*=e; return min(e/(1.-e),vec3(110.))*g; }
-      void main(){ o=vec4(mix(dec(A,oa,ga),dec(B,ob,gb),t),1.); }`,
+      void main(){ vec3 c=mix(dec(A,oa,ga),dec(B,ob,gb),t); float l=max(dot(c,vec3(.3,.55,.15)),1e-4), e=max(l-.6,0.); c*=mix(1.,(l-e+e/(1.+e))/l,knee); o=vec4(c,1.); }`,
     });
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.dec); quad.frustumCulled = false; this.fs.add(quad);
 
@@ -72,14 +72,19 @@ export class Sky {
     const w = SUN_AZ / (Math.PI * 2) + .5; u.oa.value = A.u - w; u.ob.value = B.u - w;
     u.ga.value.copy(A.tint).multiplyScalar(A.gain); u.gb.value.copy(B.tint).multiplyScalar(B.gain);
     const old = this.r.getRenderTarget();
-    this.r.setRenderTarget(this.big); this.r.render(this.fs, this.fc);
-    if (env) { this.r.setRenderTarget(this.small); this.r.render(this.fs, this.fc); this.env = this.pm.fromEquirectangular(this.small.texture, this.env); this.scene.environment = this.env.texture; this.sampleHorizon(); }
+    u.knee.value = 1; this.r.setRenderTarget(this.big); this.r.render(this.fs, this.fc);
+    u.knee.value = 0; if (env) { this.r.setRenderTarget(this.small); this.r.render(this.fs, this.fc); this.env = this.pm.fromEquirectangular(this.small.texture, this.env); this.scene.environment = this.env.texture; this.sampleHorizon(); }
     this.r.setRenderTarget(old);
     const c = this.cur = this.mix(A, B, t);
     const vis = Math.max(c.el, .5) * D2R; this.sunDir.set(Math.cos(vis) * Math.cos(SUN_AZ), Math.sin(vis), Math.cos(vis) * Math.sin(SUN_AZ));
     this.dirLight.color.copy(c.sun);
     this.scene.environmentIntensity = c.env;
     this.dome.material.uniforms.sunDir.value.copy(this.sunDir); this.dome.material.uniforms.sunCol.value.copy(c.sun).multiplyScalar(c.si);
+  }
+
+  applyQuality() {
+    const s = this.dirLight.shadow, q = this.q; s.mapSize.set(q.shadow, q.shadow); if (s.map) { s.map.dispose(); s.map = null; }
+    if (this.big.width !== q.skyW) { this.big.setSize(q.skyW, q.skyW / 2); this.lod = Math.log2(q.skyW / 1024); this.apply(false); }
   }
 
   sampleHorizon() {

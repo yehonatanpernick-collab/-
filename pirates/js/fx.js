@@ -36,13 +36,15 @@ export class FX {
     // --- debris planks
     this.deb = []; this.dm = new THREE.InstancedMesh(new THREE.BoxGeometry(.34, .1, 2.1), new THREE.MeshStandardMaterial({ map: tex.planks_d, color: 0x8a6a4c, roughness: .9 }), MAXD); this.dm.frustumCulled = false; this.dm.count = 0; this.dm.castShadow = true; scene.add(this.dm);
     // --- rain
-    const n = q.rain, rp = new Float32Array(n * 6); for (let i = 0; i < n; i++) { const x = Math.random(), y = Math.random(), z = Math.random(); rp.set([x, y, z, x, y, z + 2], i * 6); }
+    const n = 4200, rp = new Float32Array(n * 6); for (let i = 0; i < n; i++) { const x = Math.random(), y = Math.random(), z = Math.random(); rp.set([x, y, z, x, y, z + 2], i * 6); }
     const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); this.ru = { t: { value: 0 }, c: { value: new THREE.Vector3() }, k: { value: 0 } };
-    this.rain = new THREE.LineSegments(rg, new THREE.ShaderMaterial({ uniforms: this.ru, transparent: true, depthWrite: false, vertexShader: `uniform float t; uniform vec3 c; varying float a; void main(){ float e=step(1.5,position.z); vec3 p=position; p.z-=e*2.; vec3 B=vec3(56.,34.,56.); vec3 v=vec3(9.,-38.,6.); vec3 w=p*B+v*t*(1.+p.x*.25); w=mod(w-c+B*.5,B)-B*.5+c; w-=v*.022*e; a=mix(.22,.02,e); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`, fragmentShader: `uniform float k; varying float a; void main(){ gl_FragColor=vec4(vec3(.62,.70,.78),a*k); }` })); this.rain.frustumCulled = false; this.rain.renderOrder = 12; this.rain.visible = false; scene.add(this.rain);
+    this.rain = new THREE.LineSegments(rg, new THREE.ShaderMaterial({ uniforms: this.ru, transparent: true, depthWrite: false, vertexShader: `uniform float t; uniform vec3 c; varying float a; void main(){ float e=step(1.5,position.z); vec3 p=position; p.z-=e*2.; vec3 B=vec3(56.,34.,56.); vec3 v=vec3(9.,-38.,6.); vec3 w=p*B+v*t*(1.+p.x*.25); w=mod(w-c+B*.5,B)-B*.5+c; w-=v*.022*e; a=mix(.22,.02,e); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`, fragmentShader: `uniform float k; varying float a; void main(){ gl_FragColor=vec4(vec3(.62,.70,.78),a*k); }` })); this.rain.frustumCulled = false; this.rain.renderOrder = 12; this.rain.visible = false; rg.setDrawRange(0, q.rain * 2); scene.add(this.rain);
     // --- lightning
     this.bolt = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: new THREE.Color(18, 22, 34), side: THREE.DoubleSide, fog: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); this.bolt.visible = false; this.bolt.frustumCulled = false; this.bolt.renderOrder = -50; scene.add(this.bolt); this.boltT = 0;
     this.M = new THREE.Matrix4(); this.V = new THREE.Vector3(); this.Q = new THREE.Quaternion(); this.S = new THREE.Vector3(1, 1, 1); this.ambient = [];
   }
+
+  applyQuality() { this.wrt.setSize(this.q.wakeRes, this.q.wakeRes); this.rain.geometry.setDrawRange(0, this.q.rain * 2); }
 
   // k: 0 smoke/spray · 1 fire · 2 glow
   add(o) { if (this.p.length >= MAXP) this.p.shift(); this.p.push(Object.assign({ vx: 0, vy: 0, vz: 0, s0: 1, s1: 3, a: 1, life: 2, t: 0, g: 0, drag: .5, r: 1, gC: 1, b: 1, k: 0, rot: Math.random() * 6.28, vr: rnd(.35), seed: Math.random() * 9, wind: 0, fin: .08 }, o)); }

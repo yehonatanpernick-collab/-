@@ -8,7 +8,7 @@ export const CFG = {
     merchant: { name: 'סוחר ספרדי', model: 'medium', flag: 'spain', scale: 1.05, hp: 60, guns: 2, dmg: 3, speed: 7.2, gold: [170, 300], aim: .06, range: 170 },
     sloop: { name: 'ציידת פיראטים', model: 'medium', flag: 'navy', scale: 1.1, hp: 85, guns: 3, dmg: 3.2, speed: 10.6, gold: [140, 230], aim: .045, range: 200 },
     galleon: { name: 'גלאון מלכותי', model: 'large_01', flag: 'navy', scale: 1.12, hp: 170, guns: 5, dmg: 3.8, speed: 8.6, gold: [380, 620], aim: .04, range: 230 },
-    boss: { name: 'האלמנה השחורה', model: 'large_01', flag: 'boss', scale: 1.42, hp: 400, guns: 8, dmg: 3.3, speed: 10.2, gold: [2500, 2500], aim: .034, range: 260, boss: true },
+    boss: { name: 'האלמנה השחורה', model: 'large_01', flag: 'boss', scale: 1.42, hp: 400, guns: 8, dmg: 3.1, speed: 10.2, gold: [2500, 2500], aim: .034, range: 260, boss: true },
   },
 };
 export const ACTS = [

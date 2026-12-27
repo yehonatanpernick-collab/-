@@ -14,7 +14,7 @@ function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math
 export class Ocean {
   constructor(renderer, q) {
     this.r = renderer; this.q = q; this.time = 0; this.sea = 0.4; this.windAngle = 0.6;
-    this.N = q.waves; const res = q.waveRes;
+    this.N = 32; const res = q.waveRes;
     const R = rng(7);
     const spec = [
       { L: 431, lo: 2, hi: 11, slope: 0.105, spread: 0.55 },
@@ -32,7 +32,7 @@ export class Ocean {
         const kx = nx * TAU / s.L, kz = nz * TAU / s.L, k = Math.hypot(kx, kz);
         waves.push({ kx, kz, k, w: Math.sqrt(G * k), a: s.slope * Math.sqrt(2 / this.N) / k * (0.6 + 0.8 * R()), p: R() * TAU });
       }
-      const mk = () => { const t = new THREE.WebGLRenderTarget(res, res, { count: 2, type: THREE.HalfFloatType, format: THREE.RGBAFormat, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: false }); t.textures.forEach(x => x.anisotropy = q.aniso); return t; };
+      const mk = () => { const t = new THREE.WebGLRenderTarget(res, res, { count: 2, type: THREE.HalfFloatType, format: THREE.RGBAFormat, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: false }); t.textures.forEach(x => x.anisotropy = 4); return t; };
       return { ...s, waves, rt: mk(), u: waves.map(() => new THREE.Vector4()) };
     });
     // CPU subset: the waves that matter to a 35 m hull
@@ -69,6 +69,11 @@ export class Ocean {
     this.flip = 0;
   }
 
+  applyQuality() {
+    const n = this.q.waveRes; for (const c of this.casc) c.rt.setSize(n, n); for (const p of this.foam) for (const t of p) t.setSize(n, n);
+    this.u.wres.value = n; const m = this.buildGeo(); this.mesh.geometry.dispose(); this.mesh.geometry = m;
+  }
+
   pass(mat, target) { this.fsQuad.material = mat; const o = this.r.getRenderTarget(); this.r.setRenderTarget(target); this.r.render(this.fsScene, this.fsCam); this.r.setRenderTarget(o); }
 
   bakeFoam() {
@@ -88,13 +93,17 @@ export class Ocean {
     return rt.texture;
   }
 
-  buildMesh() {
+  buildGeo() {
     const q = this.q, S = q.oceanSegs, Rn = q.oceanRings, b = 6.55 / Rn, a = 16.5;
     const pos = new Float32Array((Rn + 1) * S * 3), idx = new Uint32Array(Rn * S * 6); let o = 0;
     for (let i = 0; i <= Rn; i++) { const r = a * (Math.exp(b * i) - 1), sp = Math.max(b * (r + a), r * TAU / S); for (let s = 0; s < S; s++) { const t = (s + (i & 1) * 0.5) / S * TAU; pos[o++] = Math.cos(t) * r; pos[o++] = sp; pos[o++] = Math.sin(t) * r; } }
     o = 0;
     for (let i = 0; i < Rn; i++) for (let s = 0; s < S; s++) { const n = (s + 1) % S, A = i * S + s, B = i * S + n, C = A + S, D = B + S; if (i & 1) { idx[o++] = A; idx[o++] = B; idx[o++] = D; idx[o++] = A; idx[o++] = D; idx[o++] = C; } else { idx[o++] = A; idx[o++] = B; idx[o++] = C; idx[o++] = B; idx[o++] = D; idx[o++] = C; } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g;
+  }
+
+  buildMesh() {
+    const q = this.q, g = this.buildGeo();
     const c = this.casc;
     this.u = {
       D0: { value: c[0].rt.textures[0] }, D1: { value: c[1].rt.textures[0] }, D2: { value: c[2].rt.textures[0] },

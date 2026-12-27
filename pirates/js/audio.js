@@ -1,17 +1,18 @@
 // All sound is synthesised live: sea, wind, timber, guns, thunder, gulls and a slow minor-key score.
 export class Audio {
-  constructor() { this.on = true; this.ctx = null; this.next = 0; this.step = 0; this.mood = 0; }
+  constructor() { this.on = true; this.vol = .85; this.ctx = null; this.next = 0; this.step = 0; this.mood = 0; }
   start() {
     if (this.ctx) { this.ctx.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     let c; try { c = this.ctx = new C(); } catch { return; }
-    this.out = c.createGain(); this.out.gain.value = this.on ? .85 : 0; const cmp = c.createDynamicsCompressor(); cmp.threshold.value = -14; cmp.ratio.value = 5; this.out.connect(cmp).connect(c.destination);
+    this.out = c.createGain(); this.out.gain.value = this.on ? this.vol : 0; const cmp = c.createDynamicsCompressor(); cmp.threshold.value = -14; cmp.ratio.value = 5; this.out.connect(cmp).connect(c.destination);
     const n = this.buf = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = n.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = b * .97 + w * .03; d[i] = w * .35 + b * 3; }
     const rv = this.rev = c.createConvolver(), ir = c.createBuffer(2, c.sampleRate * 3.2, c.sampleRate); for (let k = 0; k < 2; k++) { const q = ir.getChannelData(k); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / q.length, 3.2); } rv.buffer = ir; const rg = c.createGain(); rg.gain.value = .32; rv.connect(rg).connect(this.out);
     const loop = (type, f, q, g) => { const s = c.createBufferSource(); s.buffer = n; s.loop = true; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const a = c.createGain(); a.gain.value = g; s.connect(fl).connect(a).connect(this.out); s.start(0, Math.random() * 2); return { f: fl, g: a }; };
     this.sea = loop('lowpass', 420, .3, .22); this.wash = loop('bandpass', 1500, .4, .05); this.wind = loop('bandpass', 520, 2.2, .04); this.rain = loop('highpass', 3200, .2, 0);
     this.mus = c.createGain(); this.mus.gain.value = .3; this.mus.connect(this.out); this.mus.connect(rv);
   }
-  toggle() { this.on = !this.on; if (this.out) this.out.gain.setTargetAtTime(this.on ? .85 : 0, this.ctx.currentTime, .1); return this.on; }
+  volume(v) { this.vol = v; if (this.out) this.out.gain.setTargetAtTime(this.on ? v : 0, this.ctx.currentTime, .05); }
+  toggle() { this.on = !this.on; this.volume(this.vol); return this.on; }
   suspend(p) { if (this.ctx) p ? this.ctx.suspend() : this.ctx.resume(); }
   noise(t, dur, f0, f1, g, type = 'lowpass', rev = 0) { const c = this.ctx, s = c.createBufferSource(); s.buffer = this.buf; const f = c.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); const a = c.createGain(); a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(g, t + .006); a.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f).connect(a); a.connect(this.out); if (rev) a.connect(this.rev); s.start(t, Math.random() * 2, dur + .1); }
   tone(t, f0, f1, dur, g, type = 'sine', to = this.out) { const c = this.ctx, o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(8, f1), t + dur); a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(g, t + .008); a.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(a).connect(to); o.start(t); o.stop(t + dur + .05); }

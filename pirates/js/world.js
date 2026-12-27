@@ -33,7 +33,8 @@ function islandH(I, x, z) {
 }
 
 export class World {
-  constructor(scene, q, tex, props, palm) {
+  constructor(scene, q, max, tex, props, palm) {
+    this.max = max;
     this.scene = scene; this.q = q; this.group = new THREE.Group(); scene.add(this.group); this.time = { value: 0 }; this.flames = [];
     for (const I of ISLANDS) { if (I.port) { this.placePort(I); } }
     // baked height grid shared by physics, the ocean shader and the chart
@@ -46,6 +47,8 @@ export class World {
     for (const I of ISLANDS) this.buildIsland(I);
     const port = ISLANDS[0]; this.buildFort(port, tex, props);
   }
+
+  applyQuality() { for (const I of ISLANDS) I.detail(this.q); }
 
   heightAt(x, z) { const u = (x / SIZE + .5) * GRID - .5, v = (z / SIZE + .5) * GRID - .5, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= GRID - 1 || j >= GRID - 1) return -30; const a = u - i, b = v - j, H = this.H, k = j * GRID + i; return mix(mix(H[k], H[k + 1], a), mix(H[k + GRID], H[k + GRID + 1], a), b); }
   depthAt(x, z) { return -this.heightAt(x, z); }
@@ -95,16 +98,18 @@ export class World {
   }
 
   buildIsland(I) {
-    const n = this.q.terrain, ext = I.R * 3.1, g = new THREE.PlaneGeometry(ext, ext, n, n); g.rotateX(-Math.PI / 2); g.translate(I.x, 0, I.z); const p = g.attributes.position;
+    const n = this.max.terrain, ext = I.R * 3.1, g = new THREE.PlaneGeometry(ext, ext, n, n); g.rotateX(-Math.PI / 2); g.translate(I.x, 0, I.z); const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) p.setY(i, islandH(I, p.getX(i), p.getZ(i)));
     g.computeVertexNormals(); g.computeBoundingSphere();
+    const half = []; for (let j = 0; j < n; j += 2) for (let i = 0; i < n; i += 2) { const a = j * (n + 1) + i, b = a + 2, c = a + 2 * (n + 1), d = c + 2; half.push(a, c, b, c, d, b); }
+    const full = g.index, coarse = new THREE.BufferAttribute(new Uint32Array(half), 1); I.detail = q => g.setIndex(q.terrain <= n / 2 ? coarse : full); I.detail(this.q);
     const m = new THREE.Mesh(g, this.mat); m.receiveShadow = true; m.castShadow = false; m.layers.enable(1); this.group.add(m);
     let seed = I.seed * 1000; const R = () => h2(seed++, 17, 5);
     const nrmY = (x, z) => { const a = islandH(I, x + 1, z) - islandH(I, x - 1, z), b = islandH(I, x, z + 1) - islandH(I, x, z - 1); return 2 / Math.hypot(a, b, 2); };
     const nearFort = (x, z) => I.fort && Math.hypot(x - I.fort.x, z - I.fort.z) < 58;
     // palms: dense along the beach line, thinning inland
     const mats = [], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3(), E = new THREE.Euler(); let guard = 0;
-    const want = Math.round(this.q.palms * (I.R / 200) * (I.id === 'palms' ? 1.5 : I.id === 'fang' ? .4 : 1));
+    const want = Math.round(this.max.palms * (I.R / 200) * (I.id === 'palms' ? 1.5 : I.id === 'fang' ? .4 : 1));
     while (mats.length < want && guard++ < 6000) {
       const a = R() * 6.283, r = Math.sqrt(R()) * I.R * 1.15, x = I.x + Math.cos(a) * r, z = I.z + Math.sin(a) * r, h = islandH(I, x, z);
       if (h < 1.9 || h > 34 || nrmY(x, z) < .78 || nearFort(x, z) || (h > 12 && R() < .45)) continue;
@@ -113,14 +118,15 @@ export class World {
     I.inst = [];
     for (const { g: pg, m: pm } of this.palmParts) this.inst(pg, this.wind(pm), mats, I, true);
     // rocks on the waterline and cliffs on steep flanks
-    const rocks = this.rockParts ||= ['rock_moss_set_01', 'coast_rocks_05', 'namaqualand_cliff_02'].map(k => this.parts(this.props[k]));
-    const place = (part, cnt, ok, sc, sink) => { const list = []; let gd = 0; while (list.length < cnt && gd++ < 5000) { const a = R() * 6.283, r = Math.sqrt(R()) * I.R * 1.35, x = I.x + Math.cos(a) * r, z = I.z + Math.sin(a) * r, h = islandH(I, x, z); if (!ok(h, x, z) || nearFort(x, z) || (I.pier && Math.hypot(x - I.dock.x, z - I.dock.z) < 95)) continue; const s = sc[0] + R() * R() * (sc[1] - sc[0]); list.push(M.compose(P.set(x, h - sink * s, z), Q.setFromEuler(E.set((R() - .5) * .3, R() * 6.28, (R() - .5) * .3)), S.set(s, s * (.8 + R() * .5), s)).clone()); } for (const { g: pg, m: pm } of part) this.inst(pg, pm, list, I); };
+    const rocks = this.rockParts ||= ['rock_moss_set_01', 'coast_rocks_05', 'namaqualand_cliff_02'].map(k => { const hi = this.parts(this.props[k]), lo = this.parts(this.props[k + '_lod']); hi.forEach((p, i) => p.lo = lo[i].g); return hi; });
+    const dg = I.dig !== undefined && this.shore(I, I.dig, 2.2);
+    const place = (part, cnt, ok, sc, sink) => { const list = []; let gd = 0; while (list.length < cnt && gd++ < 5000) { const a = R() * 6.283, r = Math.sqrt(R()) * I.R * 1.35, x = I.x + Math.cos(a) * r, z = I.z + Math.sin(a) * r, h = islandH(I, x, z); if (!ok(h, x, z) || nearFort(x, z) || (dg && Math.hypot(x - dg.x, z - dg.z) < 16) || (I.pier && Math.hypot(x - I.dock.x, z - I.dock.z) < 95)) continue; const s = sc[0] + R() * R() * (sc[1] - sc[0]); list.push(M.compose(P.set(x, h - sink * s, z), Q.setFromEuler(E.set((R() - .5) * .3, R() * 6.28, (R() - .5) * .3)), S.set(s, s * (.8 + R() * .5), s)).clone()); } for (const { g: pg, m: pm, lo } of part) { this.inst(pg, pm, list, I, false, 0, 'near'); this.inst(lo, pm, list, I, false, 0, 'far'); } };
     place([rocks[0][I.seed % rocks[0].length]], 12, h => h > -2 && h < 2.5, [1.5, 5], .15); place([rocks[0][(I.seed + 2) % rocks[0].length]], 12, h => h > -2.5 && h < 6, [1.2, 6], .15);
     place(rocks[1], 9, h => h > -2.2 && h < 1.6, [1.6, 6.5], .1);
     place(rocks[2], Math.round(I.peak / 9), (h, x, z) => h > 5 && h < I.peak * .5 && nrmY(x, z) < .72, [1.0, 2.6], .8);
     const fern = this.fern ||= this.parts(this.props.fern_02);
-    const fl = []; guard = 0; while (fl.length < this.q.ferns && guard++ < 3000) { const a = R() * 6.283, r = Math.sqrt(R()) * I.R, x = I.x + Math.cos(a) * r, z = I.z + Math.sin(a) * r, h = islandH(I, x, z); if (h < 3 || h > 26 || nrmY(x, z) < .8 || nearFort(x, z)) continue; const s = 3.4 + R() * R() * 6; fl.push(M.compose(P.set(x, h - .1, z), Q.setFromEuler(E.set(0, R() * 6.28, 0)), S.set(s, s, s)).clone()); }
-    for (const { g: pg, m: pm } of fern) this.inst(pg, this.wind(pm), fl, I, false, 420);
+    const fl = []; guard = 0; while (fl.length < this.max.ferns && guard++ < 3000) { const a = R() * 6.283, r = Math.sqrt(R()) * I.R, x = I.x + Math.cos(a) * r, z = I.z + Math.sin(a) * r, h = islandH(I, x, z); if (h < 3 || h > 26 || nrmY(x, z) < .8 || nearFort(x, z)) continue; const s = 3.4 + R() * R() * 6; fl.push(M.compose(P.set(x, h - .1, z), Q.setFromEuler(E.set(0, R() * 6.28, 0)), S.set(s, s, s)).clone()); }
+    for (const { g: pg, m: pm } of fern) this.inst(pg, this.wind(pm), fl, I, false, 420, 'ferns');
     if (I.dig !== undefined) {
       const s = this.shore(I, I.dig, 2.2), d = this.shore(I, I.dig, -9); I.spot = { x: s.x, z: s.z, y: islandH(I, s.x, s.z) }; I.anchor = { x: d.x + Math.cos(I.dig) * 14, z: d.z + Math.sin(I.dig) * 14 };
       const ch = this.props.treasure_chest.clone(); ch.scale.setScalar(4.2); ch.position.set(s.x, I.spot.y - 2.4, s.z); ch.rotation.y = -I.dig + Math.PI / 2; ch.visible = false; ch.traverse(o => { o.castShadow = o.receiveShadow = true; o.layers.enable(1); }); this.group.add(ch); I.chest = ch;
@@ -134,10 +140,10 @@ export class World {
   rigChest(ch, I) {
     const box = re => { let n; ch.traverse(o => { if (!n && re.test(o.name)) n = o; }); const keep = [ch.position.clone(), ch.quaternion.clone(), ch.scale.clone()]; ch.position.set(0, 0, 0); ch.quaternion.identity(); ch.scale.setScalar(1); ch.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(n); ch.position.copy(keep[0]); ch.quaternion.copy(keep[1]); ch.scale.copy(keep[2]); ch.updateMatrixWorld(true); return [n, b]; };
     const [lid, lb] = box(/chest_lid/), [, kb] = box(/chest_lock/), front = Math.sign(kb.max.z + kb.min.z) || 1, hinge = new THREE.Group(); hinge.position.set(0, lb.min.y, front > 0 ? lb.min.z : lb.max.z); ch.add(hinge); hinge.updateMatrixWorld(true); hinge.attach(lid); I.lid = hinge; I.lidDir = front;
-    const n = 130, coins = new THREE.InstancedMesh(new THREE.CylinderGeometry(.027, .027, .006, 14), new THREE.MeshStandardMaterial({ color: 0xffc04a, metalness: 1, roughness: .28 }), n), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), w = (lb.max.x - lb.min.x) * .4, d = (lb.max.z - lb.min.z) * .34; for (let i = 0; i < n; i++) { const x = (h2(i, 1, 7) - .5) * 2, z = (h2(i, 2, 7) - .5) * 2; Q.setFromEuler(new THREE.Euler((h2(i, 3, 7) - .5) * 1.3, h2(i, 4, 7) * 6, (h2(i, 5, 7) - .5) * 1.3)); M.compose(new THREE.Vector3(x * w, lb.min.y - .015 + (1 - x * x) * (1 - z * z) * .07 * h2(i, 6, 7), z * d), Q, new THREE.Vector3(1, 1, 1)); coins.setMatrixAt(i, M); } coins.layers.enable(1); ch.add(coins);
+    const n = 420, coins = new THREE.InstancedMesh(new THREE.CylinderGeometry(.027, .027, .006, 14), new THREE.MeshStandardMaterial({ color: 0xffc04a, metalness: 1, roughness: .28 }), n), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), w = (lb.max.x - lb.min.x) * .4, d = (lb.max.z - lb.min.z) * .34; for (let i = 0; i < n; i++) { const x = (h2(i, 1, 7) - .5) * 2, z = (h2(i, 2, 7) - .5) * 2; Q.setFromEuler(new THREE.Euler((h2(i, 3, 7) - .5) * 1.3, h2(i, 4, 7) * 6, (h2(i, 5, 7) - .5) * 1.3)); M.compose(new THREE.Vector3(x * w, lb.min.y - .015 + (1 - x * x * .8) * (1 - z * z * .8) * .085 * Math.sqrt(h2(i, 6, 7)), z * d), Q, new THREE.Vector3(1, 1, 1)); coins.setMatrixAt(i, M); } coins.layers.enable(1); ch.add(coins);
   }
 
-  inst(g, m, mats, I, thin = false, maxD = 0) { if (!mats.length) return; const im = new THREE.InstancedMesh(g, m, mats.length); mats.forEach((x, i) => im.setMatrixAt(i, x)); im.computeBoundingSphere(); im.castShadow = true; im.receiveShadow = true; im.layers.enable(1); this.group.add(im); I.inst.push({ im, n: mats.length, thin, maxD }); }
+  inst(g, m, mats, I, thin = false, maxD = 0, key = thin ? 'palms' : '') { if (!mats.length) return; const im = new THREE.InstancedMesh(g, m, mats.length); mats.forEach((x, i) => im.setMatrixAt(i, x)); im.computeBoundingSphere(); im.castShadow = true; im.receiveShadow = true; im.layers.enable(1); this.group.add(im); I.inst.push({ im, n: mats.length, thin, maxD, key }); }
 
   wind(m) {
     if (m.userData.windy) return m.userData.windy; const c = m.clone(); m.userData.windy = c; c.side = THREE.DoubleSide; if (c.alphaMode !== 'OPAQUE' && (c.alphaTest > 0 || c.transparent)) { c.alphaTest = .4; c.transparent = false; }
@@ -180,6 +186,6 @@ export class World {
 
   update(dt, cam, night) {
     this.time.value += dt; if (this.winMat) this.winMat.emissiveIntensity = .3 + night * 4;
-    for (const I of ISLANDS) { const d = Math.hypot(cam.position.x - I.x, cam.position.z - I.z) - I.R; for (const k of I.inst) { k.im.visible = !k.maxD || d < k.maxD; if (k.thin) k.im.count = d > 700 ? Math.ceil(k.n * .4) : d > 350 ? Math.ceil(k.n * .7) : k.n; k.im.castShadow = d < 120; k.thin && (d < 220 ? k.im.layers.enable(1) : k.im.layers.disable(1)); } }
+    for (const I of ISLANDS) { const d = Math.hypot(cam.position.x - I.x, cam.position.z - I.z) - I.R, near = d < (this.q.lowModels ? 25 : 170); for (const k of I.inst) { k.im.visible = k.key === 'near' ? near : k.key === 'far' ? !near : !k.maxD || d < k.maxD; if (this.max[k.key]) k.im.count = Math.ceil(k.n * Math.min(1, this.q[k.key] / this.max[k.key]) * (!k.thin ? 1 : d > 700 ? .4 : d > 350 ? .7 : 1)); k.im.castShadow = d < 120; k.thin && (d < 220 ? k.im.layers.enable(1) : k.im.layers.disable(1)); } }
   }
 }

@@ -25,7 +25,7 @@ export class Shipyard {
     this.scene = scene; this.q = q; this.time = { value: 0 }; this.sunDir = sunDir; this.sunCol = sunCol; this.flags = {}; this.T = {};
     for (const n of DN) {
       const src = n === 'pinnace' ? pin : fleet, hi = src.getObjectByName(n), lo = src.getObjectByName(n + '_lod'); if (!hi || !lo) throw new Error('missing model ' + n);
-      const wrapN = o => { const w = new THREE.Group(); o.removeFromParent(); w.add(o); if (n !== 'pinnace') o.rotation.y = -Math.PI / 2; w.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; m.layers.enable(1); if (m.material.map) m.material.map.anisotropy = q.aniso; if (m.material.normalMap) m.material.normalMap.anisotropy = 4; if (/sail/.test(m.material.name)) { this.furlAttr(m); m.material = this.sailMat(m.material, { value: 0 }); m.userData.sail = true; } } }); w.updateMatrixWorld(true); return w; };
+      const wrapN = o => { const w = new THREE.Group(); o.removeFromParent(); w.add(o); if (n !== 'pinnace') o.rotation.y = -Math.PI / 2; w.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; m.layers.enable(1); if (m.material.map) m.material.map.anisotropy = 8; if (m.material.normalMap) m.material.normalMap.anisotropy = 4; if (/sail/.test(m.material.name)) { this.furlAttr(m); m.material = this.sailMat(m.material, { value: 0 }); m.userData.sail = true; } } }); w.updateMatrixWorld(true); return w; };
       const H = wrapN(hi), L = wrapN(lo), b = new THREE.Box3().setFromObject(H); const t = this.T[n] = { hi: H, lo: L, box: b };
       // measure: hull length at deck level, beam, mast tops
       let z0 = 9, z1 = -9, bx = 0; const tops = []; H.traverse(m => { if (!m.isMesh || m.userData.sail) return; const p = m.geometry.attributes.position, hull = /hull|aft/.test(m.material.name), rig = /rigging/.test(m.material.name); for (let i = 0; i < p.count; i += hull ? 3 : 1) { V.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); if (hull && V.y > .1 && V.y < 2.2) { z0 = Math.min(z0, V.z); z1 = Math.max(z1, V.z); bx = Math.max(bx, Math.abs(V.x)); } if (rig && V.y > b.max.y * .6) { let k = tops.find(q => Math.abs(q.z - V.z) < 2.6); if (!k) tops.push(k = V.clone()); else if (V.y > k.y) k.copy(V); } } });
@@ -61,11 +61,14 @@ export class Shipyard {
   create({ model, flag, player = false, scale = 1 }) {
     const t = this.T[model], root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.scale.setScalar(scale); root.rotation.order = 'YXZ';
     const furl = { value: 0 }; let sm; const own = o => { o.traverse(m => { if (m.isMesh && m.userData.sail) m.material = sm ||= this.sailMat(m.material, furl); }); return o; };
-    let hi, lo; if (player) { hi = own(t.hi.clone()); if (this.q.lowModels) hi = own(t.lo.clone()); body.add(hi); } else { lo = own(t.lo.clone()); hi = this.q.lowModels ? lo : own(t.hi.clone()); body.add(lo); if (hi !== lo) { body.add(hi); hi.visible = false; } }
+    let hi, lo; hi = own(t.hi.clone()); lo = own(t.lo.clone()); body.add(hi, lo);
     const fl = []; t.tops.slice(0, flag === 'spain' ? 1 : 2).forEach((p, i) => { const f = this.flag(flag, i ? 3.6 : 5.4); f.position.set(p.x, p.y + (i ? 0 : .3), p.z); body.add(f); fl.push(f); });
     this.scene.add(root);
-    return { root, body, hi, lo, furl, flags: fl, t, scale, L: t.len * scale, W: t.beam * scale, H: 5.4 * scale, top: t.box.max.y * scale, mid: t.mid * scale, x: 0, z: 0, h: 0, y: 0, vy: 0, pitch: 0, vp: 0, roll: 0, vr: 0, v: 0, yaw: 0, rudder: 0, sail: 0, sailS: 0, hp: 100, max: 100, fires: [], wakeT: 0, sink: -1, slow: 0, kx: 0, kz: 0 };
+    const S = { root, body, hi, lo, player, furl, flags: fl, t, scale, L: t.len * scale, W: t.beam * scale, H: 5.4 * scale, top: t.box.max.y * scale, mid: t.mid * scale, x: 0, z: 0, h: 0, y: 0, vy: 0, pitch: 0, vp: 0, roll: 0, vr: 0, v: 0, yaw: 0, rudder: 0, sail: 0, sailS: 0, hp: 100, max: 100, fires: [], wakeT: 0, sink: -1, slow: 0, kx: 0, kz: 0 }; this.detail(S, false); return S;
   }
+
+  // near: full hull for the camera, light hull only for its mirror image. far or low quality: light hull for both
+  detail(s, near) { if (s.near === near) return; s.near = near; s.hi.visible = near; s.hi.traverse(o => o.layers.set(0)); s.lo.traverse(o => { o.layers.set(1); if (!near) o.layers.enable(0); }); }
 
   // buoyancy from five points of the real wave surface
   float(s, dt, ocean, world) {
@@ -82,7 +85,7 @@ export class Shipyard {
     let y = s.y, p = s.pitch, r = s.roll;
     if (s.sink >= 0) { s.sink += dt; const k = s.sink; y -= Math.pow(k / 15, 2.2) * (s.top + 8); p += Math.min(.42, k * .032) * s.sinkP; r += Math.min(.6, k * .05) * s.sinkR; s.v *= Math.exp(-dt * .5); }
     s.root.position.set(s.x, y, s.z); s.root.rotation.set(p, s.h, r); s.root.updateMatrixWorld();
-    const d = Math.hypot(cam.position.x - s.x, cam.position.z - s.z); if (s.lo && s.hi !== s.lo) { const n = d < 95; s.hi.visible = n; s.lo.visible = !n; }
+    const d = Math.hypot(cam.position.x - s.x, cam.position.z - s.z); this.detail(s, !this.q.lowModels && (s.player || d < (s.near ? 105 : 90)));
     const wa = Math.atan2(fx.wind.x, fx.wind.z); for (const f of s.flags) f.rotation.y = wa - s.h - Math.PI / 2;
     // wake & bow spray
     if (d < 420 && s.sink < 6) {

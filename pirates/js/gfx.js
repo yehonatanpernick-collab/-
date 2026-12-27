@@ -6,9 +6,9 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 export const QUALITY = {
-  low: { dpr: 1, msaa: 0, waves: 20, waveRes: 128, oceanSegs: 256, oceanRings: 190, shadow: 1024, skyW: 2048, bloom: true, shafts: 0, refl: 0, wakeRes: 512, terrain: 120, palms: 44, ferns: 60, fxN: .5, rain: 1100, lowModels: true, aniso: 2 },
-  medium: { dpr: 1.25, msaa: 2, waves: 32, waveRes: 256, oceanSegs: 384, oceanRings: 280, shadow: 2048, skyW: 4096, bloom: true, shafts: 16, refl: .4, wakeRes: 1024, terrain: 190, palms: 95, ferns: 190, fxN: .8, rain: 2400, lowModels: false, aniso: 4 },
-  high: { dpr: 2, msaa: 4, waves: 40, waveRes: 256, oceanSegs: 560, oceanRings: 400, shadow: 4096, skyW: 4096, bloom: true, shafts: 28, refl: .5, wakeRes: 1024, terrain: 256, palms: 130, ferns: 320, fxN: 1, rain: 4200, lowModels: false, aniso: 8 },
+  low: { dpr: 1, msaa: 0, waveRes: 128, oceanSegs: 256, oceanRings: 190, shadow: 1024, skyW: 2048, bloom: true, shafts: 0, refl: 0, wakeRes: 512, terrain: 120, palms: 44, ferns: 60, fxN: .5, rain: 1100, lowModels: true },
+  medium: { dpr: 1.25, msaa: 2, waveRes: 256, oceanSegs: 384, oceanRings: 280, shadow: 2048, skyW: 4096, bloom: true, shafts: 16, refl: .4, wakeRes: 1024, terrain: 190, palms: 95, ferns: 190, fxN: .8, rain: 2400, lowModels: false },
+  high: { dpr: 2, msaa: 4, waveRes: 256, oceanSegs: 560, oceanRings: 400, shadow: 4096, skyW: 4096, bloom: true, shafts: 28, refl: .5, wakeRes: 1024, terrain: 256, palms: 130, ferns: 320, fxN: 1, rain: 4200, lowModels: false },
 };
 
 export class Gfx {
@@ -37,14 +37,19 @@ export class Gfx {
         if(scope>.01){ float r=length(c*vec2(asp,1.)); col*=mix(1.,smoothstep(.475,.462,r),scope); col*=1.-scope*.35*smoothstep(.36,.47,r); }
         col=mix(12.92*col,1.055*pow(max(col,vec3(1e-5)),vec3(1./2.4))-.055,step(vec3(.0031308),col)); col+=(h(gl_FragCoord.xy*.0071+fract(t*7.13))-.5)*.022; gl_FragColor=vec4(col*(1.-fade),1.); }`,
     })); this.comp.addPass(this.fin); this.fu = this.fin.material.uniforms;
-    if (q.refl) { this.rc = new THREE.PerspectiveCamera(); this.rc.layers.set(1); this.rrt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 0 }); this.bias = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1); }
+    { this.rc = new THREE.PerspectiveCamera(); this.rc.layers.set(1); this.rrt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 0 }); this.bias = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1); }
     this.ft = 16; this.adj = 0; this.resize(); addEventListener('resize', () => this.resize());
   }
-  resize() { const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, this.q.dpr) * this.scale; this.r.setPixelRatio(d); this.r.setSize(w, h, false); this.comp.setPixelRatio(d); this.comp.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.fu.asp.value = w / h; if (this.rrt) this.rrt.setSize(Math.max(8, w * d * this.q.refl | 0), Math.max(8, h * d * this.q.refl | 0)); }
+  resize() { const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, this.q.dpr) * this.scale; this.r.setPixelRatio(d); this.r.setSize(w, h, false); this.comp.setPixelRatio(d); this.comp.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.fu.asp.value = w / h; if (this.q.refl) this.rrt.setSize(Math.max(8, w * d * this.q.refl | 0), Math.max(8, h * d * this.q.refl | 0)); }
+  // switch quality in place: only buffers and one shader variant change, the world and the battle carry on
+  applyQuality() {
+    const q = this.q; for (const t of [this.comp.renderTarget1, this.comp.renderTarget2]) { t.samples = q.msaa; t.dispose(); }
+    this.fin.material.defines.SH = q.shafts; this.fin.material.needsUpdate = true; this.noRefl = false; this.stage = this.slow = this.adj = 0; this.ft = 16; this.scale = 1; this.resize();
+  }
   // keep the frame rate up by trading resolution
   adapt(ms) { this.ft += (Math.min(ms, 120) - this.ft) * .04; this.adj += ms; if (this.adj < 2500) return; let s = this.scale; if (this.ft > 25) s *= .86; else if (this.ft < 14.5 && s < 1) s *= 1.08; s = Math.min(1, Math.max(.45, s)); if (Math.abs(s - this.scale) > .02) { this.scale = s; this.resize(); this.adj = 0; } else { this.adj = 1200; if (s < .5 && this.ft > 32 && ++this.slow > 4 && this.stage < 1) { this.stage = 1; this.noRefl = true; } } }
   reflect(ocean) {
-    if (!this.rrt) return; const c = this.cam, m = this.rc, r = this.r; c.updateMatrixWorld(); if (c.position.y < .4) { ocean.u.reflOn.value = 0; return; }
+    const c = this.cam, m = this.rc, r = this.r; c.updateMatrixWorld(); if (c.position.y < .4) { ocean.u.reflOn.value = 0; return; }
     const p = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld), f = new THREE.Vector3(0, 0, -1).transformDirection(c.matrixWorld), up = new THREE.Vector3(0, 1, 0).transformDirection(c.matrixWorld);
     m.position.set(p.x, -p.y, p.z); m.up.set(up.x, -up.y, up.z); m.lookAt(p.x + f.x, -(p.y + f.y), p.z + f.z); m.updateMatrixWorld(); m.projectionMatrix.copy(c.projectionMatrix); m.matrixWorldInverse.copy(m.matrixWorld).invert();
     ocean.u.reflM.value.copy(this.bias).multiply(m.projectionMatrix).multiply(m.matrixWorldInverse);
