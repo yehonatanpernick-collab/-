@@ -11,7 +11,7 @@ const C = (r, g, b) => new T.Color(r, g, b);
 // Every mountain has its own height map, light and forest.
 export const BIOMES = {
   snow:  { min: -61.7219, max: 1272.4508, lake: null, trees: .10, treeline: 60, rocks: 1.0, grass: .35, sunAz: 2.35, sunEl: .30, sun: C(1.0, .80, .60), sunI: 5.2, zenith: C(.075, .19, .46), horizon: C(.62, .70, .82), glow: C(1.0, .62, .36), fog: .00016, fall: .006, cloud: .42, snowfall: .35, detail: 1.2, seed: 11 },
-  tiger: { min: -8.686, max: 571.74, lake: -8.686, trees: 1.0, treeline: 210, rocks: .3, grass: .8, sunAz: .75, sunEl: .20, sun: C(1.0, .68, .42), sunI: 4.8, zenith: C(.10, .20, .42), horizon: C(.80, .70, .64), glow: C(1.0, .52, .24), fog: .00065, fall: .02, cloud: .5, snowfall: .55, detail: .8, seed: 22 },
+  tiger: { min: -8.686, max: 571.74, lake: -8.686, trees: 1.0, treeline: 210, rocks: .3, grass: .8, sunAz: .75, sunEl: .20, sun: C(1.0, .68, .42), sunI: 4.8, zenith: C(.10, .20, .42), horizon: C(.80, .70, .64), glow: C(1.0, .52, .24), fog: .00042, fall: .02, cloud: .5, snowfall: .55, detail: .8, seed: 22 },
   lynx:  { min: -.4718, max: 680.79, lake: -.4718, trees: .72, treeline: 230, rocks: .5, grass: .6, sunAz: 4.2, sunEl: .36, sun: C(1.0, .88, .74), sunI: 4.8, zenith: C(.10, .24, .52), horizon: C(.68, .77, .87), glow: C(1.0, .78, .55), fog: .00045, fall: .016, cloud: .6, snowfall: 1.0, detail: .9, seed: 33 },
   puma:  { min: -7.398, max: 1105.3, lake: -7.398, trees: .32, treeline: 130, rocks: .75, grass: 1.0, sunAz: 5.35, sunEl: .24, sun: C(1.0, .66, .38), sunI: 5.2, zenith: C(.085, .18, .44), horizon: C(.84, .68, .58), glow: C(1.0, .46, .20), fog: .00024, fall: .009, cloud: .38, snowfall: .18, detail: 1.0, seed: 44 },
 };
@@ -26,7 +26,7 @@ const COMMON = /* glsl */`
 uniform float uTime,uCloud,uSense;uniform vec3 uSun,uSunCol,uZen,uHor,uGlow,uCenter;uniform vec4 uFog;uniform sampler2D uLM,tNoise;uniform vec2 uWind;
 `;
 const FOG = /* glsl */`
-vec3 hazeColor(vec3 v){float m=max(dot(v,uSun),0.);return uHor*.92+uGlow*(.9*pow(m,6.)+.35*pow(m,2.));}
+vec3 hazeColor(vec3 v){float m=max(dot(v,uSun),0.);return mix(uHor,uZen*2.2+.10,.30)*.86+uGlow*(.75*pow(m,8.)+.10*pow(m,2.));}
 vec3 applyFog(vec3 c,vec3 wp){vec3 d=wp-cameraPosition;float L=length(d);vec3 v=d/L;float b=uFog.y,dy=d.y*b;float t=abs(dy)>1e-3?(1.-exp(-dy))/dy:1.;
  float od=uFog.x*L*exp(-max(cameraPosition.y-uFog.z,-20.)*b)*t+L*.000055;float f=1.-exp(-od);return mix(c,hazeColor(v),f);}
 vec2 lightMap(vec3 wp){return texture2D(uLM,wp.xz/4096.+.5).rg;}
@@ -110,6 +110,7 @@ export class Terrain {
     const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0); const px = cx.getImageData(0, 0, N, N).data;
     const H = this.H = new Float32Array(N * N), F = this.flow = new Uint8Array(N * N), s = (b.max - b.min) / 65535;
     for (let i = 0; i < N * N; i++) { H[i] = b.min + ((px[i * 4] << 8) | px[i * 4 + 1]) * s; F[i] = px[i * 4 + 2]; }
+    this.carve(b.seed);
     const G = this.G = new Float32Array(N * N * 2), hg = new Uint16Array(N * N * 4), hf = T.DataUtils.toHalfFloat, at = (x, y) => H[clamp(y, 0, N - 1) * N + clamp(x, 0, N - 1)];
     for (let y = 0; y < N; y++)for (let x = 0; x < N; x++) {
       const i = y * N + x, gx = ((at(x + 1, y - 1) - at(x - 1, y - 1)) + 4 * (at(x + 1, y) - at(x - 1, y)) + (at(x + 1, y + 1) - at(x - 1, y + 1))) / 48, gy = ((at(x - 1, y + 1) - at(x - 1, y - 1)) + 4 * (at(x, y + 1) - at(x, y - 1)) + (at(x + 1, y + 1) - at(x + 1, y - 1))) / 48;
@@ -121,6 +122,15 @@ export class Terrain {
     this.lake = b.lake; this.u.uHP.value.set(b.lake === null ? -9999 : b.lake, b.detail, 0);
     this.u.tSnowN.value = tx.snow_n; this.u.tRock.value = tx.rock; this.u.tRockN.value = tx.rock_n;
     if (!this.group.children.length) this.build();
+  }
+  // steep faces get gullies, buttresses and ledges; meadows stay untouched
+  carve(seed) {
+    const H = this.H, r = rng(seed * 31 + 5), S = 256, R = Float32Array.from({ length: S * S }, r), nz = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); const a = i & 255, b = j & 255, c = a + 1 & 255, d = b + 1 & 255; return lerp(lerp(R[b * S + a], R[b * S + c], f), lerp(R[d * S + a], R[d * S + c], f), g); };
+    const O = Float32Array.from(H); for (let y = 1; y < N - 1; y++)for (let x = 1; x < N - 1; x++) {
+      const i = y * N + x, sl = Math.hypot(O[i + 1] - O[i - 1], O[i + N] - O[i - N]) / (2 * CELL), m = smooth(.55, 1.25, sl); if (m <= 0) continue;
+      const wx = x + nz(x * .06, y * .06) * 9, wy = y + nz(x * .06 + 40, y * .06 + 9) * 9; let v = 0; for (const [f, a] of [[.045, 20], [.1, 11], [.21, 5.5], [.43, 2.4]]) { const n = 1 - Math.abs(2 * nz(wx * f, wy * f) - 1); v += (n * n - .33) * a; }
+      const t = (O[i] + nz(x * .05, y * .05) * 34) / 17, u = t - Math.floor(t), ledge = (smooth(.12, .88, u) - u) * 15; H[i] = O[i] + m * (v + ledge * smooth(.6, 1, sl));
+    }
   }
   base(x, z) {
     const q = x / CELL + 512, w = z / CELL + 512, i = Math.floor(q), j = Math.floor(w), f = q - i, g = w - j, H = this.H; let s = 0;
@@ -151,6 +161,7 @@ export class Terrain {
   }
   sunAt(x, z) { const i = clamp(Math.round(z / CELL + 512), 0, N - 1) * N + clamp(Math.round(x / CELL + 512), 0, N - 1); return this.LM[i * 4] / 255; }
 
+  rebuild() { for (const m of this.levels) { this.group.remove(m); m.material.dispose(); } this.levels[0].geometry.dispose(); this.build(); }
   build() {
     const M = this.q.grid, c0 = .25, L = 8, geo = new T.BufferGeometry(), p = [], ix = [];
     for (let y = 0; y <= M; y++)for (let x = 0; x <= M; x++)p.push(x - M / 2, 0, y - M / 2);
@@ -165,7 +176,9 @@ export class Terrain {
  float hb=baseH(wp);float k=uHP.x<-999.?1.:smoothstep(uHP.x+.02,uHP.x+1.6,hb);transformed=vec3(wp.x,hb+detH(wp)*.42*uHP.y*k*(1.-uFar*(uFar>.9?1.:2.*mo)),wp.y);vH=hb;`,
         fPars: `uniform sampler2D tG,tDG,tSnowN,tRock,tRockN,tTrail;uniform vec3 uHP;uniform vec4 uHole;uniform vec2 uTrail;varying float vH;vec3 gN;float gRock,gIce,gTr,gSp,gRo;
  float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
- vec3 tri(sampler2D t,vec3 p,vec3 w){return texture2D(t,p.zy).rgb*w.x+texture2D(t,p.xz).rgb*w.y+texture2D(t,p.xy).rgb*w.z;}`,
+ vec3 tri(sampler2D t,vec3 p,vec3 w){return texture2D(t,p.zy).rgb*w.x+texture2D(t,p.xz).rgb*w.y+texture2D(t,p.xy).rgb*w.z;}
+ // bump direction in world space (xyz) and surface height (w)
+ vec4 triN(vec3 p,vec3 w){vec3 a=texture2D(tRockN,p.zy).rgb,b=texture2D(tRockN,p.xz).rgb,c=texture2D(tRockN,p.xy).rgb;a.xy=a.xy*2.-1.;b.xy=b.xy*2.-1.;c.xy=c.xy*2.-1.;return vec4(vec3(0.,a.y,a.x)*w.x+vec3(b.x,0.,b.y)*w.y+vec3(c.x,c.y,0.)*w.z,a.z*w.x+b.z*w.y+c.z*w.z);}`,
         noMap: true,
         fColor: /* glsl */`
  if(vWP.x>uHole.x&&vWP.x<uHole.z&&vWP.z>uHole.y&&vWP.z<uHole.w)discard;
@@ -175,19 +188,24 @@ export class Terrain {
  float slope=length(g);float n1=texture2D(tNoise,P/90.).r,n2=texture2D(tNoise,P/13.).g,n3=texture2D(tNoise,P/410.+.3).r;
  gRock=smoothstep(.62,.98,slope+(n1-.5)*.75+(n2-.5)*.42+(n3-.5)*.5-G.b*.22);
  g+=dg*mix(.25,1.,nf);
- // wind-packed snow relief at three scales
- vec3 s1=texture2D(tSnowN,P/3.1).xyz*2.-1.,s2=texture2D(tSnowN,mat2(.8,.6,-.6,.8)*P/11.7).xyz*2.-1.,s3=texture2D(tSnowN,mat2(.6,-.8,.8,.6)*P/71.).xyz*2.-1.;
- vec2 sn=s1.xy*.55*nf+s2.xy*.75*(1.-smoothstep(200.,900.,dist))+s3.xy*.55;
- vec3 w=pow(abs(normalize(vec3(-g.x,1.,-g.y))),vec3(5.));w/=w.x+w.y+w.z;float rs=1./7.;
- vec3 rc=mix(tri(tRock,vWP*rs,w),tri(tRock,vWP*rs*.13,w),.45);rc=pow(rc,vec3(2.2));rc=mix(vec3(dot(rc,vec3(.33))),rc,.7)*(.75+.7*n1)*vec3(1.02,.97,.92);
- vec3 rn=tri(tRockN,vWP*rs,w)*2.-1.,rn2=tri(tRockN,vWP*rs*.13,w)*2.-1.;
- gRock=clamp(gRock-smoothstep(.2,.75,rn.y*.5+rn2.y*.5)*.35*(1.-smoothstep(1.1,1.9,slope)),0.,1.);gRock*=1.-gIce;
+ // soft, wind-packed snow
+ vec2 s1=texture2D(tSnowN,P/2.7).xy*2.-1.,s2=texture2D(tSnowN,mat2(.8,.6,-.6,.8)*P/9.3).xy*2.-1.;
+ vec2 sn=s1*.42*(1.-smoothstep(25.,110.,dist))+s2*.55*(1.-smoothstep(90.,420.,dist));
+ vec3 N0=normalize(vec3(-g.x,1.,-g.y)),w=pow(abs(N0),vec3(5.));w/=w.x+w.y+w.z;
+ vec4 r1=triN(vWP/8.3,w),r2=triN(vWP.zyx/41.,w.zyx),r3=triN(vWP/190.,w);r2.xyz=r2.zyx;
+ float fa=1.-smoothstep(60.,380.,dist);vec3 rN=normalize(N0+r1.xyz*.85*fa+r2.xyz*1.15+r3.xyz*1.0);
+ vec3 rc=mix(tri(tRock,vWP/8.3,w),tri(tRock,vWP/41.,w),mix(.72,.40,fa))*mix(vec3(1.),tri(tRock,vWP/190.,w)*2.3,.55);rc=pow(rc,vec3(2.2));
+ float lum=dot(rc,vec3(.33)),bed=texture2D(tNoise,vec2(P.x+P.y,vWP.y*5.)/520.).r;rc=mix(vec3(lum),rc,.65)*mix(vec3(.80,.90,1.04),vec3(1.16,1.02,.86),smoothstep(.35,.7,bed*.6+n3*.4))*(.9+.9*n1);
+ float cav=r2.w*.55+r3.w*.45;rc*=mix(.42,1.25,smoothstep(.25,.72,cav));
+ // snow settles on every ledge the rock offers
+ float ledge=smoothstep(.60,.80,rN.y+(n2-.5)*.22+(r2.w-.5)*.20+(n3-.5)*.18)*(1.-smoothstep(1.7,3.2,slope));
+ gRock=clamp(max(gRock,smoothstep(.85,1.2,slope))*(1.-ledge*.96),0.,1.);gRock=smoothstep(.25,.75,gRock+(r1.w-.5)*.35*fa*step(.02,gRock));gRock*=1.-gIce;
  // paw tracks
  vec2 tu=fract(P/64.);float inR=1.-smoothstep(26.,30.,max(abs(P.x-uTrail.x),abs(P.y-uTrail.y)));gTr=0.;vec2 tg=vec2(0.);
  if(inR>0.){float e=1./uTR;gTr=texture2D(tTrail,tu).r;tg=vec2(texture2D(tTrail,tu+vec2(e,0.)).r-texture2D(tTrail,tu-vec2(e,0.)).r,texture2D(tTrail,tu+vec2(0.,e)).r-texture2D(tTrail,tu-vec2(0.,e)).r)*inR*(1.-gIce*.85);gTr*=inR;}
- vec2 ng=g+(-sn)*mix(1.,.12,gIce)*(1.-gRock)*.5-tg*2.6;
- gN=normalize(vec3(-ng.x,1.,-ng.y));vec3 rN=normalize(vec3(-g.x,1.,-g.y)+(rn*.9+rn2*.9).xzy*vec3(1.,.4,1.)*1.1);gN=normalize(mix(gN,rN,gRock));
- vec3 snow=vec3(.86,.89,.93)*(.94+.10*n1);snow=mix(snow,snow*vec3(.72,.82,.96),clamp(gTr*.95,0.,.75)*(1.-gIce));
+ vec2 ng=g*(1.-.35*smoothstep(.7,1.4,slope))-sn*mix(1.,.12,gIce)*(1.-gRock)*.62-tg*2.6;
+ gN=normalize(vec3(-ng.x,1.,-ng.y));gN=normalize(mix(gN,rN,gRock));
+ vec3 snow=vec3(.90,.925,.955)*(.95+.07*n1);snow=mix(snow,snow*vec3(.72,.82,.96),clamp(gTr*.95,0.,.75)*(1.-gIce));
  float ck=texture2D(tNoise,P/7.).b,ck2=texture2D(tNoise,mat2(.7,.7,-.7,.7)*P/23.).b;float crack=max(smoothstep(.93,.985,ck),smoothstep(.95,.99,ck2));
  float dust=smoothstep(.42,.66,n1*.6+n2*.4);vec3 ice=mix(vec3(.10,.22,.30),vec3(.22,.38,.46),n2);ice=mix(ice,vec3(.72,.82,.88),crack*.55);ice=mix(ice,snow,dust*.92);
  vec3 col=mix(snow,rc,gRock);col=mix(col,ice,gIce);diffuseColor.rgb=col;
@@ -197,7 +215,7 @@ export class Terrain {
         fRough: 'roughnessFactor=gRo;', fNormal: 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);',
         fLit: `{float sh=reflectedLight.directDiffuse.b;vec3 V=normalize(cameraPosition-vWP);float back=pow(max(dot(-V,uSun),0.),4.);reflectedLight.directDiffuse+=uSunCol*gLM.r*back*.14*(1.-gRock)*(1.-gIce);reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(.86,.96,1.12),1.-gRock);reflectedLight.directSpecular+=uSunCol*gSp*min(sh*3.,1.)*14.;}`,
       });
-      mat.defines = { ...mat.defines, uTR: this.q.trail.toFixed(1) };
+      mat.defines = { ...mat.defines, uTR: '2048.0' };
       const m = new T.Mesh(geo, mat); m.frustumCulled = false; m.receiveShadow = true; m.userData = { u, c: c0 * 2 ** k }; m.renderOrder = k; this.group.add(m); this.levels.push(m);
     }
   }
@@ -252,24 +270,25 @@ qn=mat3(instanceMatrix)*qn;
 #endif
 vWN=normalize(mat3(modelMatrix)*qn);}`;
     const wind = `vec4 ip=instanceMatrix[3];float sw=position.y*position.y;transformed.xz+=(uWind*.012*sin(uTime*.9+ip.x*.3+ip.z*.2)+vec2(sin(uTime*2.3+position.x*30.+ip.x),cos(uTime*2.+position.z*30.))*.0016)*sw*2.;`;
-    const leafC = `diffuseColor.a*=1.+max(0.,qlod(map,vMapUv))*.30;{vec3 cc=uCenter+vec3(0.,.7,0.)-cameraPosition,pp=vWP-cameraPosition;float tt=clamp(dot(pp,cc)/dot(cc,cc),0.,1.);float cd=length(pp-cc*tt),cr=mix(1.0,1.5,tt)*step(length(cc),14.);cr=max(cr,1.2*step(length(pp),1.2));if(tt<.97&&cd<cr*(.55+.45*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))))discard;}float lod_=length(vWP-cameraPosition);
- ${SNOWTOP} float lum=dot(diffuseColor.rgb,vec3(.33));float sn_=smoothstep(.38,.72,sno*.75+texture2D(tNoise,vWP.zx/.9).r*.35+vLoc.y*.10+uSnowy);
- float dp=smoothstep(0.,.9,length(vLoc.xz)*4.2);diffuseColor.rgb*=mix(.35,1.05,dp);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.85,.92),sn_*.86*smoothstep(.02,.4,dp));`;
+    const leafC = `diffuseColor.a*=1.+max(0.,qlod(map,vMapUv))*.30; ${SNOWTOP} float lum=dot(diffuseColor.rgb,vec3(.33));float sn_=smoothstep(.40,.66,sno*.42+texture2D(tNoise,vWP.zx/1.9+vWP.y*.23).r*.34+lum*.55+vLoc.y*.08+uSnowy);
+ float dp=smoothstep(0.,.9,length(vLoc.xz)*4.2);diffuseColor.rgb*=mix(.35,1.05,dp);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.85,.92),sn_*.80*smoothstep(.05,.5,dp));`;
     const snowy = { uSnowy: { value: .06 } };
-    this.mLeaf = patch(new T.MeshStandardMaterial({ map: tx.branch, side: T.DoubleSide, alphaTest: .42, alphaToCoverage: true, roughness: .85 }), { key: 'leaf', uniforms: snowy, vPars: vN + 'varying vec3 vLoc;', vBegin: 'vLoc=position;' + wind, vEnd: eN, fPars: vN + 'varying vec3 vLoc;uniform float uSnowy;', fColor: leafC, fNormal: 'normal=normalize((viewMatrix*vec4(normalize(vWN),0.)).xyz);', fLit: 'reflectedLight.directDiffuse+=diffuseColor.rgb*uSunCol*gLM.r*pow(max(dot(normalize(vWP-cameraPosition),uSun),0.),3.)*.22;' });
-    this.mTrunk = patch(new T.MeshStandardMaterial({ map: tx.bark, roughness: .95 }), { key: 'trunk', vPars: vN, vBegin: wind, vEnd: eN, fPars: vN, fColor: `${SNOWTOP} diffuseColor.rgb*=.8;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.86,.92),smoothstep(.5,.75,sno+dot(normalize(vWN).xz,uWind)*.4)*.75);` });
+    this.mLeaf = patch(new T.MeshStandardMaterial({ map: tx.branch, side: T.DoubleSide, alphaTest: .42, alphaToCoverage: true, roughness: .85 }), { key: 'leaf', uniforms: snowy, vPars: vN + 'varying vec3 vLoc;', vBegin: 'vLoc=position;' + wind + `
+{float sz=length(instanceMatrix[1].xyz);vec2 A=uCenter.xz,B=cameraPosition.xz,D=B-A;float t=clamp(dot(ip.xz-A,D)/max(dot(D,D),.01),0.,1.),d=distance(ip.xz,A+D*t)/(sz*.30*length(instanceMatrix[0].xyz)/sz+.6);
+ float low=1.-smoothstep(1.6,3.4,ip.y+position.y*sz-max(cameraPosition.y,uCenter.y+.6));transformed.xz*=1.-low*(1.-smoothstep(.75,1.25,d))*step(D.x*D.x+D.y*D.y,400.);}`, vEnd: eN, fPars: vN + 'varying vec3 vLoc;uniform float uSnowy;', fColor: leafC, fNormal: 'normal=normalize((viewMatrix*vec4(normalize(vWN),0.)).xyz);', fLit: 'reflectedLight.directDiffuse+=diffuseColor.rgb*uSunCol*gLM.r*pow(max(dot(normalize(vWP-cameraPosition),uSun),0.),3.)*.22;' });
+    this.mTrunk = patch(new T.MeshStandardMaterial({ map: tx.bark, roughness: .95 }), { key: 'trunk', vPars: vN, vBegin: wind, vEnd: eN, fPars: vN, fColor: `${SNOWTOP} diffuseColor.rgb*=.8;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.86,.92),smoothstep(.62,.80,texture2D(tNoise,vec2(vWP.x+vWP.z,vWP.y*.6)*.9).g*.6+sno*.4)*.6);` });
     const rockC = `vec3 aw=pow(abs(normalize(vWN)),vec3(4.));aw/=aw.x+aw.y+aw.z;vec3 rk=texture2D(tRock,vWP.zy/3.).rgb*aw.x+texture2D(tRock,vWP.xz/3.).rgb*aw.y+texture2D(tRock,vWP.xy/3.).rgb*aw.z;rk=pow(rk,vec3(2.2));diffuseColor.rgb=mix(diffuseColor.rgb*.62,rk*1.15,.55)*vec3(1.03,.97,.91);${SNOWTOP}
  float st=smoothstep(.42,.66,sy+(sno-.5)*.75);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.89,.93),st);gSt=st;`;
     this.mRock = patch(new T.MeshStandardMaterial({ map: tx.crag, normalMap: tx.crag_n, normalScale: new T.Vector2(1.3, 1.3), roughness: .9 }), { key: 'rock', uniforms: { tRock: { value: tx.rock } }, vPars: vN, vEnd: eN, fPars: vN + 'uniform sampler2D tRock;float gSt;', fColor: rockC, fNormal: 'normal=normalize(mix(normal,normalize((viewMatrix*vec4(normalize(vWN),0.)).xyz),gSt*.8));' });
     this.mLog = patch(new T.MeshStandardMaterial({ map: tx.log, roughness: .95 }), { key: 'log', vPars: vN, vEnd: eN, fPars: vN, fColor: `${SNOWTOP}diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.89,.93),smoothstep(.45,.7,sy+(sno-.5)*.6));` });
     const mk = (g, m, n, cast = true) => { const i = new T.InstancedMesh(g, m, n); i.count = 0; i.frustumCulled = false; i.castShadow = cast; i.receiveShadow = true; this.group.add(i); return i; };
-    this.im = { leaf: mk(geo.leaves, this.mLeaf, q.trees), trunk: mk(geo.trunk, this.mTrunk, q.trees), rock: mk(geo.crag, this.mRock, 500), rockLo: mk(geo.cragLo, this.mRock, 2600, false), log: mk(geo.log, this.mLog, 60) };
+    this.im = { leaf: mk(geo.leaves, this.mLeaf, 620), trunk: mk(geo.trunk, this.mTrunk, 620), rock: mk(geo.crag, this.mRock, 500), rockLo: mk(geo.cragLo, this.mRock, 2600, false), log: mk(geo.log, this.mLog, 60) };
     this.impostor(geo);
     // grass tufts
-    const gp = [], gi = [], r = rng(5); for (let b = 0; b < 11; b++) { const a = r() * 6.28, d = r() * .09, x = Math.cos(a) * d, z = Math.sin(a) * d, h = .22 + r() * .32, l = (r() * .5 + .15) * h, ca = Math.cos(a), sa = Math.sin(a), w = .0045; let k = gp.length / 3; for (let s = 0; s <= 3; s++) { const t = s / 3, bx = x + ca * l * t * t, bz = z + sa * l * t * t, y = h * t * (1 - .15 * t), ww = w * (1 - t * .85); gp.push(bx - sa * ww, y, bz + ca * ww, bx + sa * ww, y, bz - ca * ww); } for (let s = 0; s < 3; s++)gi.push(k + s * 2, k + s * 2 + 1, k + s * 2 + 2, k + s * 2 + 1, k + s * 2 + 3, k + s * 2 + 2); }
+    const gp = [], gi = [], r = rng(5); for (let b = 0; b < 17; b++) { const a = r() * 6.28, d = r() * .10, x = Math.cos(a) * d, z = Math.sin(a) * d, h = .16 + r() * .30, l = (r() * .55 + .12) * h, ca = Math.cos(a), sa = Math.sin(a), w = .0052; let k = gp.length / 3; for (let s = 0; s <= 5; s++) { const t = s / 5, bx = x + ca * l * t * t, bz = z + sa * l * t * t, y = h * t * (1 - .15 * t), ww = w * (1 - t * .85); gp.push(bx - sa * ww, y, bz + ca * ww, bx + sa * ww, y, bz - ca * ww); } for (let s = 0; s < 5; s++)gi.push(k + s * 2, k + s * 2 + 1, k + s * 2 + 2, k + s * 2 + 1, k + s * 2 + 3, k + s * 2 + 2); }
     const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.Float32BufferAttribute(gp, 3)); gg.setAttribute('normal', new T.Float32BufferAttribute(gp.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); gg.setIndex(gi);
-    this.mGrass = patch(new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .8 }), { key: 'grass', uniforms: { uCat: { value: new T.Vector3() } }, vPars: 'varying float vY;uniform vec3 uCat;', vBegin: `vY=position.y;vec4 ip=instanceMatrix[3];float b=position.y*position.y*3.;transformed.xz+=(uWind*(.35+.3*sin(uTime*1.7+ip.x*.6+ip.z*.4))+vec2(sin(uTime*5.+ip.x*9.),cos(uTime*4.3+ip.z*9.))*.09)*b;vec2 aw=ip.xz-uCenter.xz;float dd=length(aw);transformed.xz+=aw/(dd+.01)*(1.-smoothstep(.2,1.1,dd))*b*1.6;`, fPars: 'varying float vY;', fColor: 'diffuseColor.rgb=mix(vec3(.20,.14,.075),vec3(.62,.47,.26),smoothstep(0.,.45,vY));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.85,.88,.92),smoothstep(.62,.8,texture2D(tNoise,vWP.xz*1.7+vWP.y).r)*.7);', fNormal: 'normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);', fLit: 'reflectedLight.directDiffuse+=diffuseColor.rgb*uSunCol*gLM.r*pow(max(dot(normalize(vWP-cameraPosition),uSun),0.),2.)*.5;' });
-    this.im.grass = mk(gg, this.mGrass, q.grass, false);
+    this.mGrass = patch(new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .8 }), { key: 'grass', uniforms: { uCat: { value: new T.Vector3() } }, vPars: 'varying float vY;uniform vec3 uCat;', vBegin: `vY=position.y;vec4 ip=instanceMatrix[3];float b=position.y*position.y*1.7;vec2 aw=ip.xz-uCenter.xz;float dd=length(aw);vec2 bn=uWind*(.035+.03*sin(uTime*1.7+ip.x*.6+ip.z*.4))+vec2(sin(uTime*3.1+ip.x*9.),cos(uTime*2.7+ip.z*9.))*.025+aw/(dd+.01)*(1.-smoothstep(.2,1.1,dd))*.55;float bl=length(bn);bn*=min(1.,.6/max(bl,.001));transformed.xz+=bn*b;transformed.y*=1.-.45*dot(bn,bn)*min(b/.3,1.);transformed*=smoothstep(.9,2.4,distance(cameraPosition,ip.xyz));`, fPars: 'varying float vY;', fColor: 'diffuseColor.rgb=mix(vec3(.20,.14,.075),vec3(.62,.47,.26),smoothstep(0.,.45,vY));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.85,.88,.92),smoothstep(.62,.8,texture2D(tNoise,vWP.xz*1.7+vWP.y).r)*.7);', fNormal: 'normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);', fLit: 'reflectedLight.directDiffuse+=diffuseColor.rgb*uSunCol*gLM.r*pow(max(dot(normalize(vWP-cameraPosition),uSun),0.),2.)*.5;' });
+    this.im.grass = mk(gg, this.mGrass, 5200, false);
   }
   impostor(geo) {
     // photograph the real tree once, use the picture for everything far away
@@ -282,7 +301,7 @@ vWN=normalize(mat3(modelMatrix)*qn);}`;
       key: 'imp', uniforms: { uNear: this.uNear = { value: this.q.treeDist } }, vPars: 'uniform float uNear;varying vec3 vWN;varying float vD;', vBegin: `vec4 ip=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);vec2 tc=normalize(cameraPosition.xz-ip.xz);float yw=atan(tc.x,tc.y);float c_=cos(yw),s_=sin(yw);transformed.xz=vec2(position.x*c_,-position.x*s_);vD=distance(uCenter.xz,ip.xz);if(vD<uNear-7.)transformed*=0.;vWN=normalize(vec3(tc.x,.55,tc.y)+vec3(c_,0.,-s_)*(position.x*3.2));`,
       fPars: 'varying vec3 vWN;varying float vD;', noMap: true, fColor: 'vec4 im=texture2D(map,vMapUv);diffuseColor.a=im.a*(1.+max(0.,qlod(map,vMapUv))*.25);diffuseColor.rgb=im.rgb*im.rgb/max(im.a*im.a,.05);', fNormal: 'normal=normalize((viewMatrix*vec4(vWN,0.)).xyz);'
     });
-    this.im.imp = new T.InstancedMesh(g, this.mImp, this.q.imps); this.im.imp.frustumCulled = false; this.im.imp.count = 0; this.group.add(this.im.imp);
+    this.im.imp = new T.InstancedMesh(g, this.mImp, 9000); this.im.imp.frustumCulled = false; this.im.imp.count = 0; this.group.add(this.im.imp);
   }
   key(x, z) { return (Math.floor(x / 16) + 512) * 1024 + Math.floor(z / 16) + 512; }
   populate(ter, b) {
@@ -293,7 +312,7 @@ vWN=normalize(mat3(modelMatrix)*qn);}`;
     const lake = b.lake ?? -1e9, tries = 26000;
     for (let i = 0; i < tries; i++) {
       const R = 1500 * Math.sqrt(r()), a = r() * 6.283, x = Math.cos(a) * R, z = Math.sin(a) * R, u = r(), v = r(), h = ter.base(x, z), sl = ter.slope(x, z);
-      if (h < lake + .7 || sl > .85 || R < 9) continue; const tl = b.treeline * (.8 + .4 * v); if (h - Math.max(lake, b.min) > tl + 60 * nz(x, z) * .3) continue;
+      if (h < lake + .7 || sl > .85 || R < 9 || R > 120 && [[14, 0], [-14, 0], [0, 14], [0, -14]].some(([i, j]) => ter.slope(x + i, z + j) > .8)) continue; const tl = b.treeline * (.8 + .4 * v); if (h - Math.max(lake, b.min) > tl + 60 * nz(x, z) * .3) continue;
       if (u > b.trees * smooth(-1.3, .9, nz(x, z) + (b.trees - .5)) * (R < 60 ? .45 : 1)) continue; if (!free(x, z, 2.2)) continue;
       const s = v < .22 ? 2 + r() * 4 : 8 + r() * 11; put({ t: 0, x, z, s, a: r() * 6.28, r: .12 + s * .017, w: .85 + r() * .4 });
     }
@@ -303,7 +322,7 @@ vWN=normalize(mat3(modelMatrix)*qn);}`;
     }
     for (let i = 0; i < 160 * b.trees; i++) { const R = 30 + 600 * r(), a = r() * 6.283, x = Math.cos(a) * R, z = Math.sin(a) * R; if (ter.base(x, z) < lake + .7 || ter.slope(x, z) > .4 || !free(x, z, 3)) continue; put({ t: 2, x, z, s: 2.4 + r() * 2.5, a: r() * 6.28, r: .5, w: 1 }); }
     // far billboards
-    const m = new T.Matrix4(), im = this.im.imp; let n = 0; for (const o of its) if (o.t === 0 && n < this.q.imps) { m.makeScale(o.s * o.w, o.s, o.s * o.w).setPosition(o.x, o.y - .15, o.z); im.setMatrixAt(n++, m); } im.count = n; im.instanceMatrix.needsUpdate = true;
+    const m = new T.Matrix4(), im = this.im.imp; let n = 0; for (const o of its) if (o.t === 0 && n < 9000) { m.makeScale(o.s * o.w, o.s, o.s * o.w).setPosition(o.x, o.y - .15, o.z); im.setMatrixAt(n++, m); } im.count = n; im.instanceMatrix.needsUpdate = true;
     for (const o of its) o.m = this.mat(o, new T.Matrix4()); this.rocks = its.filter(o => o.t !== 0); this.trees = its.filter(o => o.t === 0); this.lastR = this.job = null;
     this.b = b; return its.filter(o => o.t === 0);
   }
@@ -319,7 +338,7 @@ vWN=normalize(mat3(modelMatrix)*qn);}`;
   put(k, L) { const i = this.im[k], a = i.instanceMatrix.array, n = Math.min(L.length, i.instanceMatrix.count); for (let j = 0; j < n; j++) a.set(L[j].m.elements, j * 16); i.count = n; i.instanceMatrix.clearUpdateRanges(); i.instanceMatrix.addUpdateRange(0, n * 16); i.instanceMatrix.needsUpdate = true; }
   setTrees(p) {
     const D = this.q.treeDist, L = []; for (const o of this.trees) { const d = (o.x - p.x) ** 2 + (o.z - p.z) ** 2; if (d < D * D) { o.d = d; L.push(o); } } L.sort((a, b) => a.d - b.d);
-    this.uNear.value = L.length > this.q.trees ? Math.sqrt(L[this.q.trees].d) : D; this.put('leaf', L); this.put('trunk', L);
+    this.uNear.value = L.length > this.q.trees ? Math.sqrt(L[this.q.trees].d) : D; L.length = Math.min(L.length, this.q.trees); this.put('leaf', L); this.put('trunk', L);
   }
   setRocks(p) {
     const hi = [], lo = [], lg = []; for (const o of this.rocks) { const d = o.d = (o.x - p.x) ** 2 + (o.z - p.z) ** 2; if (o.t === 2) { if (d < 165 ** 2) lg.push(o); } else if (d < 82 * 82 || o.s > 3.4 && d < 200 ** 2) hi.push(o); else if (d < 572 ** 2) lo.push(o); }
@@ -328,7 +347,7 @@ vWN=normalize(mat3(modelMatrix)*qn);}`;
   // grass on a jittered world grid
   grassJob(p) { const g = 1.15, R = this.q.grassDist, K = Math.ceil(2 * R / g); this.job = { x: p.x, z: p.z, R, g, K, i0: Math.floor((p.x - R) / g), j0: Math.floor((p.z - R) / g), k: 0, n: 0, buf: this.gBuf ||= new Float32Array(this.im.grass.instanceMatrix.array.length) }; }
   grassStep(max) {
-    const J = this.job, { R, g, K } = J, im = this.im.grass, cap = im.instanceMatrix.count, lake = this.b.lake ?? -1e9, mm = this.ter;
+    const J = this.job, { R, g, K } = J, im = this.im.grass, cap = Math.min(im.instanceMatrix.count, this.q.grass), lake = this.b.lake ?? -1e9, mm = this.ter;
     for (let c = 0; c < max && J.k < K * K && J.n < cap; c++, J.k++) {
       const i = J.i0 + (J.k / K | 0), j = J.j0 + J.k % K; let h = Math.imul(i, 374761393) + Math.imul(j, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); h = (h ^ h >>> 16) >>> 0; const a = (h & 1023) / 1023, b = (h >>> 10 & 1023) / 1023, c1 = (h >>> 20 & 1023) / 1023, x = (i + a) * g, z = (j + b) * g;
       if ((x - J.x) ** 2 + (z - J.z) ** 2 > R * R) continue; const dn = Math.sin(x * .09 + 1.3) * Math.cos(z * .11) + Math.sin(x * .27 + z * .19) * .5 + .15; if (c1 > this.b.grass * smooth(-.1, 1, dn) * .8) continue; const y = mm.height(x, z); if (y < lake + .35 || mm.slope(x, z) > .6) continue;
@@ -346,6 +365,15 @@ vWN=normalize(mat3(modelMatrix)*qn);}`;
     } return hit;
   }
   cover(p, d = 2.2) { let c = 0; for (let i = -1; i < 2; i++)for (let j = -1; j < 2; j++)for (const o of this.grid.get(this.key(p.x + i * 16, p.z + j * 16)) || []) { const q = Math.hypot(p.x - o.x, p.z - o.z) - o.r; if (q < d) c = Math.max(c, 1 - q / d); } return c; }
+  // how far the camera end of the line a-b has to slide sideways for a clear view of a; keep: side to prefer
+  aside(a, b, keep) {
+    const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L; let best = 0; const k = Math.sign(keep.x * nx + keep.z * nz);
+    for (let i = -1; i < 2; i++)for (let j = -1; j < 2; j++)for (const o of this.grid.get(this.key(a.x + i * 16, a.z + j * 16)) || []) {
+      if (o.t === 2 || o.t === 1 && (o.s < 1.2 || o.y + o.s * .45 < Math.min(a.y, b.y)) || o.t === 0 && o.s < 6) continue; const u = (o.x - a.x) * dx / L + (o.z - a.z) * dz / L; if (u < .5 || u > L + .3) continue;
+      const p = (o.x - a.x) * nx + (o.z - a.z) * nz, R = o.r + .32; if (Math.abs(p) >= R) continue; const sd = Math.abs(p) < R * .8 && k ? k : p > 0 ? -1 : 1, e = (p + sd * R) * L / Math.max(u, L * .3); if (Math.abs(e) > Math.abs(best)) best = e;
+    }
+    best = clamp(best, -2.6, 2.6); return [nx * best, nz * best];
+  }
   // is a trunk or boulder standing between two points?
   blocked(a, b) { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), n = Math.ceil(L / 8), seen = new Set(); for (let k = 0; k <= n; k++) { const x = a.x + dx * k / n, z = a.z + dz * k / n; for (const o of this.grid.get(this.key(x, z)) || []) { if (seen.has(o) || o.t === 2 || o.t === 1 && o.s < 1.6) continue; seen.add(o); const t = ((o.x - a.x) * dx + (o.z - a.z) * dz) / (L * L); if (t < .02 || t > .97) continue; const px = a.x + dx * t - o.x, pz = a.z + dz * t - o.z; if (px * px + pz * pz < (o.r * 1.1) ** 2) return true; } } return false; }
 }

@@ -13,10 +13,10 @@ const store = { get(k, d) { try { return localStorage.getItem('pk_' + k) ?? tab[
 const TOUCH = matchMedia('(pointer:coarse)').matches || qs.has('touch'); if (TOUCH) document.body.classList.add('touch');
 
 const QUAL = {
-  low: { name: 'נמוכה', scale: 1, msaa: 2, shells: 12, preyShells: 0, trees: 90, treeDist: 42, grid: 80, grass: 700, grassDist: 18, shadow: 1024, trail: 1024, ao: 0, rays: 10, dof: 14, flakes: 1500, imps: 7000 },
-  mid: { name: 'בינונית', scale: 1, msaa: 2, shells: 18, preyShells: .7, trees: 190, treeDist: 62, grid: 112, grass: 1700, grassDist: 26, shadow: 2048, trail: 2048, ao: 8, rays: 16, dof: 22, flakes: 3000, imps: 9000 },
-  high: { name: 'גבוהה', scale: 1.5, msaa: 4, shells: 26, preyShells: 1, trees: 340, treeDist: 88, grid: 144, grass: 3200, grassDist: 36, shadow: 4096, trail: 2048, ao: 12, rays: 24, dof: 36, flakes: 5000, imps: 9000 },
-  ultra: { name: 'אולטרה', scale: 2, msaa: 4, shells: 38, preyShells: 1.5, trees: 620, treeDist: 125, grid: 176, grass: 5200, grassDist: 46, shadow: 4096, trail: 4096, ao: 18, rays: 36, dof: 48, flakes: 7000, imps: 9000 },
+  low: { name: 'נמוכה', min: 1, scale: 1, msaa: 2, shells: 12, preyShells: 0, trees: 90, treeDist: 42, grid: 80, grass: 700, grassDist: 18, shadow: 1024, ao: 0, rays: 10, dof: 14, flakes: 1500, imps: 7000 },
+  mid: { name: 'בינונית', min: 1, scale: 1.25, msaa: 2, shells: 18, preyShells: .7, trees: 190, treeDist: 62, grid: 112, grass: 1700, grassDist: 26, shadow: 2048, ao: 8, rays: 16, dof: 22, flakes: 3000, imps: 9000 },
+  high: { name: 'גבוהה', min: 1.25, scale: 1.5, msaa: 4, shells: 26, preyShells: 1, trees: 340, treeDist: 88, grid: 144, grass: 3200, grassDist: 36, shadow: 4096, ao: 12, rays: 24, dof: 36, flakes: 5000, imps: 9000 },
+  ultra: { name: 'אולטרה', min: 1.6, scale: 2, msaa: 4, shells: 38, preyShells: 1.5, trees: 620, treeDist: 125, grid: 176, grass: 5200, grassDist: 46, shadow: 4096, ao: 18, rays: 36, dof: 48, flakes: 7000, imps: 9000 },
 };
 const CATS = {
   snow: { name: 'נמר שלג', d: 'רוח הרפאים של ההימלאיה. הזנב הארוך מאזן זינוקים אדירים בין המצוקים, והפרווה נעלמת בתוך הסלע.', s: { מהירות: .74, התגנבות: 1, זינוק: 1, עוצמה: .6 } },
@@ -26,14 +26,15 @@ const CATS = {
 };
 const GOAL = 5;
 
-let qName = qs.get('q') || store.get('q') || store.get('q0', TOUCH ? 'low' : 'mid'); if (!QUAL[qName]) qName = 'mid';
-// integrated and mobile chips start lower, so movement is smooth from the first second
-if (!qs.get('q') && !store.get('q') && !store.get('q0') && !TOUCH) try { const g = document.createElement('canvas').getContext('webgl2'), x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); if (/swiftshader|llvmpipe|software|basic render/i.test(n)) qName = 'low'; else if (/rtx|radeon rx [6-9]\d{3}|apple m\d+ (pro|max|ultra)/i.test(n)) qName = 'high'; g.getExtension('WEBGL_lose_context')?.loseContext(); } catch { }
-const q = QUAL[qName];
+let auto = TOUCH ? 'low' : 'mid', qName = qs.get('q') || store.get('q') || store.get('q0', TOUCH ? 'low' : 'mid'); if (!QUAL[qName]) qName = 'mid';
+// pick a starting quality from the graphics chip
+if (!TOUCH) try { const g = document.createElement('canvas').getContext('webgl2'), x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); if (/swiftshader|llvmpipe|software|basic render/i.test(n)) auto = 'low'; else if (/rtx|radeon rx [6-9]\d{3}|apple m\d+ (pro|max|ultra)/i.test(n)) auto = 'high'; g.getExtension('WEBGL_lose_context')?.loseContext(); } catch { }
+if (!qs.get('q') && !store.get('q') && !store.get('q0')) qName = auto;
+const q = { ...QUAL[qName] }; let chosen = !!(qs.get('q') || store.get('q')); const autoQ = () => store.get('q0') || auto;
 let renderer; try { renderer = new T.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance' }); } catch (e) { $('lT').textContent = 'הדפדפן הזה לא תומך בגרפיקה תלת־ממדית (WebGL 2). נסה דפדפן מעודכן.'; throw e; }
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.toneMapping = T.NoToneMapping; renderer.outputColorSpace = T.LinearSRGBColorSpace; renderer.info.autoReset = false;
-const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .12, 7000), post = new Post(renderer, q), snd = new Audio(); let resScale = 1;
-const sun = new T.DirectionalLight(0xffffff, 4); sun.castShadow = true; sun.shadow.mapSize.set(q.shadow, q.shadow); const SR = qName === 'low' ? 26 : 38; Object.assign(sun.shadow.camera, { left: -SR, right: SR, top: SR, bottom: -SR, near: 1, far: 260 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; sun.shadow.radius = 1.6; scene.add(sun, sun.target);
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .12, 7000), snd = new Audio(); let post = new Post(renderer, q), resScale = 1;
+const sun = new T.DirectionalLight(0xffffff, 4); sun.castShadow = true; sun.shadow.mapSize.set(q.shadow, q.shadow); let SR; const shadowArea = () => { SR = q.shadow < 2048 ? 26 : 38; Object.assign(sun.shadow.camera, { left: -SR, right: SR, top: SR, bottom: -SR, near: 1, far: 260 }); sun.shadow.camera.updateProjectionMatrix(); }; shadowArea(); sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; sun.shadow.radius = 1.6; scene.add(sun, sun.target);
 const sky = makeSky(); scene.add(sky); const pmrem = new T.PMREMGenerator(renderer);
 
 // ---------- loading ----------
@@ -52,7 +53,7 @@ async function init() {
   const [cg, eg, ...t] = await Promise.all([track(GL.loadAsync('assets/cat.glb')), track(GL.loadAsync('assets/env.glb')), tex('branch', 1), tex('bark', 1, 1), tex('rock', 0, 1), tex('rock_n', 0, 1), tex('snow_n', 0, 1), tex('crag', 1, 1), tex('crag_n', 0, 1), tex('log', 1, 1)]);
   TX = Object.fromEntries(['branch', 'bark', 'rock', 'rock_n', 'snow_n', 'crag', 'crag_n', 'log'].map((k, i) => [k, t[i]])); for (const k of ['branch', 'bark', 'crag', 'crag_n', 'log']) { TX[k].flipY = false; TX[k].needsUpdate = true; }
   const geo = {}; eg.scene.traverse(o => { if (o.isMesh) geo[o.name] = o.geometry; });
-  terrain = new Terrain(q); scene.add(terrain.group); trail = new Trail(renderer, q.trail); terrain.u.tTrail.value = trail.rt.texture; flora = new Flora(q, TX, geo, renderer); scene.add(flora.group); snow = new Snow(q.flakes); scene.add(snow.mesh, snow.puffs);
+  terrain = new Terrain(q); scene.add(terrain.group); trail = new Trail(renderer, 2048); terrain.u.tTrail.value = trail.rt.texture; flora = new Flora(q, TX, geo, renderer); scene.add(flora.group); snow = new Snow(7000); snow.mesh.geometry.setDrawRange(0, q.flakes); scene.add(snow.mesh, snow.puffs);
   cat = new Cat(cg, coats, strand, q); scene.add(cat.group); factory = new PreyFactory(preyG, strand, q);
 }
 let kind = store.get('cat', 'snow'); if (!CATS[kind]) kind = 'snow'; if (CATS[qs.get('cat')]) kind = qs.get('cat');
@@ -87,9 +88,15 @@ function menuUI() {
 $('cats').onclick = e => { const k = e.target.dataset?.k; if (k && k !== kind) { snd.start(); setCat(k); } };
 const KEYS = TOUCH ? [['ג׳ויסטיק', 'תנועה'], ['גרירה', 'מבט'], ['התגנבות', 'גוף צמוד לקרקע'], ['ריצה', 'ספרינט'], ['זינוק', 'זינוק ואחיזה בטרף'], ['חושים', 'לראות את הטרף והרוח'], ['אכילה', 'ליד הטרף שנתפס']] : [['WASD', 'תנועה'], ['עכבר', 'מבט'], ['C', 'התגנבות'], ['Shift', 'ריצה'], ['רווח', 'זינוק, או לחיצה שמאלית'], ['Q', 'חושים: כל הטרף שבסביבה'], ['E', 'אכילה'], ['R', 'שאגה'], ['Esc', 'הפסקה'], ['גלגלת', 'מרחק מצלמה']];
 $('keys').innerHTML = KEYS.map(([a, b]) => `<div><kbd>${a}</kbd>${b}</div>`).join('');
-$('qual').innerHTML = Object.entries(QUAL).map(([k, v]) => `<button data-q="${k}" aria-pressed="${k === qName}">${v.name}</button>`).join('');
-$('qual').onclick = e => { const k = e.target.dataset?.q; if (k && k !== qName) { store.set('q', k); location.reload(); } };
-$('credits').innerHTML = 'מודלים תלת־ממדיים מ־Sketchfab, רישיון <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, בעיבוד למשחק: ' + [['Tiger rebuilt', 'kenchoo', '6b5d14b2de984ffcb00ee00e404ad208'], ['Realistic Animated Elk', 'WildMesh_3D', '787834f9caa2474d9f1814b807c072d7'], ['Doe Animated', 'WildMesh_3D', '60fc44be35c44736a0fdcb816a89d903'], ['BigHorn Animated', 'WildMesh_3D', 'af8f7d0ad22e4bebbf14772e54a74523'], ['Hare (animated)', 'bluekiwi.dog', '948938cd237d49a9868662213fa05543'], ['Spruce Trees', 'Cyber_Int', '43b4157fe30245a88e07141ad39bec27'], ['Valley Gray Cliff', 'c3posw01', 'e6b9729834dc4fdf99a8c932bc3c6a24'], ['Snowy Fallen Tree', 'Mart1n3D', '65f7df5aefbc405881a88690eec53187'], ['Tiled PBR Cliff', 'XY01', '94c58d5cdc654270ac00bed73615fb02'], ['Snow01', 'Publicdomaintextures', '1698b2f676ef4fa2ac8e2faab21ae83d']].map(([n, a, u]) => `<a href="https://sketchfab.com/3d-models/${u}"><bdi>${n}</bdi></a> מאת <bdi>${a}</bdi>`).join(', ') + '. מנוע: three.js (MIT).';
+const qualUI = () => { $('qual').innerHTML = [['auto', 'אוטומטית'], ...Object.entries(QUAL).map(([k, v]) => [k, v.name])].map(([k, n]) => `<button data-q="${k}" aria-pressed="${k === (chosen ? qName : 'auto')}">${n}</button>`).join(''); }; qualUI();
+// switch quality on the spot: the hunt, the animals and the camera stay exactly where they are
+function setQuality(k) {
+  chosen = k !== 'auto'; store.set('q', chosen ? k : ''); qName = chosen ? k : autoQ(); Object.assign(q, QUAL[qName]); resScale = 1; steady = false; was = flat = wait = 0; fr.length = 0;
+  const f = post.fin.uniforms, n = new Post(renderer, q); for (const u of ['foc', 'dof', 'fade', 'hurt']) n.fin.uniforms[u].value = f[u].value; post.dispose(); post = n;
+  shadowArea(); sun.shadow.mapSize.set(q.shadow, q.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; terrain.rebuild(); terrain.update(cam.position); flora.last = null; flora.update(cat.pos); snow.mesh.geometry.setDrawRange(0, q.flakes); setLod(0); factory.quality(prey); renderer.shadowMap.needsUpdate = true; qualUI(); draw();
+}
+$('qual').onclick = e => { const k = e.target.dataset?.q; if (k && terrain && !busy) setQuality(k); };
+$('credits').innerHTML = 'מודלים תלת־ממדיים מ־Sketchfab, רישיון <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, בעיבוד למשחק: ' + [['Tiger rebuilt', 'kenchoo', '6b5d14b2de984ffcb00ee00e404ad208'], ['Realistic Animated Elk', 'WildMesh_3D', '787834f9caa2474d9f1814b807c072d7'], ['Doe Animated', 'WildMesh_3D', '60fc44be35c44736a0fdcb816a89d903'], ['BigHorn Animated', 'WildMesh_3D', 'af8f7d0ad22e4bebbf14772e54a74523'], ['Hare (animated)', 'bluekiwi.dog', '948938cd237d49a9868662213fa05543'], ['Spruce Trees', 'Cyber_Int', '43b4157fe30245a88e07141ad39bec27'], ['Valley Gray Cliff', 'c3posw01', 'e6b9729834dc4fdf99a8c932bc3c6a24'], ['Snowy Fallen Tree', 'Mart1n3D', '65f7df5aefbc405881a88690eec53187']].map(([n, a, u]) => `<a href="https://sketchfab.com/3d-models/${u}"><bdi>${n}</bdi></a> מאת <bdi>${a}</bdi>`).join(', ') + '. חומרי סלע ושלג: <a href="https://ambientcg.com">ambientCG</a> (CC0). מנוע: three.js (MIT).';
 $('crB').onclick = () => { $('credits').hidden = !$('credits').hidden; };
 // draw one frame of everything that can appear later, behind the loading screen: no shader or texture is left to load mid-hunt
 function warm() {
@@ -288,7 +295,7 @@ function setCam(dt, snap) {
     lookT += dt; const v = clamp(cat.sp / S.run, 0, 1); if (lookT > 1.6 && cat.sp > 1.5 && !drag) { const a = angDiff(cat.yaw, cy); cy += a * (1 - Math.exp(-1.1 * dt)) * .8 * Math.max(0, Math.cos(a)) ** 2; } if (noLock && mx >= 0 && !paused && state === 'play') { const e = mx / innerWidth, w = e < .1 ? .1 - e : e > .9 ? .9 - e : 0; if (w) { cy += w * 22 * dt; lookT = 0; } } const cr = cat.crouch, D = (2.55 * s + 1.05) * zoom * (cam.aspect < 1 ? 1.4 : 1) * (1 - cr * .16) * (G.grab ? 1.25 : 1), e = cp, sh = .20 * s; tgt = V(cat.pos.x - Math.cos(cy) * sh, cat.pos.y + (1.02 - cr * .26) * s + .10, cat.pos.z + Math.sin(cy) * sh); want = V(tgt.x - Math.sin(cy) * Math.cos(e) * D, tgt.y + Math.sin(e) * D, tgt.z - Math.cos(cy) * Math.cos(e) * D); tgt.x += Math.sin(cy) * 1.2 * s; tgt.z += Math.cos(cy) * 1.2 * s; F = 52 + v * v * 13 - cr * 4 + (G.air ? 4 : 0); foc = D + .4; dof = cr * .22 + inpS * .1;
   }
   const mn = (x, z) => terrain.height(x, z) + .30; want.y = Math.max(want.y, mn(want.x, want.z)); for (const t of [.35, .6, .82]) { const x = lerp(tgt.x, want.x, t), z = lerp(tgt.z, want.z, t), y = lerp(tgt.y, want.y, t), h = mn(x, z) - .1; if (y < h) want.y += (h - y) / t; }
-  if (state !== 'menu') { _m.copy(want); flora.collide(_m, .35); _m.sub(want).setY(0); camOff.lerp(_m, snap ? 1 : 1 - Math.exp(-7 * dt)); want.x += camOff.x; want.z += camOff.z; want.y = Math.max(want.y, mn(want.x, want.z)); }
+  if (state !== 'menu') { _m.copy(want); const sd = flora.aside(cat.pos, want, camOff); _m.x += sd[0]; _m.z += sd[1]; flora.collide(_m, .35); _m.sub(want).setY(0); camOff.lerp(_m, snap ? 1 : 1 - Math.exp(-7 * dt)); want.x += camOff.x; want.z += camOff.z; want.y = Math.max(want.y, mn(want.x, want.z)); }
   if (snap) { cPos.copy(want); cTgt.copy(tgt); fov = F; } else { const k = state === 'menu' ? 3 : G.kc && G.kc.t < KC ? 4 : 13; cPos.lerp(want, 1 - Math.exp(-k * dt)); cTgt.lerp(tgt, 1 - Math.exp(-(k + 5) * dt)); fov = damp(fov, F, 4, dt); }
   shake = damp(shake, G.grab ? .035 : G.air ? .004 : cat.sp > 8 ? .010 : 0, 6, dt); const t = U.uTime.value; cam.position.copy(cPos); cam.position.x += Math.sin(t * 31) * shake; cam.position.y += Math.sin(t * 37 + 1) * shake; cam.lookAt(cTgt); cam.fov = fov * (cam.aspect < 1 ? 1.25 : 1); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   const u = post.fin.uniforms; u.foc.value = damp(u.foc.value, foc, snap ? 1e3 : 6, dt); u.dof.value = damp(u.dof.value, dof, snap ? 1e3 : 4, dt);
@@ -300,7 +307,7 @@ function world(dt) {
   U.uTime.value += dt; const t = U.uTime.value; wind.a += Math.sin(t * .021) * dt * .02; const ws = wind.s * (1 + .3 * Math.sin(t * .4) + .2 * Math.sin(t * 1.13)); U.uWind.value.set(Math.sin(wind.a) * ws, Math.cos(wind.a) * ws); U.uCenter.value.copy(cat.pos);
 }
 function hud(dt, info) {
-  const g = G; $('bH').querySelector('i').style.width = g.hp + '%'; $('bF').querySelector('i').style.width = g.food + '%'; $('bS').querySelector('i').style.width = g.st * 100 + '%'; $('bF').classList.toggle('low', g.food < 18); $('bH').classList.toggle('low', g.hp < 25);
+  const g = G; $('bH').querySelector('i').style.width = g.hp + '%'; $('bF').querySelector('i').style.width = g.food + '%'; $('bS').querySelector('i').style.width = g.st * 100 + '%'; $('bS').style.opacity = g.st > .985 ? 0 : 1; $('bF').classList.toggle('low', g.food < 18); $('bH').classList.toggle('low', g.hp < 25);
   const s = clamp(info.mx, 0, 1); $('eye').style.opacity = s > .06 ? 1 : 0; $('eR').setAttribute('y', 34 - 34 * s); $('eT').textContent = s > .75 ? 'כמעט נחשפת' : s > .42 ? 'הטרף דרוך' : 'חושד';
   const rel = angDiff(wind.a, cy); $('wA').setAttribute('transform', `rotate(${-rel * 57.3})`); const w = info.tgt && info.near < 150 ? Math.cos(angDiff(Math.atan2(info.tgt.pos.x - cat.pos.x, info.tgt.pos.z - cat.pos.z), wind.a)) : 0; $('wT').textContent = w > .72 ? 'הרוח מסגירה' : w < -.2 ? 'רוח טובה' : 'רוח';
   if (bigT > .2) $('msg').style.opacity = 0; else { $('msg').style.opacity = msgT > 0 ? 1 : 0; msgT -= dt; } if ((bigT -= dt) < 0) $('big').style.opacity = 0;
@@ -333,18 +340,18 @@ function sim(dt, last) {
   }
 }
 function draw() {
-  const pr = Math.min(devicePixelRatio || 1, q.scale) * resScale, w = Math.max(2, Math.round(innerWidth * pr)), h = Math.max(2, Math.round(innerHeight * pr)); if (renderer.domElement.width !== w || renderer.domElement.height !== h) { renderer.setPixelRatio(1); renderer.setSize(w, h, false); } cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); post.size(w, h); snow.u.uH.value = h / (2 * Math.tan(cam.fov * Math.PI / 360)); renderer.info.reset(); post.render(scene, cam);
+  const pr = Math.min(Math.max(devicePixelRatio || 1, q.min), q.scale) * resScale, w = Math.max(2, Math.round(innerWidth * pr)), h = Math.max(2, Math.round(innerHeight * pr)); if (renderer.domElement.width !== w || renderer.domElement.height !== h) { renderer.setPixelRatio(1); renderer.setSize(w, h, false); } cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); post.size(w, h); snow.u.uH.value = h / (2 * Math.tan(cam.fov * Math.PI / 360)); renderer.info.reset(); post.render(scene, cam);
 }
 let last = 0, lod = 0, fr = [], wait = 0, was = 0, flat = 0, steady = false;
 function setLod(n) { lod = n; cat.shells(n === 0 ? 1 : n === 1 ? .6 : .4); renderer.shadowMap.autoUpdate = n === 0; }
 // Trade picture detail for a smooth frame rate. Every change costs a small pause, so changes are few, and
 // steps that do not help (a display or battery saver that caps the rate) are taken back.
 function adapt(dt) {
-  if (steady || state === 'load' || busy || dt > .25 || document.hidden) { fr.length = 0; return; } fr.push(dt); if (fr.length < 60) return; fr.sort((a, b) => a - b); const m = fr[30]; fr.length = 0; if (wait-- > 0) return;
+  if (steady || chosen || state === 'load' || busy || dt > .25 || document.hidden) { fr.length = 0; return; } fr.push(dt); if (fr.length < 60) return; fr.sort((a, b) => a - b); const m = fr[30]; fr.length = 0; if (wait-- > 0) return;
   if (was) { const helped = m < was * .94; was = 0; if (helped) flat = 0; else if (++flat >= 2) { resScale = 1; setLod(0); steady = true; return; } }
   if (m > 1 / 45) {
     was = m; wait = 1; const worst = resScale <= .55 && lod === 2;
-    if (worst) { was = 0; steady = true; const n = { ultra: 'high', high: 'mid', mid: 'low' }[qName]; if (n && state === 'menu' && !paused && !store.get('q')) { store.set('q0', n); if (store.get('q0') === n) location.reload(); } }
+    if (worst) { was = 0; steady = true; const n = { ultra: 'high', high: 'mid', mid: 'low' }[qName]; if (n) { store.set('q0', n); setQuality('auto'); } }
     else if (lod < 1) setLod(1); else if (resScale > .8) resScale = .75; else if (lod < 2) setLod(2); else resScale = .55;
   }
 }
@@ -353,5 +360,5 @@ function loop(t) {
 }
 let odd = false;
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); $('load').classList.remove('hide'); $('lT').textContent = 'הגרפיקה נעצרה. רענן את הדף כדי להמשיך.'; });
-window.__pk = { get G() { return G; }, get state() { return state; }, get cat() { return cat; }, get prey() { return prey; }, get herds() { return herds; }, terrain: () => terrain, flora: () => flora, renderer, cam, post, U, inp, keys, tick, draw, begin, setCat, catchPrey, scene, setCam, look(a, b) { cy = a; cp = b; lookT = 0; }, wind, hold: null };
+window.__pk = { get G() { return G; }, get state() { return state; }, get cat() { return cat; }, get prey() { return prey; }, get herds() { return herds; }, terrain: () => terrain, flora: () => flora, renderer, cam, get post() { return post; }, U, setQuality, inp, keys, tick, draw, begin, setCat, catchPrey, scene, setCam, look(a, b) { cy = a; cp = b; lookT = 0; }, wind, hold: null };
 (async () => { try { await init(); await setCat(kind); if (!qs.has('step')) requestAnimationFrame(t => { last = t; loop(t); }); window.__pk.ready = true; } catch (e) { console.error(e); $('lT').textContent = 'הטעינה נכשלה: ' + e.message; } })();

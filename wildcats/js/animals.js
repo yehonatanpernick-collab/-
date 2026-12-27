@@ -12,12 +12,16 @@ export const angDiff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math
 // ---------- species ----------
 export const SPECIES = {
   snow: { size: .74, head: .93, tail: 1.42, tailFat: 3.4, front: 1.03, hind: .98, ear: .78, fur: 1.45, fat: 1.0, ruff: .2, tuft: 0, iris: [.62, .72, .62], walk: 1.35, trot: 3.4, run: 13.2, accel: 10, stamina: 1.0, stealth: 1.35, leap: 1.45, power: .8, prey: ['bighorn', 'hare'], coat: 'snow' },
-  tiger: { size: 1.12, head: 1.06, tail: 1.0, tailFat: .4, front: 1.05, hind: 1.0, ear: .95, fur: 1.12, fat: 1.2, ruff: .55, tuft: 0, iris: [1.05, .85, .45], walk: 1.7, trot: 4.0, run: 14.0, accel: 8.5, stamina: .85, stealth: .95, leap: 1.15, power: 1.5, prey: ['elk', 'doe'], coat: 'tiger' },
-  lynx: { size: .58, head: 1.02, tail: .42, tailFat: 3.0, front: 1.13, hind: 1.14, ear: 1.22, fur: 1.25, fat: .2, ruff: 1, tuft: 1, iris: [1.1, .95, .5], walk: 1.25, trot: 3.2, run: 13.0, accel: 12, stamina: .95, stealth: 1.3, leap: 1.25, power: .6, prey: ['hare', 'doe'], coat: 'lynx' },
-  puma: { size: .82, head: .86, tail: 1.18, tailFat: 1.1, front: .98, hind: 1.05, ear: .92, fur: .72, fat: -.25, ruff: 0, tuft: 0, iris: [.95, .95, .62], walk: 1.45, trot: 3.6, run: 15.2, accel: 11, stamina: 1.1, stealth: 1.1, leap: 1.4, power: 1.0, prey: ['doe', 'bighorn'], coat: 'puma' },
+  tiger: { size: 1.12, head: 1.06, tail: 1.0, tailFat: .4, front: 1.05, hind: 1.0, ear: .95, fur: 1.12, fat: 1.2, ruff: .55, tuft: 0, iris: [1.05, .85, .45], walk: 1.7, trot: 4.0, run: 14.0, accel: 8.5, stamina: .85, stealth: .95, leap: 1.15, power: 1.5, prey: ['elk', 'doe'], coat: 'tiger', tint: [1.0, 1.08, 1.2] },
+  lynx: { size: .58, head: 1.02, tail: .42, tailFat: 3.0, front: 1.13, hind: 1.14, ear: 1.22, fur: 1.25, fat: .2, ruff: 1, tuft: 1, iris: [1.1, .95, .5], walk: 1.25, trot: 3.2, run: 13.0, accel: 12, stamina: .95, stealth: 1.3, leap: 1.25, power: .6, prey: ['hare', 'doe'], coat: 'lynx', tint: [1.22, 1.15, 1.06] },
+  puma: { size: .82, head: .86, tail: 1.18, tailFat: 1.1, front: .98, hind: 1.05, ear: .92, fur: .72, fat: -.25, ruff: 0, tuft: 0, iris: [.95, .95, .62], walk: 1.45, trot: 3.6, run: 15.2, accel: 11, stamina: 1.1, stealth: 1.1, leap: 1.4, power: 1.0, prey: ['doe', 'bighorn'], coat: 'puma', tint: [1.52, 1.34, 1.15] },
 };
 
+export const LAYERS = 38;
+const layers = (m, k) => { const g = m.geometry, a = g.attributes.aShell, n = a.count; k = Math.min(k, n); for (let i = 0; i < k; i++) a.array[i] = (i + 1) * n / k - 1; a.needsUpdate = true; g.instanceCount = m.userData.k = k; };
 // ---------- fur ----------
+// sunlight thrown back by the snow keeps the shaded side readable
+const BOUNCE = `{vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);reflectedLight.indirectDiffuse+=diffuseColor.rgb*(uSunCol*.30+uHor*.10)*(.75-.45*wn.y)*mix(.35,1.,gLM.r);}`;
 export function strandTexture() {
   const S = 512, C = 104, r = rng(3), d = new Uint8Array(S * S * 4), pts = []; for (let i = 0; i < C * C; i++)pts.push([r(), r(), .35 + .65 * r(), r()]);
   for (let y = 0; y < S; y++)for (let x = 0; x < S; x++) { const u = x / S * C, v = y / S * C, i = u | 0, j = v | 0; let best = 0, tone = 0; for (let a = -1; a < 2; a++)for (let b = -1; b < 2; b++) { const I = (i + a + C) % C, J = (j + b + C) % C, p = pts[J * C + I], dx = i + a + p[0] - u, dy = j + b + p[1] - v, h = p[2] * (1 - (dx * dx + dy * dy) * 2.2); if (h > best) { best = h; tone = p[3]; } } const k = (y * S + x) * 4; d[k] = best * 255; d[k + 1] = tone * 255; d[k + 3] = 255; }
@@ -39,15 +43,16 @@ export function furMaterials(map, strand, o) {
   const uni = { uF, uF2, uSway, uIris, tStr: { value: strand }, uRep: { value: o.rep } }, sub = s => s.replaceAll('UNITS', o.cat ? '100.' : 'max(_fur.y,.0001)').replaceAll('_fur.CHEEK', o.cat ? '_fur.y' : '0.').replaceAll('_fur.TUFT', o.cat ? '_fur.z' : '0.');
   const fp = 'varying float vFur;varying vec2 vTone;uniform vec4 uF2;uniform sampler2D tStr;uniform float uRep;uniform vec3 uIris;\n#ifdef SHELL\nvarying float vH;\n#endif\n';
   const tint = 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03,.025,.022),clamp(vTone.y,0.,1.)*.9);';
-  const skin = patch(new T.MeshStandardMaterial({ map, normalMap: o.normal || null, roughness: .78, side: T.DoubleSide, shadowSide: T.FrontSide }), { key: 'skin' + (o.cat ? 1 : 0) + (o.normal ? 'n' : ''), uniforms: uni, vPars: FUR_V, vBegin: sub(FUR_B), fPars: fp, fColor: tint + `float fz=smoothstep(.001,.006,vFur);diffuseColor.rgb*=mix(1.,.55,fz*uF2.w);${o.cat ? 'if(vMapUv.y>.92&&vMapUv.x>.47&&vMapUv.x<.6)diffuseColor.rgb*=uIris*1.5;' : ''}`, fRough: `roughnessFactor=mix(${o.cat ? '.32' : '.6'},.9,smoothstep(.0,.003,vFur));${o.cat ? 'if(vMapUv.y>.92)roughnessFactor=.07;' : ''}` });
+  const skin = patch(new T.MeshStandardMaterial({ map, normalMap: o.normal || null, roughness: .78, side: T.DoubleSide, shadowSide: T.FrontSide }), { key: 'skin' + (o.cat ? 1 : 0) + (o.normal ? 'n' : ''), uniforms: uni, vPars: FUR_V, vBegin: sub(FUR_B), fPars: fp, fColor: tint + `float fz=smoothstep(.001,.006,vFur);diffuseColor.rgb*=mix(1.,.55,fz*uF2.w);${o.cat ? 'if(vMapUv.y>.92&&vMapUv.x>.47&&vMapUv.x<.6)diffuseColor.rgb*=uIris*1.5;' : ''}`, fRough: `roughnessFactor=mix(${o.cat ? '.32' : '.6'},.9,smoothstep(.0,.003,vFur));${o.cat ? 'if(vMapUv.y>.92)roughnessFactor=.07;' : ''}`, fLit: BOUNCE });
   const shell = patch(new T.MeshStandardMaterial({ map, roughness: 1, alphaToCoverage: true }), {
     key: 'shell' + (o.cat ? 1 : 0) + o.shells, uniforms: uni, vPars: FUR_V, vBegin: sub(FUR_B), fPars: fp,
     fColor: tint + `if(vFur<.0015)discard;vec2 su=vMapUv*uRep;vec4 st=texture2D(tStr,su);float clump=texture2D(tNoise,vMapUv*uRep*.55).g;float hh=vH*(1.22-.45*clump);float lod=qlod(tStr,su);
  float w=max(fwidth(st.r),.03);float a=smoothstep(hh-w,hh+w,st.r*1.06);a=mix(a,smoothstep(.88,.2,hh)*.85,smoothstep(1.6,3.6,lod));if(a<.12)discard;diffuseColor.a=a;
  diffuseColor.rgb*=mix(.34,1.12,pow(vH,.75))*(.86+.28*st.g);`,
     fNormal: 'vec3 fnv=normalize((viewMatrix*vec4(normalize(cameraPosition-vWP),0.)).xyz);normal=normalize(normal+fnv*.12);',
-    fLit: `{vec3 Vv=normalize(cameraPosition-vWP);float nv=clamp(dot(normal,fnv),0.,1.);float rim=pow(1.-nv,2.6);float bk=pow(max(dot(-Vv,uSun),0.),1.6);reflectedLight.directDiffuse+=(diffuseColor.rgb*.75+.10)*uSunCol*gLM.r*rim*(bk*.95+.06)*vH;reflectedLight.indirectDiffuse+=diffuseColor.rgb*uHor*rim*.22*vH;reflectedLight.directSpecular*=.25;}`,
+    fLit: BOUNCE + `{vec3 Vv=normalize(cameraPosition-vWP);float nv=clamp(dot(normal,fnv),0.,1.);float rim=pow(1.-nv,2.6);float bk=pow(max(dot(-Vv,uSun),0.),1.6);reflectedLight.directDiffuse+=(diffuseColor.rgb*.75+.10)*uSunCol*gLM.r*rim*(bk*.95+.06)*vH;reflectedLight.indirectDiffuse+=diffuseColor.rgb*uHor*rim*.22*vH;reflectedLight.directSpecular*=.25;}`,
   });
+  if (o.tint) { skin.color.setRGB(...o.tint); shell.color.setRGB(...o.tint); }
   skin.defines = { ...skin.defines, SHELLS: o.shells.toFixed(1) }; shell.defines = { ...shell.defines, SHELL: 1, SHELLS: o.shells.toFixed(1) };
   return { skin, shell, uF, uF2, uSway };
 }
@@ -70,8 +75,8 @@ export class Cat {
     this.kind = kind; const S = this.S = SPECIES[kind]; if (this.root) { this.pitch.remove(this.root); this.mats.skin.dispose(); this.mats.shell.dispose(); this.wh.geometry.dispose(); this.shell.geometry.dispose(); }
     const root = this.root = new T.Group(), m = clone(this.gltf.scene); root.add(m); m.position.set(-.28, 0, .06); root.rotation.y = Math.PI / 2; root.scale.setScalar(S.size); this.pitch.add(root);
     const B = this.B = {}; let mesh; m.traverse(o => { if (o.isSkinnedMesh) mesh = o; if (o.isBone) B[o.name.replace('Bip01', '')] = o; });
-    this.mats = furMaterials(this.coats[S.coat], this.strand, { cat: 1, len: S.fur, fat: S.fat, tailFat: S.tailFat, ruff: S.ruff, tuft: S.tuft, iris: S.iris, rep: 7.5, shells: this.q.shells });
-    mesh.material = this.mats.skin; mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true; this.mesh = mesh; this.shell = addShells(mesh, this.mats.shell, this.q.shells);
+    this.mats = furMaterials(this.coats[S.coat], this.strand, { cat: 1, len: S.fur, fat: S.fat, tailFat: S.tailFat, ruff: S.ruff, tuft: S.tuft, iris: S.iris, tint: S.tint, rep: 7.5, shells: LAYERS });
+    mesh.material = this.mats.skin; mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true; this.mesh = mesh; this.shell = addShells(mesh, this.mats.shell, LAYERS); this.shells(1);
     // body proportions of the species
     const sc = (n, s) => B[n]?.scale.setScalar(s); sc('Head', S.head); sc('Tail', S.tail); for (const s of ['L', 'R']) { sc(s + 'UpperArm', S.front); sc(s + 'Thigh', S.hind); } sc('Ponytail1', S.ear / S.head); sc('Ponytail2', S.ear / S.head);
     this.neck = B.Neck; this.head = B.Head; this.jaw = B.Bone01; this.tail = ['Tail', 'Tail1', 'Tail2', 'Tail3'].map(k => B[k]); this.tailTo = [this.tail[1], this.tail[2], this.tail[3], B.TailNub]; this.lids = [B.Bone02, B['Bone02mirrored']].filter(Boolean); this.spine = [B.Spine1, B.Spine2];
@@ -91,7 +96,7 @@ export class Cat {
     const m = this.root.children[0]; m.add(this.wh); this.wh.updateMatrixWorld(true); const s = this.head.scale.x; this.head.scale.setScalar(1); this.head.updateMatrixWorld(true); this.head.attach(this.wh); this.head.scale.setScalar(s);
   }
   // fewer fur layers, spread over the same length
-  shells(f) { const n = this.q.shells, k = Math.max(6, Math.round(n * f)), a = this.shell.geometry.attributes.aShell; for (let i = 0; i < k; i++) a.array[i] = (i + 1) * n / k - 1; a.needsUpdate = true; this.shell.geometry.instanceCount = k; }
+  shells(f) { layers(this.shell, Math.max(6, Math.round(this.q.shells * f))); }
   // place the cat somewhere else: forget where its feet were
   settle() { this.rig.reset(); this.osp = this.sp; this.oyaw = this.yaw; this.yr = this.acc = this.dip = this.dipV = 0; }
   // sp: ground speed. o: air (off the ground), leap (0..1 through a jump), vy, neck, head, loose
@@ -145,14 +150,15 @@ export const PREY = {
 export class PreyFactory {
   constructor(gltfs, strand, q) { this.g = gltfs; this.strand = strand; this.q = q; this.m = {}; this.pool = {}; }
   // animals that leave are kept and reused: building one mid-game would drop frames
+  quality(live) { for (const p of [...live, ...Object.values(this.pool).flat()]) for (const s of p.shells) layers(s, Math.round(p.P.shells * this.q.preyShells)); }
   free(p) { (this.pool[p.kind] ||= []).push(p); }
   make(kind) { const p = this.pool[kind]?.pop(); return p ? p.fresh() : this.build(kind); }
   build(kind) {
     const P = PREY[kind], g = this.g[kind]; plain(g.scene); const root = clone(g.scene), o = new T.Group(); root.scale.multiplyScalar(P.size); o.add(root); const M = this.m[kind] ||= {}, shells = [], list = []; root.traverse(x => { if (x.isMesh) list.push(x); });
-    const n = Math.max(5, Math.round(P.shells * this.q.preyShells));
+    const n = Math.round(P.shells * 1.5);
     for (const x of list) {
       x.castShadow = x.receiveShadow = true; x.frustumCulled = false; const key = x.material.name;
-      if (x.geometry.attributes._fur) { const f = M[key] ||= furMaterials(x.material.map, this.strand, { len: P.fur * P.size ** .3, rep: kind === 'hare' ? 5 : 9, shells: n, normal: x.material.normalMap }); x.material = f.skin; if (this.q.preyShells > 0) shells.push(addShells(x, f.shell, n)); }
+      if (x.geometry.attributes._fur) { const f = M[key] ||= furMaterials(x.material.map, this.strand, { len: P.fur * P.size ** .3, rep: kind === 'hare' ? 5 : 9, shells: n, normal: x.material.normalMap }); x.material = f.skin; const s = addShells(x, f.shell, n); layers(s, Math.round(P.shells * this.q.preyShells)); shells.push(s); }
       else { if (!M[key]) { M[key] = patch(x.material.clone(), { key: 'prey' }); } x.material = M[key]; }
     }
     return new Prey(kind, P, o, root, g, shells);
@@ -195,7 +201,7 @@ export class Prey {
   // hares cover ground in hops, not at a steady glide
   pace() { if (this.kind !== 'hare' || this.w.walk < .3) return 1; const m = this.rig.M; return m < .2 ? .25 : m < .3 ? lerp(.25, 1.75, (m - .2) * 10) : m < .72 ? 1.75 : m < .8 ? lerp(1.75, .25, (m - .72) * 12.5) : .25; }
   update(dt, ter, flora, cam) {
-    if (dt <= 0) return; const P = this.P, R = this.rig, W = this.w, hare = this.kind === 'hare', d = Math.hypot(this.pos.x - cam.x, this.pos.z - cam.z); this.camD = d; const near = d < 260; this.group.visible = near && this.vis; this.t += dt; for (const s of this.shells) s.visible = d < 38;
+    if (dt <= 0) return; const P = this.P, R = this.rig, W = this.w, hare = this.kind === 'hare', d = Math.hypot(this.pos.x - cam.x, this.pos.z - cam.z); this.camD = d; const near = d < 260; this.group.visible = near && this.vis; this.t += dt; for (const s of this.shells) s.visible = d < 38 && s.userData.k > 0;
     if (!this.dead) {
       if (this.sp > .01) { const v = this.sp * this.pace() * dt; this.pos.x += Math.sin(this.yaw) * v; this.pos.z += Math.cos(this.yaw) * v; if (near) flora.collide(this.pos, P.r); }
       this.pos.y = ter.height(this.pos.x, this.pos.z);
