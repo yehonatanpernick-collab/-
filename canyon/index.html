@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>רעם בקניון — קרב אוויר בגרנד קניון</title>
+<meta name="claude:search" content="משחק תלת ממד קולנועי של מטוסי קרב בגרנד קניון. מטיסים F-16 או F-22 מעל נהר הקולורדו, נלחמים בגלי אויבים עם תותח, טילים ונורים, או טסים בחופשיות. Canyon fighter jet dogfight flight game in the browser.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: #070504; color: #fff; font-family: Rubik, system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #hud { pointer-events: none; direction: ltr; }
+  .bars { position: fixed; left: 0; right: 0; height: 0; background: #000; transition: height .6s ease; pointer-events: none; z-index: 2; }
+  .bars.t { top: 0; } .bars.b { bottom: 0; }
+  body.cine .bars { height: 9vh; }
+  body.cine.playing .bars { height: 4vh; }
+  .screen { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; overflow: auto; }
+  .screen[hidden] { display: none; }
+  #menu { justify-content: flex-end; padding-bottom: max(11vh, 20px); background: linear-gradient(transparent 35%, rgba(10,5,3,.78)); }
+  #pause, #over { background: rgba(6,4,3,.62); backdrop-filter: blur(6px); }
+  #load { background: #070504; }
+  h1 { font-size: clamp(38px, 8vw, 92px); font-weight: 900; line-height: 1; letter-spacing: -1px; background: linear-gradient(#fff 30%, #ffb26b); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 22px rgba(0,0,0,.7)); }
+  .sub { font-size: clamp(13px, 2.2vw, 18px); letter-spacing: 5px; color: #ffd9b0; text-shadow: 0 2px 8px #000; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; }
+  button { font: 600 16px Rubik, system-ui, sans-serif; color: #fff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.3); border-radius: 4px; padding: 11px 26px; cursor: pointer; backdrop-filter: blur(8px); transition: .18s; }
+  button:hover, button:focus-visible { background: rgba(255,255,255,.2); }
+  button.main { background: linear-gradient(135deg, #e8601c, #a82a14); border-color: #ff9d5c; font-size: 19px; }
+  button.on { border-color: #ffb26b; background: rgba(255,150,70,.3); }
+  label { font-size: 14px; color: #f1ddcc; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .keys { font-size: 12.5px; color: #d9cabc; line-height: 1.9; max-width: 700px; text-shadow: 0 1px 4px #000; }
+  kbd { font: 600 11px Rubik, monospace; border: 1px solid rgba(255,255,255,.35); border-radius: 3px; padding: 1px 6px; }
+  .credit { font-size: 10px; color: #a8968a; direction: ltr; }
+  .credit a { color: inherit; }
+  #best, #final { color: #ffc24d; font-weight: 600; }
+  .track { width: min(320px, 70vw); height: 3px; background: #2a201a; }
+  #bar { height: 100%; width: 0; background: #ff8a3d; transition: width .3s; }
+  #touch { display: none; }
+  body.touch.playing #touch { display: block; }
+  body.touch .keys { display: none; }
+  #btnPause { display: none; position: fixed; top: 12px; left: 12px; z-index: 3; padding: 7px 13px; }
+  body.playing #btnPause { display: block; }
+  #stick { position: fixed; left: 18px; bottom: 22px; width: 138px; height: 138px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.22); z-index: 3; touch-action: none; }
+  #nub { position: absolute; inset: 40px; border-radius: 50%; background: rgba(255,255,255,.35); pointer-events: none; }
+  .pad { position: fixed; right: 14px; bottom: 20px; z-index: 3; display: grid; grid-template-columns: repeat(2, 68px); gap: 9px; direction: rtl; }
+  .pad button { height: 58px; padding: 0; font-size: 13px; border-radius: 34px; background: rgba(0,0,0,.28); touch-action: none; }
+  @media (max-height: 520px) { #menu { gap: 7px; padding-bottom: 10px; } h1 { font-size: 38px; } .keys { display: none; } }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<canvas id="hud"></canvas>
+<div class="bars t"></div><div class="bars b"></div>
+
+<div id="load" class="screen">
+  <h1>רעם בקניון</h1>
+  <p class="sub" id="loadText">טוען את הגרנד קניון…</p>
+  <div class="track"><div id="bar"></div></div>
+</div>
+
+<div id="menu" class="screen" hidden>
+  <p class="sub">GRAND CANYON · AIR COMBAT</p>
+  <h1>רעם בקניון</h1>
+  <div class="row">
+    <button data-jet="f16" class="on">F-16 · זריז</button>
+    <button data-jet="f22">F-22 · מהיר</button>
+  </div>
+  <div class="row">
+    <button id="btnCombat" class="main">⚔ קרב אוויר</button>
+    <button id="btnFree">טיסה חופשית</button>
+  </div>
+  <label><input type="checkbox" id="assist" checked> סיוע טיסה (מיישר את המטוס כשמשחררים)</label>
+  <p id="best"></p>
+  <p class="keys">
+    <kbd>↑</kbd> <kbd>↓</kbd> אף למטה / למעלה · <kbd>←</kbd> <kbd>→</kbd> גלגול · <kbd>Q</kbd> <kbd>E</kbd> סבסוב · <kbd>Shift</kbd> מבער אחורי · <kbd>X</kbd> בלם<br>
+    <kbd>רווח</kbd> תותח · <kbd>F</kbd> טיל (אחרי נעילה) · <kbd>G</kbd> נורים · <kbd>C</kbd> מצלמה · <kbd>P</kbd> השהיה · <kbd>M</kbd> השתקה · נתמך גם בקר משחק
+  </p>
+  <p class="credit">Models (CC BY 4.0): F-16, F-22, Su-57 by <a href="https://sketchfab.com/andertan" target="_blank" rel="noopener">andertan</a> · Elevation: AWS Terrain Tiles (USGS 3DEP and others)</p>
+</div>
+
+<div id="pause" class="screen" hidden>
+  <h1>השהיה</h1>
+  <div class="row"><button id="btnResume" class="main">המשך</button><button id="btnQuit">תפריט ראשי</button></div>
+</div>
+
+<div id="over" class="screen" hidden>
+  <h1 id="overTitle">המטוס אבד</h1>
+  <p id="final"></p>
+  <div class="row"><button id="btnAgain" class="main">שוב</button><button id="btnMenu">תפריט ראשי</button></div>
+</div>
+
+<button id="btnPause" aria-label="השהיה">❚❚</button>
+<div id="touch">
+  <div id="stick"><div id="nub"></div></div>
+  <div class="pad">
+    <button data-key="Space">תותח</button>
+    <button data-key="KeyF">טיל</button>
+    <button data-key="ShiftLeft">מבער</button>
+    <button data-key="KeyG">נורים</button>
+    <button data-key="KeyX">בלם</button>
+    <button data-key="KeyC">מצלמה</button>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
