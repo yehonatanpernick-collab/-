@@ -279,7 +279,7 @@ vWN=normalize(mat3(modelMatrix)*qn);}`;
     const cc = new T.Color(); r.getClearColor(cc); const ca = r.getClearAlpha(); r.setClearColor(0x1b2016, 0); r.setRenderTarget(rt); r.clear(); r.render(sc, cam); r.setRenderTarget(null); r.setClearColor(cc, ca);
     const g = new T.PlaneGeometry(.72, 1.06); g.translate(0, .5, 0);
     this.mImp = patch(new T.MeshStandardMaterial({ map: rt.texture, alphaTest: .35, alphaToCoverage: true, roughness: .9 }), {
-      key: 'imp', uniforms: { uNear: { value: this.q.treeDist } }, vPars: 'uniform float uNear;varying vec3 vWN;varying float vD;', vBegin: `vec4 ip=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);vec2 tc=normalize(cameraPosition.xz-ip.xz);float yw=atan(tc.x,tc.y);float c_=cos(yw),s_=sin(yw);transformed.xz=vec2(position.x*c_,-position.x*s_);vD=distance(uCenter.xz,ip.xz);if(vD<uNear-7.)transformed*=0.;vWN=normalize(vec3(tc.x,.55,tc.y)+vec3(c_,0.,-s_)*(position.x*3.2));`,
+      key: 'imp', uniforms: { uNear: this.uNear = { value: this.q.treeDist } }, vPars: 'uniform float uNear;varying vec3 vWN;varying float vD;', vBegin: `vec4 ip=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);vec2 tc=normalize(cameraPosition.xz-ip.xz);float yw=atan(tc.x,tc.y);float c_=cos(yw),s_=sin(yw);transformed.xz=vec2(position.x*c_,-position.x*s_);vD=distance(uCenter.xz,ip.xz);if(vD<uNear-7.)transformed*=0.;vWN=normalize(vec3(tc.x,.55,tc.y)+vec3(c_,0.,-s_)*(position.x*3.2));`,
       fPars: 'varying vec3 vWN;varying float vD;', noMap: true, fColor: 'vec4 im=texture2D(map,vMapUv);diffuseColor.a=im.a*(1.+max(0.,qlod(map,vMapUv))*.25);diffuseColor.rgb=im.rgb*im.rgb/max(im.a*im.a,.05);', fNormal: 'normal=normalize((viewMatrix*vec4(vWN,0.)).xyz);'
     });
     this.im.imp = new T.InstancedMesh(g, this.mImp, this.q.imps); this.im.imp.frustumCulled = false; this.im.imp.count = 0; this.group.add(this.im.imp);
@@ -311,7 +311,7 @@ vWN=normalize(mat3(modelMatrix)*qn);}`;
     if (this.last && Math.hypot(p.x - this.last.x, p.z - this.last.z) < 4) return; this.last = { x: p.x, z: p.z };
     const D = this.q.treeDist, m = new T.Matrix4(), c = { leaf: 0, trunk: 0, rock: 0, rockLo: 0, log: 0 }, L = [];
     for (const o of this.items) { const d = (o.x - p.x) ** 2 + (o.z - p.z) ** 2; if (o.t === 0 ? d < D * D : d < 560 ** 2) { o.d = d; L.push(o); } } L.sort((a, b) => a.d - b.d);
-    const set = (k, m) => { const i = this.im[k]; if (c[k] < i.instanceMatrix.count) i.setMatrixAt(c[k]++, m); };
+    { let n = 0, e = D; for (const o of L) if (o.t === 0 && ++n > this.q.trees) { e = Math.sqrt(o.d); break; } this.uNear.value = e; } const set = (k, m) => { const i = this.im[k]; if (c[k] < i.instanceMatrix.count) i.setMatrixAt(c[k]++, m); };
     for (const o of L) { this.mat(o, m); if (o.t === 0) { set('leaf', m); set('trunk', m); } else if (o.t === 1) set(o.d < 70 * 70 || o.s > 3.4 && o.d < 200 ** 2 ? 'rock' : 'rockLo', m); else if (o.d < 150 ** 2) set('log', m); }
     // grass on a jittered world grid
     let n = 0; const g = 1.15, R = this.q.grassDist, im = this.im.grass, lake = this.b.lake ?? -1e9, mm = this.ter, q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), s = new T.Vector3(), i0 = Math.floor((p.x - R) / g), j0 = Math.floor((p.z - R) / g), K = Math.ceil(2 * R / g);
@@ -325,7 +325,10 @@ vWN=normalize(mat3(modelMatrix)*qn);}`;
   // push a circle out of trunks and boulders; returns true when touching
   collide(p, rad, skipLow = 0) {
     let hit = null; for (let i = -1; i < 2; i++)for (let j = -1; j < 2; j++)for (const o of this.grid.get(this.key(p.x + i * 16, p.z + j * 16)) || []) {
-      if (o.t === 2 || o.t === 1 && o.s < .75 || o.t === 0 && o.s < 6) continue; if (skipLow && o.t === 1 && o.y + o.s * .5 < p.y + skipLow) continue; const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), R = o.r + rad; if (d < R && d > 1e-4) { p.x = o.x + dx / d * R; p.z = o.z + dz / d * R; hit = o; }
+      if (o.t === 2) { // a fallen trunk is long and thin
+        if (skipLow && o.y + .25 < p.y + skipLow) continue; const ax = Math.cos(o.a), az = -Math.sin(o.a), t = clamp((p.x - o.x) * ax + (p.z - o.z) * az, -o.s * .47, o.s * .47), dx = p.x - o.x - ax * t, dz = p.z - o.z - az * t, d = Math.hypot(dx, dz), R = o.s * .075 + rad; if (d < R && d > 1e-4) { p.x += dx / d * (R - d); p.z += dz / d * (R - d); hit = o; } continue;
+      }
+      if (o.t === 1 && o.s < .5 || o.t === 0 && o.s < 6) continue; if (skipLow && o.t === 1 && o.y + o.s * .5 < p.y + skipLow) continue; const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), R = o.r + rad; if (d < R && d > 1e-4) { p.x = o.x + dx / d * R; p.z = o.z + dz / d * R; hit = o; }
     } return hit;
   }
   cover(p, d = 2.2) { let c = 0; for (let i = -1; i < 2; i++)for (let j = -1; j < 2; j++)for (const o of this.grid.get(this.key(p.x + i * 16, p.z + j * 16)) || []) { const q = Math.hypot(p.x - o.x, p.z - o.z) - o.r; if (q < d) c = Math.max(c, 1 - q / d); } return c; }

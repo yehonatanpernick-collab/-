@@ -2,11 +2,12 @@
 import * as T from 'three';
 import { clone } from '../lib/addons/SkeletonUtils.js';
 import { U, patch, clamp, lerp, smooth, rng } from './world.js';
+import { Rig, bake, rotW, aimW, damp } from './rig.js';
+export { damp };
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quaternion();
 const _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _q = Q(), _q2 = Q(), _q3 = Q();
 export const angDiff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
-export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 
 // ---------- species ----------
 export const SPECIES = {
@@ -54,84 +55,80 @@ export function addShells(mesh, mat, n) {
   const g = new T.InstancedBufferGeometry(), b = mesh.geometry; g.index = b.index; for (const k in b.attributes) g.setAttribute(k, b.attributes[k]); g.setAttribute('aShell', new T.InstancedBufferAttribute(Float32Array.from({ length: n }, (_, i) => i), 1)); g.instanceCount = n;
   const m = new T.SkinnedMesh(g, mat); m.bind(mesh.skeleton, mesh.bindMatrix); m.bindMode = mesh.bindMode; m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = 2; mesh.parent.add(m); m.position.copy(mesh.position); m.quaternion.copy(mesh.quaternion); m.scale.copy(mesh.scale); return m;
 }
-// rotate a bone about a world-space axis
-function rotW(b, axis, ang) { b.parent.getWorldQuaternion(_q); _q2.setFromAxisAngle(axis, ang); _q3.copy(_q).invert().multiply(_q2).multiply(_q); b.quaternion.premultiply(_q3); }
-
 // ---------- the cat ----------
+const leg4 = (p, front, L) => ({ top: p + (front ? L + 'Clavicle' : L + 'Thigh'), front, b: (front ? ['UpperArm', 'Forearm', 'Hand', 'Finger0'] : ['Thigh', 'Calf', 'HorseLink', 'Toe0']).map(n => p + L + n) });
+// legs in order: left front, right front, left hind, right hind. c: touchdown in the clip, s: share of the clip on the ground
+const CAT_GAITS = {
+  walk: { stride: 1.12, duty: .64, off: [.22, .72, 0, .5], c: [.583, .083, .458, .958], s: [.667, .667, .56, .56] },
+  trot: { stride: 1.78, duty: .42, off: [.5, 0, 0, .5], c: [.4375, .9375, .02, .52], s: [.5, .5, .4, .4] },
+  run: { stride: 5.3, nat: 15, duty: .20, off: [.66, .55, 0, .13], c: [.77, .675, .104, .25], s: [.26, .26, .28, .31] },
+};
+let CAT_BK = null;
 export class Cat {
   constructor(gltf, coats, strand, q) { this.gltf = gltf; this.coats = coats; this.strand = strand; this.q = q; this.group = new T.Group(); this.pitch = new T.Group(); this.group.add(this.pitch); this.pos = V(); this.vel = V(); this.yaw = 0; this.kind = null; }
   set(kind) {
-    this.kind = kind; const S = this.S = SPECIES[kind]; if (this.root) { this.pitch.remove(this.root); this.mats.skin.dispose(); this.mats.shell.dispose(); this.wh.geometry.dispose(); }
+    this.kind = kind; const S = this.S = SPECIES[kind]; if (this.root) { this.pitch.remove(this.root); this.mats.skin.dispose(); this.mats.shell.dispose(); this.wh.geometry.dispose(); this.shell.geometry.dispose(); }
     const root = this.root = new T.Group(), m = clone(this.gltf.scene); root.add(m); m.position.set(-.28, 0, .06); root.rotation.y = Math.PI / 2; root.scale.setScalar(S.size); this.pitch.add(root);
     const B = this.B = {}; let mesh; m.traverse(o => { if (o.isSkinnedMesh) mesh = o; if (o.isBone) B[o.name.replace('Bip01', '')] = o; });
     this.mats = furMaterials(this.coats[S.coat], this.strand, { cat: 1, len: S.fur, fat: S.fat, tailFat: S.tailFat, ruff: S.ruff, tuft: S.tuft, iris: S.iris, rep: 7.5, shells: this.q.shells });
     mesh.material = this.mats.skin; mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true; this.mesh = mesh; this.shell = addShells(mesh, this.mats.shell, this.q.shells);
     // body proportions of the species
     const sc = (n, s) => B[n]?.scale.setScalar(s); sc('Head', S.head); sc('Tail', S.tail); for (const s of ['L', 'R']) { sc(s + 'UpperArm', S.front); sc(s + 'Thigh', S.hind); } sc('Ponytail1', S.ear / S.head); sc('Ponytail2', S.ear / S.head);
-    this.legs = [['LUpperArm', 'LForearm', 'LHand', 'LFinger0'], ['RUpperArm', 'RForearm', 'RHand', 'RFinger0'], ['LThigh', 'LCalf', 'LHorseLink', 'LToe0'], ['RThigh', 'RCalf', 'RHorseLink', 'RToe0']].map((n, i) => ({ b: n.map(k => B[k]), front: i < 2, side: i % 2 ? 1 : -1, off: 0, down: false, y: 0 }));
-    this.neck = B.Neck; this.head = B.Head; this.jaw = B.Bone01; this.tail = ['Tail', 'Tail1', 'Tail2', 'Tail3'].map(k => B[k]); this.lids = [B.Bone02, B['Bone02mirrored']].filter(Boolean); this.spine = [B.Spine1, B.Spine2];
-    // animation
-    const mx = this.mx = new T.AnimationMixer(m), clips = this.gltf.animations, get = n => clips.find(c => c.name === n), act = this.act = {};
-    const inPlace = c => { c = c.clone(); for (const t of c.tracks) if (/position$/.test(t.name) && /(Pelvis|rootJoint)/.test(t.name)) { } return c; };
-    for (const [k, n] of Object.entries({ walk: 'Walk', trot: 'Walk Fast', run: 'Run', attack: 'Attack', eat: 'Eat', roar: 'Howl', idle: 'Howl' })) { const c = inPlace(get(n)); c.name = k; const a = act[k] = mx.clipAction(c); a.play(); a.setEffectiveWeight(0); if (k === 'idle') a.timeScale = 0; if (k === 'attack' || k === 'roar' || k === 'eat') { a.timeScale = 0; } }
-    this.pure = null; this.w = { idle: 1, walk: 0, trot: 0, run: 0, attack: 0, eat: 0, roar: 0 }; this.phase = 0; this.crouch = 0; this.jawOpen = 0; this.lookYaw = 0; this.lookPitch = 0; this.tgtLook = null; this.blink = 0; this.nextBlink = 2; this.t = 0; this.over = null; this.lean = 0; this.sp = 0; this.sink = 0; this.nP = 0; this.nR = 0;
-    this.whiskers(); this.pose(0); this.group.position.set(0, 0, 0); this.group.updateMatrixWorld(true);
-    let y = 0; for (const l of this.legs) y += l.b[3].getWorldPosition(_a).y; this.foot = y / 4 - .075 * S.size; m.position.y = -this.foot / S.size;
-    this.group.position.copy(this.pos);
+    this.neck = B.Neck; this.head = B.Head; this.jaw = B.Bone01; this.tail = ['Tail', 'Tail1', 'Tail2', 'Tail3'].map(k => B[k]); this.tailTo = [this.tail[1], this.tail[2], this.tail[3], B.TailNub]; this.lids = [B.Bone02, B['Bone02mirrored']].filter(Boolean); this.spine = [B.Spine1, B.Spine2];
+    const get = n => this.gltf.animations.find(c => c.name === n), pre = B.LThigh.name.replace('LThigh', '');
+    CAT_BK ||= bake(this.gltf.scene, { idle: { clip: get('Howl'), still: 1 }, walk: { clip: get('Walk'), n: 48, stride: 1 }, trot: { clip: get('Walk Fast'), n: 48, stride: 1 }, run: { clip: get('Run'), n: 48, stride: 1 }, attack: { clip: get('Attack'), n: 119 }, eat: { clip: get('Eat'), n: 199 }, roar: { clip: get('Howl'), n: 79 } }, [leg4(pre, 1, 'L'), leg4(pre, 1, 'R'), leg4(pre, 0, 'L'), leg4(pre, 0, 'R')]);
+    this.group.position.set(0, 0, 0); this.group.rotation.set(0, 0, 0); this.pitch.position.set(0, 0, 0); this.pitch.rotation.set(0, 0, 0); m.position.y = 0;
+    this.rig = new Rig(CAT_BK, m, this.pitch, CAT_GAITS, S.size, 'idle'); this.legs = this.rig.legs; this.w = this.rig.w;
+    this.crouch = 0; this.jawOpen = 0; this.lookYaw = 0; this.lookPitch = 0; this.tgtLook = null; this.blink = 0; this.nextBlink = 2; this.t = 0; this.over = null; this.lean = 0; this.sp = 0; this.sink = 0; this.nP = 0; this.nR = 0; this.dip = 0; this.dipV = 0; this.osp = 0; this.acc = 0; this.oyaw = this.yaw; this.yr = 0; this.rear = 0; this.wasAir = false;
+    let y = 0; for (const l of this.legs) y += l.h0; const d = y / 4 - .075 * S.size; m.position.y = -d / S.size; for (const l of this.legs) l.h0 -= d;
+    this.group.updateMatrixWorld(true); this.whiskers(); this.group.position.copy(this.pos);
   }
   whiskers() {
     const p = [], ix = [], r = rng(8); for (const s of [-1, 1]) for (let i = 0; i < 11; i++) { const y = .955 + (i % 4) * .013 + r() * .006, x = -.835 + (i % 3) * .016, L = .13 + r() * .10, up = (r() - .35) * .35, bk = .35 + r() * .5, k = p.length / 3; for (let j = 0; j <= 5; j++) { const t = j / 5, w = .0011 * (1 - t * .9); const X = x + bk * L * t * t, Y = y + up * L * t - .25 * L * t * t, Z = -.06 + s * (.047 + L * t * .92); p.push(X, Y - w, Z, X, Y + w, Z); } for (let j = 0; j < 5; j++)ix.push(k + j * 2, k + j * 2 + 1, k + j * 2 + 2, k + j * 2 + 1, k + j * 2 + 3, k + j * 2 + 2); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(p.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(ix);
     this.wh = new T.Mesh(g, this.wm ||= patch(new T.MeshStandardMaterial({ color: 0xe8e6e0, side: T.DoubleSide, roughness: .5 }), { key: 'wh' })); this.wh.frustumCulled = false;
     // whiskers are authored in rest-pose space: attach to the head keeping that placement
-    this.act.idle.time = 0; this.act.idle.setEffectiveWeight(1); this.mx.update(0); this.group.updateMatrixWorld(true); const m = this.root.children[0]; m.add(this.wh); this.wh.updateMatrixWorld(true); const s = this.head.scale.x; this.head.scale.setScalar(1); this.head.updateMatrixWorld(true); this.head.attach(this.wh); this.head.scale.setScalar(s);
+    const m = this.root.children[0]; m.add(this.wh); this.wh.updateMatrixWorld(true); const s = this.head.scale.x; this.head.scale.setScalar(1); this.head.updateMatrixWorld(true); this.head.attach(this.wh); this.head.scale.setScalar(s);
   }
-  pose(dt) {
-    const { act, w } = this; let s = 0; for (const k in w) s += w[k]; for (const k in w) act[k].setEffectiveWeight(w[k] / s);
-    this.phase = (this.phase + dt * this.rate()) % 1; for (const k of ['walk', 'trot', 'run']) act[k].time = this.phase * act[k].getClip().duration; act.idle.time = 0;
-    // The mixer skips bones whose animated value did not change, so undo last frame's procedural turns first.
-    const P = this.pure ||= Object.values(this.B).map(b => [b, b.quaternion.clone()]); for (const [b, q] of P) b.quaternion.copy(q);
-    this.mx.update(0); for (const [b, q] of P) q.copy(b.quaternion);
-  }
-  rate() { const S = this.S, v = this.sp / S.size, W = this.w, st = 2.0 * W.walk + 2.9 * W.trot + 5.4 * W.run, d = W.walk + W.trot + W.run; return d < .02 ? 0 : v / Math.max(st / d, 1); }
-  // sp: ground speed; mode weights eased here
+  // fewer fur layers, spread over the same length
+  shells(f) { const n = this.q.shells, k = Math.max(6, Math.round(n * f)), a = this.shell.geometry.attributes.aShell; for (let i = 0; i < k; i++) a.array[i] = (i + 1) * n / k - 1; a.needsUpdate = true; this.shell.geometry.instanceCount = k; }
+  // place the cat somewhere else: forget where its feet were
+  settle() { this.rig.reset(); this.osp = this.sp; this.oyaw = this.yaw; this.yr = this.acc = this.dip = this.dipV = 0; }
+  // sp: ground speed. o: air (off the ground), leap (0..1 through a jump), vy, neck, head, loose
   update(dt, ter, o = {}) {
-    const S = this.S, W = this.w; this.t += dt; const v = this.sp, a = this.over; const air = o.air;
+    if (dt <= 0) return; const S = this.S, R = this.rig, W = this.w, z = S.size, air = !!o.air, a = this.over, v = this.sp, vu = v / z; this.t += dt;
+    this.acc = damp(this.acc, clamp((v - this.osp) / dt, -20, 20), 7, dt); this.osp = v; this.yr = damp(this.yr, clamp(angDiff(this.yaw, this.oyaw) / dt, -6, 6), 9, dt); this.oyaw = this.yaw;
+    // which movement
     const t = { idle: 0, walk: 0, trot: 0, run: 0, attack: 0, eat: 0, roar: 0 };
-    if (a) t[a.k] = 1; else if (v < .12) t.idle = 1; else { const w1 = S.walk * 1.25, t1 = S.trot * 1.5; if (v < w1) { t.walk = smooth(0, S.walk * .55, v); t.idle = 1 - t.walk; } else if (v < S.trot) { t.trot = smooth(w1, S.trot * .9, v); t.walk = 1 - t.trot; } else { t.run = smooth(S.trot, t1, v); t.trot = 1 - t.run; } }
-    const k = a ? (a.f || 9) : 7; for (const n in W) W[n] = damp(W[n], t[n], k, dt); if (a) { a.t += dt * (a.s || 1); const c = this.act[a.k], D = c.getClip().duration; let q = a.from + a.t; if (a.to !== undefined && q > a.to) { q = a.loop ? a.from + (a.t % (a.to - a.from)) : a.to; a.done = true; } c.time = clamp(q, 0, D - .001); }
-    this.pose(dt);
-    // stand on the slope
-    const g = this.group; g.position.copy(this.pos); g.rotation.set(0, this.yaw, 0); const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), L = .52 * S.size, hf = ter.height(this.pos.x + sy * L, this.pos.z + cy * L), hb = ter.height(this.pos.x - sy * L, this.pos.z - cy * L), hr = ter.height(this.pos.x + cy * .16, this.pos.z - sy * .16), hl = ter.height(this.pos.x - cy * .16, this.pos.z + sy * .16);
-    const tp = air ? clamp(-this.vel.y * .085, -.45, .5) : clamp(-Math.atan2(hf - hb, 2 * L), -.8, .8), tr = air ? 0 : clamp(Math.atan2(hr - hl, .32) * .45, -.3, .3); this.nP = damp(this.nP, tp, air ? 7 : 11, dt); this.nR = damp(this.nR, tr, 8, dt); this.pitch.rotation.set(this.nP, 0, this.nR - this.lean); 
-    const mid = (hf + hb) / 2; this.sink = damp(this.sink, air ? 0 : Math.min(mid - this.pos.y, 0) * .7, 10, dt);
-    const cr = this.crouch * .19 * S.size, br = Math.sin(this.t * (1.7 + v * .25)) * .0035 * S.size; this.pitch.position.y = -cr + this.sink + br - W.run * .07 * S.size;
-    g.updateMatrixWorld(true);
+    if (a) t[a.k] = 1; else if (v < .12) t.idle = 1; else if (this.crouch > .45) { t.walk = smooth(0, S.walk * .5, v); t.idle = 1 - t.walk; }
+    else { const w1 = S.walk * 1.3, t0 = lerp(w1, S.trot, .45), r1 = S.trot * 1.2, r2 = S.trot * 1.7; if (v < w1) { t.walk = smooth(0, S.walk * .5, v); t.idle = 1 - t.walk; } else if (v < r1) { t.trot = smooth(w1, t0, v); t.walk = 1 - t.trot; } else { t.run = smooth(r1, r2, v); t.trot = 1 - t.run; } }
+    const k = a ? (a.f || 9) : air ? 12 : 9; for (const n in W) W[n] = damp(W[n], t[n], k, dt);
+    if (a) { a.t += dt * a.s; let q = a.from + a.t; if (a.k === 'eat' && a.loop) q = 2.4 - .8 * Math.cos(a.t * 2.1) + 1.0 * smooth(.72, .98, Math.sin(a.t * .8 - .6)); else if (a.to !== undefined && q > a.to) { q = a.to; a.done = true; } if (o.leap !== undefined && a.k === 'attack') q = .26 * smooth(.45, 1, o.leap); R.tm[a.k] = q; }
+    R.gait(dt, a || air ? 0 : v, 1 + this.crouch * .22); R.compose();
+    // the trunk follows the ground, and rides the gait
+    const g = this.group, sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), L = .52 * z, x0 = this.pos.x, z0 = this.pos.z, hf = ter.height(x0 + sy * L, z0 + cy * L), hb = ter.height(x0 - sy * L, z0 - cy * L), hr = ter.height(x0 + cy * .16, z0 - sy * .16), hl = ter.height(x0 - cy * .16, z0 + sy * .16);
+    g.position.copy(this.pos); g.rotation.set(0, this.yaw, 0); const c2 = (p, n) => Math.cos(6.28319 * n * (R.M - p)), on = R.moving ? 1 : 0;
+    const bob = on * -(W.walk * .008 * c2(.1, 2) + W.trot * .020 * c2(.21, 2) + W.run * .036 * c2(.17, 2)) * z, rock = on * -(W.run * .062 * c2(.17, 1) + W.walk * .008 * c2(.3, 2)), roll = on * W.walk * .022 * c2(.3, 1);
+    const tp = air ? clamp(-(o.vy || 0) * .045, -.22, .30) : clamp(-Math.atan2(hf - hb, 2 * L), -.8, .8) - clamp(this.acc * .007, -.09, .07), tr = air ? 0 : clamp(Math.atan2(hr - hl, .32) * .45, -.3, .3); this.nP = damp(this.nP, tp, air ? 9 : 12, dt); this.nR = damp(this.nR, tr, 8, dt); this.pitch.rotation.set(this.nP + rock - this.rear, 0, this.nR - this.lean + roll);
+    // a soft spring takes the weight on landing
+    if (this.wasAir && !air) this.dipV -= clamp(-(o.vy || 0) * .32 + .5, .4, 1.6) * z; this.wasAir = air; const h = Math.min(dt, .03); this.dipV += (-190 * this.dip - 21 * this.dipV) * h; this.dip = clamp(this.dip + this.dipV * h, -.2 * z, .05 * z);
+    this.sink = damp(this.sink, air ? 0 : clamp((hf + hb) / 2 - this.pos.y, -.12, .06) * .8, 10, dt); const br = Math.sin(this.t * (1.7 + v * .25)) * .0035 * z;
+    this.pitch.position.set(!on && !a ? Math.sin(this.t * .43) * .010 * z : 0, -this.crouch * .21 * z + this.sink + br + bob + this.dip - R.reach - W.run * .05 * z + this.rear * .30 * z, this.rear * -.12 * z); g.updateMatrixWorld(true);
     const lat = _d.set(cy, 0, -sy).clone(), up = V(0, 1, 0);
-    // eyes, jaw, head, tail
-    let ty = 0, tpz = 0; if (this.tgtLook && !(a && a.k !== 'roar')) { this.head.getWorldPosition(_a); _b.copy(this.tgtLook).sub(_a); ty = clamp(angDiff(Math.atan2(_b.x, _b.z), this.yaw), -.8, .8); tpz = clamp(-Math.atan2(_b.y, Math.hypot(_b.x, _b.z)), -.5, .5); if (Math.abs(angDiff(Math.atan2(_b.x, _b.z), this.yaw)) > 2.2) ty = 0; } else if (!a && v < .1) { ty = Math.sin(this.t * .35) * Math.sin(this.t * .13 + 1) * .5; }
-    this.lookYaw = damp(this.lookYaw, ty, 4, dt); this.lookPitch = damp(this.lookPitch, tpz + this.crouch * -.10, 4, dt);
-    for (const b of this.spine) { rotW(b, up, this.lookYaw * .12); b.updateMatrixWorld(true); } rotW(this.neck, up, this.lookYaw * .42); rotW(this.neck, lat, this.crouch * .34 + this.lookPitch * .3 + (o.neck || 0)); this.neck.updateMatrixWorld(true); rotW(this.head, up, this.lookYaw * .34); rotW(this.head, lat, this.lookPitch * .6 - this.crouch * .30 + (o.head || 0));
+    // look, spine, jaw
+    let ty = 0, tpz = 0; if (this.tgtLook && !(a && a.k !== 'roar')) { this.head.getWorldPosition(_a); _b.copy(this.tgtLook).sub(_a); const d = angDiff(Math.atan2(_b.x, _b.z), this.yaw); if (Math.abs(d) < 2.2) { ty = clamp(d, -.8, .8); tpz = clamp(-Math.atan2(_b.y, Math.hypot(_b.x, _b.z)), -.5, .5); } } else if (!a && v < .1) ty = Math.sin(this.t * .35) * Math.sin(this.t * .13 + 1) * .5; else if (!a) ty = clamp(this.yr * .22, -.4, .4);
+    this.lookYaw = damp(this.lookYaw, ty, 4, dt); this.lookPitch = damp(this.lookPitch, tpz - this.crouch * .10, 4, dt); const bend = clamp(this.yr * .07, -.16, .16);
+    for (const b of this.spine) { rotW(b, up, this.lookYaw * .10 + bend); b.updateMatrixWorld(true); } rotW(this.neck, up, this.lookYaw * .42); const steady = -(rock + this.nP * .35); rotW(this.neck, lat, this.crouch * .34 + this.lookPitch * .3 + (o.neck || 0) + steady * .5); this.neck.updateMatrixWorld(true); rotW(this.head, up, this.lookYaw * .34); rotW(this.head, lat, this.lookPitch * .6 - this.crouch * .30 + (o.head || 0) + steady * .5);
     rotW(this.jaw, lat, this.jawOpen * .62 - (a ? 0 : .10 * (1 - Math.min(1, this.jawOpen * 5))));
-    const tw = v > S.trot ? .10 : .20, ts = v > S.trot ? 5 : 1.25, hunt = this.crouch > .5 ? 1 : 0; const rn = smooth(S.walk, S.run * .7, v), eat = W.eat, base = S.tail < .6 ? [-.75, -.7, -.6, -.5] : [-1.12, -.92, -.42, .22], fast = [-.30, -.16, .02, .16];
+    // tail: follows the body with a delay, balances turns
+    const quick = smooth(S.trot, S.run * .6, v), ts = lerp(1.25, 3.2, quick), tw = lerp(.20, .08, quick), hunt = smooth(.4, .9, this.crouch), rn = smooth(S.walk, S.run * .7, v), eat = W.eat, base = S.tail < .6 ? [-.75, -.7, -.6, -.5] : [-1.12, -.92, -.42, .22], fast = [-.30, -.16, .02, .16]; this.airT = damp(this.airT || 0, air ? .8 : 0, 8, dt); this.tph = (this.tph || 0) + dt * ts;
     this.tail.forEach((b, i) => {
-      b.parent.updateMatrixWorld(true); const sw = Math.sin(this.t * ts - i * .8) * tw * (.3 + i * .5) + this.lean * -1.1 + hunt * (i > 1 ? Math.sin(this.t * 6.5) * .3 * smooth(.2, .9, Math.sin(this.t * .8)) : 0), p = lerp(base[i], fast[i], clamp(rn + (air ? .8 : 0), 0, 1)) - this.nP * .8 + Math.sin(this.t * ts * .8 - i) * .05 + hunt * .12 * (3 - i) + eat * .15;
-      const ax = _c.copy(this.tail[Math.min(i + 1, 3)].position).normalize(); b.getWorldQuaternion(_q); ax.applyQuaternion(_q); const h = this.yaw + Math.PI + sw; _e.set(Math.sin(h) * Math.cos(p), Math.sin(p), Math.cos(h) * Math.cos(p)); _q2.setFromUnitVectors(ax, _e); b.parent.getWorldQuaternion(_q); _q3.copy(_q).invert().multiply(_q2).multiply(_q); b.quaternion.premultiply(_q3);
+      b.parent.updateMatrixWorld(true); const sw = Math.sin(this.tph - i * .8) * tw * (.3 + i * .5) - this.yr * (.05 + .04 * i) + hunt * (i > 1 ? Math.sin(this.t * 6.5) * .3 * smooth(.2, .9, Math.sin(this.t * .8)) : 0), p = lerp(base[i], fast[i], clamp(rn + this.airT, 0, 1)) - this.nP * .8 + on * W.run * .10 * c2(.35 + i * .09, 1) + Math.sin(this.tph * .8 - i) * .05 + hunt * .12 * (3 - i) + eat * .15;
+      const ax = _c.copy(this.tailTo[i].position).normalize(); b.getWorldQuaternion(_q); ax.applyQuaternion(_q); const h = this.yaw + Math.PI + sw; _e.set(Math.sin(h) * Math.cos(p), Math.sin(p), Math.cos(h) * Math.cos(p)); aimW(b, ax, _e);
     });
     if ((this.nextBlink -= dt) < 0) { this.blink = 1; this.nextBlink = 1.5 + Math.random() * 4; } this.blink = Math.max(0, this.blink - dt * 7); if (this.blink > 0) for (const b of this.lids) rotW(b, lat, Math.sin(this.blink * Math.PI) * .55);
-    // plant paws on the ground
-    const ik = air || a && (a.k === 'attack' && a.from + a.t < .45) ? 0 : 1; this.ik = damp(this.ik ?? 1, ik, 12, dt); g.updateMatrixWorld(true); const sn = Math.sin(this.nP);
-    if (this.ik > .02) for (const l of this.legs) { const e = l.b[3].getWorldPosition(_e), rel = (e.x - this.pos.x) * sy + (e.z - this.pos.z) * cy, plane = this.pos.y + this.pitch.position.y - rel * Math.tan(this.nP), gd = ter.height(e.x, e.z), tgt = lerp(clamp(gd - plane, -.10 * S.size, .30 * S.size), clamp(gd + .075 * S.size - e.y, -.25 * S.size, .34 * S.size), W.idle * W.idle); l.off = damp(l.off, tgt, 22, dt); this.ikLeg(l, l.off * this.ik); }
-    // which paws are pressed into the snow
-    for (const l of this.legs) { const e = l.b[3].getWorldPosition(l.w ||= V()), h = e.y - ter.height(e.x, e.z); const d = !air && h < .115 * S.size; l.step = d && !l.down; l.down = d || (l.down && h < .15 * S.size); l.h = h; }
+    R.feet(dt, ter, { air, loose: a ? .15 : .10 });
     this.mats.uSway.value = v * .12;
-  }
-  ikLeg(l, dy) {
-    if (Math.abs(dy) < .002) return; const [A, B, C] = l.b; const a = A.getWorldPosition(_a), b = B.getWorldPosition(_b), c = C.getWorldPosition(_c), t = _d.copy(c); t.y += dy; C.getWorldQuaternion(this._cq ||= Q());
-    const L1 = a.distanceTo(b), L2 = b.distanceTo(c), mx = (L1 + L2) * .998; let at = t.clone().sub(a), D = at.length(); if (D > mx) { D = mx; at.setLength(D); t.copy(a).add(at); } if (D < Math.abs(L1 - L2) * 1.05 + .01) return;
-    const axis = b.clone().sub(a).cross(c.clone().sub(b)); if (axis.lengthSq() < 1e-9) return; axis.normalize(); const cur = Math.acos(clamp(b.clone().sub(a).normalize().dot(c.clone().sub(b).normalize()), -1, 1)), want = Math.PI - Math.acos(clamp((L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2), -1, 1));
-    rotW(B, axis, want - cur); B.updateMatrixWorld(true); C.getWorldPosition(_c); const f = _c.sub(a).normalize(), to = t.sub(a).normalize(); _q2.setFromUnitVectors(f, to); A.parent.getWorldQuaternion(_q); _q3.copy(_q).invert().multiply(_q2).multiply(_q); A.quaternion.premultiply(_q3); A.updateMatrixWorld(true);
-    C.parent.getWorldQuaternion(_q).invert(); C.quaternion.copy(_q.multiply(this._cq)); C.updateMatrixWorld(true);
   }
   play(k, from = 0, to, s = 1, loop = false, f = 9) { this.over = { k, from, to, s, t: 0, loop, f, done: false }; }
   stop() { this.over = null; }
@@ -141,52 +138,79 @@ export class Cat {
 // ---------- prey ----------
 export const PREY = {
   elk: { file: 'elk', name: 'אייל קורא', size: 1.02, food: 75, run: 12.2, walk: 1.2, big: 1.0, herd: [2, 4], sense: 1.0, r: .55, fur: 1.0, shells: 10, pts: 120, voice: .7 },
-  doe: { file: 'doe', name: 'איילה', size: .78, food: 50, run: 13.4, walk: 1.1, big: .35, herd: [3, 5], fall: -1, sense: 1.15, r: .42, fur: .8, shells: 10, pts: 80, voice: 1.2 },
+  doe: { file: 'doe', name: 'איילה', size: .78, food: 50, run: 13.4, walk: 1.1, big: .35, herd: [3, 5], sense: 1.15, r: .42, fur: .8, shells: 10, pts: 80, voice: 1.2 },
   bighorn: { file: 'bighorn', name: 'כבש הרים', size: .74, food: 55, run: 12.0, walk: 1.0, big: .55, herd: [3, 6], sense: 1.1, r: .42, fur: 1.15, shells: 10, pts: 90, voice: .95 },
   hare: { file: 'hare', name: 'ארנב שלג', size: .24, food: 22, run: 13.0, walk: 1.0, big: 0, herd: [1, 2], sense: 1.0, r: .2, fur: 1.1, shells: 12, pts: 40, voice: 2.4 },
 };
 export class PreyFactory {
   constructor(gltfs, strand, q) { this.g = gltfs; this.strand = strand; this.q = q; this.m = {}; }
   make(kind) {
-    const P = PREY[kind], g = this.g[kind], root = clone(g.scene), o = new T.Group(); root.scale.multiplyScalar(P.size); o.add(root); const M = this.m[kind] ||= {}, shells = [], list = []; root.traverse(x => { if (x.isMesh) list.push(x); });
+    const P = PREY[kind], g = this.g[kind]; plain(g.scene); const root = clone(g.scene), o = new T.Group(); root.scale.multiplyScalar(P.size); o.add(root); const M = this.m[kind] ||= {}, shells = [], list = []; root.traverse(x => { if (x.isMesh) list.push(x); });
     const n = Math.max(5, Math.round(P.shells * this.q.preyShells));
     for (const x of list) {
       x.castShadow = x.receiveShadow = true; x.frustumCulled = false; const key = x.material.name;
       if (x.geometry.attributes._fur) { const f = M[key] ||= furMaterials(x.material.map, this.strand, { len: P.fur * P.size ** .3, rep: kind === 'hare' ? 5 : 9, shells: n, normal: x.material.normalMap }); x.material = f.skin; if (this.q.preyShells > 0) shells.push(addShells(x, f.shell, n)); }
       else { if (!M[key]) { M[key] = patch(x.material.clone(), { key: 'prey' }); } x.material = M[key]; }
     }
-    return new Prey(kind, P, o, root, g.animations, shells);
+    return new Prey(kind, P, o, root, g, shells);
   }
 }
 let UID = 0;
+const rigLeg = (F, L) => ({ top: F ? `Rig${L}FLegCollarbone` : `Rig${L}BLeg1`, front: F, b: [1, 2, 3, 'Ankle'].map(n => `Rig${L}${F ? 'F' : 'B'}Leg${n}`) });
+const PREY_BK = {};
+// Work out from a clip when each foot is on the ground: a planted foot moves back exactly as fast as the body moves forward.
+function contacts(bk, scene, k, stride) {
+  const t = bk.T[k], N = t.n, by = {}; scene.traverse(o => { if (o.isBone) by[o.name] = o; }); const keep = bk.names.map(n => [by[n].quaternion.clone(), by[n].position.clone()]), Z = bk.legs.map(() => []), Y = bk.legs.map(() => []);
+  for (let i = 0; i < N; i++) { bk.names.forEach((n, j) => { const o = (i * bk.nb + j) * 7; by[n].quaternion.fromArray(t.d, o); by[n].position.fromArray(t.d, o + 4); }); scene.updateMatrixWorld(true); bk.legs.forEach((l, j) => { by[l.b[3]].getWorldPosition(_a); Z[j].push(_a.z); Y[j].push(_a.y); }); }
+  bk.names.forEach((n, j) => { by[n].quaternion.copy(keep[j][0]); by[n].position.copy(keep[j][1]); }); const c = [], s = [];
+  Z.forEach((z, j) => { const lo = Math.min(...Y[j]), hi = Math.max(...Y[j]), ok = z.map((_, i) => { const d = (z[(i + 1) % N] - z[(i - 1 + N) % N]) * N / 2; return d < -stride * .55 && Y[j][i] < lo + (hi - lo) * .4; }); let best = 0, at = 0; for (let i = 0; i < N; i++) { if (!ok[i] || ok[(i - 1 + N) % N]) continue; let n = 0; while (n < N && ok[(i + n) % N]) n++; if (n > best) { best = n; at = i; } } c.push(at / N); s.push(clamp(best / N, .12, .75)); });
+  return { stride, c, s, duty: s.reduce((a, b) => a + b) / 4, off: c.map(x => x - c[2]) };
+}
+// one model is stored mirrored; bone maths needs an ordinary, unmirrored hierarchy
+export function plain(scene) { scene.traverse(o => { if (!o.isBone && o.scale.x < 0) { o.scale.setScalar(1); o.quaternion.identity(); } }); }
+function preyKit(kind, g) {
+  if (PREY_BK[kind]) return PREY_BK[kind]; plain(g.scene); const f = r => g.animations.find(c => r.test(c.name)), hare = kind === 'hare', scene = g.scene, find = n => { let r; scene.traverse(o => { if (!r && o.isBone && o.name.replace(/_\d+$/, '') === n) r = o.name; }); return r; };
+  const legs = hare ? ['L', 'R'].map(L => ({ front: true, b: [1, 2, 3, 5].map(n => `FrontLeg00${n}${L}`) })).concat(['L', 'R'].map(L => ({ front: false, b: [1, 2, 3, 4].map(n => `BackLeg00${n}${L}`) }))) : [rigLeg(true, 'L'), rigLeg(true, 'R'), rigLeg(false, 'L'), rigLeg(false, 'R')];
+  for (const l of legs) { l.b = l.b.map(find); if (l.top) l.top = find(l.top); }
+  const defs = hare ? { idle: { clip: f(/Idle/), n: 48 }, walk: { clip: f(/walk/), n: 64, stride: 1.9 }, run: { clip: f(/run/), n: 48, stride: 9, repeats: 2 } } : { idle: { clip: f(/^Stand_Breathing/), n: 96 }, eat: { clip: f(/^Stand_Eating/), n: 200 }, walk: { clip: f(/^Walk$/), n: 48, stride: 1.68 }, trot: { clip: f(/^Trot$/), n: 48, stride: 4.704 }, run: { clip: f(/^Sprint$/), n: 48, stride: 5.6 }, die: { clip: f(/^Death_Stand/), n: 60 }, hit: { clip: f(/^Hit_Stand/), n: 60 } };
+  const bk = bake(scene, defs, legs), G = {}; if (hare) { const c = [0, 0, 0, 0], s = [.5, .5, .5, .5]; G.walk = { stride: 1.9, duty: .5, off: c, c, s }; G.run = { stride: 9, duty: .5, off: c, c, s }; }
+  else { for (const k of ['walk', 'trot', 'run']) G[k] = contacts(bk, scene, k, defs[k].stride); G.trot.nat = 7.8; G.run.nat = 14; }
+  return PREY_BK[kind] = { bk, G };
+}
 export class Prey {
-  constructor(kind, P, group, root, clips, shells) {
-    this.id = UID++; this.root = root; this.kind = kind; this.P = P; this.group = group; this.shells = shells; this.pos = V(); this.yaw = Math.random() * 6.28; this.sp = 0; this.state = 'graze'; this.t = Math.random() * 10; this.timer = Math.random() * 4; this.sus = 0; this.fear = 0; this.nP = 0; this.home = V(); this.goal = null; this.dead = false; this.vis = true;
-    const mx = this.mx = new T.AnimationMixer(root), f = r => clips.find(c => r.test(c.name)), A = this.A = {}; const hare = kind === 'hare';
-    const def = hare ? { idle: /Idle/, eat: /Idle/, walk: /walk/, run: /run/ } : { idle: /^Stand_Breathing/, eat: /^Stand_Eating/, walk: /^Walk$/, trot: /^Trot$/, run: /^Sprint$/, die: /^Death_Stand/, hit: /^Hit_Stand/ };
-    for (const k in def) { const c = f(def[k]).clone(); c.name = k; const a = A[k] = mx.clipAction(c); a.play(); a.setEffectiveWeight(k === 'eat' ? 1 : 0); a.time = Math.random() * a.getClip().duration; if (k === 'die') { a.setLoop(T.LoopOnce); a.clampWhenFinished = true; a.paused = true; a.time = 0; } }
-    this.w = Object.fromEntries(Object.keys(A).map(k => [k, k === 'eat' ? 1 : 0])); this.cur = 'eat'; this.legsT = 0; this.roll = 0;
+  constructor(kind, P, group, root, gltf, shells) {
+    this.id = UID++; this.root = root; this.kind = kind; this.P = P; this.group = group; this.shells = shells; this.pos = V(); this.yaw = Math.random() * 6.28; this.oyaw = this.yaw; this.yr = 0; this.sp = 0; this.state = 'graze'; this.t = Math.random() * 10; this.timer = Math.random() * 4; this.sus = 0; this.fear = 0; this.nP = 0; this.home = V(); this.goal = null; this.dead = false; this.vis = true; this.roll = 0; this.look = null; this.ly = 0; this.lp = 0; this.scale = 1;
+    const K = preyKit(kind, gltf); group.updateMatrixWorld(true); this.rig = new Rig(K.bk, root, group, K.G, P.size, 'idle'); this.w = this.rig.w; this.clip = Math.random() * 9;
+    const by = r => this.rig.bones.find(b => r.test(b.name)); this.necks = kind === 'hare' ? [by(/^neck002/), by(/^Head001/)] : [by(/^RigNeck1/), by(/^RigNeck2/), by(/^RigNeck3/), by(/^RigHead/)]; this.sb = by(/^RigSpine1/) || null;
   }
-  place(x, z, ter) { this.pos.set(x, ter.height(x, z), z); this.home.copy(this.pos); }
-  kill() { this.dead = true; this.state = 'dead'; this.sp = 0; this.deadT = 0; if (this.A.die) { this.A.die.reset(); this.A.die.paused = false; this.A.die.play(); this.w.die = 0; } }
-  body(v = V()) { if (!this.sb) { this.sb = null; this.root.traverse(b => { if (!this.sb && b.isBone && /RigSpine1_/.test(b.name)) this.sb = b; }); } return this.sb ? this.sb.getWorldPosition(v) : v.copy(this.pos); }
-  center(v = V()) { return v.copy(this.pos).setY(this.pos.y + (this.kind === 'hare' ? .2 : 1.0) * (this.kind === 'hare' ? 1 : this.P.size)); }
+  place(x, z, ter) { this.pos.set(x, ter.height(x, z), z); this.home.copy(this.pos); this.rig.reset(); }
+  kill() { this.dead = true; this.state = 'dead'; this.sp = 0; this.deadT = 0; }
+  body(v = V()) { return this.sb ? this.sb.getWorldPosition(v) : v.copy(this.pos); }
+  center(v = V()) { return v.copy(this.pos).setY(this.pos.y + (this.kind === 'hare' ? .2 : this.P.size)); }
+  // hares cover ground in hops, not at a steady glide
+  pace() { if (this.kind !== 'hare' || this.w.walk < .3) return 1; const m = this.rig.M; return m < .2 ? .25 : m < .3 ? lerp(.25, 1.75, (m - .2) * 10) : m < .72 ? 1.75 : m < .8 ? lerp(1.75, .25, (m - .72) * 12.5) : .25; }
   update(dt, ter, flora, cam) {
-    const P = this.P, d = Math.hypot(this.pos.x - cam.x, this.pos.z - cam.z); this.camD = d; const near = d < 260; this.group.visible = near && this.vis; this.t += dt; for (const s of this.shells) s.visible = d < 38;
+    if (dt <= 0) return; const P = this.P, R = this.rig, W = this.w, hare = this.kind === 'hare', d = Math.hypot(this.pos.x - cam.x, this.pos.z - cam.z); this.camD = d; const near = d < 260; this.group.visible = near && this.vis; this.t += dt; for (const s of this.shells) s.visible = d < 38;
     if (!this.dead) {
-      if (this.sp > .01) {
-        let nx = this.pos.x + Math.sin(this.yaw) * this.sp * dt, nz = this.pos.z + Math.cos(this.yaw) * this.sp * dt; this.pos.x = nx; this.pos.z = nz; if (near) flora.collide(this.pos, P.r);
-      }
-      const h = ter.height(this.pos.x, this.pos.z); if (this.kind === 'hare') { this.hop = this.sp > .3 ? Math.abs(Math.sin(this.legsT)) * .06 * Math.min(1, this.sp / 5) : 0; } this.pos.y = h;
-    } else { this.deadT += dt; if (this.kind === 'hare') this.roll = damp(this.roll, 1.5, 7, dt); }
-    if (!near) return;
-    const want = this.dead ? (this.A.die ? 'die' : 'idle') : this.state === 'held' ? (this.A.hit ? 'hit' : 'run') : this.sp > (this.A.trot ? 4.2 : 2.2) ? 'run' : this.sp > 2 && this.A.trot ? 'trot' : this.sp > .15 ? 'walk' : this.state === 'graze' && this.sus < .3 ? 'eat' : 'idle';
-    let s = 0; for (const k in this.w) { this.w[k] = damp(this.w[k], k === want ? 1 : 0, this.dead ? 14 : 8, dt); s += this.w[k]; } for (const k in this.A) this.A[k].setEffectiveWeight(this.w[k] / s);
-    if (this.kind === 'hare') { this.A.run.timeScale = Math.max(1.2, this.sp * .42); this.A.walk.timeScale = 1.5; this.legsT += dt * (6 + this.sp); if (this.dead) this.A.idle.timeScale = 0; } else { this.A.walk.timeScale = this.sp / (1.35 * P.size); this.A.trot.timeScale = this.sp / (3.4 * P.size); this.A.run.timeScale = clamp(this.sp / (13 * P.size), .5, 1.6); }
-    this.mx.update(dt); const g = this.group; g.position.copy(this.pos); if (this.hop) g.position.y += this.hop;
-    const L = .55 * P.size, sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), hf = ter.height(this.pos.x + sy * L, this.pos.z + cy * L), hb = ter.height(this.pos.x - sy * L, this.pos.z - cy * L); this.nP = damp(this.nP, clamp(-Math.atan2(hf - hb, 2 * L), -.6, .6), 9, dt); let lie = 0; if (this.dead && this.A.die) { const F = P.fall || 1, w = 1.3 * P.size, X = this.pos.x + cy * w * F, Z = this.pos.z - sy * w * F; lie = F * Math.atan2(ter.height(X, Z) - this.pos.y, w) * smooth(0, 1, this.deadT); }
-    g.rotation.set(this.nP, this.yaw, this.roll + lie, 'YXZ'); g.position.y += Math.min(0, (hf + hb) / 2 - this.pos.y) * .6 - .02 + (this.roll ? .07 * this.roll : 0);
-    // sink quietly into the snow long after death
-    if (this.dead && this.gone > 0) g.position.y -= this.gone * .8;
+      if (this.sp > .01) { const v = this.sp * this.pace() * dt; this.pos.x += Math.sin(this.yaw) * v; this.pos.z += Math.cos(this.yaw) * v; if (near) flora.collide(this.pos, P.r); }
+      this.pos.y = ter.height(this.pos.x, this.pos.z);
+    } else { this.deadT += dt; if (hare) this.roll = damp(this.roll, 1.5, 7, dt); }
+    this.yr = damp(this.yr, clamp(angDiff(this.yaw, this.oyaw) / dt, -4, 4), 8, dt); this.oyaw = this.yaw; if (!near) { R.reset(); return; }
+    // blend: walk, trot and gallop overlap smoothly by speed
+    const z = P.size * this.scale, v = this.sp, held = this.state === 'held', t = {}; for (const k in W) t[k] = 0; const rest = !hare && this.state === 'graze' && this.sus < .3 ? 'eat' : 'idle';
+    if (this.dead) t[hare ? 'idle' : 'die'] = 1; else if (held) t[hare ? 'idle' : 'hit'] = 1; else if (v < .12) t[rest] = 1; else if (hare) { t.run = smooth(1.6, 3, v); t.walk = 1 - t.run; } else { const w = smooth(0, P.walk * .6, v), a = smooth(1.7 * z + .4, 3 * z, v), b = smooth(5.2 * z, 7.4 * z, v); t[rest] = 1 - w; t.walk = w * (1 - a); t.trot = a * (1 - b); t.run = b; }
+    const k = this.dead ? 11 : this.state === 'flee' ? 9 : 5; for (const n in W) W[n] = damp(W[n], t[n], k, dt); R.size = z;
+    this.clip += dt; for (const n of ['idle', 'eat', 'hit']) if (R.bk.T[n]) { const D = R.bk.T[n].D, L = D * 2, q = this.clip * (n === 'hit' ? 1.5 : hare && this.dead ? 0 : 1) % L; R.tm[n] = n === 'hit' ? q % D : q < D ? q : L - q; } if (this.dead && !hare) R.tm.die = Math.min(.30 + this.deadT * 1.1, R.bk.T.die.D);
+    R.gait(dt, this.dead || held ? 0 : v); R.compose(); const g = this.group; g.position.copy(this.pos);
+    const L = .55 * z, sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), hf = ter.height(this.pos.x + sy * L, this.pos.z + cy * L), hb = ter.height(this.pos.x - sy * L, this.pos.z - cy * L); this.nP = damp(this.nP, clamp(-Math.atan2(hf - hb, 2 * L), -.6, .6), 9, dt); let lie = 0; if (this.dead && !hare) { const F = P.fall || 1, w = 1.3 * z, X = this.pos.x + cy * w * F, Z = this.pos.z - sy * w * F; lie = F * Math.atan2(ter.height(X, Z) - this.pos.y, w) * smooth(0, 1, this.deadT); }
+    this.lean = damp(this.lean || 0, this.dead ? 0 : clamp(-this.yr * v * .012, -.22, .22), 6, dt);
+    g.rotation.set(this.nP, this.yaw, this.roll + lie + this.lean, 'YXZ'); g.position.y += clamp((hf + hb) / 2 - this.pos.y, -.3, .1) * .7 + (this.roll ? .07 * this.roll : 0) - (this.dead ? .02 : R.reach) + (hare && !this.dead ? W.run * .05 * Math.max(0, Math.sin((R.M - .45) * 6.283)) : 0); if (this.dead && this.gone > 0) g.position.y -= this.gone * .8;
+    if (d > 90 || hare) { if (!hare) R.reset(); this.turnHead(dt); return; } g.updateMatrixWorld(true); this.turnHead(dt); if (!this.dead) R.feet(dt, ter, { loose: held ? .2 : .13 }); else for (const l of R.legs) l.st = 0;
+  }
+  // an alert animal turns its head to the sound, not its whole body
+  turnHead(dt) {
+    let y = 0; if (this.look && !this.dead) { const a = angDiff(Math.atan2(this.look.x - this.pos.x, this.look.z - this.pos.z), this.yaw); y = clamp(a, -1.25, 1.25); } this.ly = damp(this.ly, y, 5, dt); if (Math.abs(this.ly) < .01) return;
+    const n = this.necks.length; this.group.updateMatrixWorld(true); for (const b of this.necks) if (b) { rotW(b, UP, this.ly / n); b.updateMatrixWorld(true); }
   }
 }
+const UP = V(0, 1, 0);
