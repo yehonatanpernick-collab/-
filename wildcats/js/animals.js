@@ -85,8 +85,13 @@ export class Cat {
     this.group.position.set(0, 0, 0); this.group.rotation.set(0, 0, 0); this.pitch.position.set(0, 0, 0); this.pitch.rotation.set(0, 0, 0); m.position.y = 0;
     this.rig = new Rig(CAT_BK, m, this.pitch, CAT_GAITS, S.size, 'idle'); this.legs = this.rig.legs; this.w = this.rig.w;
     this.crouch = 0; this.jawOpen = 0; this.lookYaw = 0; this.lookPitch = 0; this.tgtLook = null; this.blink = 0; this.nextBlink = 2; this.t = 0; this.over = null; this.lean = 0; this.sp = 0; this.sink = 0; this.nP = 0; this.nR = 0; this.dip = 0; this.dipV = 0; this.osp = 0; this.acc = 0; this.oyaw = this.yaw; this.yr = 0; this.rear = 0; this.wasAir = false;
-    let y = 0; for (const l of this.legs) y += l.h0; const d = y / 4 - .075 * S.size; m.position.y = -d / S.size; for (const l of this.legs) l.h0 -= d;
+    let y = 0; for (const l of this.legs) y += l.h0; const d = y / 4 - .075 * S.size; m.position.y = -d / S.size; this.rig.compose(); this.group.updateMatrixWorld(true); this.soles(mesh);
     this.group.updateMatrixWorld(true); this.whiskers(); this.group.position.copy(this.pos);
+  }
+  // height of every paw joint above its own sole, measured on the skin itself
+  soles(mesh) {
+    mesh.skeleton.update(); const g = mesh.geometry, I = g.attributes.skinIndex, W = g.attributes.skinWeight, B = mesh.skeleton.bones;
+    for (const l of this.legs) { const set = new Set(); l.b[3].traverse(b => set.add(B.indexOf(b))); set.add(B.indexOf(l.b[2])); let lo = 1e9; for (let i = 0; i < I.count; i++) { let w = 0; for (let c = 0; c < 4; c++) if (set.has(I.getComponent(i, c))) w += W.getComponent(i, c); if (w < .6) continue; mesh.getVertexPosition(i, _a).applyMatrix4(mesh.matrixWorld); if (_a.y < lo) lo = _a.y; } if (lo < 1e8) l.h0 = l.b[3].getWorldPosition(_b).y - lo - .008 * this.S.size; }
   }
   whiskers() {
     const p = [], ix = [], r = rng(8); for (const s of [-1, 1]) for (let i = 0; i < 11; i++) { const y = .955 + (i % 4) * .013 + r() * .006, x = -.835 + (i % 3) * .016, L = .13 + r() * .10, up = (r() - .35) * .35, bk = .35 + r() * .5, k = p.length / 3; for (let j = 0; j <= 5; j++) { const t = j / 5, w = .0011 * (1 - t * .9); const X = x + bk * L * t * t, Y = y + up * L * t - .25 * L * t * t, Z = -.06 + s * (.047 + L * t * .92); p.push(X, Y - w, Z, X, Y + w, Z); } for (let j = 0; j < 5; j++)ix.push(k + j * 2, k + j * 2 + 1, k + j * 2 + 2, k + j * 2 + 1, k + j * 2 + 3, k + j * 2 + 2); }
@@ -118,12 +123,12 @@ export class Cat {
     // a soft spring takes the weight on landing
     if (this.wasAir && !air) this.dipV -= clamp(-(o.vy || 0) * .32 + .5, .4, 1.6) * z; this.wasAir = air; const h = Math.min(dt, .03); this.dipV += (-190 * this.dip - 21 * this.dipV) * h; this.dip = clamp(this.dip + this.dipV * h, -.2 * z, .05 * z);
     this.sink = damp(this.sink, air ? 0 : clamp((hf + hb) / 2 - this.pos.y, -.12, .06) * .8, 10, dt); const br = Math.sin(this.t * (1.7 + v * .25)) * .0035 * z;
-    this.pitch.position.set(!on && !a ? Math.sin(this.t * .43) * .010 * z : 0, -this.crouch * .21 * z + this.sink + br + bob + this.dip - R.reach - W.run * .05 * z + this.rear * .30 * z, this.rear * -.12 * z); g.updateMatrixWorld(true);
+    this.pitch.position.set(!on && !a ? Math.sin(this.t * .43) * .010 * z : 0, -this.crouch * .185 * z + this.sink + br + bob + this.dip - R.reach - W.run * .05 * z + this.rear * .30 * z, this.rear * -.12 * z); g.updateMatrixWorld(true);
     const lat = _d.set(cy, 0, -sy).clone(), up = V(0, 1, 0);
     // look, spine, jaw
     let ty = 0, tpz = 0; if (this.tgtLook && !(a && a.k !== 'roar')) { this.head.getWorldPosition(_a); _b.copy(this.tgtLook).sub(_a); const d = angDiff(Math.atan2(_b.x, _b.z), this.yaw); if (Math.abs(d) < 2.2) { ty = clamp(d, -.8, .8); tpz = clamp(-Math.atan2(_b.y, Math.hypot(_b.x, _b.z)), -.5, .5); } } else if (!a && v < .1) ty = Math.sin(this.t * .35) * Math.sin(this.t * .13 + 1) * .5; else if (!a) ty = clamp(this.yr * .22, -.4, .4);
     this.lookYaw = damp(this.lookYaw, ty, 4, dt); this.lookPitch = damp(this.lookPitch, tpz - this.crouch * .10, 4, dt); const bend = clamp(this.yr * .07, -.16, .16);
-    for (const b of this.spine) { rotW(b, up, this.lookYaw * .10 + bend); b.updateMatrixWorld(true); } rotW(this.neck, up, this.lookYaw * .42); const steady = -(rock + this.nP * .35); rotW(this.neck, lat, this.crouch * .34 + this.lookPitch * .3 + (o.neck || 0) + steady * .5); this.neck.updateMatrixWorld(true); rotW(this.head, up, this.lookYaw * .34); rotW(this.head, lat, this.lookPitch * .6 - this.crouch * .30 + (o.head || 0) + steady * .5);
+    for (const b of this.spine) { rotW(b, up, this.lookYaw * .10 + bend); b.updateMatrixWorld(true); } rotW(this.neck, up, this.lookYaw * .42); const steady = -(rock + this.nP * .35); const lp = this.lookPitch * (1 - this.airT * .7), up2 = this.airT; rotW(this.neck, lat, this.crouch * .06 - up2 * .34 + lp * .3 + (o.neck || 0) + steady * .5); this.neck.updateMatrixWorld(true); rotW(this.head, up, this.lookYaw * .34); rotW(this.head, lat, lp * .6 - this.crouch * .05 - up2 * .22 + (o.head || 0) + steady * .5);
     rotW(this.jaw, lat, this.jawOpen * .62 - (a ? 0 : .10 * (1 - Math.min(1, this.jawOpen * 5))));
     // tail: follows the body with a delay, balances turns
     const quick = smooth(S.trot, S.run * .6, v), ts = lerp(1.25, 3.2, quick), tw = lerp(.20, .08, quick), hunt = smooth(.4, .9, this.crouch), rn = smooth(S.walk, S.run * .7, v), eat = W.eat, base = S.tail < .6 ? [-.75, -.7, -.6, -.5] : [-1.12, -.92, -.42, .22], fast = [-.30, -.16, .02, .16]; this.airT = damp(this.airT || 0, air ? .8 : 0, 8, dt); this.tph = (this.tph || 0) + dt * ts;

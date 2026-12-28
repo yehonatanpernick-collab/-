@@ -172,6 +172,8 @@ export class Terrain {
     for (const h of [1, 0]) { for (let y = 0; y < N; y++) { let s = 0; const g = (x) => h ? A[y * N + clamp(x, 0, N - 1)] : A[clamp(x, 0, N - 1) * N + y]; for (let x = -rad; x <= rad; x++)s += g(x); for (let x = 0; x < N; x++) { B[h ? y * N + x : x * N + y] = s / (2 * rad + 1); s += g(x + rad + 1) - g(x - rad); } } [A, B] = [B, A]; }
     for (let i = 0; i < N * N; i++) { out[i * 4] = 255 * smooth(-3.5, 2.5, H[i] - S[i]); out[i * 4 + 1] = 255 * clamp(1 - (A[i] - H[i]) / 42, .25, 1); }
     for (const t of trees) { const i = Math.round(t.x / CELL + 512), j = Math.round(t.z / CELL + 512); if (i < 1 || j < 1 || i > N - 2 || j > N - 2) continue; for (const [a, b, w] of [[0, 0, .72], [1, 0, .9], [-1, 0, .9], [0, 1, .9], [0, -1, .9]]) out[((j + b) * N + i + a) * 4 + 1] *= w; }
+    // soft penumbra on broken cliffs, where a 4 m grid would cut hard bright strips
+    { const G = this.G, R = new Uint8Array(N * N); for (let i = 0; i < N * N; i++) R[i] = out[i * 4]; for (let y = 3; y < N - 3; y++)for (let x = 3; x < N - 3; x++) { const i = y * N + x; if (Math.abs(G[i * 2]) + Math.abs(G[i * 2 + 1]) < .7) continue; let s = 0; for (let b = -3; b < 4; b++)for (let a = -3; a < 4; a++) s += R[i + b * N + a]; s /= 49; out[i * 4] = s * smooth(20, 150, s); } }
     const t = new T.DataTexture(out, N, N, T.RGBAFormat); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; U.uLM.value?.dispose(); U.uLM.value = t; this.LM = out;
   }
   sunAt(x, z) { const i = clamp(Math.round(z / CELL + 512), 0, N - 1) * N + clamp(Math.round(x / CELL + 512), 0, N - 1); return this.LM[i * 4] / 255; }
@@ -191,9 +193,10 @@ export class Terrain {
  float hb=baseH(wp);float k=uHP.x<-999.?1.:smoothstep(uHP.x+.02,uHP.x+1.6,hb);transformed=vec3(wp.x,hb+detH(wp)*.42*uHP.y*k*(1.-uFar*(uFar>.9?1.:2.*mo)),wp.y);vH=hb;`,
         fPars: `uniform sampler2D tG,tDG,tSnowN,tRock,tRockN,tTrail;uniform vec3 uHP;uniform vec4 uHole;uniform vec2 uTrail;varying float vH;vec3 gN;float gRock,gIce,gTr,gSp,gRo;
  float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
- vec3 tri(sampler2D t,vec3 p,vec3 w){return texture2D(t,p.zy).rgb*w.x+texture2D(t,p.xz).rgb*w.y+texture2D(t,p.xy).rgb*w.z;}
+ vec3 gX,gY;
+ vec3 tri(sampler2D t,vec3 p,vec3 w,float s){vec3 a=gX*s,b=gY*s;return textureGrad(t,p.zy,a.zy,b.zy).rgb*w.x+textureGrad(t,p.xz,a.xz,b.xz).rgb*w.y+textureGrad(t,p.xy,a.xy,b.xy).rgb*w.z;}
  // bump direction in world space (xyz) and surface height (w)
- vec4 triN(vec3 p,vec3 w){vec3 a=texture2D(tRockN,p.zy).rgb,b=texture2D(tRockN,p.xz).rgb,c=texture2D(tRockN,p.xy).rgb;a.xy=a.xy*2.-1.;b.xy=b.xy*2.-1.;c.xy=c.xy*2.-1.;return vec4(vec3(0.,a.y,a.x)*w.x+vec3(b.x,0.,b.y)*w.y+vec3(c.x,c.y,0.)*w.z,a.z*w.x+b.z*w.y+c.z*w.z);}`,
+ vec4 triN(vec3 p,vec3 w,vec3 x,vec3 y){vec3 a=textureGrad(tRockN,p.zy,x.zy,y.zy).rgb,b=textureGrad(tRockN,p.xz,x.xz,y.xz).rgb,c=textureGrad(tRockN,p.xy,x.xy,y.xy).rgb;a.xy=a.xy*2.-1.;b.xy=b.xy*2.-1.;c.xy=c.xy*2.-1.;return vec4(vec3(0.,a.y,a.x)*w.x+vec3(b.x,0.,b.y)*w.y+vec3(c.x,c.y,0.)*w.z,a.z*w.x+b.z*w.y+c.z*w.z);}`,
         noMap: true,
         fColor: /* glsl */`
  if(vWP.x>uHole.x&&vWP.x<uHole.z&&vWP.z>uHole.y&&vWP.z<uHole.w)discard;
@@ -207,20 +210,22 @@ export class Terrain {
  vec2 s1=texture2D(tSnowN,P/2.7).xy*2.-1.,s2=texture2D(tSnowN,mat2(.8,.6,-.6,.8)*P/9.3).xy*2.-1.;
  vec2 sn=s1*.42*(1.-smoothstep(25.,110.,dist))+s2*.55*(1.-smoothstep(90.,420.,dist));
  vec3 N0=normalize(vec3(-g.x,1.,-g.y)),w=pow(abs(N0),vec3(5.));w/=w.x+w.y+w.z;
- vec4 r1=triN(vWP/8.3,w),r2=triN(vWP.zyx/41.,w.zyx),r3=triN(vWP/190.,w);r2.xyz=r2.zyx;
- float fa=1.-smoothstep(60.,380.,dist);vec3 rN=normalize(N0+r1.xyz*.85*fa+r2.xyz*1.15+r3.xyz*1.0);
- vec3 rc=mix(tri(tRock,vWP/8.3,w),tri(tRock,vWP/41.,w),mix(.72,.40,fa))*mix(vec3(1.),tri(tRock,vWP/190.,w)*2.3,.55);rc=pow(rc,vec3(2.2));
+ gX=dFdx(vWP);gY=dFdy(vWP);vec3 rN=N0,rc=vec3(0.);
+ if(gRock>0.||slope>.85){ // open snow skips all the rock work
+ vec4 r1=triN(vWP/8.3,w,gX/8.3,gY/8.3),r2=triN(vWP.zyx/41.,w.zyx,gX.zyx/41.,gY.zyx/41.),r3=triN(vWP/190.,w,gX/190.,gY/190.);r2.xyz=r2.zyx;
+ float fa=1.-smoothstep(60.,380.,dist);rN=normalize(N0+r1.xyz*.85*fa+r2.xyz*1.15+r3.xyz*1.0);
+ rc=mix(tri(tRock,vWP/8.3,w,1./8.3),tri(tRock,vWP/41.,w,1./41.),mix(.72,.40,fa))*mix(vec3(1.),tri(tRock,vWP/190.,w,1./190.)*2.3,.55);rc=pow(rc,vec3(2.2));
  float lum=dot(rc,vec3(.33)),bed=texture2D(tNoise,vec2(P.x+P.y,vWP.y*5.)/520.).r;rc=mix(vec3(lum),rc,.65)*mix(vec3(.80,.90,1.04),vec3(1.16,1.02,.86),smoothstep(.35,.7,bed*.6+n3*.4))*(.9+.9*n1);
  float cav=r2.w*.55+r3.w*.45;rc*=mix(.42,1.25,smoothstep(.25,.72,cav));
  // snow settles on every ledge the rock offers
  float ledge=smoothstep(.60,.80,rN.y+(n2-.5)*.22+(r2.w-.5)*.20+(n3-.5)*.18)*(1.-smoothstep(1.7,3.2,slope));
- gRock=clamp(max(gRock,smoothstep(.85,1.2,slope))*(1.-ledge*.96),0.,1.);gRock=smoothstep(.25,.75,gRock+(r1.w-.5)*.35*fa*step(.02,gRock));gRock*=1.-gIce;
+ gRock=clamp(max(gRock,smoothstep(.85,1.2,slope))*(1.-ledge*.96),0.,1.);gRock=smoothstep(.25,.75,gRock+(r1.w-.5)*.35*fa*step(.02,gRock));gRock*=1.-gIce;}
  // paw tracks
  vec2 tu=fract(P/64.);float inR=1.-smoothstep(26.,30.,max(abs(P.x-uTrail.x),abs(P.y-uTrail.y)));gTr=0.;vec2 tg=vec2(0.);
  if(inR>0.){float e=1./uTR;gTr=texture2D(tTrail,tu).r;tg=vec2(texture2D(tTrail,tu+vec2(e,0.)).r-texture2D(tTrail,tu-vec2(e,0.)).r,texture2D(tTrail,tu+vec2(0.,e)).r-texture2D(tTrail,tu-vec2(0.,e)).r)*inR*(1.-gIce*.85);gTr*=inR;}
- vec2 ng=g*(1.-.35*smoothstep(.7,1.4,slope))-sn*mix(1.,.12,gIce)*(1.-gRock)*.62-tg*2.6;
+ vec2 ng=g*(1.-.35*smoothstep(.7,1.4,slope))-sn*mix(1.,.12,gIce)*(1.-gRock)*.62-tg*1.5;
  gN=normalize(vec3(-ng.x,1.,-ng.y));gN=normalize(mix(gN,rN,gRock));
- vec3 snow=vec3(.90,.925,.955)*(.95+.07*n1);snow=mix(snow,snow*vec3(.72,.82,.96),clamp(gTr*.95,0.,.75)*(1.-gIce));
+ vec3 snow=vec3(.90,.925,.955)*(.95+.07*n1);snow=mix(snow,snow*vec3(.72,.82,.96),clamp(gTr*.95+length(tg)*.7,0.,.85)*(1.-gIce));
  float ck=texture2D(tNoise,P/7.).b,ck2=texture2D(tNoise,mat2(.7,.7,-.7,.7)*P/23.).b;float crack=max(smoothstep(.93,.985,ck),smoothstep(.95,.99,ck2));
  float dust=smoothstep(.42,.66,n1*.6+n2*.4);vec3 ice=mix(vec3(.10,.22,.30),vec3(.22,.38,.46),n2);ice=mix(ice,vec3(.72,.82,.88),crack*.55);ice=mix(ice,snow,dust*.92);
  vec3 col=mix(snow,rc,gRock);col=mix(col,ice,gIce);diffuseColor.rgb=col;
