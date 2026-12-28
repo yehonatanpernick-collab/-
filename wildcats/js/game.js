@@ -1,7 +1,7 @@
 // טורפי הפסגות: game loop, controls, hunting rules, camera, interface.
 import * as T from 'three';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
-import { U, BIOMES, TIMES, Terrain, Trail, Flora, Snow, makeSky, noiseTexture, clamp, lerp, smooth, rng } from './world.js';
+import { U, BIOMES, TIMES, DESERT, Terrain, Trail, Flora, Snow, makeSky, noiseTexture, clamp, lerp, smooth, rng } from './world.js';
 import { Cat, PreyFactory, PREY, SPECIES, strandTexture, angDiff, damp } from './animals.js';
 import { Post } from './post.js';
 import { Audio } from './audio.js';
@@ -19,11 +19,14 @@ const QUAL = {
   ultra: { name: 'אולטרה', min: 1.6, scale: 2, msaa: 4, shells: 38, preyShells: 1.5, trees: 620, treeDist: 125, grid: 176, grass: 5200, grassDist: 46, shadow: 4096, ao: 18, rays: 36, dof: 48, flakes: 7000, imps: 9000 },
 };
 const CATS = {
-  snow: { name: 'נמר שלג', d: 'רוח הרפאים של ההימלאיה. הזנב הארוך מאזן זינוקים אדירים בין המצוקים, והפרווה נעלמת בתוך הסלע.', s: { מהירות: .74, התגנבות: 1, זינוק: 1, עוצמה: .6 } },
-  tiger: { name: 'טיגריס סיבירי', d: 'הגדול בחתולים. מפיל אייל בוגר לבדו בלב הטייגה הקפואה, אבל כל צעד שלו נשמע למרחוק.', s: { מהירות: .8, התגנבות: .55, זינוק: .66, עוצמה: 1 } },
-  lynx: { name: 'שונר', d: 'כפות רחבות כנעלי שלג ואוזניים ששומעות ארנב מתחת לשלג. קטן, שקט ומהיר תגובה.', s: { מהירות: .7, התגנבות: .95, זינוק: .8, עוצמה: .42 } },
-  puma: { name: 'פומה', d: 'אריה ההרים של האנדים. האצן המהיר בחבורה, עם סיבולת למרדף ארוך במדרונות פתוחים.', s: { מהירות: 1, התגנבות: .75, זינוק: .95, עוצמה: .72 } },
+  snow: { name: 'נמר שלג', at: 'ההימלאיה', d: 'רוח הרפאים של ההרים. הזנב הארוך מאזן זינוקים אדירים בין המצוקים, והפרווה נעלמת בתוך הסלע.', s: { מהירות: .74, התגנבות: 1, זינוק: 1, עוצמה: .6 } },
+  tiger: { name: 'טיגריס סיבירי', at: 'טייגת עמק האמור', d: 'הגדול בחתולים. מפיל אייל בוגר לבדו בלב היער הקפוא, אבל כל צעד שלו נשמע למרחוק.', s: { מהירות: .8, התגנבות: .55, זינוק: .66, עוצמה: 1 } },
+  lynx: { name: 'שונר', at: 'יערות הצפון', d: 'כפות רחבות כנעלי שלג ואוזניים ששומעות ארנב מתחת לשלג. קטן, שקט ומהיר תגובה.', s: { מהירות: .7, התגנבות: .95, זינוק: .8, עוצמה: .42 } },
+  puma: { name: 'פומה', at: 'הרי הרוקי', d: 'אריה ההרים של אמריקה. האצן המהיר בחבורה, עם סיבולת למרדף ארוך במדרונות פתוחים.', s: { מהירות: 1, התגנבות: .75, זינוק: .95, עוצמה: .72 } },
+  caracal: { name: 'קרקל', at: 'המדבר הסלעי', d: 'חתול המדבר עם ציציות שחורות באוזניים. קופץ לגובה רב מהמקום ומארב בין שיטים וסלעים בוואדי.', s: { מהירות: .8, התגנבות: .88, זינוק: 1, עוצמה: .4 } },
+  sand: { name: 'חתול חולות', at: 'ים הדיונות', d: 'הקטן בחבורה וצבעו כצבע החול. אוזניים ענקיות, כפות פרוותיות וצעד שלא נשמע.', s: { מהירות: .55, התגנבות: 1, זינוק: .7, עוצמה: .25 } },
 };
+const DRY = () => !!BIOMES[kind].desert;
 const GOAL = 5;
 
 let auto = TOUCH ? 'low' : 'mid', qName = qs.get('q') || store.get('q') || store.get('q0', TOUCH ? 'low' : 'mid'); if (!QUAL[qName]) qName = 'mid';
@@ -44,9 +47,11 @@ const TL = new T.TextureLoader(), GL = new GLTFLoader();
 // embedded textures go through <img>, which strict content policies allow, rather than fetch(blob:)
 GL.register(parser => { parser.textureLoader = new T.TextureLoader(parser.options.manager); return { name: 'image_textures' }; });
 const tex = (n, srgb, rep) => track(TL.loadAsync(`assets/${n}.webp`).then(t => { if (srgb) t.colorSpace = T.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t; }));
-const coats = {}, preyG = {}; let TX, terrain, trail, flora, snow, cat, factory, strand, envRT;
+const coats = {}, preyG = {}, files = {}; let TX, terrain, trail, flora, snow, cat, factory, strand, envRT;
 const loadCoat = async k => coats[k] ||= await tex(k, true).then(t => (t.flipY = false, t.needsUpdate = true, t));
-const loadPrey = async k => preyG[k] ||= await track(GL.loadAsync(`assets/${k}.glb`));
+// several animals may share one model and differ in coat
+const loadPrey = async k => { if (preyG[k]) return; const { file, map } = PREY[k], [g, m] = await Promise.all([files[file] ||= track(GL.loadAsync(`assets/${file}.glb`)), map ? tex(map, 1) : null]); if (m) { m.flipY = false; m.needsUpdate = true; } preyG[k] = { scene: g.scene, animations: g.animations, map: m }; };
+const loadDesert = async () => { if (flora.kits.acacia) return; const [g, map, bark] = await Promise.all([track(GL.loadAsync('assets/acacia.glb')), tex('acacia_leaf', 1), tex('acacia_bark', 1, 1)]), geo = {}; g.scene.traverse(o => { if (o.isMesh) geo[o.name] = o.geometry; }); for (const t of [map, bark]) { t.flipY = false; t.needsUpdate = true; } flora.kits.acacia = { geo, map, bark, wide: .95, trunk: 0x6b5138, dry: 1 }; };
 
 async function init() {
   U.tNoise.value = noiseTexture(); strand = strandTexture();
@@ -60,8 +65,9 @@ let kind = store.get('cat', 'snow'); if (!CATS[kind]) kind = 'snow'; if (CATS[qs
 let B, hour = store.get('hour', 'dawn'); if (!TIMES[hour]) hour = 'dawn'; if (TIMES[qs.get('hour')]) hour = qs.get('hour'); let prey = [], herds = [], view = 0, busy = false; const spawn = V();
 
 // where the light comes from and what it looks like
+const time = () => ({ ...TIMES[hour], ...(B.desert && DESERT[hour]) });
 function daylight(trees) {
-    const t = TIMES[hour];
+    const t = time(); U.uSand.value = B.desert || 0; if (B.sand) U.uSandC.value.copy(B.sand);
     // the sun comes through the lowest gap in the ridge line
     const hz = a => { let m = 0; for (let d = 60; d < 1900; d += 24) m = Math.max(m, Math.atan2(terrain.base(Math.sin(a) * d, Math.cos(a) * d) - terrain.base(0, 0), d)); return m; };
     let best = 9, az = 0; for (let i = 0; i < 72; i++) { const a = i / 72 * 6.283, s = hz(a) + Math.abs(angDiff(a, B.sunAz)) * .02; if (s < best) { best = s; az = a; } } const el = t.el ? Math.max(t.el, hz(az) + .12) : clamp(hz(az) + .10, B.sunEl, .62);
@@ -73,7 +79,7 @@ function daylight(trees) {
 async function setCat(k) {
   if (busy) return; busy = true; $('go').disabled = true; $('load').classList.remove('hide'); $('lT').textContent = `בדרך אל ${CATS[k].name}…`; man.need = man.got = 0; prog(); await new Promise(r => setTimeout(r, 60));
   try {
-    kind = k; store.set('cat', k); B = BIOMES[k]; await Promise.all([loadCoat(k), ...SPECIES[k].prey.map(loadPrey), track(terrain.load(k, B, TX))]);
+    kind = k; store.set('cat', k); B = BIOMES[k]; await Promise.all([loadCoat(k), ...SPECIES[k].prey.map(loadPrey), B.desert ? loadDesert() : 0, track(terrain.load(k, B, TX))]);
     const trees = flora.populate(terrain, B), az = daylight(trees);
     // a sunny, open, fairly level place to begin, looking at the high ridges
     let bs = -1e9; const r = rng(B.seed); for (let i = 0; i < 900; i++) { const a = r() * 6.28, d = r() * 330, x = Math.cos(a) * d, z = Math.sin(a) * d, p = { x, z }; if (terrain.base(x, z) < (B.lake ?? -1e9) + 1) continue; const s = terrain.sunAt(x, z) * 3 - terrain.slope(x, z) * 5 - flora.cover(p, 5) * 4 - d * .002; if (s > bs) { bs = s; spawn.set(x, terrain.height(x, z), z); } }
@@ -88,7 +94,7 @@ function clearPrey() { for (const p of prey) drop(p); prey = []; herds = []; }
 
 // ---------- interface ----------
 function menuUI() {
-  $('cats').innerHTML = Object.entries(CATS).map(([k, c]) => `<button data-k="${k}" aria-pressed="${k === kind}">${c.name}</button>`).join(''); $('desc').textContent = CATS[kind].d + ' טרף: ' + SPECIES[kind].prey.map(p => PREY[p].name).join(', ') + '.';
+  $('cats').innerHTML = Object.entries(CATS).map(([k, c]) => `<button data-k="${k}" aria-pressed="${k === kind}">${c.name}</button>`).join(''); $('desc').innerHTML = `<b>${CATS[kind].at}</b>. ${CATS[kind].d} <span>הטרף כאן: ${SPECIES[kind].prey.map(p => PREY[p].name).join(', ')}.</span>`; $('motto').textContent = DRY() ? 'אתה הטורף. המדבר חם, הטרף ערני, והרוח מסגירה אותך.' : 'אתה הטורף. החורף ארוך, הטרף ערני, והרוח מסגירה אותך.';
   $('hours').innerHTML = Object.entries(TIMES).map(([k, t]) => `<button data-h="${k}" aria-pressed="${k === hour}">${t.name}</button>`).join('');
   $('stats').innerHTML = Object.entries(CATS[kind].s).map(([n, v]) => `<b>${n}</b><span><i style="width:${v * 100}%"></i></span>`).join('');
 }
@@ -104,14 +110,14 @@ function setQuality(k) {
   shadowArea(); sun.shadow.mapSize.set(q.shadow, q.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; terrain.rebuild(); terrain.update(cam.position); flora.last = null; flora.update(cat.pos); mood(); setLod(0); factory.quality(prey); renderer.shadowMap.needsUpdate = true; qualUI(); draw();
 }
 $('qual').onclick = e => { const k = e.target.dataset?.q; if (k && terrain && !busy) setQuality(k); };
-$('credits').innerHTML = 'מודלים תלת־ממדיים מ־Sketchfab, רישיון <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, בעיבוד למשחק: ' + [['Tiger rebuilt', 'kenchoo', '6b5d14b2de984ffcb00ee00e404ad208'], ['Realistic Animated Elk', 'WildMesh_3D', '787834f9caa2474d9f1814b807c072d7'], ['Doe Animated', 'WildMesh_3D', '60fc44be35c44736a0fdcb816a89d903'], ['BigHorn Animated', 'WildMesh_3D', 'af8f7d0ad22e4bebbf14772e54a74523'], ['Hare (animated)', 'bluekiwi.dog', '948938cd237d49a9868662213fa05543'], ['Spruce Trees', 'Cyber_Int', '43b4157fe30245a88e07141ad39bec27'], ['Valley Gray Cliff', 'c3posw01', 'e6b9729834dc4fdf99a8c932bc3c6a24'], ['Snowy Fallen Tree', 'Mart1n3D', '65f7df5aefbc405881a88690eec53187']].map(([n, a, u]) => `<a href="https://sketchfab.com/3d-models/${u}"><bdi>${n}</bdi></a> מאת <bdi>${a}</bdi>`).join(', ') + '. חומרי סלע ושלג: <a href="https://ambientcg.com">ambientCG</a> (CC0). מנוע: three.js (MIT).';
+$('credits').innerHTML = 'מודלים תלת־ממדיים מ־Sketchfab, רישיון <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, בעיבוד למשחק: ' + [['Tiger rebuilt', 'kenchoo', '6b5d14b2de984ffcb00ee00e404ad208'], ['Realistic Animated Elk', 'WildMesh_3D', '787834f9caa2474d9f1814b807c072d7'], ['Doe Animated', 'WildMesh_3D', '60fc44be35c44736a0fdcb816a89d903'], ['BigHorn Animated', 'WildMesh_3D', 'af8f7d0ad22e4bebbf14772e54a74523'], ['Hare (animated)', 'bluekiwi.dog', '948938cd237d49a9868662213fa05543'], ['Spruce Trees', 'Cyber_Int', '43b4157fe30245a88e07141ad39bec27'], ['Valley Gray Cliff', 'c3posw01', 'e6b9729834dc4fdf99a8c932bc3c6a24'], ['Snowy Fallen Tree', 'Mart1n3D', '65f7df5aefbc405881a88690eec53187'], ['Deer Animated Cel Shading', 'WildMesh_3D', 'f798cc7ee1214ddcb3417329636c4433'], ['Black Rat', 'Nestaeric', '3db3acb4140d4de8bd62a171212bad9c'], ['Acacia tree', 'evolveduk', 'bb14c2bb679b4d0bb1c578a27e2ddabf']].map(([n, a, u]) => `<a href="https://sketchfab.com/3d-models/${u}"><bdi>${n}</bdi></a> מאת <bdi>${a}</bdi>`).join(', ') + '. חומרי סלע ושלג: <a href="https://ambientcg.com">ambientCG</a> (CC0). מנוע: three.js (MIT).';
 $('crB').onclick = () => { $('credits').hidden = !$('credits').hidden; };
 // draw one frame of everything that can appear later, behind the loading screen: no shader or texture is left to load mid-hunt
 function warm() {
   const L = SPECIES[kind].prey.flatMap(k => Array.from({ length: PREY[k].herd[1] * 2 }, () => factory.make(k))), f = V(); cam.getWorldDirection(f);
   L.forEach((p, i) => { const s = (i % 8 - 3.5) * .8, d = 5 + (i >> 3) * 2; p.place(cat.pos.x + f.x * d - f.z * s, cat.pos.z + f.z * d + f.x * s, terrain); scene.add(p.group); p.update(.016, terrain, flora, cam.position); p.group.visible = true; });
   for (let k = 0; k < 3; k++) trail.stamp(cat.pos.x, cat.pos.z, 0, .1, k); trail.update({ x: cat.pos.x + 60, z: cat.pos.z }); trail.stamp(cat.pos.x, cat.pos.z, 0, .1, 0); trail.update(cat.pos); trail.stamp(cat.pos.x, cat.pos.z, 0, .1, 0); trail.update({ x: cat.pos.x + 1, z: cat.pos.z + 1 });
-  terrain.update(cam.position); flora.update(cat.pos); const g = Object.values(flora.im).filter(i => !i.count); for (const i of g) i.count = 1; snow.burst(cat.pos, 4, .1); renderer.shadowMap.needsUpdate = true; draw(); for (const i of g) i.count = 0; for (const p of L) drop(p); trail.clearAll(); flora.last = null; U.uCenter.value.copy(cat.pos);
+  terrain.update(cam.position); flora.update(cat.pos); const g = Object.values(flora.im).filter(i => !i.count); for (const i of g) i.count = 1; snow.burst(cat.pos, 4, .1); for (let i = 0; i < 2; i++) { renderer.shadowMap.needsUpdate = true; draw(); } for (const i of g) i.count = 0; for (const p of L) drop(p); trail.clearAll(); flora.last = null; U.uCenter.value.copy(cat.pos);
 }
 let paused = false, how = false;
 function pause(on, asHow) { if (on && state === 'over') return; paused = on; how = !!asHow; $('credits').hidden = true; $('keys').style.display = ''; $('pT').textContent = how ? 'מקשים והגדרות' : 'הפסקה'; $('pD').textContent = how ? 'צוד חמש פעמים לפני שהרעב מכריע אותך. התקרב נמוך, נגד הרוח, וזנק מטווח קצר.' : ''; $('res').textContent = how ? 'סגור' : 'המשך'; $('back').hidden = how; $('pause').classList.toggle('hide', !on); if (on) { held = false; document.exitPointerLock?.(); } keys.clear?.(); inp.pounce = false; }
@@ -152,27 +158,28 @@ function begin() {
   snd.start(); clearPrey(); $('menu').classList.add('hide'); $('hud').classList.remove('hide'); $('pause').classList.add('hide'); paused = false; $('back').hidden = false;
   cat.pos.copy(spawn); cat.sp = 0; cat.vel.set(0, 0, 0); cat.stop(); cat.crouch = 0; cat.jawOpen = 0; cat.yaw = view; cat.yv = 0; cat.rear = 0; cat.settle(); camOff.set(0, 0, 0); cy = view; cp = .16; Object.assign(inp, { x: 0, y: 0, run: false, crouch: false, sense: false, eat: false, pounce: false }); document.querySelectorAll('.tb').forEach(b => b.classList.remove('on'));
   weather = 0; mood(); G = { hp: 100, food: 62, st: 1, kills: 0, pts: 0, t: 0, air: false, cd: 0, grab: null, slow: 1, slowT: 0, eatT: 0, tip: 0, seen: 0, noise: 0, heart: 0, tried: 0, miss: 0, won: false, kc: null, hurt: 0, breath: 1, edge: 0 }; wind.a = view + 2.6; state = 'play';
-  for (let i = 0; i < 3; i++) herd(i === 0 ? 62 : 0); goalUI(); big(CATS[kind].name, 'השלם חמישה צידים כדי לשרוד את החורף', 3.6); lock(); $('c').focus({ preventScroll: true });
+  for (let i = 0; i < 3; i++) herd(i === 0 ? 62 : 0); goalUI(); big(CATS[kind].name, DRY() ? 'השלם חמישה צידים כדי לשרוד במדבר' : 'השלם חמישה צידים כדי לשרוד את החורף', 3.6); lock(); $('c').focus({ preventScroll: true });
 }
 $('go').onclick = () => { if (!busy) begin(); };
 const goalUI = () => { $('gN').textContent = G.won ? `${G.kills} צידים` : `ציד ${Math.min(G.kills + 1, GOAL)} מתוך ${GOAL}`; $('gS').textContent = `${G.pts} נקודות, שיא ${Math.max(+store.get('best_' + kind, 0), G.pts)}`; };
-function over(win) { state = 'over'; const b = Math.max(+store.get('best_' + kind, 0), G.pts); store.set('best_' + kind, b); held = false; document.exitPointerLock?.(); $('pT').textContent = 'החורף הכריע'; $('keys').style.display = 'none'; $('pD').textContent = `${CATS[kind].name} צד ${G.kills} פעמים וצבר ${G.pts} נקודות. שיא: ${b}.`; $('res').textContent = 'נסה שוב'; $('back').hidden = false; setTimeout(() => { if (state === 'over') $('pause').classList.remove('hide'); }, 2600); }
+function over(win) { state = 'over'; const b = Math.max(+store.get('best_' + kind, 0), G.pts); store.set('best_' + kind, b); held = false; document.exitPointerLock?.(); $('pT').textContent = DRY() ? 'המדבר הכריע' : 'החורף הכריע'; $('keys').style.display = 'none'; $('pD').textContent = `${CATS[kind].name} צד ${G.kills} פעמים וצבר ${G.pts} נקודות. שיא: ${b}.`; $('res').textContent = 'נסה שוב'; $('back').hidden = false; setTimeout(() => { if (state === 'over') $('pause').classList.remove('hide'); }, 2600); }
 function roar() { if (G.roarCd > 0 || G.air || G.grab || cat.over) return; G.roarCd = 5; cat.play('roar', 0, 2.55, 1); snd.roar(kind); for (const h of herds) for (const p of h.m) if (!p.dead && p.pos.distanceTo(cat.pos) < 130) scare(h); }
 
 // ---------- prey ----------
-// the last hunt of the winter: the strongest animal of a herd steps forward. It is bigger, warier and fights harder.
+// the last hunt: the strongest animal of a herd steps forward. It is bigger, warier and fights harder.
 const lastHunt = () => G.kills === GOAL - 1 && !G.won;
+const chiefOf = () => SPECIES[kind].prey.find(n => PREY[n].big > 0) || SPECIES[kind].prey.find(n => PREY[n].chief), leads = k => PREY[k].big > 0 || k === chiefOf();
 function crown() {
   if (!lastHunt() || herds.some(h => h.m.some(p => p.lead && !p.dead))) return;
-  let best = null, bd = 1e9; for (const h of herds) { if (!h.live || !(PREY[h.k].big > 0)) continue; const d = h.c.distanceTo(cat.pos); if (d > 45 && d < bd && h.m.every(p => p.state !== 'held')) { bd = d; best = h; } } if (!best) return;
-  const p = best.m.find(p => !p.dead && p.scale === 1) || best.m.find(p => !p.dead); p.lead = true; p.scale = 1.16; p.group.scale.setScalar(1.16); if (!G.led) { G.led = true; say(`הציד האחרון. מנהיג העדר, ${p.P.name} ענק, נראה במרחק ${Math.round(bd)} מטרים.`, 6); }
+  let best = null, bd = 1e9; for (const h of herds) { if (!h.live || !leads(h.k)) continue; const d = h.c.distanceTo(cat.pos); if (d > 45 && d < bd && h.m.every(p => p.state !== 'held')) { bd = d; best = h; } } if (!best) return;
+  const p = best.m.find(p => !p.dead && p.scale === 1) || best.m.find(p => !p.dead); p.lead = true; p.scale = 1.16; p.group.scale.setScalar(1.16); if (!G.led) { G.led = true; say(p.P.big ? `הציד האחרון. מנהיג העדר, ${p.P.name} ענק, נראה במרחק ${Math.round(bd)} מטרים.` : `הציד האחרון. ${p.P.name} ענקית נראתה במרחק ${Math.round(bd)} מטרים.`, 6); }
 }
-const nameOf = p => p.lead ? 'מנהיג העדר' : p.P.name;
+const nameOf = p => p.lead ? (p.P.big ? 'מנהיג העדר' : `${p.P.name} ענקית`) : p.P.name;
 function herd(dist) {
-  const list = SPECIES[kind].prey, k = lastHunt() ? list.find(n => PREY[n].big > 0) : Math.random() < .68 ? list[0] : list[1], P = PREY[k];
+  const list = SPECIES[kind].prey, k = lastHunt() ? chiefOf() : Math.random() < .68 ? list[0] : list[1], P = PREY[k];
   for (let i = 0; i < 90; i++) {
     const a = dist ? view + (Math.random() - .5) * 1.1 : Math.random() * 6.283, d = dist ? dist + Math.random() * 30 : (Math.abs(angDiff(a, cy)) < .8 && i < 60 ? 170 : 95) + Math.random() * 45, x = cat.pos.x + Math.sin(a) * d, z = cat.pos.z + Math.cos(a) * d; if (Math.hypot(x, z) > 780 || terrain.slope(x, z) > .5 || terrain.onIce(x, z) || flora.cover({ x, z }, 3) > 0) continue;
-    const h = { k, m: [], c: V(x, 0, z), t: 0, calm: 1, id: Math.random() }, n = P.herd[0] + Math.floor(Math.random() * (P.herd[1] - P.herd[0] + 1)); for (let j = 0; j < n; j++) { const p = factory.make(k), b = Math.random() * 6.28, r = 2 + Math.random() * (k === 'hare' ? 7 : 9); p.place(x + Math.cos(b) * r, z + Math.sin(b) * r, terrain); flora.collide(p.pos, P.r); p.herd = h; h.m.push(p); prey.push(p); scene.add(p.group); if (P.big > 0 && n > 1 && j === n - 1) { p.scale = .86; p.group.scale.setScalar(.86); } p.yv = 0; } herds.push(h); return h;
+    const h = { k, m: [], c: V(x, 0, z), t: 0, calm: 1, id: Math.random() }, n = P.herd[0] + Math.floor(Math.random() * (P.herd[1] - P.herd[0] + 1)); for (let j = 0; j < n; j++) { const p = factory.make(k), b = Math.random() * 6.28, r = 2 + Math.random() * (P.small ? 6 : 9); p.place(x + Math.cos(b) * r, z + Math.sin(b) * r, terrain); flora.collide(p.pos, P.r); p.herd = h; h.m.push(p); prey.push(p); scene.add(p.group); if (P.big > 0 && n > 1 && j === n - 1) { p.scale = .86; p.group.scale.setScalar(.86); } p.yv = 0; } herds.push(h); return h;
   } return null;
 }
 function scare(h) { for (const p of h.m) if (!p.dead && p.state !== 'held' && p.state !== 'flee') { p.state = 'flee'; p.run = 0; p.sus = 1; p.react = Math.random() * .35; p.head = null; } if (h.m[0] && !h.cry) { h.cry = 6; snd.bleat(PREY[h.k].voice, clamp(1 - h.c.distanceTo(cat.pos) / 160, .1, 1)); } }
@@ -229,12 +236,12 @@ function catchPrey(p) {
 function kill(p) {
   $('ring').style.opacity = 0; const side = G.grab?.side || sideOf(p), up = G.grab ? cat.rear : 0; G.grab = null; if (!up) letGo(); p.kill(); snd.growl(kind); snd.tone(48, .6, .8, 30); G.slowT = .55; G.kc = { a: p.P.big ? p.yaw + (Math.random() < .5 ? .5 : 2.6) * side : cat.yaw + 2.1, t: 0, p }; G.kills++; G.dropFrom = cat.pos.clone(); G.kp = { p, side, t: 0, up }; if (!up) cat.play('eat', .9, 2.0, 1.1); G.hold = 1.35;
   const stealthy = p.sus < 1 || p.run < 2.5, b = p.P.pts * (p.lead ? 2 : 1) + (stealthy ? 40 : 0); G.pts += b; p.food = p.P.food; goalUI(); big(nameOf(p), stealthy ? `מארב מושלם, ${b} נקודות` : `${b} נקודות`, 2.8); snow.burst(p.center(), 40, 3.2, .26, 1.1); body(p, _b); trail.stamp(_b.x, _b.z, 0, 1.5 * Math.max(.3, p.P.size), 2); msgT = 0; G.aim = null; store.set('best_' + kind, Math.max(+store.get('best_' + kind, 0), G.pts));
-  if (G.kills === GOAL && !G.won) { G.won = true; setTimeout(() => { if (state === 'play') { big('שרדת את החורף', `${G.pts} נקודות. ההר שלך, המשך לצוד כרצונך.`, 7); goalUI(); } }, 4200); }
+  if (G.kills === GOAL && !G.won) { G.won = true; setTimeout(() => { if (state === 'play') { big(DRY() ? 'שרדת במדבר' : 'שרדת את החורף', `${G.pts} נקודות. ${DRY() ? 'המדבר' : 'ההר'} שלך, המשך לצוד כרצונך.`, 7); goalUI(); } }, 4200); }
 }
 function pounce() {
   if (G.grab) { G.grab.m += .105 / G.grab.need; G.grab.tap = .12; cat.jawOpen = 1; if (Math.random() < .3) snd.growl(kind); return; } if (G.air || G.cd > 0 || G.hold > 0 || G.st < .08) return; const S = cat.S, reach = 5.2 * S.leap * (.75 + S.size * .3); let sp = Math.max(cat.sp * 1.12, 6.2 * S.leap), up = 3.5 * Math.sqrt(S.leap); let best = null, bd = reach * 1.9;
   for (const p of prey) if (!p.dead) { const dx = p.pos.x - cat.pos.x, dz = p.pos.z - cat.pos.z, d = Math.hypot(dx, dz), a = Math.abs(angDiff(Math.atan2(dx, dz), cat.yaw)); if (d < bd && a < (d < 3 ? 1.5 : .85)) { best = p; bd = d; } }
-  G.aim = best; if (best) { const tf = 2 * up / 13.5, px = best.pos.x + Math.sin(best.yaw) * best.sp * tf * .9, pz = best.pos.z + Math.cos(best.yaw) * best.sp * tf * .9, a = Math.atan2(px - cat.pos.x, pz - cat.pos.z), D = Math.hypot(px - cat.pos.x, pz - cat.pos.z); cat.yaw = a; sp = clamp(D / tf, 3, Math.max(reach / tf, cat.sp * 1.25)); }
+  G.aim = best; if (best) { const tf = 2 * up / 13.5, fl = best.state === 'flee', bs = fl ? Math.min(best.P.run, best.sp + 5 * tf) : best.sp, px = best.pos.x + Math.sin(best.yaw) * bs * tf * .9, pz = best.pos.z + Math.cos(best.yaw) * bs * tf * .9, a = Math.atan2(px - cat.pos.x, pz - cat.pos.z), D = Math.hypot(px - cat.pos.x, pz - cat.pos.z); cat.yaw = a; sp = clamp(D / tf, 3, Math.max(reach / tf, cat.sp * 1.25, fl ? S.run * 1.1 : 0)); }
   { const tf = 2 * up / 13.5, D = sp * tf, dh = terrain.height(cat.pos.x + Math.sin(cat.yaw) * D, cat.pos.z + Math.cos(cat.yaw) * D) - cat.pos.y; up += clamp(dh / tf, -1.5, 5); }
   cat.vel.set(Math.sin(cat.yaw) * sp, up, Math.cos(cat.yaw) * sp); G.air = true; G.airT = 0; G.airN = 2 * up / 13.5; G.vy = up; cat.yv = 0; G.st = Math.max(0, G.st - .16); G.cd = .75; inp.crouch = false; $('tC')?.classList.remove('on'); cat.play('attack', 0, .26, 1, false, 15); cat.jawOpen = .8; snd.whoosh(); if (S.size > .7) snd.growl(kind); snow.burst(cat.pos, 16, 1.7, .13 * S.size, 1.1);
 }
@@ -266,7 +273,7 @@ function player(dt, info) {
   const canEat = carc && cd < 1.6 + carc.P.size * .9 && !g.air && !(g.hold > 0); const eat = canEat && (inp.eat || keys.has('KeyE'));
   if (eat || (g.eating && canEat && m < .2)) {
     if (!g.eating) { g.eating = true; g.meal = carc; cat.play('eat', .9, 4.4, .8, true, 5); if (g.tip < 9) { say('כל ביס מחזיר שובע וחיים.', 3); g.tip = 9; } } cat.sp = damp(cat.sp, 0, 10, dt); const f = Math.min(dt * 9, carc.food); carc.food -= f; g.food = Math.min(100, g.food + f); g.hp = Math.min(100, g.hp + f * .6); body(carc, _b); const a = Math.atan2(_b.x - cat.pos.x, _b.z - cat.pos.z), D = (carc.P.big ? .20 * carc.P.size : 0) + .72 * S.size, mv = (cd - D) * Math.min(1, dt * 4); cat.pos.x += Math.sin(a) * mv; cat.pos.z += Math.cos(a) * mv; cat.pos.y = terrain.height(cat.pos.x, cat.pos.z); cat.yaw += angDiff(a, cat.yaw) * Math.min(1, dt * 5); cat.jawOpen = .35 + .35 * Math.sin(g.t * 11); if ((g.mt = (g.mt || 0) - dt) < 0) { g.mt = .28 + Math.random() * .2; snd.munch(); }
-    if (carc.food <= 0 || g.food >= 100 && carc.food < 1) { carc.eaten = true; g.eating = false; cat.stop(); say(g.kills < GOAL ? 'שבעת. ההר עוד גדול, חפש את העדר הבא.' : 'שבעת.', 4); } if (g.food >= 100) { g.eating = false; carc.eaten = true; cat.stop(); }
+    if (carc.food <= 0 || g.food >= 100 && carc.food < 1) { carc.eaten = true; g.eating = false; cat.stop(); say(g.kills < GOAL ? `שבעת. ${DRY() ? 'המדבר' : 'ההר'} עוד גדול, חפש את הטרף הבא.` : 'שבעת.', 4); } if (g.food >= 100) { g.eating = false; carc.eaten = true; cat.stop(); }
   } else if (g.eating) { g.eating = false; cat.stop(); }
   act('E', canEat && !g.eating ? (TOUCH ? 'לחץ על אכילה' : 'אכול') : '');
   // locomotion
@@ -281,11 +288,11 @@ function player(dt, info) {
     cat.pos.x += Math.sin(cat.yaw) * cat.sp * dt; cat.pos.z += Math.cos(cat.yaw) * cat.sp * dt; const h = terrain.height(cat.pos.x, cat.pos.z); cat.pos.y = damp(cat.pos.y, h, 26, dt); if (cat.pos.y < h - .15) cat.pos.y = h - .15; if (!g.eating && !g.kp) cat.jawOpen = damp(cat.jawOpen, cat.over?.k === 'roar' ? cat.jawOpen : cat.sp > S.trot * 1.3 || g.st < .3 ? .22 + .06 * Math.sin(g.t * 9) : 0, 6, dt);
     if (flora.collide(cat.pos, .30 * S.size) && cat.sp > 5) cat.sp *= 1 - dt * 4;
   } else {
-    g.airT += dt; cat.vel.y -= 13.5 * dt; g.vy = cat.vel.y; if (g.aim && !g.aim.dead) { const p = g.aim, dx = p.pos.x + Math.sin(p.yaw) * p.sp * .15 - cat.pos.x, dz = p.pos.z + Math.cos(p.yaw) * p.sp * .15 - cat.pos.z, D = Math.hypot(dx, dz), v = Math.hypot(cat.vel.x, cat.vel.z); if (D > .3 && Math.abs(angDiff(Math.atan2(dx, dz), cat.yaw)) < .9) { const k = Math.min(1, dt * 5), nv = Math.min(v + dt * 5, Math.max(v, S.run * .95)); cat.vel.x += (dx / D * nv - cat.vel.x) * k; cat.vel.z += (dz / D * nv - cat.vel.z) * k; cat.yaw = Math.atan2(cat.vel.x, cat.vel.z); } } cat.pos.addScaledVector(cat.vel, dt); if (flora.collide(cat.pos, .3 * S.size, .4)) { cat.vel.x *= .5; cat.vel.z *= .5; } const h = terrain.height(cat.pos.x, cat.pos.z);
+    g.airT += dt; cat.vel.y -= 13.5 * dt; g.vy = cat.vel.y; if (g.aim && !g.aim.dead) { const p = g.aim, dx = p.pos.x + Math.sin(p.yaw) * p.sp * .15 - cat.pos.x, dz = p.pos.z + Math.cos(p.yaw) * p.sp * .15 - cat.pos.z, D = Math.hypot(dx, dz), v = Math.hypot(cat.vel.x, cat.vel.z); if (D > .3 && Math.abs(angDiff(Math.atan2(dx, dz), cat.yaw)) < .9) { const k = Math.min(1, dt * 5), nv = Math.min(v + dt * (p.state === 'flee' ? 9 : 5), Math.max(v, S.run * (p.state === 'flee' ? 1.15 : .95))); cat.vel.x += (dx / D * nv - cat.vel.x) * k; cat.vel.z += (dz / D * nv - cat.vel.z) * k; cat.yaw = Math.atan2(cat.vel.x, cat.vel.z); } } cat.pos.addScaledVector(cat.vel, dt); if (flora.collide(cat.pos, .3 * S.size, .4)) { cat.vel.x *= .5; cat.vel.z *= .5; } const h = terrain.height(cat.pos.x, cat.pos.z);
     for (const p of prey) if (!p.dead) { const d = Math.hypot(p.pos.x - cat.pos.x - Math.sin(cat.yaw) * .45 * S.size, p.pos.z - cat.pos.z - Math.cos(cat.yaw) * .45 * S.size); if (d < p.P.r + .62 * S.size + .30 && Math.abs(cat.pos.y - p.pos.y) < 1.7) { catchPrey(p); cat.update(dt, terrain, { air: true, leap: .7 }); return; } }
     if (cat.pos.y <= h && g.airT > .08) { cat.pos.y = h; g.air = false; cat.sp = Math.hypot(cat.vel.x, cat.vel.z) * (m > .1 ? .8 : .5); cat.vel.set(0, 0, 0); cat.stop(); g.cd = .5; snow.burst(cat.pos, 18, 2, .15 * S.size, .9); snd.step(2.6); if (g.aim) { scare(g.aim.herd); g.aim = null; } }
   }
-  const R = Math.hypot(cat.pos.x, cat.pos.z); if (R > 900) { const k = 900 / R; cat.pos.x *= k; cat.pos.z *= k; if ((g.edge -= dt) < 0) { say('מעבר לרכס הזה אין טרף. חזור לעמק.', 3); g.edge = 8; } }
+  const R = Math.hypot(cat.pos.x, cat.pos.z); if (R > 900) { const k = 900 / R; cat.pos.x *= k; cat.pos.z *= k; if ((g.edge -= dt) < 0) { say(DRY() ? 'אין טרף כל כך רחוק. חזור אל לב המדבר.' : 'מעבר לרכס הזה אין טרף. חזור לעמק.', 3); g.edge = 8; } }
   // stamina, hunger, health
   const sprint = cat.sp > S.trot * 1.25 && !g.air; g.st = clamp(g.st + (sprint ? -dt / (11 * S.stamina) : g.air ? 0 : dt / (cat.sp < .3 ? 5.5 : 9)), 0, 1); if (g.st <= 0) { if (!g.tired) say('נגמר הכוח. האט רגע והסדר נשימה.', 3); g.tired = true; }
   g.food = Math.max(0, g.food - dt * (sprint ? .42 : .20)); if (g.food <= 0) g.hp -= dt * 1.5; else if (g.food > 45) g.hp = Math.min(100, g.hp + dt * .7); if (g.food < 18 && !g.warn) { g.warn = 1; say('הרעב מחליש אותך. צוד עכשיו.', 5); } if (g.food > 30) g.warn = 0;
@@ -297,8 +304,9 @@ function player(dt, info) {
 }
 const _b = V(), body = (p, v) => { p.body(v); v.y = terrain.height(v.x, v.z); return v; };
 const _t = V(), _l = V(), _m = V();
-function steps() { const S = cat.S, ice = terrain.onIce(cat.pos.x, cat.pos.z); for (const l of cat.legs) if (l.step && cat.sp > .15) { trail.stamp(l.w.x, l.w.z, -cat.yaw, .105 * S.size * (l.front ? 1.1 : 1) + .012, 0); if (state === 'play') { snd.step((cat.crouch > .5 ? .35 : clamp(.5 + cat.sp * .1, .5, 1.7)) * (.6 + S.size * .4), ice); if (cat.sp > 3) snow.burst(l.w, cat.sp > 7 ? 11 : 4, .5 + cat.sp * .10, (cat.sp > 7 ? .15 : .07) * S.size + .02, 1.7, { x: Math.sin(cat.yaw) * cat.sp * .12, z: Math.cos(cat.yaw) * cat.sp * .12 }); } } if (cat.crouch > .6 && cat.sp > .3 && Math.random() < .25) trail.stamp(cat.pos.x, cat.pos.z, 0, .30 * S.size, 2); }
-function breath(k) { cat.mouth(_m); const s = cat.S.size, f = { x: Math.sin(cat.yaw), z: Math.cos(cat.yaw) }; _m.x += f.x * .22 * s; _m.z += f.z * .22 * s; snow.burst(_m, 5, .10 * k, .06 * s, .5, { x: f.x * .55 * k + f.x * cat.sp, z: f.z * .55 * k + f.z * cat.sp }, 1, 1.3); }
+function steps() { const S = cat.S, ice = terrain.onIce(cat.pos.x, cat.pos.z); for (const l of cat.legs) if (l.step && cat.sp > .15) { trail.stamp(l.w.x, l.w.z, -cat.yaw, .105 * S.size * (l.front ? 1.1 : 1) + .012, 0); if (state === 'play') { snd.step((cat.crouch > .5 ? .35 : clamp(.5 + cat.sp * .1, .5, 1.7)) * (.6 + S.size * .4), ice, DRY()); if (cat.sp > 3) snow.burst(l.w, cat.sp > 7 ? 11 : 4, .5 + cat.sp * .10, (cat.sp > 7 ? .15 : .07) * S.size + .02, 1.7, { x: Math.sin(cat.yaw) * cat.sp * .12, z: Math.cos(cat.yaw) * cat.sp * .12 }); } } if (cat.crouch > .6 && cat.sp > .3 && Math.random() < .25) trail.stamp(cat.pos.x, cat.pos.z, 0, .30 * S.size, 2); }
+function breath(k) { if (B.desert) return; // no steam in warm air
+  cat.mouth(_m); const s = cat.S.size, f = { x: Math.sin(cat.yaw), z: Math.cos(cat.yaw) }; _m.x += f.x * .22 * s; _m.z += f.z * .22 * s; snow.burst(_m, 5, .10 * k, .06 * s, .5, { x: f.x * .55 * k + f.x * cat.sp, z: f.z * .55 * k + f.z * cat.sp }, 1, 1.3); }
 
 // ---------- camera ----------
 const cPos = V(), cTgt = V(), camOff = V(); let fov = 46, shake = 0; const KC = 2.4;
@@ -328,22 +336,22 @@ function world(dt) {
 // Now and then a snowstorm crosses the mountain: the prey sees, hears and smells less, and so do you.
 let weather = 0; const _hc = new T.Color();
 function sky2(dt) {
-  const g = G; let to = 0; if (state === 'play') { g.next ??= 75 + Math.random() * 40; g.next -= dt; if (g.next < 0 && !g.storm && !g.grab) { g.storm = 38 + Math.random() * 14; say('סופת שלג מתקרבת. הטרף רואה ושומע פחות, זה הזמן להתגנב.', 5.5); } if (g.storm) { g.storm -= dt; to = 1; if (g.storm <= 0) { g.storm = 0; g.next = 100 + Math.random() * 70; to = 0; say('הסופה נחלשת. הטרף שוב ערני.', 3.5); } } }
+  const g = G; let to = 0; if (state === 'play') { g.next ??= 75 + Math.random() * 40; g.next -= dt; if (g.next < 0 && !g.storm && !g.grab) { g.storm = 38 + Math.random() * 14; say((DRY() ? 'סופת חול מתקרבת.' : 'סופת שלג מתקרבת.') + ' הטרף רואה ושומע פחות, זה הזמן להתגנב.', 5.5); } if (g.storm) { g.storm -= dt; to = 1; if (g.storm <= 0) { g.storm = 0; g.next = 100 + Math.random() * 70; to = 0; say('הסופה נחלשת. הטרף שוב ערני.', 3.5); } } }
   const o = weather; weather += clamp(to - weather, -dt / 9, dt / 9); if (weather !== o) mood();
 }
 function mood() {
-  const t = TIMES[hour], s = smooth(0, 1, weather); U.uStorm.value = s; U.uFog.value.x = lerp(B.fog, .0085, s * s); { const h = U.uHor.value.copy(t.horizon ?? B.horizon), l = (h.r + h.g + h.b) / 3; h.lerp(_hc.setRGB(l * (t.night ? .72 : .97), l, l * (t.night ? 1.35 : 1.05)), s * .85); } sun.intensity = (t.sunI ?? B.sunI) * (1 - .88 * s); scene.environmentIntensity = .95 + .25 * s; U.uGlow.value.copy(t.glow ?? B.glow).multiplyScalar(.8 * (1 - .75 * s)); U.uSunCol.value.copy(t.sun ?? B.sun).multiplyScalar((t.lum ?? 1) * (1 - .6 * s));
+  const t = time(), dry = !!B.desert, s = smooth(0, 1, weather); U.uStorm.value = s; U.uFog.value.x = lerp(B.fog, .0085, s * s); { const h = U.uHor.value.copy(t.horizon ?? B.horizon), l = (h.r + h.g + h.b) / 3; h.lerp(dry ? _hc.setRGB(l * (t.night ? 1.2 : 1.30), l * (t.night ? .95 : .90), l * (t.night ? .72 : .50)) : _hc.setRGB(l * (t.night ? .72 : .97), l, l * (t.night ? 1.35 : 1.05)), s * .85); } sun.intensity = (t.sunI ?? B.sunI) * (1 - .88 * s); scene.environmentIntensity = .95 + .25 * s; U.uGlow.value.copy(t.glow ?? B.glow).multiplyScalar(.8 * (1 - .75 * s)); U.uSunCol.value.copy(t.sun ?? B.sun).multiplyScalar((t.lum ?? 1) * (1 - .6 * s));
   snow.u.uAmt.value = lerp(B.snowfall, 1, s); snow.mesh.geometry.setDrawRange(0, Math.min(7000, Math.round(q.flakes * (1 + 3 * s))));
 }
 function hud(dt, info) {
   const g = G; $('bH').querySelector('i').style.width = g.hp + '%'; $('bF').querySelector('i').style.width = g.food + '%'; $('bS').querySelector('i').style.width = g.st * 100 + '%'; $('bS').style.opacity = g.st > .985 ? 0 : 1; $('bF').classList.toggle('low', g.food < 18); $('bH').classList.toggle('low', g.hp < 25);
   const s = clamp(info.mx, 0, 1); $('eye').style.opacity = s > .06 && bigT <= 0 ? 1 : 0; $('eR').setAttribute('y', 34 - 34 * s); $('eT').textContent = s > .75 ? 'כמעט נחשפת' : s > .42 ? 'הטרף דרוך' : 'חושד';
   const rel = angDiff(wind.a, cy); $('wA').setAttribute('transform', `rotate(${-rel * 57.3})`); const w = info.tgt && info.near < 150 ? Math.cos(angDiff(Math.atan2(info.tgt.pos.x - cat.pos.x, info.tgt.pos.z - cat.pos.z), wind.a)) : 0; $('wT').textContent = w > .72 ? 'הרוח מסגירה' : w < -.2 ? 'רוח טובה' : 'רוח';
-  if (bigT > .2 || g.grab) $('msg').style.opacity = 0; else { $('msg').style.opacity = msgT > 0 ? 1 : 0; msgT -= dt; } if ((bigT -= dt) < 0) $('big').style.opacity = 0;
+  if (bigT > -.5 || g.grab) $('msg').style.opacity = 0; else { $('msg').style.opacity = msgT > 0 ? 1 : 0; msgT -= dt; } if ((bigT -= dt) < 0) $('big').style.opacity = 0;
   // the way to the nearest prey is always shown; the senses mark every animal around
   const M = $('marks'); while (M.children.length < 24) { const e = document.createElement('b'); e.innerHTML = '<i></i><span></span>'; M.append(e); } const t = info.tgt, W = innerWidth, H = innerHeight; let n = 0;
   if (t) { const a = angDiff(cy, Math.atan2(t.pos.x - cat.pos.x, t.pos.z - cat.pos.z)), s = `${nameOf(t)}, ${Math.round(info.near)} מ׳`; $('tA').setAttribute('transform', `rotate(${(a * 57.3).toFixed(1)})`); if (s !== trS) $('tT').textContent = trS = s; } $('track').style.opacity = t && !g.grab && !(g.kc && g.kc.t < KC) && !g.eating ? 1 : 0;
-  const mark = (p, label, o) => { p.center(_m); const d = _m.distanceTo(cat.pos); _m.y += p.P.big ? 1 * p.P.size : .35; _m.project(cam); if (_m.z > 1 || Math.abs(_m.x) > .98 || Math.abs(_m.y) > .96 || n > 23) return; const e = M.children[n++], s = label ? `${Math.round(d)} מ׳` : ''; e.style.transform = `translate(${((_m.x * .5 + .5) * W).toFixed(1)}px,${((.5 - _m.y * .5) * H).toFixed(1)}px)`; e.style.opacity = o; if (e.s !== s) e.lastChild.textContent = e.s = s; };
+  const mark = (p, label, o) => { p.center(_m); const d = _m.distanceTo(cat.pos); _m.y += p.P.big ? 1 * p.P.size : .16 + p.P.size * .8; _m.project(cam); if (_m.z > 1 || Math.abs(_m.x) > .98 || Math.abs(_m.y) > .96 || n > 23) return; const e = M.children[n++], s = label ? `${Math.round(d)} מ׳` : ''; e.style.transform = `translate(${((_m.x * .5 + .5) * W).toFixed(1)}px,${((.5 - _m.y * .5) * H).toFixed(1)}px)`; e.style.opacity = o; if (e.s !== s) e.lastChild.textContent = e.s = s; };
   if (inpS > .1) { for (const h of herds) { let c = null, b = 260; for (const p of h.m) if (!p.dead) { const d = p.pos.distanceTo(cat.pos); if (d < b) { b = d; c = p; } } for (const p of h.m) if (!p.dead && (p === c || p.pos.distanceTo(cat.pos) < 260)) mark(p, p === c, inpS); } }
   else if (t && info.near > 7 && !g.grab && !g.air && !(g.kc && g.kc.t < KC)) mark(t, false, .8);
   if (g.led && !g.grab && inpS <= .1) for (const p of prey) if (p.lead && !p.dead && p !== t) mark(p, true, 1);

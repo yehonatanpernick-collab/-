@@ -11,17 +11,19 @@ export const angDiff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math
 
 // ---------- species ----------
 export const SPECIES = {
-  snow: { size: .74, head: .93, tail: 1.42, tailFat: 3.4, front: 1.03, hind: .98, ear: .78, fur: 1.45, fat: 1.0, ruff: .2, tuft: 0, iris: [.62, .72, .62], walk: 1.35, trot: 3.4, run: 13.2, accel: 10, stamina: 1.0, stealth: 1.35, leap: 1.45, power: .8, prey: ['bighorn', 'hare'], coat: 'snow' },
-  tiger: { size: 1.12, head: 1.06, tail: 1.0, tailFat: .4, front: 1.05, hind: 1.0, ear: .95, fur: 1.12, fat: 1.2, ruff: .55, tuft: 0, iris: [1.05, .85, .45], walk: 1.7, trot: 4.0, run: 14.0, accel: 8.5, stamina: .85, stealth: .95, leap: 1.15, power: 1.5, prey: ['elk', 'doe'], coat: 'tiger', tint: [1.0, 1.08, 1.2] },
-  lynx: { size: .58, head: 1.02, tail: .42, tailFat: 3.0, front: 1.13, hind: 1.14, ear: 1.22, fur: 1.25, fat: .2, ruff: 1, tuft: 1, iris: [1.1, .95, .5], walk: 1.25, trot: 3.2, run: 13.0, accel: 12, stamina: .95, stealth: 1.3, leap: 1.25, power: .6, prey: ['hare', 'doe'], coat: 'lynx', tint: [1.22, 1.15, 1.06] },
+  snow: { size: .74, head: .93, tail: 1.42, tailFat: 3.4, front: 1.03, hind: .98, ear: .78, fur: 1.45, fat: 1.0, ruff: .2, tuft: 0, iris: [.62, .72, .62], walk: 1.35, trot: 3.4, run: 13.2, accel: 10, stamina: 1.0, stealth: 1.35, leap: 1.45, power: .8, prey: ['ibex', 'woolly'], coat: 'snow' },
+  tiger: { size: 1.12, head: 1.06, tail: 1.0, tailFat: .4, front: 1.05, hind: 1.0, ear: .95, fur: 1.12, fat: 1.2, ruff: .55, tuft: 0, iris: [1.05, .85, .45], walk: 1.7, trot: 4.0, run: 14.0, accel: 8.5, stamina: .85, stealth: .95, leap: 1.15, power: 1.5, prey: ['elk', 'sika'], coat: 'tiger', tint: [1.0, 1.08, 1.2] },
+  lynx: { size: .58, head: 1.02, tail: .42, tailFat: 3.0, front: 1.13, hind: 1.14, ear: 1.22, fur: 1.25, fat: .2, ruff: 1, tuft: 1, iris: [1.1, .95, .5], walk: 1.25, trot: 3.2, run: 13.0, accel: 12, stamina: .95, stealth: 1.3, leap: 1.25, power: .6, prey: ['hare', 'roe'], coat: 'lynx', tint: [1.22, 1.15, 1.06] },
   puma: { size: .82, head: .86, tail: 1.18, tailFat: .45, front: .98, hind: 1.05, ear: .92, fur: .72, fat: -.25, ruff: 0, tuft: 0, iris: [.95, .95, .62], walk: 1.45, trot: 3.6, run: 15.2, accel: 11, stamina: 1.1, stealth: 1.1, leap: 1.4, power: 1.0, prey: ['doe', 'bighorn'], coat: 'puma', tint: [1.40, 1.32, 1.18] },
+  caracal: { size: .53, head: .96, tail: .56, tailFat: .3, front: 1.12, hind: 1.15, ear: 1.72, muzzle: .26, eye: 1.28, fur: .60, fat: -.75, ruff: .05, tuft: .62, iris: [1.0, .98, .62], walk: 1.25, trot: 3.2, run: 13.6, accel: 13, stamina: .9, stealth: 1.25, leap: 1.6, power: .58, prey: ['gazelle', 'sandhare'], coat: 'caracal' },
+  sand: { size: .37, head: 1.22, tail: 1.02, tailFat: .5, front: .92, hind: .92, ear: 2.0, muzzle: .40, eye: 1.45, fur: 1.05, fat: .1, ruff: .6, tuft: 0, iris: [1.0, 1.05, .55], walk: .95, trot: 2.5, run: 11.2, accel: 13, stamina: 1.05, stealth: 1.5, leap: 1.2, power: .4, prey: ['jird', 'sandhare'], coat: 'sand' },
 };
 
 export const LAYERS = 38;
 const layers = (m, k) => { const g = m.geometry, a = g.attributes.aShell, n = a.count; k = Math.min(k, n); for (let i = 0; i < k; i++) a.array[i] = (i + 1) * n / k - 1; a.needsUpdate = true; g.instanceCount = m.userData.k = k; };
 // ---------- fur ----------
 // sunlight thrown back by the snow keeps the shaded side readable
-const BOUNCE = `{vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);reflectedLight.indirectDiffuse+=diffuseColor.rgb*(uSunCol*.30+uHor*.10)*(.75-.45*wn.y)*mix(.35,1.,gLM.r);}`;
+const BOUNCE = `{vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);reflectedLight.indirectDiffuse+=diffuseColor.rgb*(uSunCol*.30+uHor*.10)*mix(vec3(1.),uSandC*1.25,min(uSand,1.))*(.75-.45*wn.y)*mix(.35,1.,gLM.r);}`;
 export function strandTexture() {
   const S = 512, C = 104, r = rng(3), d = new Uint8Array(S * S * 4), pts = []; for (let i = 0; i < C * C; i++)pts.push([r(), r(), .35 + .65 * r(), r()]);
   for (let y = 0; y < S; y++)for (let x = 0; x < S; x++) { const u = x / S * C, v = y / S * C, i = u | 0, j = v | 0; let best = 0, tone = 0; for (let a = -1; a < 2; a++)for (let b = -1; b < 2; b++) { const I = (i + a + C) % C, J = (j + b + C) % C, p = pts[J * C + I], dx = i + a + p[0] - u, dy = j + b + p[1] - v, h = p[2] * (1 - (dx * dx + dy * dy) * 2.2); if (h > best) { best = h; tone = p[3]; } } const k = (y * S + x) * 4; d[k] = best * 255; d[k + 1] = tone * 255; d[k + 3] = 255; }
@@ -69,12 +71,14 @@ const CAT_GAITS = {
   run: { stride: 5.3, nat: 15, duty: .20, off: [.66, .55, 0, .13], c: [.77, .675, .104, .25], s: [.26, .26, .28, .31] },
 };
 let CAT_BK = null;
+const short = (x, m) => x > -.74 ? x : -.74 + (x + .74) * (1 - m);
 export class Cat {
   constructor(gltf, coats, strand, q) { this.gltf = gltf; this.coats = coats; this.strand = strand; this.q = q; this.group = new T.Group(); this.pitch = new T.Group(); this.group.add(this.pitch); this.pos = V(); this.vel = V(); this.yaw = 0; this.kind = null; }
   set(kind) {
-    this.kind = kind; const S = this.S = SPECIES[kind]; if (this.root) { this.pitch.remove(this.root); this.mats.skin.dispose(); this.mats.shell.dispose(); this.wh.geometry.dispose(); this.shell.geometry.dispose(); }
+    this.kind = kind; const S = this.S = SPECIES[kind]; if (this.root) { this.pitch.remove(this.root); this.root.traverse(o => o.skeleton?.dispose()); this.mats.skin.dispose(); this.mats.shell.dispose(); this.wh.geometry.dispose(); this.shell.geometry.dispose(); }
     const root = this.root = new T.Group(), m = clone(this.gltf.scene); root.add(m); m.position.set(-.28, 0, .06); root.rotation.y = Math.PI / 2; root.scale.setScalar(S.size); this.pitch.add(root);
     const B = this.B = {}; let mesh; m.traverse(o => { if (o.isSkinnedMesh) mesh = o; if (o.isBone) B[o.name.replace('Bip01', '')] = o; });
+    this.head = B.Head; if (S.muzzle) mesh.geometry = this.face(kind, mesh, m, S);
     this.mats = furMaterials(this.coats[S.coat], this.strand, { cat: 1, len: S.fur, fat: S.fat, tailFat: S.tailFat, ruff: S.ruff, tuft: S.tuft, iris: S.iris, tint: S.tint, rep: 7.5, shells: LAYERS });
     mesh.material = this.mats.skin; mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true; this.mesh = mesh; this.shell = addShells(mesh, this.mats.shell, LAYERS); this.shells(1);
     // body proportions of the species
@@ -88,15 +92,23 @@ export class Cat {
     let y = 0; for (const l of this.legs) y += l.h0; const d = y / 4 - .075 * S.size; m.position.y = -d / S.size; this.rig.compose(); this.group.updateMatrixWorld(true); this.soles(mesh);
     this.group.updateMatrixWorld(true); this.whiskers(); this.group.position.copy(this.pos);
   }
+  // small cats have a short muzzle and big eyes: reshape the head in the rest pose, once per species
+  face(kind, mesh, m, S) {
+    const c = this.faces ||= {}; if (c[kind]) return c[kind]; const g = mesh.geometry, n = g.clone(), P = n.attributes.position = g.attributes.position.clone(), uv = g.attributes.uv, E = [V(), V()], k = [0, 0], sk = mesh.skeleton; m.updateMatrixWorld(true);
+    const M = new T.Matrix4().copy(m.matrixWorld).invert().multiply(this.head.matrixWorld).multiply(sk.boneInverses[sk.bones.indexOf(this.head)]).multiply(mesh.bindMatrix), I = M.clone().invert(), at = i => _a.fromBufferAttribute(P, i).applyMatrix4(M);
+    for (let i = 0; i < P.count; i++) if (uv.getY(i) > .92 && uv.getX(i) > .47 && uv.getX(i) < .6) { at(i); const s = _a.z > -.06 ? 1 : 0; E[s].add(_a); k[s]++; } E.forEach((e, i) => e.divideScalar(k[i] || 1)); this.eyes = E;
+    for (let i = 0; i < P.count; i++) { at(i); if (_a.x > -.55 || _a.y < .85) continue; for (const e of E) { const d = _a.distanceTo(e), w = 1 + (S.eye - 1) * (1 - smooth(.026, .070, d)); _a.sub(e).multiplyScalar(w).add(e); } _a.x = short(_a.x, S.muzzle); _a.applyMatrix4(I); P.setXYZ(i, _a.x, _a.y, _a.z); }
+    return c[kind] = n;
+  }
   // height of every paw joint above its own sole, measured on the skin itself
   soles(mesh) {
     mesh.skeleton.update(); const g = mesh.geometry, I = g.attributes.skinIndex, W = g.attributes.skinWeight, B = mesh.skeleton.bones;
     for (const l of this.legs) { const set = new Set(); l.b[3].traverse(b => set.add(B.indexOf(b))); set.add(B.indexOf(l.b[2])); let lo = 1e9; for (let i = 0; i < I.count; i++) { let w = 0; for (let c = 0; c < 4; c++) if (set.has(I.getComponent(i, c))) w += W.getComponent(i, c); if (w < .6) continue; mesh.getVertexPosition(i, _a).applyMatrix4(mesh.matrixWorld); if (_a.y < lo) lo = _a.y; } if (lo < 1e8) l.h0 = l.b[3].getWorldPosition(_b).y - lo - .008 * this.S.size; }
   }
   whiskers() {
-    const p = [], ix = [], r = rng(8); for (const s of [-1, 1]) for (let i = 0; i < 11; i++) { const y = .955 + (i % 4) * .013 + r() * .006, x = -.835 + (i % 3) * .016, L = .13 + r() * .10, up = (r() - .35) * .35, bk = .35 + r() * .5, k = p.length / 3; for (let j = 0; j <= 5; j++) { const t = j / 5, w = .0011 * (1 - t * .9); const X = x + bk * L * t * t, Y = y + up * L * t - .25 * L * t * t, Z = -.06 + s * (.047 + L * t * .92); p.push(X, Y - w, Z, X, Y + w, Z); } for (let j = 0; j < 5; j++)ix.push(k + j * 2, k + j * 2 + 1, k + j * 2 + 2, k + j * 2 + 1, k + j * 2 + 3, k + j * 2 + 2); }
+    const p = [], ix = [], r = rng(8); for (const s of [-1, 1]) for (let i = 0; i < 11; i++) { const y = .955 + (i % 4) * .013 + r() * .006, x = -.835 + (i % 3) * .016, L = .13 + r() * .10, up = (r() - .35) * .35, bk = .35 + r() * .5, k = p.length / 3; for (let j = 0; j <= 5; j++) { const t = j / 5, w = .0011 * (this.S.muzzle ? .7 : 1) * (1 - t * .9); const X = short(x, this.S.muzzle || 0) + bk * L * t * t, Y = y + up * L * t - .25 * L * t * t, Z = -.06 + s * (.047 + L * t * .92); p.push(X, Y - w, Z, X, Y + w, Z); } for (let j = 0; j < 5; j++)ix.push(k + j * 2, k + j * 2 + 1, k + j * 2 + 2, k + j * 2 + 1, k + j * 2 + 3, k + j * 2 + 2); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(p.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(ix);
-    this.wh = new T.Mesh(g, this.wm ||= patch(new T.MeshStandardMaterial({ color: 0xe8e6e0, side: T.DoubleSide, roughness: .5 }), { key: 'wh' })); this.wh.frustumCulled = false;
+    this.wh = new T.Mesh(g, this.wm ||= patch(new T.MeshStandardMaterial({ color: 0xe8e6e0, side: T.DoubleSide, roughness: .5 }), { key: 'wh', fNormal: 'normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);' })); this.wh.frustumCulled = false;
     // whiskers are authored in rest-pose space: attach to the head keeping that placement
     const m = this.root.children[0]; m.add(this.wh); this.wh.updateMatrixWorld(true); const s = this.head.scale.x; this.head.scale.setScalar(1); this.head.updateMatrixWorld(true); this.head.attach(this.wh); this.head.scale.setScalar(s);
   }
@@ -146,11 +158,19 @@ export class Cat {
 }
 
 // ---------- prey ----------
+// each cat hunts what really lives beside it. small: no herd leader's weight, no foot locking; hop: moves in leaps; chief: may be the last hunt
 export const PREY = {
+  ibex: { file: 'ibex', name: 'יעל סיבירי', size: .76, food: 55, run: 12.0, walk: 1.0, big: .52, herd: [3, 6], sense: 1.1, r: .42, fur: 1.1, shells: 10, pts: 95, voice: .9 },
+  sika: { file: 'sika', name: 'אייל סיקה', size: .72, food: 48, run: 13.2, walk: 1.1, big: .45, herd: [3, 5], sense: 1.1, r: .42, fur: .9, shells: 10, pts: 85, voice: 1.3 },
+  roe: { file: 'roe', name: 'אייל הכרמל', size: .56, food: 40, run: 12.6, walk: 1.0, big: .32, herd: [2, 3], sense: 1.05, r: .34, fur: .9, shells: 10, pts: 80, voice: 1.4 },
+  gazelle: { file: 'gazelle', name: 'צבי מדבר', size: .50, food: 40, run: 13.4, walk: 1.0, big: .31, herd: [3, 6], sense: 1.1, r: .32, fur: .7, shells: 9, pts: 85, voice: 1.5 },
+  jird: { file: 'jird', name: 'פסמון', size: .135, food: 16, run: 5.6, walk: .55, big: 0, small: 1, herd: [3, 5], sense: .8, r: .1, fur: 1.5, shells: 10, pts: 30, voice: 5 },
+  woolly: { file: 'hare', map: 'hare_wool', name: 'ארנבת צמרית', size: .24, food: 22, run: 12.6, walk: 1.0, big: 0, small: 1, hop: 1, herd: [1, 2], sense: 1.0, r: .2, fur: 1.6, shells: 12, pts: 40, voice: 2.4 },
+  sandhare: { file: 'hare', map: 'hare_sand', name: 'ארנבת מדבר', size: .215, food: 26, run: 11.0, walk: 1.0, big: 0, small: 1, hop: 1, chief: 1, herd: [1, 2], sense: .95, r: .18, fur: 1.1, shells: 12, pts: 45, voice: 2.6 },
   elk: { file: 'elk', name: 'אייל קורא', tint: [.96, 1.22, 1.44], size: 1.02, food: 75, run: 12.2, walk: 1.2, big: 1.0, herd: [2, 4], sense: 1.0, r: .55, fur: 1.0, shells: 10, pts: 120, voice: .7 },
-  doe: { file: 'doe', name: 'איילה', tint: [1.14, 1.40, 1.66], size: .78, food: 50, run: 13.4, walk: 1.1, big: .35, herd: [3, 5], sense: 1.15, r: .42, fur: .8, shells: 10, pts: 80, voice: 1.2 },
-  bighorn: { file: 'bighorn', name: 'כבש הרים', tint: [1.18, 1.32, 1.42], size: .74, food: 55, run: 12.0, walk: 1.0, big: .55, herd: [3, 6], sense: 1.1, r: .42, fur: 1.15, shells: 10, pts: 90, voice: .95 },
-  hare: { file: 'hare', name: 'ארנב שלג', size: .24, food: 22, run: 13.0, walk: 1.0, big: 0, herd: [1, 2], sense: 1.0, r: .2, fur: 1.5, shells: 12, pts: 40, voice: 2.4 },
+  doe: { file: 'doe', name: 'אייל פרד', tint: [1.14, 1.40, 1.66], size: .78, food: 50, run: 13.4, walk: 1.1, big: .35, herd: [3, 5], sense: 1.15, r: .42, fur: .8, shells: 10, pts: 80, voice: 1.2 },
+  bighorn: { file: 'bighorn', name: 'כבש גדול־קרניים', tint: [1.18, 1.32, 1.42], size: .74, food: 55, run: 12.0, walk: 1.0, big: .55, herd: [3, 6], sense: 1.1, r: .42, fur: 1.15, shells: 10, pts: 90, voice: .95 },
+  hare: { file: 'hare', name: 'ארנבת שלג', size: .24, food: 22, run: 13.0, walk: 1.0, big: 0, small: 1, hop: 1, mott: 1, herd: [1, 2], sense: 1.0, r: .2, fur: 1.5, shells: 12, pts: 40, voice: 2.4 },
 };
 export class PreyFactory {
   constructor(gltfs, strand, q) { this.g = gltfs; this.strand = strand; this.q = q; this.m = {}; this.pool = {}; }
@@ -163,8 +183,8 @@ export class PreyFactory {
     const n = Math.round(P.shells * 1.5);
     for (const x of list) {
       x.castShadow = x.receiveShadow = true; x.frustumCulled = false; const key = x.material.name;
-      if (x.geometry.attributes._fur) { const f = M[key] ||= furMaterials(x.material.map, this.strand, { mott: kind === 'hare', tint: P.tint, len: P.fur * P.size ** .3, rep: kind === 'hare' ? 5 : 9, shells: n, normal: x.material.normalMap }); x.material = f.skin; const s = addShells(x, f.shell, n); layers(s, Math.round(P.shells * this.q.preyShells)); shells.push(s); }
-      else { if (!M[key]) { M[key] = patch(x.material.clone(), { key: 'prey' }); if (kind === 'hare') { M[key].color.setRGB(.07, .032, .014); M[key].roughness = .1; } } x.material = M[key]; }
+      if (x.geometry.attributes._fur) { const f = M[key] ||= furMaterials(g.map || x.material.map, this.strand, { mott: P.mott, tint: P.tint, len: P.fur * P.size ** .3, rep: P.small ? 5 : 9, shells: n, normal: x.material.normalMap }); x.material = f.skin; const s = addShells(x, f.shell, n); layers(s, Math.round(P.shells * this.q.preyShells)); shells.push(s); }
+      else { if (!M[key]) { M[key] = patch(x.material.clone(), { key: 'prey' }); if (P.file === 'hare') { M[key].color.setRGB(.07, .032, .014); M[key].roughness = .1; } } x.material = M[key]; }
     }
     return new Prey(kind, P, o, root, g, shells);
   }
@@ -183,7 +203,7 @@ function contacts(bk, scene, k, stride) {
 // one model is stored mirrored; bone maths needs an ordinary, unmirrored hierarchy
 export function plain(scene) { scene.traverse(o => { if (!o.isBone && o.scale.x < 0) { o.scale.setScalar(1); o.quaternion.identity(); } }); }
 function preyKit(kind, g) {
-  if (PREY_BK[kind]) return PREY_BK[kind]; plain(g.scene); const f = r => g.animations.find(c => r.test(c.name)), hare = kind === 'hare', scene = g.scene, find = n => { let r; scene.traverse(o => { if (!r && o.isBone && o.name.replace(/_\d+$/, '') === n) r = o.name; }); return r; };
+  if (PREY_BK[kind]) return PREY_BK[kind]; if (kind === 'jird') return PREY_BK[kind] = jirdKit(g); plain(g.scene); const f = r => g.animations.find(c => r.test(c.name)), hare = kind === 'hare', scene = g.scene, find = n => { let r; scene.traverse(o => { if (!r && o.isBone && o.name.replace(/_\d+$/, '') === n) r = o.name; }); return r; };
   const legs = hare ? ['L', 'R'].map(L => ({ front: true, b: [1, 2, 3, 5].map(n => `FrontLeg00${n}${L}`) })).concat(['L', 'R'].map(L => ({ front: false, b: [1, 2, 3, 4].map(n => `BackLeg00${n}${L}`) }))) : [rigLeg(true, 'L'), rigLeg(true, 'R'), rigLeg(false, 'L'), rigLeg(false, 'R')];
   for (const l of legs) { l.b = l.b.map(find); if (l.top) l.top = find(l.top); }
   const defs = hare ? { idle: { clip: f(/Idle/), n: 48 }, walk: { clip: f(/walk/), n: 64, stride: 1.9 }, run: { clip: f(/run/), n: 48, stride: 9, repeats: 2 } } : { idle: { clip: f(/^Stand_Breathing/), n: 96 }, eat: { clip: f(/^Stand_Eating/), n: 200 }, walk: { clip: f(/^Walk$/), n: 48, stride: 1.68 }, trot: { clip: f(/^Trot$/), n: 48, stride: 4.704 }, run: { clip: f(/^Sprint$/), n: 48, stride: 5.6 }, die: { clip: f(/^Death_Stand/), n: 60 }, hit: { clip: f(/^Hit_Stand/), n: 60 } };
@@ -191,22 +211,27 @@ function preyKit(kind, g) {
   else { for (const k of ['walk', 'trot', 'run']) G[k] = contacts(bk, scene, k, defs[k].stride); G.trot.nat = 7.8; G.run.nat = 14; }
   return PREY_BK[kind] = { bk, G };
 }
+// two strides in every clip; the feet are too small and quick to be locked one by one
+function jirdKit(g) {
+  const f = n => g.animations.find(c => c.name === n), legs = []; for (const F of [1, 0]) for (const L of ['L', 'R']) legs.push(F ? { front: true, b: [`Fore_Clavicle_${L}_004`, `Fore_Arm_${L}_002`, `Fore_Arm_${L}_003`, `Fore_Hand_${L}_001`] } : { front: false, b: [`Leg_Thigh_${L}_002`, `Leg_Calf_${L}_001`, `Leg_Calf_${L}_002`, `Leg_Foot_${L}_003`] });
+  const c = [0, 0, 0, 0], s = [.5, .5, .5, .5]; return { bk: bake(g.scene, { idle: { clip: f('Idle'), n: 80 }, walk: { clip: f('walk'), n: 32, stride: 1.1, repeats: 2 }, run: { clip: f('run'), n: 32, stride: 3.1, repeats: 2 } }, legs), G: { walk: { stride: 1.1, duty: .5, off: c, c, s }, run: { stride: 3.1, duty: .5, off: c, c, s } } };
+}
 export class Prey {
   constructor(kind, P, group, root, gltf, shells) {
     this.id = UID++; this.root = root; this.kind = kind; this.P = P; this.group = group; this.shells = shells; this.pos = V(); this.yaw = Math.random() * 6.28; this.oyaw = this.yaw; this.yr = 0; this.sp = 0; this.state = 'graze'; this.t = Math.random() * 10; this.timer = Math.random() * 4; this.sus = 0; this.fear = 0; this.nP = 0; this.home = V(); this.goal = null; this.dead = false; this.vis = true; this.roll = 0; this.look = null; this.ly = 0; this.lp = 0; this.scale = 1;
-    const K = preyKit(kind, gltf); group.updateMatrixWorld(true); this.rig = new Rig(K.bk, root, group, K.G, P.size, 'idle'); this.w = this.rig.w; this.clip = Math.random() * 9;
-    const by = r => this.rig.bones.find(b => r.test(b.name)); this.necks = kind === 'hare' ? [by(/^neck002/), by(/^Head001/)] : [by(/^RigNeck1/), by(/^RigNeck2/), by(/^RigNeck3/), by(/^RigHead/)]; this.sb = by(/^RigSpine1/) || null;
+    const K = preyKit(P.file, gltf); group.updateMatrixWorld(true); this.rig = new Rig(K.bk, root, group, K.G, P.size, 'idle'); this.w = this.rig.w; this.clip = Math.random() * 9;
+    const by = r => this.rig.bones.find(b => r.test(b.name)); this.necks = P.file === 'jird' ? [by(/^Head_Head_001/)] : P.small ? [by(/^neck002/), by(/^Head001/)] : [by(/^RigNeck1/), by(/^RigNeck2/), by(/^RigNeck3/), by(/^RigHead/)]; this.sb = by(/^RigSpine1/) || null;
     this.init = {}; for (const k in this) if (this[k] === null || typeof this[k] !== 'object') this.init[k] = this[k]; this.own = new Set([...Object.keys(this), 'own']);
   }
   fresh() { for (const k of Object.keys(this)) if (!this.own.has(k)) delete this[k]; Object.assign(this, this.init); this.id = UID++; this.yaw = this.oyaw = Math.random() * 6.28; this.timer = Math.random() * 4; this.clip = Math.random() * 9; for (const k in this.w) this.w[k] = k === 'idle' ? 1 : 0; this.rig.tm.die = 0; this.group.scale.setScalar(1); this.group.visible = true; return this; }
   place(x, z, ter) { this.pos.set(x, ter.height(x, z), z); this.home.copy(this.pos); this.rig.reset(); }
   kill() { this.dead = true; this.state = 'dead'; this.sp = 0; this.deadT = 0; }
   body(v = V()) { return this.sb ? this.sb.getWorldPosition(v) : v.copy(this.pos); }
-  center(v = V()) { return v.copy(this.pos).setY(this.pos.y + (this.kind === 'hare' ? .2 : this.P.size)); }
+  center(v = V()) { return v.copy(this.pos).setY(this.pos.y + (this.P.small ? .04 + this.P.size * .7 : this.P.size)); }
   // hares cover ground in hops, not at a steady glide
-  pace() { if (this.kind !== 'hare' || this.w.walk < .3) return 1; const m = this.rig.M; return m < .2 ? .25 : m < .3 ? lerp(.25, 1.75, (m - .2) * 10) : m < .72 ? 1.75 : m < .8 ? lerp(1.75, .25, (m - .72) * 12.5) : .25; }
+  pace() { if (!this.P.hop || this.w.walk < .3) return 1; const m = this.rig.M; return m < .2 ? .25 : m < .3 ? lerp(.25, 1.75, (m - .2) * 10) : m < .72 ? 1.75 : m < .8 ? lerp(1.75, .25, (m - .72) * 12.5) : .25; }
   update(dt, ter, flora, cam) {
-    if (dt <= 0) return; const P = this.P, R = this.rig, W = this.w, hare = this.kind === 'hare', d = Math.hypot(this.pos.x - cam.x, this.pos.z - cam.z); this.camD = d; const near = d < 260; this.group.visible = near && this.vis; this.t += dt; for (const s of this.shells) s.visible = d < 38 && s.userData.k > 0;
+    if (dt <= 0) return; const P = this.P, R = this.rig, W = this.w, hare = !!P.small, d = Math.hypot(this.pos.x - cam.x, this.pos.z - cam.z); this.camD = d; const near = d < 260; this.group.visible = near && this.vis; this.t += dt; for (const s of this.shells) s.visible = d < 38 && s.userData.k > 0;
     if (!this.dead) {
       if (this.sp > .01) { const v = this.sp * this.pace() * dt; this.pos.x += Math.sin(this.yaw) * v; this.pos.z += Math.cos(this.yaw) * v; if (near) flora.collide(this.pos, P.r); }
       this.pos.y = ter.height(this.pos.x, this.pos.z);
@@ -214,13 +239,13 @@ export class Prey {
     this.yr = damp(this.yr, clamp(angDiff(this.yaw, this.oyaw) / dt, -4, 4), 8, dt); this.oyaw = this.yaw; if (!near) { R.reset(); return; }
     // blend: walk, trot and gallop overlap smoothly by speed
     const z = P.size * this.scale, v = this.sp, held = this.state === 'held', t = {}; for (const k in W) t[k] = 0; const rest = !hare && this.state === 'graze' && this.sus < .3 ? 'eat' : 'idle';
-    if (this.dead) t[hare ? 'idle' : 'die'] = 1; else if (held) t[hare ? 'idle' : 'hit'] = 1; else if (v < .12) t[rest] = 1; else if (hare) { t.run = smooth(1.6, 3, v); t.walk = 1 - t.run; } else { const w = smooth(0, P.walk * .6, v), a = smooth(1.7 * z + .4, 3 * z, v), b = smooth(5.2 * z, 7.4 * z, v); t[rest] = 1 - w; t.walk = w * (1 - a); t.trot = a * (1 - b); t.run = b; }
+    if (this.dead) t[P.hop ? 'idle' : hare ? 'walk' : 'die'] = 1; else if (held) t[hare ? 'idle' : 'hit'] = 1; else if (v < .12) t[rest] = 1; else if (hare) { t.run = P.hop ? smooth(1.6, 3, v) : smooth(.9, 1.8, v); t.walk = 1 - t.run; } else { const w = smooth(0, P.walk * .6, v), a = smooth(1.7 * z + .4, 3 * z, v), b = smooth(5.2 * z, 7.4 * z, v); t[rest] = 1 - w; t.walk = w * (1 - a); t.trot = a * (1 - b); t.run = b; }
     const k = this.dead ? 11 : this.state === 'flee' ? 9 : 5; for (const n in W) W[n] = damp(W[n], t[n], k, dt); R.size = z;
     this.clip += dt; for (const n of ['idle', 'eat', 'hit']) if (R.bk.T[n]) { const D = R.bk.T[n].D, L = D * 2, q = this.clip * (n === 'hit' ? 1.5 : hare && this.dead ? 0 : 1) % L; R.tm[n] = n === 'hit' ? q % D : q < D ? q : L - q; } if (this.dead && !hare) R.tm.die = Math.min(.30 + this.deadT * 1.1, R.bk.T.die.D);
     R.gait(dt, this.dead || held ? 0 : v); R.compose(); const g = this.group; g.position.copy(this.pos);
     const L = .55 * z, sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), hf = ter.height(this.pos.x + sy * L, this.pos.z + cy * L), hb = ter.height(this.pos.x - sy * L, this.pos.z - cy * L); this.nP = damp(this.nP, clamp(-Math.atan2(hf - hb, 2 * L), -.6, .6), 9, dt); let lie = 0; if (this.dead && !hare) { const F = P.fall || 1, w = 1.3 * z, X = this.pos.x + cy * w * F, Z = this.pos.z - sy * w * F; lie = F * Math.atan2(ter.height(X, Z) - this.pos.y, w) * smooth(0, 1, this.deadT); }
     this.lean = damp(this.lean || 0, this.dead ? 0 : clamp(-this.yr * v * .012, -.22, .22), 6, dt);
-    g.rotation.set(this.nP, this.yaw, this.roll + lie + this.lean, 'YXZ'); g.position.y += clamp((hf + hb) / 2 - this.pos.y, -.3, .1) * .7 + (this.roll ? .07 * this.roll : 0) - (this.dead ? .02 : R.reach) + (hare && !this.dead ? W.run * .05 * Math.max(0, Math.sin((R.M - .45) * 6.283)) : 0); if (this.dead && this.gone > 0) g.position.y -= this.gone * .8;
+    g.rotation.set(this.nP, this.yaw, this.roll + lie + this.lean, 'YXZ'); g.position.y += clamp((hf + hb) / 2 - this.pos.y, -.3, .1) * .7 + (this.roll ? .29 * z * this.roll : 0) - (this.dead ? .02 : R.reach) + (P.hop && !this.dead ? W.run * .05 * Math.max(0, Math.sin((R.M - .45) * 6.283)) : 0); if (this.dead && this.gone > 0) g.position.y -= this.gone * .8;
     if (d > 90 || hare) { if (!hare) R.reset(); this.turnHead(dt); return; } g.updateMatrixWorld(true); this.turnHead(dt); if (!this.dead) R.feet(dt, ter, { loose: held ? .2 : .13 }); else for (const l of R.legs) l.st = 0;
   }
   // an alert animal turns its head to the sound, not its whole body

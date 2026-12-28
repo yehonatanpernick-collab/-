@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>טורפי הפסגות</title>
-<meta name="claude:search" content="A realistic 3D hunting game in Hebrew, played in the browser. You are a wild cat in snowy mountains: snow leopard, Siberian tiger, lynx or puma. Stalk against the wind, pounce, and eat to survive the winter. Third-person wildlife simulator with real fur, forests and tracks in the snow.">
+<meta name="claude:search" content="A realistic 3D hunting game in Hebrew, played in the browser. You are a wild cat in its own habitat, hunting the prey that lives there: snow leopard, Siberian tiger, lynx and puma in snowy mountains, caracal and sand cat in the desert. Stalk against the wind, pounce, and eat to survive. Third-person wildlife simulator with real fur, forests, dunes and tracks in snow and sand.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;800&family=Assistant:wght@400;600;700&display=swap">
 <style>
@@ -23,11 +23,11 @@ h1,h2,.serif{font-family:"Frank Ruhl Libre","David",serif;font-weight:800;line-h
 #menu{background:linear-gradient(0deg,#060b10ec 0,#060b10b8 24%,transparent 50%),linear-gradient(180deg,#060b1088,transparent 26%);display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,3.4vw,44px)}
 #menu header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}#menu header h1{font-size:clamp(34px,5vw,64px);text-shadow:0 2px 24px #0008}
 #menu header p{color:var(--ink);text-shadow:0 1px 10px #000a;max-width:30ch}
-.foot{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;gap:clamp(16px,3vw,48px);align-items:end}
-.cats{display:flex;gap:clamp(12px,2vw,28px);border-bottom:1px solid #ffffff30;margin-bottom:14px}
+.foot{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) auto;gap:clamp(16px,3vw,48px);align-items:end}
+.cats{display:flex;flex-wrap:wrap;column-gap:clamp(12px,1.7vw,26px);border-bottom:1px solid #ffffff30;margin-bottom:14px}
 .cats button{padding:10px 0;font-size:clamp(17px,1.6vw,21px);font-weight:600;color:var(--dim);position:relative;min-height:44px;white-space:nowrap}
 .cats button[aria-pressed=true]{color:#fff}.cats button[aria-pressed=true]::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:3px;background:var(--accent)}
-#desc{color:var(--dim);max-width:52ch;min-height:3.2em;margin-bottom:12px}.hours{width:max-content;pointer-events:auto}
+#desc b{color:var(--ink)}#desc span{color:var(--ink)}#desc{color:var(--dim);max-width:52ch;min-height:4.4em;margin-bottom:12px}.hours{width:max-content;pointer-events:auto}
 .stats{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;align-items:center;font-size:15px}.stats b{font-weight:600}.stats span{height:4px;background:#ffffff26;position:relative}.stats i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--ink);transition:width .5s}
 .go{background:var(--accent);color:#1c0f04;font-weight:700;font-size:20px;padding:15px 34px;min-height:54px;border-radius:3px;transition:background .2s;white-space:nowrap}.go:hover{background:#ffb573}.go:disabled{opacity:.5}
 .link{color:var(--dim);padding:10px;min-height:44px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffffff40}.link:hover{color:#fff}
@@ -58,8 +58,9 @@ h1,h2,.serif{font-family:"Frank Ruhl Libre","David",serif;font-weight:800;line-h
 .seg{display:flex;flex-wrap:wrap;border:1px solid #ffffff40;border-radius:3px}.seg button{padding:9px 15px;min-height:44px;color:var(--dim)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:700}
 #credits{font-size:14px;color:var(--dim);user-select:text}#credits a{color:var(--ink)}
 @media(max-width:1100px){#msg{bottom:auto;top:max(17%,140px)}}
-@media(max-width:820px){#menu{background:linear-gradient(0deg,#060b10f0 0,#060b10cc 42%,transparent 58%),linear-gradient(180deg,#060b1088,transparent 22%)}.foot{grid-template-columns:1fr;gap:12px}#desc{min-height:0;font-size:15px}.stats{font-size:14px;gap:4px 12px}.cats{justify-content:space-between;gap:8px}.cats button{font-size:16px}.acts{grid-auto-flow:column;justify-content:space-between;align-items:center}#menu header p{display:none}}
+@media(max-width:820px){#menu{background:linear-gradient(0deg,#060b10f0 0,#060b10cc 42%,transparent 58%),linear-gradient(180deg,#060b1088,transparent 22%)}.foot{grid-template-columns:1fr;gap:12px}#desc{min-height:0;font-size:15px}.stats{font-size:14px;gap:4px 12px}.cats{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:0 8px}.cats button{font-size:16px;text-align:start}.acts{grid-auto-flow:column;justify-content:space-between;align-items:center}#menu header p{display:none}}
 @media(max-height:480px){.foot{grid-template-columns:1.3fr 1fr auto}#desc{display:none}#tS{right:206px;bottom:28px}.touch #msg{top:136px}}
+@media(max-height:480px) and (max-width:780px){.foot{grid-template-columns:minmax(0,1fr) auto}.stats{display:none}}
 @media(prefers-reduced-motion:reduce){.low{animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
@@ -82,7 +83,7 @@ h1,h2,.serif{font-family:"Frank Ruhl Libre","David",serif;font-weight:800;line-h
 </div>
 
 <div id="menu" class="layer hide">
-  <header><h1>טורפי הפסגות</h1><p>אתה הטורף. החורף ארוך, הטרף ערני, והרוח מסגירה אותך.</p></header>
+  <header><h1>טורפי הפסגות</h1><p id="motto">אתה הטורף. החורף ארוך, הטרף ערני, והרוח מסגירה אותך.</p></header>
   <div class="foot">
     <div><div class="cats" id="cats"></div><p id="desc"></p><div class="seg hours" id="hours" role="group" aria-label="שעת הציד"></div></div>
     <div class="stats" id="stats"></div>
@@ -98,7 +99,7 @@ h1,h2,.serif{font-family:"Frank Ruhl Libre","David",serif;font-weight:800;line-h
   <p id="credits" hidden></p>
 </div></div>
 
-<div id="load" class="layer"><h1>טורפי הפסגות</h1><p id="lT">מעיר את החורף…</p><div class="line"><i id="lB"></i></div></div>
+<div id="load" class="layer"><h1>טורפי הפסגות</h1><p id="lT">מעיר את הטבע…</p><div class="line"><i id="lB"></i></div></div>
 <script type="module" src="js/game.js"></script>
 </body>
 </html>
