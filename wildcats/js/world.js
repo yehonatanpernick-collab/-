@@ -209,6 +209,8 @@ export class Terrain {
  // soft, wind-packed snow
  vec2 s1=texture2D(tSnowN,P/2.7).xy*2.-1.,s2=texture2D(tSnowN,mat2(.8,.6,-.6,.8)*P/9.3).xy*2.-1.;
  vec2 sn=s1*.42*(1.-smoothstep(25.,110.,dist))+s2*.55*(1.-smoothstep(90.,420.,dist));
+ // ridges the wind has carved into the crust, in drifting patches
+ float rip=smoothstep(.40,.68,n1*.55+n2*.45)*(1.-smoothstep(30.,120.,dist));if(rip>0.){vec2 wq=mat2(.86,.51,-.51,.86)*P;vec2 r0=texture2D(tSnowN,wq*vec2(1./2.1,1./11.)).xy*2.-1.;sn+=(r0*vec2(1.9,.5))*mat2(.86,.51,-.51,.86)*rip;}
  vec3 N0=normalize(vec3(-g.x,1.,-g.y)),w=pow(abs(N0),vec3(5.));w/=w.x+w.y+w.z;
  gX=dFdx(vWP);gY=dFdy(vWP);vec3 rN=N0,rc=vec3(0.);
  if(gRock>0.||slope>.85){ // open snow skips all the rock work
@@ -223,9 +225,9 @@ export class Terrain {
  // paw tracks
  vec2 tu=fract(P/64.);float inR=1.-smoothstep(26.,30.,max(abs(P.x-uTrail.x),abs(P.y-uTrail.y)));gTr=0.;vec2 tg=vec2(0.);
  if(inR>0.){float e=1./uTR;gTr=texture2D(tTrail,tu).r;tg=vec2(texture2D(tTrail,tu+vec2(e,0.)).r-texture2D(tTrail,tu-vec2(e,0.)).r,texture2D(tTrail,tu+vec2(0.,e)).r-texture2D(tTrail,tu-vec2(0.,e)).r)*inR*(1.-gIce*.85);gTr*=inR;}
- vec2 ng=g*(1.-.35*smoothstep(.7,1.4,slope))-sn*mix(1.,.12,gIce)*(1.-gRock)*.62-tg*1.5;
+ vec2 ng=g*(1.-.35*smoothstep(.7,1.4,slope))-sn*mix(1.,.12,gIce)*(1.-gRock)*.62-tg*3.2;
  gN=normalize(vec3(-ng.x,1.,-ng.y));gN=normalize(mix(gN,rN,gRock));
- vec3 snow=vec3(.90,.925,.955)*(.95+.07*n1);snow=mix(snow,snow*vec3(.72,.82,.96),clamp(gTr*.95+length(tg)*.7,0.,.85)*(1.-gIce));
+ vec3 snow=vec3(.90,.925,.955)*(.95+.07*n1);snow*=mix(vec3(1.),vec3(.90,.94,.985),rip*.8);snow=mix(snow,snow*vec3(.66,.77,.95),clamp(gTr*.95+length(tg)*1.2,0.,.9)*(1.-gIce));
  float ck=texture2D(tNoise,P/7.).b,ck2=texture2D(tNoise,mat2(.7,.7,-.7,.7)*P/23.).b;float crack=max(smoothstep(.93,.985,ck),smoothstep(.95,.99,ck2));
  float dust=smoothstep(.42,.66,n1*.6+n2*.4);vec3 ice=mix(vec3(.10,.22,.30),vec3(.22,.38,.46),n2);ice=mix(ice,vec3(.72,.82,.88),crack*.55);ice=mix(ice,snow,dust*.92);
  vec3 col=mix(snow,rc,gRock);col=mix(col,ice,gIce);diffuseColor.rgb=col;
@@ -235,7 +237,7 @@ export class Terrain {
         fRough: 'roughnessFactor=gRo;', fNormal: 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);',
         fLit: `{float sh=reflectedLight.directDiffuse.b;vec3 V=normalize(cameraPosition-vWP);float back=pow(max(dot(-V,uSun),0.),4.);reflectedLight.directDiffuse+=uSunCol*gLM.r*back*.14*(1.-gRock)*(1.-gIce);reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(.86,.96,1.12),1.-gRock);reflectedLight.directSpecular+=uSunCol*gSp*min(sh*3.,1.)*14.;}`,
       });
-      mat.defines = { ...mat.defines, uTR: '2048.0' };
+      mat.defines = { ...mat.defines, uTR: '4096.0' };
       const m = new T.Mesh(geo, mat); m.frustumCulled = false; m.receiveShadow = true; m.userData = { u, c: c0 * 2 ** k }; m.renderOrder = k; this.group.add(m); this.levels.push(m);
     }
   }
@@ -248,7 +250,7 @@ export class Terrain {
 // ---------- tracks: a 64 m wrap-around map of pressed snow ----------
 export class Trail {
   constructor(r, res) {
-    this.r = r; this.rt = new T.WebGLRenderTarget(res, res, { type: T.HalfFloatType, format: T.RGBAFormat, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, depthBuffer: false }); this.q = []; this.last = null;
+    this.r = r; this.rt = new T.WebGLRenderTarget(res, res, { type: T.HalfFloatType, format: T.RedFormat, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, depthBuffer: false }); this.q = []; this.last = null;
     this.cam = new T.OrthographicCamera(0, 1, 1, 0, -1, 1); this.sc = new T.Scene(); this.max = 160;
     const g = new T.PlaneGeometry(1, 1); this.mat = new T.ShaderMaterial({
       depthTest: false, depthWrite: false, transparent: true, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor,
@@ -415,8 +417,8 @@ export class Snow {
     this.u = { ...U, uAmt: { value: 1 }, uH: { value: 800 } };
     this.mesh = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: this.u, vertexShader: COMMON + `uniform float uAmt,uH;varying float vA;void main(){vec3 B=vec3(34.,18.,34.);vec3 q=position*B;float s=fract(position.x*91.7);q.y-=uTime*(.7+s*.9);q.xz+=uDrift*(1.1+s)+vec2(sin(uTime*.9+position.y*60.),cos(uTime*.8+position.x*70.))*.45;vec3 c=cameraPosition;q=mod(q-c+B*.5,B)-B*.5+c;vec4 v=viewMatrix*vec4(q,1.);gl_Position=projectionMatrix*v;float d=-v.z;gl_PointSize=clamp((.008+.012*s)*(1.+uStorm*2.2)*uH/d,1.,22.);vA=smoothstep(.4,1.6,d)*(1.-smoothstep(11.,17.,d))*(.8+.2*uStorm)*step(position.z,uAmt);}`, fragmentShader: COMMON + `varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(uHor*(.75+.55*uStorm)+uSunCol*.35,vA*smoothstep(.5,.12,d));}` })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 20;
     // bursts
-    const M = this.M = 700; this.k = 0; const h = new T.BufferGeometry(); this.pos = new T.BufferAttribute(new Float32Array(M * 3), 3); this.vel = new T.BufferAttribute(new Float32Array(M * 3), 3); this.inf = new T.BufferAttribute(new Float32Array(M * 4).fill(-99), 4); h.setAttribute('position', this.pos); h.setAttribute('vel', this.vel); h.setAttribute('inf', this.inf);
-    this.puffs = new T.Points(h, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: this.u, vertexShader: COMMON + `attribute vec3 vel;attribute vec4 inf;uniform float uH;varying float vA;varying float vK;void main(){float t=uTime-inf.x,L=inf.y;float k=t/L;vec3 q=position+vel*(1.-exp(-t*2.6))/2.6*1.6;q.y-=inf.w>.5?-.12*t:1.9*t*t*.5;q.xz+=uWind*t*.35;vec4 v=viewMatrix*vec4(q,1.);gl_Position=projectionMatrix*v;gl_PointSize=min(inf.z*(1.+k*2.6)*uH/-v.z,uH*.4);vA=(k<0.||k>1.)?0.:(1.-k)*(1.-k)*smoothstep(0.,.08,k);vK=inf.w;if(vA<=0.)gl_Position=vec4(2.,2.,2.,1.);}`, fragmentShader: COMMON + `varying float vA,vK;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,d);gl_FragColor=vec4(uHor*.62+uSunCol*.42,vA*a*(vK>.5?.13:.5));}` })); this.puffs.frustumCulled = false; this.puffs.renderOrder = 19;
+    const M = this.M = 1200; this.k = 0; const h = new T.BufferGeometry(); this.pos = new T.BufferAttribute(new Float32Array(M * 3), 3); this.vel = new T.BufferAttribute(new Float32Array(M * 3), 3); this.inf = new T.BufferAttribute(new Float32Array(M * 4).fill(-99), 4); h.setAttribute('position', this.pos); h.setAttribute('vel', this.vel); h.setAttribute('inf', this.inf);
+    this.puffs = new T.Points(h, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: this.u, vertexShader: COMMON + `attribute vec3 vel;attribute vec4 inf;uniform float uH;varying float vA;varying float vK;void main(){float t=uTime-inf.x,L=inf.y;float k=t/L;vec3 q=position+vel*(1.-exp(-t*2.6))/2.6*1.6;q.y-=inf.w>.5?-.12*t:1.9*t*t*.5;q.xz+=uWind*t*.35;vec4 v=viewMatrix*vec4(q,1.);gl_Position=projectionMatrix*v;gl_PointSize=min(inf.z*(1.+k*2.6)*uH/-v.z,uH*.4);vA=(k<0.||k>1.)?0.:(1.-k)*(1.-k)*smoothstep(0.,.08,k);vK=inf.w;if(vA<=0.)gl_Position=vec4(2.,2.,2.,1.);}`, fragmentShader: COMMON + `varying float vA,vK;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,d);vec3 c=uHor*.62+uSunCol*.42;if(vK<.5)c*=mix(vec3(1.12),vec3(.62,.72,.88),smoothstep(.15,.85,gl_PointCoord.y));gl_FragColor=vec4(c,vA*a*(vK>.5?.13:.55));}` })); this.puffs.frustumCulled = false; this.puffs.renderOrder = 19;
   }
   burst(p, n, sp, size = .05, up = 1, dir = null, breath = 0, life = .9) { for (let i = 0; i < n; i++) { const k = this.k = (this.k + 1) % this.M, a = Math.random() * 6.28, s = sp * (.3 + Math.random()); this.pos.setXYZ(k, p.x + Math.cos(a) * size, p.y, p.z + Math.sin(a) * size); this.vel.setXYZ(k, (dir ? dir.x : 0) + Math.cos(a) * s, up * sp * (.3 + Math.random()), (dir ? dir.z : 0) + Math.sin(a) * s); this.inf.setXYZW(k, U.uTime.value, life * (.6 + Math.random() * .7), size * (.6 + Math.random()), breath); } this.pos.needsUpdate = this.vel.needsUpdate = this.inf.needsUpdate = true; }
 }

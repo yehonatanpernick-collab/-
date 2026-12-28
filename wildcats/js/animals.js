@@ -14,7 +14,7 @@ export const SPECIES = {
   snow: { size: .74, head: .93, tail: 1.42, tailFat: 3.4, front: 1.03, hind: .98, ear: .78, fur: 1.45, fat: 1.0, ruff: .2, tuft: 0, iris: [.62, .72, .62], walk: 1.35, trot: 3.4, run: 13.2, accel: 10, stamina: 1.0, stealth: 1.35, leap: 1.45, power: .8, prey: ['bighorn', 'hare'], coat: 'snow' },
   tiger: { size: 1.12, head: 1.06, tail: 1.0, tailFat: .4, front: 1.05, hind: 1.0, ear: .95, fur: 1.12, fat: 1.2, ruff: .55, tuft: 0, iris: [1.05, .85, .45], walk: 1.7, trot: 4.0, run: 14.0, accel: 8.5, stamina: .85, stealth: .95, leap: 1.15, power: 1.5, prey: ['elk', 'doe'], coat: 'tiger', tint: [1.0, 1.08, 1.2] },
   lynx: { size: .58, head: 1.02, tail: .42, tailFat: 3.0, front: 1.13, hind: 1.14, ear: 1.22, fur: 1.25, fat: .2, ruff: 1, tuft: 1, iris: [1.1, .95, .5], walk: 1.25, trot: 3.2, run: 13.0, accel: 12, stamina: .95, stealth: 1.3, leap: 1.25, power: .6, prey: ['hare', 'doe'], coat: 'lynx', tint: [1.22, 1.15, 1.06] },
-  puma: { size: .82, head: .86, tail: 1.18, tailFat: 1.1, front: .98, hind: 1.05, ear: .92, fur: .72, fat: -.25, ruff: 0, tuft: 0, iris: [.95, .95, .62], walk: 1.45, trot: 3.6, run: 15.2, accel: 11, stamina: 1.1, stealth: 1.1, leap: 1.4, power: 1.0, prey: ['doe', 'bighorn'], coat: 'puma', tint: [1.40, 1.32, 1.18] },
+  puma: { size: .82, head: .86, tail: 1.18, tailFat: .45, front: .98, hind: 1.05, ear: .92, fur: .72, fat: -.25, ruff: 0, tuft: 0, iris: [.95, .95, .62], walk: 1.45, trot: 3.6, run: 15.2, accel: 11, stamina: 1.1, stealth: 1.1, leap: 1.4, power: 1.0, prey: ['doe', 'bighorn'], coat: 'puma', tint: [1.40, 1.32, 1.18] },
 };
 
 export const LAYERS = 38;
@@ -42,12 +42,12 @@ export function furMaterials(map, strand, o) {
   const uF = { value: new T.Vector4(o.len, 1, o.fat || 0, o.tailFat || 0) }, uF2 = { value: new T.Vector4(o.ruff || 0, o.tuft || 0, 0, 1) }, uSway = { value: 0 }, uWet = { value: 0 }, uIris = { value: new T.Vector3(...(o.iris || [1, 1, 1])) };
   const uni = { uF, uF2, uSway, uIris, tStr: { value: strand }, uRep: { value: o.rep } }, sub = s => s.replaceAll('UNITS', o.cat ? '100.' : 'max(_fur.y,.0001)').replaceAll('_fur.CHEEK', o.cat ? '_fur.y' : '0.').replaceAll('_fur.TUFT', o.cat ? '_fur.z' : '0.');
   const fp = 'varying float vFur;varying vec2 vTone;uniform vec4 uF2;uniform sampler2D tStr;uniform float uRep;uniform vec3 uIris;\n#ifdef SHELL\nvarying float vH;\n#endif\n';
-  const tint = 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03,.025,.022),clamp(vTone.y,0.,1.)*.9);';
-  const skin = patch(new T.MeshStandardMaterial({ map, normalMap: o.normal || null, roughness: .78, side: T.DoubleSide, shadowSide: T.FrontSide }), { key: 'skin' + (o.cat ? 1 : 0) + (o.normal ? 'n' : ''), uniforms: uni, vPars: FUR_V, vBegin: sub(FUR_B), fPars: fp, fColor: tint + `float fz=smoothstep(.001,.006,vFur);diffuseColor.rgb*=mix(1.,.55,fz*uF2.w);${o.cat ? 'if(vMapUv.y>.92&&vMapUv.x>.47&&vMapUv.x<.6)diffuseColor.rgb*=uIris*1.5;' : ''}`, fRough: `roughnessFactor=mix(${o.cat ? '.32' : '.6'},.9,smoothstep(.0,.003,vFur));${o.cat ? 'if(vMapUv.y>.92)roughnessFactor=.07;' : ''}`, fLit: BOUNCE });
+  const tint = (o.mott ? 'float mo=smoothstep(.44,.70,texture2D(tNoise,vMapUv*2.3).r*.7+texture2D(tNoise,vMapUv*9.).g*.3);diffuseColor.rgb*=mix(vec3(1.),vec3(.60,.50,.41),mo*.75);' : '') + 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03,.025,.022),clamp(vTone.y,0.,1.)*.9);';
+  const skin = patch(new T.MeshStandardMaterial({ map, normalMap: o.normal || null, roughness: .78, side: T.DoubleSide, shadowSide: T.FrontSide }), { key: 'skin' + (o.mott ? 'm' : '') + (o.cat ? 1 : 0) + (o.normal ? 'n' : ''), uniforms: uni, vPars: FUR_V, vBegin: sub(FUR_B), fPars: fp, fColor: tint + `float fz=smoothstep(.001,.006,vFur);diffuseColor.rgb*=mix(1.,.55,fz*uF2.w*(1.-smoothstep(26.,37.,distance(cameraPosition,vWP))));${o.cat ? 'if(vMapUv.y>.92&&vMapUv.x>.47&&vMapUv.x<.6)diffuseColor.rgb*=uIris*1.5;' : ''}`, fRough: `roughnessFactor=mix(${o.cat ? '.32' : '.6'},.9,smoothstep(.0,.003,vFur));${o.cat ? 'if(vMapUv.y>.92)roughnessFactor=.07;' : ''}`, fLit: BOUNCE });
   const shell = patch(new T.MeshStandardMaterial({ map, roughness: 1, alphaToCoverage: true }), {
-    key: 'shell' + (o.cat ? 1 : 0) + o.shells, uniforms: uni, vPars: FUR_V, vBegin: sub(FUR_B), fPars: fp,
+    key: 'shell' + (o.mott ? 'm' : '') + (o.cat ? 1 : 0) + o.shells, uniforms: uni, vPars: FUR_V, vBegin: sub(FUR_B), fPars: fp,
     fColor: tint + `if(vFur<.0015)discard;vec2 su=vMapUv*uRep;vec4 st=texture2D(tStr,su);float clump=texture2D(tNoise,vMapUv*uRep*.55).g;float hh=vH*(1.22-.45*clump);float lod=qlod(tStr,su);
- float w=max(fwidth(st.r),.03);float a=smoothstep(hh-w,hh+w,st.r*1.06);a=mix(a,smoothstep(.88,.2,hh)*.85,smoothstep(1.6,3.6,lod));if(a<.12)discard;diffuseColor.a=a;
+ float w=max(fwidth(st.r),.03);float a=smoothstep(hh-w,hh+w,st.r*1.06);a=mix(a,smoothstep(.88,.2,hh)*.85,smoothstep(1.6,3.6,lod));a*=1.-smoothstep(28.,38.,distance(cameraPosition,vWP));if(a<.12)discard;diffuseColor.a=a;
  diffuseColor.rgb*=mix(.34,1.12,pow(vH,.75))*(.86+.28*st.g);`,
     fNormal: 'vec3 fnv=normalize((viewMatrix*vec4(normalize(cameraPosition-vWP),0.)).xyz);normal=normalize(normal+fnv*.12);',
     fLit: BOUNCE + `{vec3 Vv=normalize(cameraPosition-vWP);float nv=clamp(dot(normal,fnv),0.,1.);float rim=pow(1.-nv,2.6);float bk=pow(max(dot(-Vv,uSun),0.),1.6);reflectedLight.directDiffuse+=(diffuseColor.rgb*.75+.10)*uSunCol*gLM.r*rim*(bk*.95+.06)*vH;reflectedLight.indirectDiffuse+=diffuseColor.rgb*uHor*rim*.22*vH;reflectedLight.directSpecular*=.25;}`,
@@ -147,10 +147,10 @@ export class Cat {
 
 // ---------- prey ----------
 export const PREY = {
-  elk: { file: 'elk', name: 'אייל קורא', tint: [.92, 1.10, 1.24], size: 1.02, food: 75, run: 12.2, walk: 1.2, big: 1.0, herd: [2, 4], sense: 1.0, r: .55, fur: 1.0, shells: 10, pts: 120, voice: .7 },
-  doe: { file: 'doe', name: 'איילה', tint: [1.0, 1.08, 1.16], size: .78, food: 50, run: 13.4, walk: 1.1, big: .35, herd: [3, 5], sense: 1.15, r: .42, fur: .8, shells: 10, pts: 80, voice: 1.2 },
+  elk: { file: 'elk', name: 'אייל קורא', tint: [.96, 1.22, 1.44], size: 1.02, food: 75, run: 12.2, walk: 1.2, big: 1.0, herd: [2, 4], sense: 1.0, r: .55, fur: 1.0, shells: 10, pts: 120, voice: .7 },
+  doe: { file: 'doe', name: 'איילה', tint: [1.14, 1.40, 1.66], size: .78, food: 50, run: 13.4, walk: 1.1, big: .35, herd: [3, 5], sense: 1.15, r: .42, fur: .8, shells: 10, pts: 80, voice: 1.2 },
   bighorn: { file: 'bighorn', name: 'כבש הרים', tint: [1.18, 1.32, 1.42], size: .74, food: 55, run: 12.0, walk: 1.0, big: .55, herd: [3, 6], sense: 1.1, r: .42, fur: 1.15, shells: 10, pts: 90, voice: .95 },
-  hare: { file: 'hare', name: 'ארנב שלג', size: .24, food: 22, run: 13.0, walk: 1.0, big: 0, herd: [1, 2], sense: 1.0, r: .2, fur: 1.1, shells: 12, pts: 40, voice: 2.4 },
+  hare: { file: 'hare', name: 'ארנב שלג', size: .24, food: 22, run: 13.0, walk: 1.0, big: 0, herd: [1, 2], sense: 1.0, r: .2, fur: 1.5, shells: 12, pts: 40, voice: 2.4 },
 };
 export class PreyFactory {
   constructor(gltfs, strand, q) { this.g = gltfs; this.strand = strand; this.q = q; this.m = {}; this.pool = {}; }
@@ -163,8 +163,8 @@ export class PreyFactory {
     const n = Math.round(P.shells * 1.5);
     for (const x of list) {
       x.castShadow = x.receiveShadow = true; x.frustumCulled = false; const key = x.material.name;
-      if (x.geometry.attributes._fur) { const f = M[key] ||= furMaterials(x.material.map, this.strand, { tint: P.tint, len: P.fur * P.size ** .3, rep: kind === 'hare' ? 5 : 9, shells: n, normal: x.material.normalMap }); x.material = f.skin; const s = addShells(x, f.shell, n); layers(s, Math.round(P.shells * this.q.preyShells)); shells.push(s); }
-      else { if (!M[key]) { M[key] = patch(x.material.clone(), { key: 'prey' }); } x.material = M[key]; }
+      if (x.geometry.attributes._fur) { const f = M[key] ||= furMaterials(x.material.map, this.strand, { mott: kind === 'hare', tint: P.tint, len: P.fur * P.size ** .3, rep: kind === 'hare' ? 5 : 9, shells: n, normal: x.material.normalMap }); x.material = f.skin; const s = addShells(x, f.shell, n); layers(s, Math.round(P.shells * this.q.preyShells)); shells.push(s); }
+      else { if (!M[key]) { M[key] = patch(x.material.clone(), { key: 'prey' }); if (kind === 'hare') { M[key].color.setRGB(.07, .032, .014); M[key].roughness = .1; } } x.material = M[key]; }
     }
     return new Prey(kind, P, o, root, g, shells);
   }
