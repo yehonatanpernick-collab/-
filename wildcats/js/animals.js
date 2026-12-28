@@ -10,18 +10,20 @@ const _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _q = Q(), _q2 = Q(), _q3
 export const angDiff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 
 // ---------- species ----------
+// size: metres per model unit. Every shape stands 1.235 units at the shoulder, so the cats have the shoulder height of the real animal:
+// snow 60, tiger 100, lynx 65, puma 68, caracal 45, sand 27, leopard 55, cheetah 78, jaguar 70, ocelot 45, clouded 45 cm
 export const SPECIES = {
-  snow: { size: .74, head: .93, tail: 1.42, tailFat: 3.4, front: 1.03, hind: .98, ear: .78, fur: 1.45, fat: 1.0, ruff: .2, tuft: 0, iris: [.62, .72, .62], walk: 1.35, trot: 3.4, run: 13.2, accel: 10, stamina: 1.0, stealth: 1.35, leap: 1.45, power: .8, prey: ['ibex', 'woolly'], coat: 'snow' },
-  tiger: { size: 1.12, head: 1.06, tail: 1.0, tailFat: .4, front: 1.05, hind: 1.0, ear: .95, fur: 1.12, fat: 1.2, ruff: .55, tuft: 0, iris: [1.05, .85, .45], walk: 1.7, trot: 4.0, run: 14.0, accel: 8.5, stamina: .85, stealth: .95, leap: 1.15, power: 1.5, prey: ['elk', 'sika'], coat: 'tiger', tint: [1.0, 1.08, 1.2] },
-  lynx: { size: .58, head: 1.02, tail: .42, tailFat: 3.0, front: 1.13, hind: 1.14, ear: 1.22, fur: 1.25, fat: .2, ruff: 1, tuft: 1, iris: [1.1, .95, .5], walk: 1.25, trot: 3.2, run: 13.0, accel: 12, stamina: .95, stealth: 1.3, leap: 1.25, power: .6, prey: ['hare', 'roe'], coat: 'lynx', tint: [1.22, 1.15, 1.06] },
-  puma: { size: .82, head: .86, tail: 1.18, tailFat: .45, front: .98, hind: 1.05, ear: .92, fur: .72, fat: -.25, ruff: 0, tuft: 0, iris: [.95, .95, .62], walk: 1.45, trot: 3.6, run: 15.2, accel: 11, stamina: 1.1, stealth: 1.1, leap: 1.4, power: 1.0, prey: ['doe', 'bighorn'], coat: 'puma', tint: [1.40, 1.32, 1.18] },
-  caracal: { size: .53, head: .96, tail: .56, tailFat: .3, front: 1.12, hind: 1.15, ear: 1.72, muzzle: .26, eye: 1.28, fur: .60, fat: -.75, ruff: .05, tuft: .62, iris: [1.0, .98, .62], walk: 1.25, trot: 3.2, run: 13.6, accel: 13, stamina: .9, stealth: 1.25, leap: 1.6, power: .58, prey: ['gazelle', 'sandhare'], coat: 'caracal' },
-  sand: { size: .37, head: 1.22, tail: 1.02, tailFat: .5, front: .92, hind: .92, ear: 2.0, muzzle: .40, eye: 1.45, fur: 1.05, fat: .1, ruff: .6, tuft: 0, iris: [1.0, 1.05, .55], walk: .95, trot: 2.5, run: 11.2, accel: 13, stamina: 1.05, stealth: 1.5, leap: 1.2, power: .4, prey: ['jird', 'sandhare'], coat: 'sand' },
-  leopard: { size: .69, head: .90, tail: 1.34, tailFat: .7, front: 1.0, hind: 1.0, ear: .96, fur: .74, fat: -.15, ruff: .05, tuft: 0, iris: [.85, .95, .58], walk: 1.35, trot: 3.4, run: 13.6, accel: 11, stamina: 1.0, stealth: 1.3, leap: 1.5, power: .85, prey: ['nubian', 'hyrax'], coat: 'leopard' },
-  cheetah: { size: .74, head: .76, tail: 1.26, tailFat: .5, front: 1.15, hind: 1.13, ear: .92, muzzle: .20, eye: 1.18, fur: .56, fat: -.95, ruff: .05, tuft: 0, iris: [1.05, .85, .42], walk: 1.45, trot: 3.8, run: 17.6, accel: 14, stamina: .72, stealth: 1.0, leap: 1.15, power: .72, prey: ['dama', 'sandhare'], coat: 'cheetah' },
-  jaguar: { size: .84, head: 1.13, tail: .88, tailFat: .5, front: .97, hind: .95, ear: .82, fur: .70, fat: 1.35, ruff: .1, tuft: 0, iris: [1.08, .92, .45], walk: 1.45, trot: 3.5, run: 13.2, accel: 10, stamina: .95, stealth: 1.2, leap: 1.25, power: 1.35, prey: ['capybara', 'peccary'], coat: 'jaguar', tint: [.92, 1.10, 1.28] },
-  ocelot: { size: .45, head: .98, tail: .82, tailFat: .3, front: .98, hind: 1.06, ear: 1.10, muzzle: .30, eye: 1.34, fur: .64, fat: -.45, ruff: .05, tuft: 0, iris: [1.0, .84, .48], walk: 1.1, trot: 2.9, run: 12.2, accel: 13, stamina: .95, stealth: 1.35, leap: 1.35, power: .5, prey: ['agouti', 'spinyrat'], coat: 'ocelot' },
-  clouded: { size: .60, head: .97, tail: 1.52, tailFat: 1.9, front: .88, hind: .95, ear: .84, fur: .95, fat: .15, ruff: .1, tuft: 0, iris: [1.0, .95, .55], walk: 1.25, trot: 3.1, run: 12.6, accel: 11, stamina: .95, stealth: 1.35, leap: 1.6, power: .7, prey: ['muntjac', 'mousedeer'], coat: 'clouded' },
+  snow: { size: 0.486, fur: 1.2, ruff: .15, tuft: 0, iris: [.62, .70, .50], shut: 0.08, walk: 1.35, trot: 3.4, run: 13.2, accel: 10, stamina: 1.0, stealth: 1.35, leap: 1.45, power: .8, prey: ['ibex', 'woolly'], coat: 'snow' },
+  tiger: { size: 0.810, fur: 1.0, ruff: .45, tuft: 0, iris: [1.0, .72, .26], shut: 0.1, walk: 1.7, trot: 4.0, run: 14.0, accel: 8.5, stamina: .85, stealth: .95, leap: 1.15, power: 1.5, prey: ['elk', 'sika'], coat: 'tiger', tint: [1.0, 1.08, 1.2] },
+  lynx: { size: 0.526, fur: 1.1, ruff: .55, tuft: 1, iris: [1.0, .74, .30], shut: 0.07, walk: 1.25, trot: 3.2, run: 13.0, accel: 12, stamina: .95, stealth: 1.3, leap: 1.25, power: .6, prey: ['hare', 'roe'], coat: 'lynx' },
+  puma: { size: 0.551, fur: 0.6, ruff: 0, tuft: 0, iris: [.92, .78, .40], walk: 1.45, trot: 3.6, run: 15.2, accel: 11, stamina: 1.1, stealth: 1.1, leap: 1.4, power: 1.0, prey: ['doe', 'bighorn'], coat: 'puma' },
+  caracal: { size: 0.364, fur: 0.5, ruff: 0, tuft: .9, iris: [.80, .84, .46], walk: 1.25, trot: 3.2, run: 13.6, accel: 13, stamina: .9, stealth: 1.25, leap: 1.6, power: .58, prey: ['gazelle', 'sandhare'], coat: 'caracal' },
+  sand: { size: 0.219, fur: 0.9, ruff: .35, tuft: 0, iris: [.86, .92, .42], walk: .95, trot: 2.5, run: 11.2, accel: 13, stamina: 1.05, stealth: 1.5, leap: 1.2, power: .4, prey: ['jird', 'sandhare'], coat: 'sand' },
+  leopard: { size: 0.445, fur: 0.65, ruff: 0, tuft: 0, iris: [.84, .84, .42], shut: 0.07, walk: 1.35, trot: 3.4, run: 13.6, accel: 11, stamina: 1.0, stealth: 1.3, leap: 1.5, power: .85, prey: ['nubian', 'hyrax'], coat: 'leopard' },
+  cheetah: { size: 0.632, fur: 0.55, ruff: 0, tuft: 0, iris: [1.0, .66, .22], walk: 1.45, trot: 3.8, run: 17.6, accel: 14, stamina: .72, stealth: 1.0, leap: 1.15, power: .72, prey: ['dama', 'sandhare'], coat: 'cheetah' },
+  jaguar: { size: 0.567, fur: 0.6, ruff: 0, tuft: 0, iris: [.96, .72, .28], walk: 1.45, trot: 3.5, run: 13.2, accel: 10, stamina: .95, stealth: 1.2, leap: 1.25, power: 1.35, prey: ['capybara', 'peccary'], coat: 'jaguar' },
+  ocelot: { size: 0.364, fur: 0.55, ruff: 0, tuft: 0, iris: [.80, .54, .28], walk: 1.1, trot: 2.9, run: 12.2, accel: 13, stamina: .95, stealth: 1.35, leap: 1.35, power: .5, prey: ['agouti', 'spinyrat'], coat: 'ocelot' },
+  clouded: { size: 0.364, fur: 0.8, ruff: 0, tuft: 0, iris: [.84, .74, .40], walk: 1.25, trot: 3.1, run: 12.6, accel: 11, stamina: .95, stealth: 1.35, leap: 1.6, power: .7, prey: ['muntjac', 'mousedeer'], coat: 'clouded' },
 };
 
 export const LAYERS = 38;
@@ -40,17 +42,17 @@ attribute float aShell;varying float vH;
 #endif
 `;
 // uF: length scale, bind units per metre, body fat, tail fat   uF2: ruff, tuft, -, fade
-const FUR_B = `float un=UNITS;transformed+=normal*un*(uF.z*.012*(1.-_fur.w)*smoothstep(.012,.03,_fur.x)+uF.w*.012*_fur.w);float fl=_fur.x*uF.x+uF2.x*_fur.CHEEK*.055+uF2.y*_fur.TUFT*.085;fl*=step(.0012,_fur.x);vFur=fl;vTone=vec2(_fur.CHEEK*uF2.x,_fur.TUFT*uF2.y);
+const FUR_B = `float un=UNITS;transformed+=normal*un*(uF.z*.012*(1.-_fur.w)*smoothstep(.012,.03,_fur.x)+uF.w*.012*_fur.w);float fl=_fur.x*uF.x+uF2.x*_fur.CHEEK*.055+uF2.y*pow(_fur.TUFT,2.5)*.075;fl*=step(.0012,_fur.x);vFur=fl;vTone=vec2(_fur.CHEEK*uF2.x,_fur.TUFT*uF2.y);
 #ifdef SHELL
 vH=(aShell+1.)/SHELLS;float hh=vH*uF2.w;vec3 gd=_groom*(1.-.75*vTone.y)+normal*0.;vec3 dir=normalize(normal)*hh*(.62+.6*vTone.y)+gd*hh*hh*.85;dir+=_groom.yzx*sin(uTime*2.3+position.z*.05/un*100.)*.05*hh*hh*(1.+uSway);transformed+=dir*fl*un;
 #endif
 `;
 export function furMaterials(map, strand, o) {
   const uF = { value: new T.Vector4(o.len, 1, o.fat || 0, o.tailFat || 0) }, uF2 = { value: new T.Vector4(o.ruff || 0, o.tuft || 0, 0, 1) }, uSway = { value: 0 }, uWet = { value: 0 }, uIris = { value: new T.Vector3(...(o.iris || [1, 1, 1])) };
-  const uni = { uF, uF2, uSway, uIris, tStr: { value: strand }, uRep: { value: o.rep } }, sub = s => s.replaceAll('UNITS', o.cat ? '100.' : 'max(_fur.y,.0001)').replaceAll('_fur.CHEEK', o.cat ? '_fur.y' : '0.').replaceAll('_fur.TUFT', o.cat ? '_fur.z' : '0.');
+  const uni = { uF, uF2, uSway, uIris, tStr: { value: strand }, uRep: { value: o.rep } }, sub = s => s.replaceAll('UNITS', o.cat ? '1.' : 'max(_fur.y,.0001)').replaceAll('_fur.CHEEK', o.cat ? '_fur.y' : '0.').replaceAll('_fur.TUFT', o.cat ? '_fur.z' : '0.');
   const fp = 'varying float vFur;varying vec2 vTone;uniform vec4 uF2;uniform sampler2D tStr;uniform float uRep;uniform vec3 uIris;\n#ifdef SHELL\nvarying float vH;\n#endif\n';
   const tint = (o.mott ? 'float mo=smoothstep(.44,.70,texture2D(tNoise,vMapUv*2.3).r*.7+texture2D(tNoise,vMapUv*9.).g*.3);diffuseColor.rgb*=mix(vec3(1.),vec3(.60,.50,.41),mo*.75);' : '') + 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03,.025,.022),clamp(vTone.y,0.,1.)*.9);';
-  const skin = patch(new T.MeshStandardMaterial({ map, normalMap: o.normal || null, roughness: .78, side: T.DoubleSide, shadowSide: T.FrontSide }), { key: 'skin' + (o.mott ? 'm' : '') + (o.cat ? 1 : 0) + (o.normal ? 'n' : ''), uniforms: uni, vPars: FUR_V, vBegin: sub(FUR_B), fPars: fp, fColor: tint + `float fz=smoothstep(.001,.006,vFur);diffuseColor.rgb*=mix(1.,.55,fz*uF2.w*(1.-smoothstep(26.,37.,distance(cameraPosition,vWP))));${o.cat ? 'if(vMapUv.y>.92&&vMapUv.x>.47&&vMapUv.x<.6)diffuseColor.rgb*=uIris*1.5;' : ''}`, fRough: `roughnessFactor=mix(${o.cat ? '.32' : '.6'},.9,smoothstep(.0,.003,vFur));${o.cat ? 'if(vMapUv.y>.92)roughnessFactor=.07;' : ''}`, fLit: BOUNCE });
+  const skin = patch(new T.MeshStandardMaterial({ map, normalMap: o.normal || null, roughness: .78, side: T.DoubleSide, shadowSide: T.FrontSide }), { key: 'skin' + (o.mott ? 'm' : '') + (o.cat ? 1 : 0) + (o.normal ? 'n' : ''), uniforms: uni, vPars: FUR_V, vBegin: sub(FUR_B), fPars: fp, fColor: tint + `float fz=smoothstep(.001,.006,vFur);diffuseColor.rgb*=mix(1.,.55,fz*uF2.w*(1.-smoothstep(26.,37.,distance(cameraPosition,vWP))));${o.cat ? 'if(vMapUv.y>.92&&vMapUv.x>.47&&vMapUv.x<.6)diffuseColor.rgb=mix(diffuseColor.rgb*uIris,diffuseColor.r*uIris*1.7,smoothstep(.05,.25,diffuseColor.r-diffuseColor.b));' : ''}`, fRough: `roughnessFactor=mix(${o.cat ? '.32' : '.6'},.9,smoothstep(.0,.003,vFur));${o.cat ? 'if(vMapUv.y>.92)roughnessFactor=.07;' : ''}`, fLit: BOUNCE });
   const shell = patch(new T.MeshStandardMaterial({ map, roughness: 1, alphaToCoverage: true }), {
     key: 'shell' + (o.mott ? 'm' : '') + (o.cat ? 1 : 0) + o.shells, uniforms: uni, vPars: FUR_V, vBegin: sub(FUR_B), fPars: fp,
     fColor: tint + `if(vFur<.0015)discard;vec2 su=vMapUv*uRep;vec4 st=texture2D(tStr,su);float clump=texture2D(tNoise,vMapUv*uRep*.55).g;float hh=vH*(1.22-.45*clump);float lod=qlod(tStr,su);
@@ -76,46 +78,50 @@ const CAT_GAITS = {
   run: { stride: 5.3, nat: 15, duty: .20, off: [.66, .55, 0, .13], c: [.77, .675, .104, .25], s: [.26, .26, .28, .31] },
 };
 let CAT_BK = null;
-const short = (x, m) => x > -.74 ? x : -.74 + (x + .74) * (1 - m);
+// <species>_body.bin: the body of one species on the shared topology: box, joints, whisker roots, positions, normals, fur direction
+const NJ = 49, NW = 22;
+function readShape(buf, g) {
+  const f = new Float32Array(buf, 0, 6 + NJ * 3 + NW * 3), n = g.attributes.position.count, o = f.byteLength, q = new Uint16Array(buf, o, n * 3), a = new Int8Array(buf, o + n * 6, n * 3), b = new Int8Array(buf, o + n * 9, n * 3), P = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) P[i] = f[i % 3] + q[i] / 65535 * f[3 + i % 3];
+  
+  const out = g.clone(); out.setAttribute('position', new T.BufferAttribute(P, 3)); out.setAttribute('normal', new T.BufferAttribute(a, 3, true)); out.setAttribute('_groom', new T.BufferAttribute(b, 3, true)); return { geo: out, joints: f.slice(6, 6 + NJ * 3), wh: f.slice(6 + NJ * 3) };
+}
 export class Cat {
-  constructor(gltf, coats, strand, q) { this.gltf = gltf; this.coats = coats; this.strand = strand; this.q = q; this.group = new T.Group(); this.pitch = new T.Group(); this.group.add(this.pitch); this.pos = V(); this.vel = V(); this.yaw = 0; this.kind = null; }
+  constructor(gltf, coats, strand, q, shapes) { this.shapes = shapes; this.gltf = gltf; this.coats = coats; this.strand = strand; this.q = q; this.group = new T.Group(); this.pitch = new T.Group(); this.group.add(this.pitch); this.pos = V(); this.vel = V(); this.yaw = 0; this.kind = null; }
   set(kind) {
     this.kind = kind; const S = this.S = SPECIES[kind]; if (this.root) { this.pitch.remove(this.root); this.root.traverse(o => o.skeleton?.dispose()); this.mats.skin.dispose(); this.mats.shell.dispose(); this.wh.geometry.dispose(); this.shell.geometry.dispose(); }
-    const root = this.root = new T.Group(), m = clone(this.gltf.scene); root.add(m); m.position.set(-.28, 0, .06); root.rotation.y = Math.PI / 2; root.scale.setScalar(S.size); this.pitch.add(root);
+    const root = this.root = new T.Group(), m = clone(this.gltf.scene); root.add(m); root.rotation.y = Math.PI / 2; root.scale.setScalar(S.size); this.pitch.add(root);
     const B = this.B = {}; let mesh; m.traverse(o => { if (o.isSkinnedMesh) mesh = o; if (o.isBone) B[o.name.replace('Bip01', '')] = o; });
-    this.head = B.Head; if (S.muzzle) mesh.geometry = this.face(kind, mesh, m, S);
-    this.mats = furMaterials(this.coats[S.coat], this.strand, { cat: 1, len: S.fur, fat: S.fat, tailFat: S.tailFat, ruff: S.ruff, tuft: S.tuft, iris: S.iris, tint: S.tint, rep: 7.5, shells: LAYERS });
+    this.head = B.Head; const sh = this.shape(kind, mesh, m); m.position.x = -sh.mid;
+    this.mats = furMaterials(this.coats[S.coat], this.strand, { cat: 1, len: S.fur, ruff: S.ruff, tuft: S.tuft, iris: S.iris, tint: S.tint, rep: 7.5, shells: LAYERS });
     mesh.material = this.mats.skin; mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true; this.mesh = mesh; this.shell = addShells(mesh, this.mats.shell, LAYERS); this.shells(1);
-    // body proportions of the species
-    const sc = (n, s) => B[n]?.scale.setScalar(s); sc('Head', S.head); sc('Tail', S.tail); for (const s of ['L', 'R']) { sc(s + 'UpperArm', S.front); sc(s + 'Thigh', S.hind); } sc('Ponytail1', S.ear / S.head); sc('Ponytail2', S.ear / S.head);
     this.neck = B.Neck; this.head = B.Head; this.jaw = B.Bone01; this.tail = ['Tail', 'Tail1', 'Tail2', 'Tail3'].map(k => B[k]); this.tailTo = [this.tail[1], this.tail[2], this.tail[3], B.TailNub]; this.lids = [B.Bone02, B['Bone02mirrored']].filter(Boolean); this.spine = [B.Spine1, B.Spine2];
     const get = n => this.gltf.animations.find(c => c.name === n), pre = B.LThigh.name.replace('LThigh', '');
     CAT_BK ||= bake(this.gltf.scene, { idle: { clip: get('Howl'), still: 1 }, walk: { clip: get('Walk'), n: 48, stride: 1 }, trot: { clip: get('Walk Fast'), n: 48, stride: 1 }, run: { clip: get('Run'), n: 48, stride: 1 }, attack: { clip: get('Attack'), n: 119 }, eat: { clip: get('Eat'), n: 199 }, roar: { clip: get('Howl'), n: 79 } }, [leg4(pre, 1, 'L'), leg4(pre, 1, 'R'), leg4(pre, 0, 'L'), leg4(pre, 0, 'R')]);
     this.group.position.set(0, 0, 0); this.group.rotation.set(0, 0, 0); this.pitch.position.set(0, 0, 0); this.pitch.rotation.set(0, 0, 0); m.position.y = 0;
-    this.rig = new Rig(CAT_BK, m, this.pitch, CAT_GAITS, S.size, 'idle'); this.legs = this.rig.legs; this.w = this.rig.w;
+    this.rig = new Rig(CAT_BK, m, this.pitch, CAT_GAITS, S.size, 'idle', sh); this.legs = this.rig.legs; this.w = this.rig.w;
     this.crouch = 0; this.jawOpen = 0; this.lookYaw = 0; this.lookPitch = 0; this.tgtLook = null; this.blink = 0; this.nextBlink = 2; this.t = 0; this.over = null; this.lean = 0; this.sp = 0; this.sink = 0; this.nP = 0; this.nR = 0; this.dip = 0; this.dipV = 0; this.osp = 0; this.acc = 0; this.oyaw = this.yaw; this.yr = 0; this.rear = 0; this.wasAir = false; this.airT = 0; this.tph = 0;
-    let y = 0; for (const l of this.legs) y += l.h0; const d = y / 4 - .075 * S.size; m.position.y = -d / S.size; this.rig.compose(); this.group.updateMatrixWorld(true); this.soles(mesh);
-    this.group.updateMatrixWorld(true); this.whiskers(); this.group.position.copy(this.pos);
+    this.rig.compose(); this.group.updateMatrixWorld(true); this.soles(mesh);
+    this.group.updateMatrixWorld(true); this.whiskers(sh); this.group.position.copy(this.pos);
   }
-  // small cats have a short muzzle and big eyes: reshape the head in the rest pose, once per species
-  face(kind, mesh, m, S) {
-    const c = this.faces ||= {}; if (c[kind]) return c[kind]; const g = mesh.geometry, n = g.clone(), P = n.attributes.position = g.attributes.position.clone(), uv = g.attributes.uv, E = [V(), V()], k = [0, 0], sk = mesh.skeleton; m.updateMatrixWorld(true);
-    const M = new T.Matrix4().copy(m.matrixWorld).invert().multiply(this.head.matrixWorld).multiply(sk.boneInverses[sk.bones.indexOf(this.head)]).multiply(mesh.bindMatrix), I = M.clone().invert(), at = i => _a.fromBufferAttribute(P, i).applyMatrix4(M);
-    for (let i = 0; i < P.count; i++) if (uv.getY(i) > .92 && uv.getX(i) > .47 && uv.getX(i) < .6) { at(i); const s = _a.z > -.06 ? 1 : 0; E[s].add(_a); k[s]++; } E.forEach((e, i) => e.divideScalar(k[i] || 1)); this.eyes = E;
-    for (let i = 0; i < P.count; i++) { at(i); if (_a.x > -.55 || _a.y < .85) continue; for (const e of E) { const d = _a.distanceTo(e), w = 1 + (S.eye - 1) * (1 - smooth(.026, .070, d)); _a.sub(e).multiplyScalar(w).add(e); } _a.x = short(_a.x, S.muzzle); _a.applyMatrix4(I); P.setXYZ(i, _a.x, _a.y, _a.z); }
-    return c[kind] = n;
+  // puts the species' own body on the skeleton: joints at the places they have in this animal, every bone keeping the direction it has in the clips
+  shape(kind, mesh, m) {
+    const c = this.made ||= {}, sk = mesh.skeleton, B = sk.bones, S = c[kind] ||= readShape(this.shapes[kind], mesh.geometry), J = S.joints, M = new T.Matrix4(), R0 = this.rest ||= (m.updateMatrixWorld(true), M.copy(m.matrixWorld).invert(), this.top = M.clone().multiply(B[0].parent.matrixWorld), B.map(b => M.clone().multiply(b.matrixWorld)));
+    S.inv ||= R0.map((w, j) => w.clone().setPosition(J[j * 3], J[j * 3 + 1], J[j * 3 + 2])); if (!S.off) { S.off = {}; B.forEach((b, j) => { const p = B.indexOf(b.parent); S.off[b.name] = _a.fromArray(J, j * 3).applyMatrix4(M.copy(p < 0 ? this.top : S.inv[p]).invert()).toArray(); });
+      S.inv = S.inv.map(w => w.invert()); const x = n => J[B.findIndex(b => b.name.endsWith(n)) * 3]; const f = x('LFinger0'), h = x('LToe0'); S.mid = (f + h) / 2; S.half = (h - f) / 2; }
+    mesh.geometry = S.geo; sk.boneInverses = S.inv.map(i => i.clone()); mesh.bind(sk, new T.Matrix4()); this.half = S.half; return S;
   }
   // height of every paw joint above its own sole, measured on the skin itself
   soles(mesh) {
     mesh.skeleton.update(); const g = mesh.geometry, I = g.attributes.skinIndex, W = g.attributes.skinWeight, B = mesh.skeleton.bones;
     for (const l of this.legs) { const set = new Set(); l.b[3].traverse(b => set.add(B.indexOf(b))); set.add(B.indexOf(l.b[2])); let lo = 1e9; for (let i = 0; i < I.count; i++) { let w = 0; for (let c = 0; c < 4; c++) if (set.has(I.getComponent(i, c))) w += W.getComponent(i, c); if (w < .6) continue; mesh.getVertexPosition(i, _a).applyMatrix4(mesh.matrixWorld); if (_a.y < lo) lo = _a.y; } if (lo < 1e8) l.h0 = l.b[3].getWorldPosition(_b).y - lo - .008 * this.S.size; }
   }
-  whiskers() {
-    const p = [], ix = [], r = rng(8); for (const s of [-1, 1]) for (let i = 0; i < 11; i++) { const y = .955 + (i % 4) * .013 + r() * .006, x = -.835 + (i % 3) * .016, L = .13 + r() * .10, up = (r() - .35) * .35, bk = .35 + r() * .5, k = p.length / 3; for (let j = 0; j <= 5; j++) { const t = j / 5, w = .0011 * (this.S.muzzle ? .7 : 1) * (1 - t * .9); const X = short(x, this.S.muzzle || 0) + bk * L * t * t, Y = y + up * L * t - .25 * L * t * t, Z = -.06 + s * (.047 + L * t * .92); p.push(X, Y - w, Z, X, Y + w, Z); } for (let j = 0; j < 5; j++)ix.push(k + j * 2, k + j * 2 + 1, k + j * 2 + 2, k + j * 2 + 1, k + j * 2 + 3, k + j * 2 + 2); }
+  whiskers(sh) {
+    const p = [], ix = [], r = rng(8), W = sh.wh; let n = 0, wide = 0; for (let i = 0; i < 22; i++) wide += Math.abs(W[i * 3 + 2]) / 22;
+    for (const s of [-1, 1]) for (let i = 0; i < 11; i++, n++) { const x = W[n * 3], y = W[n * 3 + 1], z = W[n * 3 + 2], L = (.13 + r() * .10) * clamp(wide / .055, .7, 1.3), up = (r() - .35) * .35, bk = .35 + r() * .5, k = p.length / 3; for (let j = 0; j <= 5; j++) { const t = j / 5, w = .0011 * (1 - t * .9), X = x + bk * L * t * t, Y = y + up * L * t - .25 * L * t * t, Z = z + s * L * t * .92; p.push(X, Y - w, Z, X, Y + w, Z); } for (let j = 0; j < 5; j++)ix.push(k + j * 2, k + j * 2 + 1, k + j * 2 + 2, k + j * 2 + 1, k + j * 2 + 3, k + j * 2 + 2); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(p.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(ix);
     this.wh = new T.Mesh(g, this.wm ||= patch(new T.MeshStandardMaterial({ color: 0xe8e6e0, side: T.DoubleSide, roughness: .5 }), { key: 'wh', fNormal: 'normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);' })); this.wh.frustumCulled = false;
     // whiskers are authored in rest-pose space: attach to the head keeping that placement
-    const m = this.root.children[0]; m.add(this.wh); this.wh.updateMatrixWorld(true); const s = this.head.scale.x; this.head.scale.setScalar(1); this.head.updateMatrixWorld(true); this.head.attach(this.wh); this.head.scale.setScalar(s);
+    const m = this.root.children[0]; m.add(this.wh); this.wh.updateMatrixWorld(true); this.head.updateMatrixWorld(true); this.head.attach(this.wh);
   }
   // fewer fur layers, spread over the same length
   shells(f) { layers(this.shell, Math.max(6, Math.round(this.q.shells * f))); }
@@ -133,7 +139,7 @@ export class Cat {
     if (a) { a.t += dt * a.s; let q = a.from + a.t; if (a.k === 'eat' && a.loop) q = 2.4 - .8 * Math.cos(a.t * 2.1) + 1.0 * smooth(.72, .98, Math.sin(a.t * .8 - .6)); else if (a.to !== undefined && q > a.to) { q = a.to; a.done = true; } if (o.leap !== undefined && a.k === 'attack') q = .26 * smooth(.45, 1, o.leap); R.tm[a.k] = q; }
     R.gait(dt, a || air ? 0 : v, 1 + this.crouch * .22); R.compose();
     // the trunk follows the ground, and rides the gait
-    const g = this.group, sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), L = .52 * z, x0 = this.pos.x, z0 = this.pos.z, hf = fl(x0 + sy * L, z0 + cy * L), hb = fl(x0 - sy * L, z0 - cy * L), hr = fl(x0 + cy * .16, z0 - sy * .16), hl = fl(x0 - cy * .16, z0 + sy * .16);
+    const g = this.group, sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), L = this.half * z, x0 = this.pos.x, z0 = this.pos.z, hf = fl(x0 + sy * L, z0 + cy * L), hb = fl(x0 - sy * L, z0 - cy * L), hr = fl(x0 + cy * .16, z0 - sy * .16), hl = fl(x0 - cy * .16, z0 + sy * .16);
     g.position.copy(this.pos); g.rotation.set(0, this.yaw, 0); const c2 = (p, n) => Math.cos(6.28319 * n * (R.M - p)), on = R.moving ? 1 : 0;
     const bob = on * -(W.walk * .008 * c2(.1, 2) + W.trot * .020 * c2(.21, 2) + W.run * .036 * c2(.17, 2)) * z, rock = on * -(W.run * .062 * c2(.17, 1) + W.walk * .008 * c2(.3, 2)), roll = on * W.walk * .022 * c2(.3, 1);
     const tp = air ? clamp(-(o.vy || 0) * .045, -.22, .30) : clamp(-Math.atan2(hf - hb, 2 * L), -.8, .8) - clamp(this.acc * .007, -.09, .07), tr = air ? 0 : clamp(Math.atan2(hr - hl, .32) * .45, -.3, .3); this.nP = damp(this.nP, tp, air ? 9 : 12, dt); this.nR = damp(this.nR, tr, 8, dt); this.pitch.rotation.set(this.nP + rock - this.rear, 0, this.nR - this.lean + roll);
@@ -146,9 +152,9 @@ export class Cat {
     let ty = 0, tpz = 0; if (this.tgtLook && !(a && a.k !== 'roar')) { this.head.getWorldPosition(_a); _b.copy(this.tgtLook).sub(_a); const d = angDiff(Math.atan2(_b.x, _b.z), this.yaw); if (Math.abs(d) < 2.2) { ty = clamp(d, -.8, .8); tpz = clamp(-Math.atan2(_b.y, Math.hypot(_b.x, _b.z)), -.5, .5); } } else if (!a && v < .1) ty = Math.sin(this.t * .35) * Math.sin(this.t * .13 + 1) * .5; else if (!a) ty = clamp(this.yr * .22, -.4, .4);
     this.lookYaw = damp(this.lookYaw, ty, 4, dt); this.lookPitch = damp(this.lookPitch, tpz - this.crouch * .10, 4, dt); const bend = clamp(this.yr * .07, -.16, .16);
     for (const b of this.spine) { rotW(b, up, this.lookYaw * .10 + bend); b.updateMatrixWorld(true); } rotW(this.neck, up, this.lookYaw * .42); const steady = -(rock + this.nP * .35); const lp = this.lookPitch * (1 - this.airT * .7), up2 = this.airT; rotW(this.neck, lat, this.crouch * .06 - up2 * .34 + lp * .3 + (o.neck || 0) - (this.swm = damp(this.swm || 0, swim ? 1 : 0, 5, dt)) * .27 + steady * .5); this.neck.updateMatrixWorld(true); rotW(this.head, up, this.lookYaw * .34); rotW(this.head, lat, lp * .6 - this.crouch * .05 - up2 * .22 + (o.head || 0) + steady * .5);
-    rotW(this.jaw, lat, this.jawOpen * .62 - (a ? 0 : .10 * (1 - Math.min(1, this.jawOpen * 5))));
+    rotW(this.jaw, lat, this.jawOpen * .62 - (a ? 0 : (S.shut ?? .015) * (1 - Math.min(1, this.jawOpen * 5))));
     // tail: follows the body with a delay, balances turns
-    const quick = smooth(S.trot, S.run * .6, v), ts = lerp(1.25, 3.2, quick), tw = lerp(.20, .08, quick), hunt = smooth(.4, .9, this.crouch), rn = smooth(S.walk, S.run * .7, v), eat = W.eat, base = S.tail < .6 ? [-.75, -.7, -.6, -.5] : [-1.12, -.92, -.42, .22], fast = [-.30, -.16, .02, .16]; this.airT = damp(this.airT, air ? .8 : 0, 8, dt); this.tph += dt * ts;
+    const quick = smooth(S.trot, S.run * .6, v), ts = lerp(1.25, 3.2, quick), tw = lerp(.20, .08, quick), hunt = smooth(.4, .9, this.crouch), rn = smooth(S.walk, S.run * .7, v), eat = W.eat, base = S.coat === 'lynx' ? [-.75, -.7, -.6, -.5] : [-1.12, -.92, -.42, .22], fast = [-.30, -.16, .02, .16]; this.airT = damp(this.airT, air ? .8 : 0, 8, dt); this.tph += dt * ts;
     this.tail.forEach((b, i) => {
       b.parent.updateMatrixWorld(true); const sw = Math.sin(this.tph - i * .8) * tw * (.3 + i * .5) - this.yr * (.05 + .04 * i) + hunt * (i > 1 ? Math.sin(this.t * 6.5) * .3 * smooth(.2, .9, Math.sin(this.t * .8)) : 0), p = lerp(base[i], fast[i], clamp(rn + this.airT, 0, 1)) - this.nP * .8 + on * W.run * .10 * c2(.35 + i * .09, 1) + Math.sin(this.tph * .8 - i) * .05 + hunt * .12 * (3 - i) + eat * .15;
       const ax = _c.copy(this.tailTo[i].position).normalize(); b.getWorldQuaternion(_q); ax.applyQuaternion(_q); const h = this.yaw + Math.PI + sw; _e.set(Math.sin(h) * Math.cos(p), Math.sin(p), Math.cos(h) * Math.cos(p)); aimW(b, ax, _e);

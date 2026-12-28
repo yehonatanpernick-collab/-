@@ -23,13 +23,15 @@ export function bake(scene, defs, legs) {
     if (loop) d.copyWithin(N * nb * 7, 0, nb * 7);
     T_[k] = { n: N, D, loop, d, stride: defs[k].stride, still };
   }
-  return { names, idx, leg, legs, nb, T: T_ };
+  return { names, idx, leg, legs, nb, T: T_, rest: names.map((_, j) => rest[j].slice(4)) };
 }
 
 export const FREE = 0, PLANT = 1, SWING = 2, STEP = 3;
 export class Rig {
   // frame: the body group in which feet heights are measured. gaits: name -> { c:[contact], s:[stance share], off:[..], duty, stride }
-  constructor(bk, root, frame, gaits, size, base) {
+  constructor(bk, root, frame, gaits, size, base, body) {
+    this.off = bk.names.map((n, j) => body?.off[n] && !n.endsWith('Nub') ? body.off[n].map((v, a) => v - bk.rest[j][a]) : [0, 0, 0]); // where this body's joints differ from the clips' skeleton
+   
     this.bk = bk; this.frame = frame; this.gaits = gaits; this.size = size; const by = {}; root.traverse(o => { if (o.isBone) by[o.name] = o; }); this.by = by; this.bones = bk.names.map(n => by[n]);
     this.w = {}; this.tm = {}; for (const k in bk.T) { this.w[k] = 0; this.tm[k] = 0; } this.w[base] = 1; this.M = 0; this.f = 0; this.duty = .6; this.moving = false; this.reach = 0; this.fr = new Float32Array(5);
     this.legs = bk.legs.map(l => ({ b: l.b.map(n => by[n]), front: l.front, u: 0, st: FREE, lock: V(), cur: V(), o: V(), n: V(), from: V(), w: V(), t: 0, s0: 0, k: 0, ov: 0, dur: .24, h0: 0, step: false }));
@@ -38,7 +40,7 @@ export class Rig {
   reset() { for (const l of this.legs) { l.st = FREE; l.t = 9; l.k = 1; } this.moving = false; this.reach = 0; }
   // ground speed v (m/s) -> stride frequency and the phase of each leg
   gait(dt, v, long = 1) {
-    let sum = 0, st = 0, du = 0; for (const k in this.gaits) { const w = this.w[k], g = this.gaits[k], e = g.nat ? Math.sqrt(clamp(v / this.size / g.nat, .2, 1.15)) : 1; sum += w; st += w * g.stride * e; du += w * Math.min(.6, g.duty / e); }
+    let sum = 0, st = 0, du = 0; for (const k in this.gaits) { const w = this.w[k], g = this.gaits[k], e = g.nat ? Math.sqrt(clamp(v / this.size / g.nat, .2, 2.6)) : 1; sum += w; st += w * g.stride * e; du += w * Math.min(.6, g.duty / e); }
     const go = v > .12 && sum > .01; if (!go) { this.moving = false; this.f = 0; return; }
     const f = this.f = v / this.size / (st / sum * long); this.duty = du / sum; this.M = frac(this.M + f * dt); const start = !this.moving; if (start) this.M = this.duty; this.moving = true;
     this.legs.forEach((l, i) => { let x = 0, y = 0; for (const k in this.gaits) { const a = this.gaits[k].off[i] * 6.28319, w = this.w[k]; x += Math.cos(a) * w; y += Math.sin(a) * w; } const t = frac(this.M - Math.atan2(y, x) / 6.28319); l.pu = l.u; if (start) l.u = l.pu = t; else l.u = frac(l.u + f * dt * (1 + clamp(wrap(t - l.u) * 7, -.7, 1.4))); });
@@ -51,7 +53,7 @@ export class Rig {
       for (let a = 0; a < act.length; a++) { const t = bk.T[act[a]], f = F[a][L], i = Math.min(f | 0, t.n - 1), m = f - i, W = w[act[a]] / tot, d = t.d, A = (i * nb + j) * 7, B = A + nb * 7;
         const s = d[A] * d[B] + d[A + 1] * d[B + 1] + d[A + 2] * d[B + 2] + d[A + 3] * d[B + 3] < 0 ? -m : m, n = 1 - m; let qx = d[A] * n + d[B] * s, qy = d[A + 1] * n + d[B + 1] * s, qz = d[A + 2] * n + d[B + 2] * s, qw = d[A + 3] * n + d[B + 3] * s;
         const g = (x * qx + y * qy + z * qz + c * qw < 0 ? -W : W) / Math.hypot(qx, qy, qz, qw); x += qx * g; y += qy * g; z += qz * g; c += qw * g; px += (d[A + 4] * n + d[B + 4] * m) * W; py += (d[A + 5] * n + d[B + 5] * m) * W; pz += (d[A + 6] * n + d[B + 6] * m) * W; }
-      const l = Math.hypot(x, y, z, c) || 1, b = bones[j]; b.quaternion.set(x / l, y / l, z / l, c / l); b.position.set(px, py, pz);
+      const l = Math.hypot(x, y, z, c) || 1, b = bones[j]; b.quaternion.set(x / l, y / l, z / l, c / l); const o = this.off[j]; b.position.set(px + o[0], py + o[1], pz + o[2]);
     }
   }
   // Feet: planted feet stay where they landed; a swinging foot carries its offset home; standing animals take small corrective steps.
