@@ -1,7 +1,7 @@
 // טורפי הפסגות: game loop, controls, hunting rules, camera, interface.
 import * as T from 'three';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
-import { U, BIOMES, Terrain, Trail, Flora, Snow, makeSky, noiseTexture, clamp, lerp, smooth, rng } from './world.js';
+import { U, BIOMES, TIMES, Terrain, Trail, Flora, Snow, makeSky, noiseTexture, clamp, lerp, smooth, rng } from './world.js';
 import { Cat, PreyFactory, PREY, SPECIES, strandTexture, angDiff, damp } from './animals.js';
 import { Post } from './post.js';
 import { Audio } from './audio.js';
@@ -57,18 +57,24 @@ async function init() {
   cat = new Cat(cg, coats, strand, q); scene.add(cat.group); factory = new PreyFactory(preyG, strand, q);
 }
 let kind = store.get('cat', 'snow'); if (!CATS[kind]) kind = 'snow'; if (CATS[qs.get('cat')]) kind = qs.get('cat');
-let B, prey = [], herds = [], view = 0, busy = false; const spawn = V();
+let B, hour = store.get('hour', 'dawn'); if (!TIMES[hour]) hour = 'dawn'; if (TIMES[qs.get('hour')]) hour = qs.get('hour'); let prey = [], herds = [], view = 0, busy = false; const spawn = V();
 
+// where the light comes from and what it looks like
+function daylight(trees) {
+    const t = TIMES[hour];
+    // the sun comes through the lowest gap in the ridge line
+    const hz = a => { let m = 0; for (let d = 60; d < 1900; d += 24) m = Math.max(m, Math.atan2(terrain.base(Math.sin(a) * d, Math.cos(a) * d) - terrain.base(0, 0), d)); return m; };
+    let best = 9, az = 0; for (let i = 0; i < 72; i++) { const a = i / 72 * 6.283, s = hz(a) + Math.abs(angDiff(a, B.sunAz)) * .02; if (s < best) { best = s; az = a; } } const el = t.el ? Math.max(t.el, hz(az) + .12) : clamp(hz(az) + .10, B.sunEl, .62);
+    const S = U.uSun.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); U.uZen.value.copy(t.zenith ?? B.zenith); U.uHor.value.copy(t.horizon ?? B.horizon); U.uCloud.value = B.cloud * (t.cloud ?? 1); U.uNight.value = t.night ?? 0; U.uFog.value.set(B.fog, B.fall, terrain.base(0, 0), 0); sun.color.copy(t.sun ?? B.sun); post.fin.uniforms.exposure.value = 1.32 * (t.expo ?? 1); weather = 0; mood();
+    terrain.light(S, trees);
+    sky.material.uniforms.uDisc.value = 0; const es = new T.Scene(); es.add(sky); envRT?.dispose(); envRT = pmrem.fromScene(es, 0, .1, 100); scene.environment = envRT.texture; scene.add(sky); sky.material.uniforms.uDisc.value = 1;
+    return az;
+}
 async function setCat(k) {
   if (busy) return; busy = true; $('go').disabled = true; $('load').classList.remove('hide'); $('lT').textContent = `בדרך אל ${CATS[k].name}…`; man.need = man.got = 0; prog(); await new Promise(r => setTimeout(r, 60));
   try {
     kind = k; store.set('cat', k); B = BIOMES[k]; await Promise.all([loadCoat(k), ...SPECIES[k].prey.map(loadPrey), track(terrain.load(k, B, TX))]);
-    // the sun comes through the lowest gap in the ridge line
-    const hz = a => { let m = 0; for (let d = 60; d < 1900; d += 24) m = Math.max(m, Math.atan2(terrain.base(Math.sin(a) * d, Math.cos(a) * d) - terrain.base(0, 0), d)); return m; };
-    let best = 9, az = 0; for (let i = 0; i < 72; i++) { const a = i / 72 * 6.283, s = hz(a) + Math.abs(angDiff(a, B.sunAz)) * .02; if (s < best) { best = s; az = a; } } const el = clamp(hz(az) + .10, B.sunEl, .62);
-    const S = U.uSun.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); U.uSunCol.value.copy(B.sun); U.uZen.value.copy(B.zenith); U.uHor.value.copy(B.horizon); U.uGlow.value.copy(B.glow).multiplyScalar(.8); U.uCloud.value = B.cloud; U.uFog.value.set(B.fog, B.fall, terrain.base(0, 0), 0); sun.color.copy(B.sun); sun.intensity = B.sunI; snow.u.uAmt.value = B.snowfall;
-    const trees = flora.populate(terrain, B); terrain.light(S, trees);
-    sky.material.uniforms.uDisc.value = 0; const es = new T.Scene(); es.add(sky); envRT?.dispose(); envRT = pmrem.fromScene(es, 0, .1, 100); scene.environment = envRT.texture; scene.environmentIntensity = .95; scene.add(sky); sky.material.uniforms.uDisc.value = 1;
+    const trees = flora.populate(terrain, B), az = daylight(trees);
     // a sunny, open, fairly level place to begin, looking at the high ridges
     let bs = -1e9; const r = rng(B.seed); for (let i = 0; i < 900; i++) { const a = r() * 6.28, d = r() * 330, x = Math.cos(a) * d, z = Math.sin(a) * d, p = { x, z }; if (terrain.base(x, z) < (B.lake ?? -1e9) + 1) continue; const s = terrain.sunAt(x, z) * 3 - terrain.slope(x, z) * 5 - flora.cover(p, 5) * 4 - d * .002; if (s > bs) { bs = s; spawn.set(x, terrain.height(x, z), z); } }
     let bv = -9; for (let i = 0; i < 48; i++) { const a = i / 48 * 6.283, rel = Math.abs(angDiff(a, az)); let sc = -Math.abs(rel - 1.35) * .45, m = 0; for (let d = 100; d < 1800; d += 40) { const x = spawn.x + Math.sin(a) * d, z = spawn.z + Math.cos(a) * d, e = Math.atan2(terrain.base(x, z) - spawn.y, d); if (e > m) { m = e; } } sc += Math.min(m, .42) * 1.6; if (sc > bv) { bv = sc; view = a; } }
@@ -83,17 +89,19 @@ function clearPrey() { for (const p of prey) drop(p); prey = []; herds = []; }
 // ---------- interface ----------
 function menuUI() {
   $('cats').innerHTML = Object.entries(CATS).map(([k, c]) => `<button data-k="${k}" aria-pressed="${k === kind}">${c.name}</button>`).join(''); $('desc').textContent = CATS[kind].d + ' טרף: ' + SPECIES[kind].prey.map(p => PREY[p].name).join(', ') + '.';
+  $('hours').innerHTML = Object.entries(TIMES).map(([k, t]) => `<button data-h="${k}" aria-pressed="${k === hour}">${t.name}</button>`).join('');
   $('stats').innerHTML = Object.entries(CATS[kind].s).map(([n, v]) => `<b>${n}</b><span><i style="width:${v * 100}%"></i></span>`).join('');
 }
 $('cats').onclick = e => { const k = e.target.dataset?.k; if (k && k !== kind) { snd.start(); setCat(k); } };
+$('hours').onclick = e => { const h = e.target.dataset?.h; if (!h || h === hour || busy) return; hour = h; store.set('hour', h); daylight(flora.trees); renderer.shadowMap.needsUpdate = true; post.fin.uniforms.fade.value = .15; menuUI(); };
 const KEYS = TOUCH ? [['ג׳ויסטיק', 'תנועה'], ['גרירה', 'מבט'], ['התגנבות', 'גוף צמוד לקרקע'], ['ריצה', 'ספרינט'], ['זינוק', 'זינוק ואחיזה בטרף'], ['חושים', 'לראות את הטרף והרוח'], ['אכילה', 'ליד הטרף שנתפס']] : [['WASD', 'תנועה'], ['עכבר', 'מבט'], ['C', 'התגנבות'], ['Shift', 'ריצה'], ['רווח', 'זינוק, או לחיצה שמאלית'], ['Q', 'חושים: כל הטרף שבסביבה'], ['E', 'אכילה'], ['R', 'שאגה'], ['Esc', 'הפסקה'], ['גלגלת', 'מרחק מצלמה']];
 $('keys').innerHTML = KEYS.map(([a, b]) => `<div><kbd>${a}</kbd>${b}</div>`).join('');
 const qualUI = () => { $('qual').innerHTML = [['auto', 'אוטומטית'], ...Object.entries(QUAL).map(([k, v]) => [k, v.name])].map(([k, n]) => `<button data-q="${k}" aria-pressed="${k === (chosen ? qName : 'auto')}">${n}</button>`).join(''); }; qualUI();
 // switch quality on the spot: the hunt, the animals and the camera stay exactly where they are
 function setQuality(k) {
   chosen = k !== 'auto'; store.set('q', chosen ? k : ''); qName = chosen ? k : autoQ(); Object.assign(q, QUAL[qName]); resScale = 1; steady = false; was = flat = wait = 0; fr.length = 0;
-  const f = post.fin.uniforms, n = new Post(renderer, q); for (const u of ['foc', 'dof', 'fade', 'hurt']) n.fin.uniforms[u].value = f[u].value; post.dispose(); post = n;
-  shadowArea(); sun.shadow.mapSize.set(q.shadow, q.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; terrain.rebuild(); terrain.update(cam.position); flora.last = null; flora.update(cat.pos); snow.mesh.geometry.setDrawRange(0, q.flakes); setLod(0); factory.quality(prey); renderer.shadowMap.needsUpdate = true; qualUI(); draw();
+  const f = post.fin.uniforms, n = new Post(renderer, q); for (const u of ['foc', 'dof', 'fade', 'hurt', 'exposure']) n.fin.uniforms[u].value = f[u].value; post.dispose(); post = n;
+  shadowArea(); sun.shadow.mapSize.set(q.shadow, q.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; terrain.rebuild(); terrain.update(cam.position); flora.last = null; flora.update(cat.pos); mood(); setLod(0); factory.quality(prey); renderer.shadowMap.needsUpdate = true; qualUI(); draw();
 }
 $('qual').onclick = e => { const k = e.target.dataset?.q; if (k && terrain && !busy) setQuality(k); };
 $('credits').innerHTML = 'מודלים תלת־ממדיים מ־Sketchfab, רישיון <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, בעיבוד למשחק: ' + [['Tiger rebuilt', 'kenchoo', '6b5d14b2de984ffcb00ee00e404ad208'], ['Realistic Animated Elk', 'WildMesh_3D', '787834f9caa2474d9f1814b807c072d7'], ['Doe Animated', 'WildMesh_3D', '60fc44be35c44736a0fdcb816a89d903'], ['BigHorn Animated', 'WildMesh_3D', 'af8f7d0ad22e4bebbf14772e54a74523'], ['Hare (animated)', 'bluekiwi.dog', '948938cd237d49a9868662213fa05543'], ['Spruce Trees', 'Cyber_Int', '43b4157fe30245a88e07141ad39bec27'], ['Valley Gray Cliff', 'c3posw01', 'e6b9729834dc4fdf99a8c932bc3c6a24'], ['Snowy Fallen Tree', 'Mart1n3D', '65f7df5aefbc405881a88690eec53187']].map(([n, a, u]) => `<a href="https://sketchfab.com/3d-models/${u}"><bdi>${n}</bdi></a> מאת <bdi>${a}</bdi>`).join(', ') + '. חומרי סלע ושלג: <a href="https://ambientcg.com">ambientCG</a> (CC0). מנוע: three.js (MIT).';
@@ -143,7 +151,7 @@ let state = 'load', G = {}; const wind = { a: 1, s: 2.2 };
 function begin() {
   snd.start(); clearPrey(); $('menu').classList.add('hide'); $('hud').classList.remove('hide'); $('pause').classList.add('hide'); paused = false; $('back').hidden = false;
   cat.pos.copy(spawn); cat.sp = 0; cat.vel.set(0, 0, 0); cat.stop(); cat.crouch = 0; cat.jawOpen = 0; cat.yaw = view; cat.yv = 0; cat.rear = 0; cat.settle(); camOff.set(0, 0, 0); cy = view; cp = .16; Object.assign(inp, { x: 0, y: 0, run: false, crouch: false, sense: false, eat: false, pounce: false }); document.querySelectorAll('.tb').forEach(b => b.classList.remove('on'));
-  G = { hp: 100, food: 62, st: 1, kills: 0, pts: 0, t: 0, air: false, cd: 0, grab: null, slow: 1, slowT: 0, eatT: 0, tip: 0, seen: 0, noise: 0, heart: 0, tried: 0, miss: 0, won: false, kc: null, hurt: 0, breath: 1, edge: 0 }; wind.a = view + 2.6; state = 'play';
+  weather = 0; mood(); G = { hp: 100, food: 62, st: 1, kills: 0, pts: 0, t: 0, air: false, cd: 0, grab: null, slow: 1, slowT: 0, eatT: 0, tip: 0, seen: 0, noise: 0, heart: 0, tried: 0, miss: 0, won: false, kc: null, hurt: 0, breath: 1, edge: 0 }; wind.a = view + 2.6; state = 'play';
   for (let i = 0; i < 3; i++) herd(i === 0 ? 62 : 0); goalUI(); big(CATS[kind].name, 'השלם חמישה צידים כדי לשרוד את החורף', 3.6); lock(); $('c').focus({ preventScroll: true });
 }
 $('go').onclick = () => { if (!busy) begin(); };
@@ -162,9 +170,9 @@ function herd(dist) {
 function scare(h) { for (const p of h.m) if (!p.dead && p.state !== 'held' && p.state !== 'flee') { p.state = 'flee'; p.run = 0; p.sus = 1; p.react = Math.random() * .35; p.head = null; } if (h.m[0] && !h.cry) { h.cry = 6; snd.bleat(PREY[h.k].voice, clamp(1 - h.c.distanceTo(cat.pos) / 160, .1, 1)); } }
 function perceive(p, dt) {
   const dx = cat.pos.x - p.pos.x, dz = cat.pos.z - p.pos.z, d = Math.hypot(dx, dz), S = cat.S, P = p.P; if (d > 150) { p.sus = Math.max(0, p.sus - dt * .2); return d; }
-  const facing = Math.cos(angDiff(Math.atan2(dx, dz), p.yaw)), cr = cat.crouch, still = cat.sp < .2, hard = .70 + Math.min(G.kills, 6) * .08;
+  const facing = Math.cos(angDiff(Math.atan2(dx, dz), p.yaw)), cr = cat.crouch, still = cat.sp < .2, hard = (.70 + Math.min(G.kills, 6) * .08) * TIMES[hour].sight * (1 - .5 * weather);
   const range = (still ? lerp(46, 19, cr) : cat.sp > 6 ? 105 : 78) * (1 - cr * .66) / Math.sqrt(S.stealth) * P.sense * hard; let see = smooth(range, range * .22, d) * (facing > .1 ? 1 : facing > -.55 ? .55 : .08) * (p.state === 'graze' && p.sus < .3 ? .7 : 1.2); if (see > 0.01) { if (p.blk === undefined || (p.bt -= dt) < 0) { p.bt = .3 + Math.random() * .2; p.blk = flora.blocked(cat.pos, p.pos); } if (p.blk) see *= .06; see *= 1 - .55 * flora.cover(cat.pos, 1.6) * (cr * .6 + .4); }
-  const hear = smooth(1, .1, d / (6 + cat.sp * cat.sp * .42 * (1 - cr * .5) / S.stealth * hard)) * 1.1; const wd = Math.cos(angDiff(Math.atan2(-dx, -dz), wind.a)); p.scent = wd > .72 && d < 75; const smell = p.scent ? smooth(75, 18, d) * .42 / S.stealth : 0;
+  const hear = smooth(1, .1, d / (6 + cat.sp * cat.sp * .42 * (1 - cr * .5) / S.stealth * hard)) * 1.1; const wd = Math.cos(angDiff(Math.atan2(-dx, -dz), wind.a)); p.scent = wd > .72 && d < 75; const smell = p.scent ? smooth(75, 18, d) * .42 * (1 - .6 * weather) / S.stealth : 0;
   const r = see * (.62 - .24 * cr) + hear + smell; p.sus = clamp(p.sus + (r > .02 ? r : -.17) * dt, 0, 1.05); if (d < 3.2 * (1 - cr * .45) && !p.blk) p.sus = Math.max(p.sus, p.sus + dt * 2.5); return d;
 }
 // turn with some weight: the turning speed itself eases in and out
@@ -207,7 +215,7 @@ function preyAI(dt) {
 const sideOf = p => (cat.pos.x - p.pos.x) * Math.cos(p.yaw) - (cat.pos.z - p.pos.z) * Math.sin(p.yaw) < 0 ? -1 : 1;
 function catchPrey(p) {
   G.air = false; cat.vel.set(0, 0, 0); snd.impact(); snow.burst(p.center(), 26, 2.6, .22, 1.3); G.hitT = .25; const need = p.P.big / cat.S.power; p.sp = Math.min(p.sp, 5); p.look = null; G.vy = 0; p.herdScared = scare(p.herd); p.state = 'held';
-  if (need < .5) kill(p); else { G.grab = { p, m: .32, t: 0, need: clamp(need, .5, 1.3), side: sideOf(p) }; cat.play('attack', .10, .22, .4, false, 12); snd.growl(kind); $('ring').style.opacity = 1; $('rT').textContent = TOUCH ? 'הקש זינוק שוב ושוב' : 'הקש רווח שוב ושוב'; }
+  if (need < .5) kill(p); else { G.grab = { p, m: .32, t: 0, need: clamp(need, .5, 1.3), side: sideOf(p) }; cat.play('attack', .10, .22, .4, false, 12); snd.growl(kind); $('ring').style.opacity = 1; $('rT').textContent = TOUCH ? 'הקש זינוק מהר' : 'הקש רווח מהר'; }
 }
 function kill(p) {
   $('ring').style.opacity = 0; const side = G.grab?.side || sideOf(p), up = G.grab ? cat.rear : 0; G.grab = null; if (!up) letGo(); p.kill(); snd.growl(kind); snd.tone(48, .6, .8, 30); G.slowT = .55; G.kc = { a: p.P.big ? p.yaw + (Math.random() < .5 ? .5 : 2.6) * side : cat.yaw + 2.1, t: 0, p }; G.kills++; G.dropFrom = cat.pos.clone(); G.kp = { p, side, t: 0, up }; if (!up) cat.play('eat', .9, 2.0, 1.1); G.hold = 1.35;
@@ -304,13 +312,23 @@ let inpS = 0, trS = '';
 
 // ---------- frame ----------
 function world(dt) {
-  U.uTime.value += dt; const t = U.uTime.value; wind.a += Math.sin(t * .021) * dt * .02; const ws = wind.s * (1 + .3 * Math.sin(t * .4) + .2 * Math.sin(t * 1.13)); U.uWind.value.set(Math.sin(wind.a) * ws, Math.cos(wind.a) * ws); U.uCenter.value.copy(cat.pos);
+  U.uTime.value += dt; const t = U.uTime.value; wind.a += Math.sin(t * .021) * dt * .02; const ws = (wind.s + weather * 5) * (1 + .3 * Math.sin(t * .4) + .2 * Math.sin(t * 1.13)); U.uWind.value.set(Math.sin(wind.a) * ws, Math.cos(wind.a) * ws); U.uDrift.value.addScaledVector(U.uWind.value, dt); U.uCenter.value.copy(cat.pos);
+}
+// Now and then a snowstorm crosses the mountain: the prey sees, hears and smells less, and so do you.
+let weather = 0; const _hc = new T.Color();
+function sky2(dt) {
+  const g = G; let to = 0; if (state === 'play') { g.next ??= 75 + Math.random() * 40; g.next -= dt; if (g.next < 0 && !g.storm && !g.grab) { g.storm = 38 + Math.random() * 14; say('סופת שלג מתקרבת. הטרף רואה ושומע פחות, זה הזמן להתגנב.', 5.5); } if (g.storm) { g.storm -= dt; to = 1; if (g.storm <= 0) { g.storm = 0; g.next = 100 + Math.random() * 70; to = 0; say('הסופה נחלשת. הטרף שוב ערני.', 3.5); } } }
+  const o = weather; weather += clamp(to - weather, -dt / 9, dt / 9); if (weather !== o) mood();
+}
+function mood() {
+  const t = TIMES[hour], s = smooth(0, 1, weather); U.uStorm.value = s; U.uFog.value.x = lerp(B.fog, .0085, s * s); { const h = U.uHor.value.copy(t.horizon ?? B.horizon), l = (h.r + h.g + h.b) / 3; h.lerp(_hc.setRGB(l * (t.night ? .72 : .97), l, l * (t.night ? 1.35 : 1.05)), s * .85); } sun.intensity = (t.sunI ?? B.sunI) * (1 - .88 * s); scene.environmentIntensity = .95 + .25 * s; U.uGlow.value.copy(t.glow ?? B.glow).multiplyScalar(.8 * (1 - .75 * s)); U.uSunCol.value.copy(t.sun ?? B.sun).multiplyScalar((t.lum ?? 1) * (1 - .6 * s));
+  snow.u.uAmt.value = lerp(B.snowfall, 1, s); snow.mesh.geometry.setDrawRange(0, Math.min(7000, Math.round(q.flakes * (1 + 3 * s))));
 }
 function hud(dt, info) {
   const g = G; $('bH').querySelector('i').style.width = g.hp + '%'; $('bF').querySelector('i').style.width = g.food + '%'; $('bS').querySelector('i').style.width = g.st * 100 + '%'; $('bS').style.opacity = g.st > .985 ? 0 : 1; $('bF').classList.toggle('low', g.food < 18); $('bH').classList.toggle('low', g.hp < 25);
   const s = clamp(info.mx, 0, 1); $('eye').style.opacity = s > .06 ? 1 : 0; $('eR').setAttribute('y', 34 - 34 * s); $('eT').textContent = s > .75 ? 'כמעט נחשפת' : s > .42 ? 'הטרף דרוך' : 'חושד';
   const rel = angDiff(wind.a, cy); $('wA').setAttribute('transform', `rotate(${-rel * 57.3})`); const w = info.tgt && info.near < 150 ? Math.cos(angDiff(Math.atan2(info.tgt.pos.x - cat.pos.x, info.tgt.pos.z - cat.pos.z), wind.a)) : 0; $('wT').textContent = w > .72 ? 'הרוח מסגירה' : w < -.2 ? 'רוח טובה' : 'רוח';
-  if (bigT > .2) $('msg').style.opacity = 0; else { $('msg').style.opacity = msgT > 0 ? 1 : 0; msgT -= dt; } if ((bigT -= dt) < 0) $('big').style.opacity = 0;
+  if (bigT > .2 || g.grab) $('msg').style.opacity = 0; else { $('msg').style.opacity = msgT > 0 ? 1 : 0; msgT -= dt; } if ((bigT -= dt) < 0) $('big').style.opacity = 0;
   // the way to the nearest prey is always shown; the senses mark every animal around
   const M = $('marks'); while (M.children.length < 24) { const e = document.createElement('b'); e.innerHTML = '<i></i><span></span>'; M.append(e); } const t = info.tgt, W = innerWidth, H = innerHeight; let n = 0;
   if (t) { const a = angDiff(cy, Math.atan2(t.pos.x - cat.pos.x, t.pos.z - cat.pos.z)), s = `${t.P.name}, ${Math.round(info.near)} מ׳`; $('tA').setAttribute('transform', `rotate(${(a * 57.3).toFixed(1)})`); if (s !== trS) $('tT').textContent = trS = s; } $('track').style.opacity = t && !g.grab && !(g.kc && g.kc.t < KC) && !g.eating ? 1 : 0;
@@ -329,8 +347,8 @@ function tick(dt) {
 function sim(dt, last) {
   {
     let sdt = dt; if (state !== 'menu') { if (G.slowT > 0) { G.slowT -= dt; G.slow = damp(G.slow, .28, 14, dt); } else G.slow = damp(G.slow, 1, 5, dt); sdt = dt * G.slow; }
-    world(sdt); let info = { mx: 0, near: 1e9, tgt: null };
-    if (state === 'play') { G.t += sdt; info = preyAI(sdt); player(sdt, info); inpS = damp(inpS, inp.sense || keys.has('KeyQ') || (G.senseT = (G.senseT || 0) - dt) > 0 ? 1 : 0, 8, dt); hud(dt, info); const near = smooth(45, 6, info.near) * (info.tgt && info.tgt.state !== 'flee' ? 1 : .5); snd.tension(near, cat.sp); if (near > .25 && (G.heart -= dt) < 0) { G.heart = lerp(1.15, .55, near); snd.heart(); } }
+    world(sdt); sky2(sdt); let info = { mx: 0, near: 1e9, tgt: null };
+    if (state === 'play') { G.t += sdt; info = preyAI(sdt); player(sdt, info); inpS = damp(inpS, inp.sense || keys.has('KeyQ') || (G.senseT = (G.senseT || 0) - dt) > 0 ? 1 : 0, 8, dt); hud(dt, info); const near = smooth(45, 6, info.near) * (info.tgt && info.tgt.state !== 'flee' ? 1 : .5); snd.tension(near, cat.sp, weather); if (near > .25 && (G.heart -= dt) < 0) { G.heart = lerp(1.15, .55, near); snd.heart(); } }
     else if (state === 'over') { inpS = 0; cat.crouch = damp(cat.crouch, 1.25, 1.2, sdt); cat.jawOpen = 0; cat.sp = 0; cat.tgtLook = null; cat.update(sdt, terrain, { neck: .30, head: .25 }); preyAI(sdt); }
     else { cat.sp = 0; cat.tgtLook = Math.sin(U.uTime.value * .23) > -.35 ? _l.copy(cam.position) : null; cat.update(sdt, terrain); if ((G.breath = (G.breath || 1) - sdt) < 0) { G.breath = 3; breath(.8); } inpS = 0; }
     U.uSense.value = inpS; G.hurt = Math.max(0, (G.hurt || 0) - dt * .7); post.fin.uniforms.hurt.value = Math.max(G.hurt || 0, state === 'play' && G.hp < 30 ? (.35 + .15 * Math.sin(G.t * 4)) * (1 - G.hp / 30) + .1 : 0); setCam(dt);
@@ -360,5 +378,5 @@ function loop(t) {
 }
 let odd = false;
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); $('load').classList.remove('hide'); $('lT').textContent = 'הגרפיקה נעצרה. רענן את הדף כדי להמשיך.'; });
-window.__pk = { get G() { return G; }, get state() { return state; }, get cat() { return cat; }, get prey() { return prey; }, get herds() { return herds; }, terrain: () => terrain, flora: () => flora, renderer, cam, get post() { return post; }, U, setQuality, inp, keys, tick, draw, begin, setCat, catchPrey, scene, setCam, look(a, b) { cy = a; cp = b; lookT = 0; }, wind, hold: null };
+window.__pk = { get G() { return G; }, get state() { return state; }, get cat() { return cat; }, get prey() { return prey; }, get herds() { return herds; }, terrain: () => terrain, flora: () => flora, storm(v) { weather = v; mood(); }, get weather() { return weather; }, renderer, cam, get post() { return post; }, U, setQuality, inp, keys, tick, draw, begin, setCat, catchPrey, scene, setCam, look(a, b) { cy = a; cp = b; lookT = 0; }, wind, hold: null };
 (async () => { try { await init(); await setCat(kind); if (!qs.has('step')) requestAnimationFrame(t => { last = t; loop(t); }); window.__pk.ready = true; } catch (e) { console.error(e); $('lT').textContent = 'הטעינה נכשלה: ' + e.message; } })();

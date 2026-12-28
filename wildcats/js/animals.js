@@ -14,7 +14,7 @@ export const SPECIES = {
   snow: { size: .74, head: .93, tail: 1.42, tailFat: 3.4, front: 1.03, hind: .98, ear: .78, fur: 1.45, fat: 1.0, ruff: .2, tuft: 0, iris: [.62, .72, .62], walk: 1.35, trot: 3.4, run: 13.2, accel: 10, stamina: 1.0, stealth: 1.35, leap: 1.45, power: .8, prey: ['bighorn', 'hare'], coat: 'snow' },
   tiger: { size: 1.12, head: 1.06, tail: 1.0, tailFat: .4, front: 1.05, hind: 1.0, ear: .95, fur: 1.12, fat: 1.2, ruff: .55, tuft: 0, iris: [1.05, .85, .45], walk: 1.7, trot: 4.0, run: 14.0, accel: 8.5, stamina: .85, stealth: .95, leap: 1.15, power: 1.5, prey: ['elk', 'doe'], coat: 'tiger', tint: [1.0, 1.08, 1.2] },
   lynx: { size: .58, head: 1.02, tail: .42, tailFat: 3.0, front: 1.13, hind: 1.14, ear: 1.22, fur: 1.25, fat: .2, ruff: 1, tuft: 1, iris: [1.1, .95, .5], walk: 1.25, trot: 3.2, run: 13.0, accel: 12, stamina: .95, stealth: 1.3, leap: 1.25, power: .6, prey: ['hare', 'doe'], coat: 'lynx', tint: [1.22, 1.15, 1.06] },
-  puma: { size: .82, head: .86, tail: 1.18, tailFat: 1.1, front: .98, hind: 1.05, ear: .92, fur: .72, fat: -.25, ruff: 0, tuft: 0, iris: [.95, .95, .62], walk: 1.45, trot: 3.6, run: 15.2, accel: 11, stamina: 1.1, stealth: 1.1, leap: 1.4, power: 1.0, prey: ['doe', 'bighorn'], coat: 'puma', tint: [1.52, 1.34, 1.15] },
+  puma: { size: .82, head: .86, tail: 1.18, tailFat: 1.1, front: .98, hind: 1.05, ear: .92, fur: .72, fat: -.25, ruff: 0, tuft: 0, iris: [.95, .95, .62], walk: 1.45, trot: 3.6, run: 15.2, accel: 11, stamina: 1.1, stealth: 1.1, leap: 1.4, power: 1.0, prey: ['doe', 'bighorn'], coat: 'puma', tint: [1.40, 1.32, 1.18] },
 };
 
 export const LAYERS = 38;
@@ -142,9 +142,9 @@ export class Cat {
 
 // ---------- prey ----------
 export const PREY = {
-  elk: { file: 'elk', name: 'אייל קורא', size: 1.02, food: 75, run: 12.2, walk: 1.2, big: 1.0, herd: [2, 4], sense: 1.0, r: .55, fur: 1.0, shells: 10, pts: 120, voice: .7 },
-  doe: { file: 'doe', name: 'איילה', size: .78, food: 50, run: 13.4, walk: 1.1, big: .35, herd: [3, 5], sense: 1.15, r: .42, fur: .8, shells: 10, pts: 80, voice: 1.2 },
-  bighorn: { file: 'bighorn', name: 'כבש הרים', size: .74, food: 55, run: 12.0, walk: 1.0, big: .55, herd: [3, 6], sense: 1.1, r: .42, fur: 1.15, shells: 10, pts: 90, voice: .95 },
+  elk: { file: 'elk', name: 'אייל קורא', tint: [.92, 1.10, 1.24], size: 1.02, food: 75, run: 12.2, walk: 1.2, big: 1.0, herd: [2, 4], sense: 1.0, r: .55, fur: 1.0, shells: 10, pts: 120, voice: .7 },
+  doe: { file: 'doe', name: 'איילה', tint: [1.0, 1.08, 1.16], size: .78, food: 50, run: 13.4, walk: 1.1, big: .35, herd: [3, 5], sense: 1.15, r: .42, fur: .8, shells: 10, pts: 80, voice: 1.2 },
+  bighorn: { file: 'bighorn', name: 'כבש הרים', tint: [1.18, 1.32, 1.42], size: .74, food: 55, run: 12.0, walk: 1.0, big: .55, herd: [3, 6], sense: 1.1, r: .42, fur: 1.15, shells: 10, pts: 90, voice: .95 },
   hare: { file: 'hare', name: 'ארנב שלג', size: .24, food: 22, run: 13.0, walk: 1.0, big: 0, herd: [1, 2], sense: 1.0, r: .2, fur: 1.1, shells: 12, pts: 40, voice: 2.4 },
 };
 export class PreyFactory {
@@ -158,7 +158,7 @@ export class PreyFactory {
     const n = Math.round(P.shells * 1.5);
     for (const x of list) {
       x.castShadow = x.receiveShadow = true; x.frustumCulled = false; const key = x.material.name;
-      if (x.geometry.attributes._fur) { const f = M[key] ||= furMaterials(x.material.map, this.strand, { len: P.fur * P.size ** .3, rep: kind === 'hare' ? 5 : 9, shells: n, normal: x.material.normalMap }); x.material = f.skin; const s = addShells(x, f.shell, n); layers(s, Math.round(P.shells * this.q.preyShells)); shells.push(s); }
+      if (x.geometry.attributes._fur) { const f = M[key] ||= furMaterials(x.material.map, this.strand, { tint: P.tint, len: P.fur * P.size ** .3, rep: kind === 'hare' ? 5 : 9, shells: n, normal: x.material.normalMap }); x.material = f.skin; const s = addShells(x, f.shell, n); layers(s, Math.round(P.shells * this.q.preyShells)); shells.push(s); }
       else { if (!M[key]) { M[key] = patch(x.material.clone(), { key: 'prey' }); } x.material = M[key]; }
     }
     return new Prey(kind, P, o, root, g, shells);
