@@ -59,7 +59,7 @@ export class Rig {
     const S = this.size, air = o.air, thr = (o.loose || .10) * S; let busy = 0, ex = 0; for (const l of this.legs) if (l.st === STEP) busy++;
     this.frame.updateWorldMatrix(true, true);
     this.legs.forEach((l, i) => {
-      const n = l.b[3].getWorldPosition(l.n), fh = this.frame.worldToLocal(_a.copy(n)).y; l.step = false; l.t += dt; const du = this.duty, sw = l.u >= du, s = sw ? (l.u - du) / (1 - du) : 0;
+      if (!isFinite(l.cur.x + l.cur.y + l.lock.x)) { l.st = FREE; l.t = 9; l.k = 1; l.cur.set(0, 0, 0); l.lock.set(0, 0, 0); } const n = l.b[3].getWorldPosition(l.n), fh = this.frame.worldToLocal(_a.copy(n)).y; l.step = false; l.t += dt; const du = this.duty, sw = l.u >= du, s = sw ? (l.u - du) / (1 - du) : 0;
       if (air) { l.st = FREE; l.t = 0; l.k = damp(l.k, 0, 18, dt); l.cur.copy(n); l.w.copy(n); if (l.k < .02) return; }
       const plant = p => { l.st = PLANT; l.t = 0; l.lock.copy(p); l.step = true; };
       if (!air) {
