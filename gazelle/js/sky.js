@@ -76,7 +76,7 @@ void main(){vec3 d=normalize(vD);vec3 c;
     this.lum = amb; this.dl = dl;
     for (const l of this.L) l.color.setRGB(...U.uSunCol.value.toArray(), THREE.LinearSRGBColorSpace);
   }
-  bakeEnv() { blit(this.r, this.lutMat, this.lut); const p = this.pm.fromScene(this.envScene, .02, .1, 50); if (this.env) this.env.dispose(); this.env = p; this.scene.environment = p.texture; this.scene.environmentIntensity = 1.5; }
+  bakeEnv() { blit(this.r, this.lutMat, this.lut); const p = this.pm.fromScene(this.envScene, .02, .1, 50); if (this.env0) this.env0.dispose(); this.env0 = this.env; this.env = p; this.scene.environment = p.texture; this.scene.environmentIntensity = 1.5; }
   /** stable, texel-snapped cascades centred on the player */
   shadows(c, force) {
     const f = this.frame++, d = U.uSun.value; if (!this.up) { this.up = new THREE.Vector3(); this.rt = new THREE.Vector3(); this.p = new THREE.Vector3(); }
