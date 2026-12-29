@@ -135,11 +135,12 @@ export function buildWater(scene) {
       .replace('#include <map_fragment>', /* glsl */`kB=step(2.5,vFl.z); dep=vWPos.y-groundH(vWPos.xz); float edge=1.; vec4 fn=mix(texture2D(tNoise,(vWPos.xz-vFl.xy*uTime*1.1)/(kB>.5?2.3:7.7)),texture2D(tNoise,(vWPos.zx-vFl.yx*uTime*.8)/(kB>.5?3.9:13.1)),.5);
         if(kB>.5){ float rag=texture2D(tNoise,vWPos.xz/1.9).b-.5,q=abs(vSt.x)+rag*.7,on=smoothstep(.03,.10,vFl.w); float inW=1.-smoothstep(.72,1.02,q); edge=max(inW,(1.-smoothstep(.9,2.05,q))*.62)*on; if(edge<.02)discard; dep=.015+.085*inW*(1.-.35*q*q); wAl=inW; }
         else if(dep<.004)discard;
-        float foam=vFl.z>1.5&&kB<.5?0.:kB>.5?smoothstep(.52,.66,fn.b*.5+fn.g*.5)*smoothstep(.12,.55,fract(vFl.z))*wAl*.7:smoothstep(.60,.78,fn.b*.55+fn.g*.45+uFlow*.08)*(.4+.6*fn.a)*smoothstep(.0,.25,.45-dep)*uFlow;
+        float foam=vFl.z>1.5&&kB<.5?0.:kB>.5?smoothstep(.52,.66,fn.b*.5+fn.g*.5)*smoothstep(.12,.55,fract(vFl.z))*wAl*.7:smoothstep(.62,.80,fn.b*.55+fn.g*.45+uFlow*.04)*(.4+.6*fn.a)*smoothstep(.0,.25,.45-dep)*min(uFlow,1.)*.5;
         vec3 mud=mix(vec3(.030,.042,.026),vec3(.12,.085,.05),uFlow*uWet*.9); if(kB>.5)mud=vec3(.030,.030,.018); diffuseColor.rgb=mix(mud,vec3(.70),foam);
         diffuseColor.a=kB>.5?mix(.45,.60,wAl)*edge+foam*.45:clamp((1.-exp(-dep*2.6))*.92+foam*.6,.0,1.)*smoothstep(0.,.05,dep);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=kB>.5?mix(.55,.13,wAl):.04;')
       .replace('#include <normal_fragment_begin>', 'vec3 normal=normalize((viewMatrix*vec4(wN(vWPos.xz),0.)).xyz);vec3 nonPerturbedNormal=normal;')
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular*=1.-.97*smoothstep(.65,.95,uCloud);')
       .replace('#include <opaque_fragment>', 'float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),4.);diffuseColor.a=max(diffuseColor.a,fr*.9*(kB>.5?wAl:smoothstep(0.,.05,dep)));\n#include <opaque_fragment>');
   });
   m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2;

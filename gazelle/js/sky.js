@@ -44,6 +44,7 @@ void main(){vec3 d=normalize(vD);vec3 c;
   nt*=1.-disc;nt+=disc*lit*vec3(.55,.52,.46)*(.7+.5*texture2D(tNoise,mp*.12+.3).r);nt+=vec3(.012,.014,.018)*pow(max(md,0.),90.);
   c+=nt*uNight*smoothstep(-.02,.15,d.y);}
  float sd=smoothstep(.999955,.999972,ms);vec3 sunv=uHorSun*0.+uSunCol; if(uEnv<.5)c+=sunv*sd*60.*step(.0,uSunT.y+.02);
+ c=mix(c,airlight(d),.94*smoothstep(.72,1.,uCloud)*(1.-uNight));
  if(d.y>.015){float t=1500./(d.y+.045);vec2 p=uCam.xz*.6+d.xz*t+uCloudOff*1.;float den=cden(p,uCloud);float hz=smoothstep(.015,.13,d.y);
   if(den>.003){vec2 ld=normalize(uSun.xz+1e-4)*mix(520.,110.,clamp(uSun.y,0.,1.));float occ=0.;for(int i=1;i<=${Q.clouds};i++)occ+=cden(p+ld*float(i)*.55,uCloud);
    float tr=exp(-occ*${(3.4 / Q.clouds).toFixed(2)}),pw=1.-exp(-den*4.);float hg=.55+2.2*pow(max(dot(d,uSun),0.),18.)*(1.-den*.75);

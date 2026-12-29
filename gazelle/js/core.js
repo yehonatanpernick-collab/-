@@ -56,9 +56,9 @@ float cloudShadow(vec2 p){vec2 q=(p+uCloudOff)/5200.;float n=texture2D(tNoise,q)
 float sunMask(vec3 p){vec2 u=p.xz/12000.+.5;float s=(u.x<0.||u.y<0.||u.x>1.||u.y>1.)?1.:texture2D(tSh,u).r;return s*cloudShadow(p.xz);}
 vec3 airlight(vec3 d){float m=max(dot(d,uSun),0.);vec3 c=mix(uHor,uZen,clamp(d.y*1.6,0.,.55));return c+uHorSun*(pow(m,6.)*.45+pow(m,48.)*.5);}
 vec3 aerial(vec3 col,vec3 wp){vec3 d=wp-uCam;float L=length(d);d/=max(L,1e-3);
- float b=uFog*exp(-max(uCam.y+150.,0.)/900.);float od=b*L*(abs(d.y)>1e-4?(1.-exp(-clamp(d.y*L/900.,-3.,20.)))/(d.y*L/900.+1e-5):1.);
+ float b=uFog*exp(-max(uCam.y+150.,0.)/900.);float q=d.y*L/900.;q=abs(q)<1e-3?1e-3:clamp(q,-3.,20.);float od=b*L*(1.-exp(-q))/q;
  // valley mist: exponential layer hugging the wadi floor
- float mh=26.;float a0=exp(-clamp((uCam.y-uMistY)/mh,-2.,12.)),k=d.y*L/mh;float mi=uMist*a0*L*(abs(k)>1e-3?(1.-exp(-clamp(k,-5.,30.)))/k:1.);
+ float mh=26.;float a0=exp(-clamp((uCam.y-uMistY)/mh,-2.,12.)),k=d.y*L/mh;k=abs(k)<1e-3?1e-3:k;float mi=uMist*a0*L*(1.-exp(-clamp(k,-5.,30.)))/k;
  vec3 ea=exp(-od*vec3(.75,.95,1.25)),A=airlight(d);float em=exp(-mi);vec3 hz=mix(uHor,uZen,.35),M=mix(vec3(dot(hz,vec3(.25,.55,.2))),hz,.35)*1.05+uHorSun*pow(max(dot(d,uSun),0.),5.)*.35;return (col*ea+A*(1.-ea))*em+M*(1.-em);}
 `;
 

@@ -60,10 +60,10 @@ export const season = m => m < 1.6 || m >= 11 ? 'חורף' : m < 5 ? 'אביב' 
 
 /** what the reconstruction rests on; full notes in RESEARCH.md */
 export const SOURCES = [
-  ['יער של אלון ואלה', 'כ-90% משרידי העץ מהרי יהודה ומשומרון הם אלון מצוי. לכן הוא יותר ממחצית העצים כאן.', [['Liphschitz & Biger, אלון ואלה', 'https://www.academia.edu/29805417'], ['הצמחייה של ישראל, דנין', 'https://flora.org.il/en/books/vegetation-of-israel-and-neighboring-countries/']]],
+  ['יער של אלון ואלה', 'כ-90% משרידי עצי היער מאתרים ביהודה, בשפלה ובשומרון הם אלון מצוי. לכן הוא יותר ממחצית העצים כאן.', [['Liphschitz & Biger, אלון ואלה', 'https://www.academia.edu/29805417/Ancient_dominance_of_the_Quercus_calliprinos_Pistacia_palaestina_association_in_mediterranean_Israel'], ['הצמחייה של ישראל, דנין', 'https://flora.org.il/en/books/vegetation-of-israel-and-neighboring-countries/chapter-a/local_veg_a3/']]],
   ['אורן: כן, יער אורנים: לא', 'אורן ירושלים היה בר אך נדיר בארץ. הוא מפוזר כאן על קירטון בלבד.', [['Liphschitz & Biger 2001, The Holocene', 'https://doi.org/10.1191/095968301678302869']]],
-  ['ברוש: נדיר, במצוקים', 'היה בר בארץ ונכרת כמעט כולו. לא נמצאה הוכחה ישירה שגדל דווקא על ההרים האלה, ולכן יש כאן רק כ-120 עצים.', [['הספר האדום של ישראל', 'https://redlist.parks.org.il/']]],
+  ['ברוש: נדיר, במצוקים', 'היה בר בארץ ונכרת כמעט כולו. עץ ברוש נמצא בחפירות עיר דוד, אבל אי אפשר לדעת אם צמח כאן בר, גודל או הובא. לכן יש כאן רק כ-120 עצים.', [['הספר האדום של ישראל', 'https://redlist.parks.org.il/en/plants/detail/Cupressus%20sempervirens']]],
   ['ארז הלבנון: לא הוכנס', 'בלבנון הוא גדל בערך מ-1,300 מטר ומעלה. הנקודה הגבוהה כאן היא 793 מטר. קורות הארז שנמצאו בירושלים היו מיובאות.', [['Kew, Cedrus libani', 'https://powo.science.kew.org/']]],
-  ['מעיינות ופלגים', 'מעיינות שכבה קטנים נבעו כאן כל השנה, גם בבצורת. בלי נקבות, שאיבה ובריכות המים זורמים בפלג צר מאות מטרים עד שהם נספגים בחצץ. פריסת הפלגים במשחק היא שחזור, לא מדידה.', [['Climatic Change 2012', 'https://www.researchgate.net/publication/234126893']]],
+  ['מעיינות ופלגים', 'מעיינות שכבה קטנים נבעו כאן כל השנה, גם בבצורת. בלי נקבות, שאיבה ובריכות המים זורמים בפלג צר מאות מטרים עד שהם נספגים בחצץ. פריסת הפלגים במשחק היא שחזור, לא מדידה.', [['Climatic Change 2012', 'https://www.researchgate.net/publication/234126893_Rainfall_spring_discharge_and_past_human_occupancy_in_the_Eastern_Mediterranean']]],
   ['נחל שורק: המקורות חלוקים', 'המשרד להגנת הסביבה מתאר אותו כנחל אכזב. מקורות אחרים מתארים נחל שניזון ממעיינות. כאן הוא זורם בחורף, ובקיץ נשארים קטעים ובריכות מתחת לפלגים.', [['המשרד להגנת הסביבה', 'https://www.gov.il/he/pages/soreq_stream']]],
 ];
