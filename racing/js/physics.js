@@ -41,7 +41,9 @@ export class Vehicle{
     let drive=0;if(this.shift<=0&&wr<REDLINE*1.02){const P=sp.power*thr*Math.min(1,rn*1.35)*tq;drive=Math.min(P/Math.max(v,4),13500*GEARS[Math.max(1,Math.abs(this.gear))]/3.3*1.25*thr)}
     if(this.gear<0)drive=-Math.min(drive,5200)*(v<9?1:0);
     const Df=mu*Ff,Dr=mu*Fr*(inp.hand?.62:1);
-    const dem=Math.abs(drive);let spin=0;if(dem>Dr*.93){spin=clamp(dem/Dr-.93,0,1.2);if((inp.tc??1)>0){drive=Math.sign(drive)*Dr*.93;spin*=.25}else drive=Math.sign(drive)*Dr}
+    // traction control: leave the rear tyres the grip they already spend on cornering
+    const q=Math.sin(1.45*Math.atan(11.5*Math.abs(Math.atan2(this.vy-B*this.r,Math.max(v,3))))),tcap=Dr*.93*((inp.tc??1)>0&&!inp.hand&&v>8?Math.sqrt(1-.85*q*q):1);
+    const dem=Math.abs(drive);let spin=0;if(dem>tcap){spin=clamp(dem/Dr-.93,0,1.2);if((inp.tc??1)>0){drive=Math.sign(drive)*tcap;spin*=.25}else drive=Math.sign(drive)*Dr}
     this.spinup=damp(this.spinup,v<18?spin:spin*.4,10,dt);
     const Bt=brk*m*14.5*sp.brake;let bf=Math.min(Bt*.6,Df*(inp.abs===0?1:.96)),br=Math.min(Bt*.4,Dr*(inp.abs===0?1:.9));if(inp.hand)br=Dr*.8;
     const sgn=this.vx>.05?1:this.vx<-.05?-1:0;

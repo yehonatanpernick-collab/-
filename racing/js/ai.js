@@ -14,7 +14,7 @@ export class Driver{
     const k=2*Math.sin(a)/dist;const des=Math.atan(2.78*k)+k*v*v*.0022;
     const mu=c.spec.mu,ay=mu*(9.81+c.spec.df*v*v),maxS=clamp(Math.atan(2.78*ay/Math.max(v*v,30))+.075,.05,.62);
     const I=this.inp;I.steer=clamp(des/maxS,-1,1);
-    const j=T.w((L.i+Math.round(v*.16/T.ds))%T.n);let tv=T.vopt[j]*this.skill*boost*Math.min(1,Math.sqrt(mu/1.5));const e=Math.abs(L.d-T.line[L.i]);if(e>2.5)tv*=.97;if(L.surf>=2)tv=Math.min(tv,34);tv=Math.min(tv,limit);
+    const j=T.w((L.i+Math.round(v*.16/T.ds))%T.n);let tv=T.vopt[j]*Math.min(this.skill*boost,.91*Math.sqrt(mu*(9.81+c.spec.df*v*v)/(1.5*(9.81+.0024*v*v))));const e=Math.abs(L.d-T.line[L.i]);if(e>2.5)tv*=.97;if(L.surf>=2)tv=Math.min(tv,34);tv=Math.min(tv,limit);
     const dv=tv-c.speed;I.throttle=clamp(dv*.6+.25,0,1);I.brake=dv<-.6?clamp(-dv*.32,0,1):0;if(I.brake>0)I.throttle=0;
     if(Math.abs(wrapPi(c.yaw-L.yaw))>1.9||c.speed<1.5)this.stuck+=dt;else this.stuck=0;
     return I}
