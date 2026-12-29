@@ -1,6 +1,6 @@
 // Ground flora: wind-driven wild grasses and geophytes/annuals that follow the real flowering calendar.
 import { THREE, U, Q, hook, vtx, rng, smooth, lerp, clamp } from './core.js';
-const UG = { uGH: { value: 1 }, uTrans: { value: 1.15 }, uDry: { value: 0 } };
+const UG = { uGH: { value: 1 }, uTrans: { value: .85 }, uDry: { value: 0 } };
 function blades(n, size, segs, wm, fade, seed) {
   const R = rng(seed), a = new Float32Array(n * 4); for (let i = 0; i < n; i++) { a[i * 4] = R(); a[i * 4 + 1] = R(); a[i * 4 + 2] = R(); a[i * 4 + 3] = R(); }
   const p = [], ix = []; for (let b = 0; b < 5; b++) { const q = p.length / 3; for (let i = 0; i <= segs; i++) { const t = i / segs; if (i < segs) p.push(-1, t, b, 1, t, b); else p.push(0, 1, b); } for (let i = 0; i < segs - 1; i++) { const o = q + i * 2; ix.push(o, o + 1, o + 2, o + 2, o + 1, o + 3); } ix.push(q + (segs - 1) * 2, q + (segs - 1) * 2 + 1, q + segs * 2); }
@@ -18,7 +18,7 @@ function blades(n, size, segs, wm, fade, seed) {
      float gust=textureLod(tNoise,(w-uWind.xy*uTime*6.)/90.,0.).r; vec2 bend=dir*(.18+.55*rA)*t*t*h*(1.+uDry*.5)+uWind.xy*uWind.z*(gust*1.7-.35+.18*sin(uTime*6.+rA*40.+w.x))*t*t*h*.95;
      vec2 pd=w-uPl.xz;float pl=length(pd);bend+=pd/max(pl,.05)*(1.-smoothstep(.12,.55,pl))*h*.9*t; h*=1.-.45*(1.-smoothstep(.1,.4,pl));
      float y=dead?-1e4:groundH(w)-.01; vec3 transformed=vec3(w.x+sd.x*wid*position.x+bend.x,y+t*h*(1.-.35*dot(bend,bend)/max(h*h,1e-4)*.5),w.y+sd.y*wid*position.x+bend.y);
-     float gk=step(fract(rC+ch*.6),clamp(uGreen*1.35-.15+M.g*.5+(n0.r-.5)*.4,0.,1.)); vec3 gr=mix(vec3(.085,.130,.028),vec3(.135,.165,.040),rA)*mix(vec3(1.),vec3(1.15,1.05,.7),n0.g),st=mix(vec3(.42,.325,.165),vec3(.33,.255,.14),rA);
+     float gk=step(fract(rC+ch*.6),clamp(uGreen*1.35-.15+M.g*.5+(n0.r-.5)*.4,0.,1.)); vec3 gr=mix(vec3(.062,.104,.026),vec3(.118,.146,.046),rA)*mix(vec3(1.),vec3(1.16,1.04,.72),n0.g)*mix(vec3(.90,1.02,1.08),vec3(1.12,1.,.8),ch),st=mix(vec3(.42,.325,.165),vec3(.33,.255,.14),rA);
      vC=mix(st,gr,gk); vC=mix(vC,mix(vC,vec3(.36,.33,.17),.55),max(seedh,t*t*.35*uGH)); vG=vec4(t,ch,dn,M.r);`, 'vec3 objectNormal=vec3(0.,1.,0.);');
     sh.vertexShader = sh.vertexShader.replace('#include <defaultnormal_vertex>', 'vec3 gn=nWorldV(aG.xy);\n vec3 transformedNormal=(viewMatrix*vec4(gn,0.)).xyz;').replace('attribute vec4 aG;', 'vec3 nWorldV(vec2 g){vec2 q=g*' + size.toFixed(1) + ';vec2 w=q+floor((uCam.xz-q)/' + size.toFixed(1) + '+.5)*' + size.toFixed(1) + ';vec2 a=textureLod(tN,w/WS+.5,0.).rg*2.-1.;vec2 r=hash22(g*913.)-.5;return normalize(vec3(a.x+r.x*.55,.9,a.y+r.y*.55));}\nattribute vec4 aG;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_pars_fragment>', 'varying vec4 vG;varying vec3 vC;\n#include <clipping_planes_pars_fragment>').replace('#include <map_fragment>', 'float fAO=mix(.22,1.,smoothstep(0.,.75,vG.x))*mix(1.,.5,smoothstep(.1,.7,vG.w));diffuseColor.rgb=vC*mix(.55,1.12,vG.x)*mix(.86,1.12,vG.y)*mix(1.,.72,uWet);')

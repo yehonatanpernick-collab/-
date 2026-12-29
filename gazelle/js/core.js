@@ -94,7 +94,7 @@ uniform float uTrans;
    #endif
    #ifdef FOLIAGE
    { float back=saturate(dot(-geometryNormal,directLight.direction)*.6+.4); float vl=pow(saturate(dot(-directLight.direction,geometryViewDir)),5.);
-     reflectedLight.directDiffuse+=directLight.color*diffuseColor.rgb*vec3(1.05,1.1,.45)*uTrans*fAO*(back*.17+vl*.32); }
+     reflectedLight.directDiffuse+=directLight.color*diffuseColor.rgb*vec3(.86,1.06,.34)*uTrans*fAO*(back*.15+vl*.26); }
    #endif
    RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
  }
