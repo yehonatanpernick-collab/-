@@ -57,21 +57,28 @@ const track = async p => { man.need++; const r = await p; man.got++; prog(); ret
 const TL = new T.TextureLoader(), GL = new GLTFLoader();
 // embedded textures go through <img>, which strict content policies allow, rather than fetch(blob:)
 GL.register(parser => { parser.textureLoader = new T.TextureLoader(parser.options.manager); return { name: 'image_textures' }; });
+// models are plain json (tools/pack.py), since a public link does not hand .glb or .bin files to visitors
+const bytes = s => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const t = atob(s), a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; };
+const packed = async n => { const r = await fetch(`assets/${n}.json`); if (!r.ok) throw new Error(`${n} ${r.status}`); const o = await r.json(); o.bin = bytes(o.bin); return o; };
+const model = async n => {
+  const { gltf, bin } = await packed(n), js = new TextEncoder().encode(JSON.stringify(gltf)), a = js.length + 3 & ~3, out = new Uint8Array(28 + a + bin.length), v = new DataView(out.buffer);
+  [0x46546C67, 2, out.length, a, 0x4E4F534A].forEach((x, i) => v.setUint32(i * 4, x, true)); out.fill(32, 20, 20 + a); out.set(js, 20); v.setUint32(20 + a, bin.length, true); v.setUint32(24 + a, 0x004E4942, true); out.set(bin, 28 + a); return GL.parseAsync(out.buffer, 'assets/');
+};
 const tex = (n, srgb, rep) => track(TL.loadAsync(`assets/${n}.webp`).then(t => { if (srgb) t.colorSpace = T.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t; }));
 const coats = {}, shapes = {}, preyG = {}, files = {}; let TX, terrain, trail, flora, snow, cat, factory, strand, envRT;
-const loadShape = async k => shapes[k] ||= await fetch(`assets/${k}_body.bin`).then(r => { if (!r.ok) throw new Error(k); return r.arrayBuffer(); });
+const loadShape = async k => shapes[k] ||= (await packed(k + '_body')).bin.buffer;
 const loadCoat = async k => coats[k] ||= await tex(k, true).then(t => (t.flipY = false, t.needsUpdate = true, t));
 // several animals may share one model and differ in coat
-const loadPrey = async k => { if (preyG[k]) return; const { file, map } = PREY[k], [g, m] = await Promise.all([files[file] ||= track(GL.loadAsync(`assets/${file}.glb`)), map ? tex(map, 1) : null]); if (m) { m.flipY = false; m.needsUpdate = true; } preyG[k] = { scene: g.scene, animations: g.animations, map: m }; };
-const loadDesert = async () => { if (flora.kits.acacia) return; const [g, map, bark] = await Promise.all([track(GL.loadAsync('assets/acacia.glb')), tex('acacia_leaf', 1), tex('acacia_bark', 1, 1)]), geo = {}; g.scene.traverse(o => { if (o.isMesh) geo[o.name] = o.geometry; }); for (const t of [map, bark]) { t.flipY = false; t.needsUpdate = true; } flora.kits.acacia = { geo, map, bark, wide: .95, trunk: 0x6b5138, dry: 1 }; };
+const loadPrey = async k => { if (preyG[k]) return; const { file, map } = PREY[k], [g, m] = await Promise.all([files[file] ||= track(model(file)), map ? tex(map, 1) : null]); if (m) { m.flipY = false; m.needsUpdate = true; } preyG[k] = { scene: g.scene, animations: g.animations, map: m }; };
+const loadDesert = async () => { if (flora.kits.acacia) return; const [g, map, bark] = await Promise.all([track(model('acacia')), tex('acacia_leaf', 1), tex('acacia_bark', 1, 1)]), geo = {}; g.scene.traverse(o => { if (o.isMesh) geo[o.name] = o.geometry; }); for (const t of [map, bark]) { t.flipY = false; t.needsUpdate = true; } flora.kits.acacia = { geo, map, bark, wide: .95, trunk: 0x6b5138, dry: 1 }; };
 const loadJungle = async () => {
-  if (flora.kits.great) return; const [g, leaf, bark, pl, pb, pt, lit] = await Promise.all([track(GL.loadAsync('assets/jungle.glb')), tex('jleaf', 1), tex('jbark', 1, 1), tex('palmleaf', 1), tex('palmbark', 1, 1), tex('jplants', 1), tex('litter', 1, 1)]), o = {}; g.scene.traverse(x => { if (x.isMesh) o[x.name] = x.geometry; }); for (const t of [leaf, bark, pl, pb, pt]) { t.flipY = false; t.needsUpdate = true; } TX.litter = lit;
+  if (flora.kits.great) return; const [g, leaf, bark, pl, pb, pt, lit] = await Promise.all([track(model('jungle')), tex('jleaf', 1), tex('jbark', 1, 1), tex('palmleaf', 1), tex('palmbark', 1, 1), tex('jplants', 1), tex('litter', 1, 1)]), o = {}; g.scene.traverse(x => { if (x.isMesh) o[x.name] = x.geometry; }); for (const t of [leaf, bark, pl, pb, pt]) { t.flipY = false; t.needsUpdate = true; } TX.litter = lit;
   flora.kits.great = { geo: { leaves: o.jt_leaves, trunk: o.jt_trunk }, map: leaf, bark, wide: .60, trunk: 0x5a5138, edge: 0x24361a, dry: 1 }; flora.kits.palm = { geo: { leaves: o.pa_leaves, trunk: o.pa_trunk }, map: pl, bark: pb, wide: .40, trunk: 0x62594a, edge: 0x24361a, dry: 1 }; flora.undergrowth(o, pt);
 };
 
 async function init() {
   U.tNoise.value = noiseTexture(); strand = strandTexture();
-  const [cg, eg, ...t] = await Promise.all([track(GL.loadAsync('assets/cat.glb')), track(GL.loadAsync('assets/env.glb')), tex('branch', 1), tex('bark', 1, 1), tex('rock', 0, 1), tex('rock_n', 0, 1), tex('snow_n', 0, 1), tex('crag', 1, 1), tex('crag_n', 0, 1), tex('log', 1, 1)]);
+  const [cg, eg, ...t] = await Promise.all([track(model('cat')), track(model('env')), tex('branch', 1), tex('bark', 1, 1), tex('rock', 0, 1), tex('rock_n', 0, 1), tex('snow_n', 0, 1), tex('crag', 1, 1), tex('crag_n', 0, 1), tex('log', 1, 1)]);
   TX = Object.fromEntries(['branch', 'bark', 'rock', 'rock_n', 'snow_n', 'crag', 'crag_n', 'log'].map((k, i) => [k, t[i]])); for (const k of ['branch', 'bark', 'crag', 'crag_n', 'log']) { TX[k].flipY = false; TX[k].needsUpdate = true; }
   const geo = {}; eg.scene.traverse(o => { if (o.isMesh) geo[o.name] = o.geometry; });
   terrain = new Terrain(q); scene.add(terrain.group, terrain.water); trail = new Trail(renderer, 4096); terrain.u.tTrail.value = trail.rt.texture; flora = new Flora(q, TX, geo, renderer); scene.add(flora.group); snow = new Snow(7000); snow.mesh.geometry.setDrawRange(0, q.flakes); scene.add(snow.mesh, snow.puffs);

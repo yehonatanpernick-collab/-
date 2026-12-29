@@ -78,7 +78,7 @@ const CAT_GAITS = {
   run: { stride: 5.3, nat: 15, duty: .20, off: [.66, .55, 0, .13], c: [.77, .675, .104, .25], s: [.26, .26, .28, .31] },
 };
 let CAT_BK = null;
-// <species>_body.bin: the body of one species on the shared topology: box, joints, whisker roots, positions, normals, fur direction
+// <species>_body.json: the body of one species on the shared topology: box, joints, whisker roots, positions, normals, fur direction
 const NJ = 49, NW = 22;
 function readShape(buf, g) {
   const f = new Float32Array(buf, 0, 6 + NJ * 3 + NW * 3), n = g.attributes.position.count, o = f.byteLength, q = new Uint16Array(buf, o, n * 3), a = new Int8Array(buf, o + n * 6, n * 3), b = new Int8Array(buf, o + n * 9, n * 3), P = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) P[i] = f[i % 3] + q[i] / 65535 * f[3 + i % 3];
