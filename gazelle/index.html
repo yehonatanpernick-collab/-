@@ -17,9 +17,9 @@ button{cursor:pointer;background:none;border:0}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .hide{display:none!important}
 /* title */
-#title{position:fixed;inset:0;z-index:30;background:#12150d url(assets/title.webp) center 40%/cover;display:flex;align-items:flex-end;overflow:auto;touch-action:auto}
+#title{position:fixed;inset:0;z-index:30;background:#12150d url(assets/title.webp) center 84%/cover;display:flex;align-items:flex-end;overflow:auto;touch-action:auto}
 #title:before{content:"";position:fixed;inset:0;background:linear-gradient(to top,rgba(12,15,8,.93),rgba(12,15,8,.55) 42%,rgba(12,15,8,0) 75%);pointer-events:none}
-.tl{position:relative;width:100%;max-width:1180px;margin:0 auto;padding:clamp(20px,5vw,56px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:clamp(20px,5vw,72px);align-items:end}
+.tl{position:relative;width:100%;max-width:1180px;margin:0 auto;padding:clamp(20px,5vw,56px);padding-bottom:max(clamp(20px,5vw,56px),env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:clamp(20px,5vw,72px);align-items:end}
 h1{font:700 clamp(64px,11vw,136px)/.86 var(--serif);letter-spacing:-.02em}
 .tl .sub{font:400 clamp(20px,2.4vw,28px)/1.3 var(--serif);margin:14px 0 14px}
 .tl p{color:var(--dim);max-width:56ch}
@@ -38,24 +38,26 @@ h1{font:700 clamp(64px,11vw,136px)/.86 var(--serif);letter-spacing:-.02em}
 /* hud */
 #hud{position:fixed;inset:0;z-index:10;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.75);opacity:0;transition:opacity .8s}
 #hud.on{opacity:1}
+#hud:before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,13,8,.5),rgba(10,13,8,0) 13%),linear-gradient(to top left,rgba(10,13,8,.55),rgba(10,13,8,0) 24%)}.touch #hud:before{background:linear-gradient(to bottom,rgba(10,13,8,.5),rgba(10,13,8,0) 26%)}
 #clock{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));display:flex;gap:12px;align-items:center}
 #clock svg{width:54px;height:30px;overflow:visible}
 #clock b{font:500 19px/1.1 var(--serif);display:block}#clock span{font-size:13.5px;color:var(--dim)}
 #goal{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));max-width:min(300px,44vw);font-size:14.5px;line-height:1.4;text-align:left}
 #goal small{display:block;color:var(--dim);font-size:13px}
+input[type=range]{accent-color:var(--gold)}
 #vit{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));right:max(18px,env(safe-area-inset-right));display:grid;gap:7px;width:190px}
 .v{display:grid;grid-template-columns:52px 1fr;gap:9px;align-items:center;font-size:13.5px;transition:opacity .5s}
 .v i{display:block;height:4px;border-radius:2px;background:rgba(243,239,226,.22);overflow:hidden}.v i:after{content:"";display:block;height:100%;width:calc(var(--k,1)*100%);background:var(--c,#f3efe2)}
 .v.low{animation:pl 1.1s infinite alternate}@keyframes pl{to{opacity:.35}}
 #act{position:absolute;bottom:17%;left:50%;transform:translateX(-50%);font-size:16px;white-space:nowrap;transition:opacity .25s;opacity:0}
-#act kbd,.keys kbd{font:600 13px/1 var(--sans);border:1px solid rgba(243,239,226,.55);border-radius:4px;padding:3px 7px;margin-inline-end:7px;display:inline-block;direction:ltr}
+#act kbd,.keys kbd{font:600 13px/1 var(--sans);border:1px solid rgba(243,239,226,.55);border-radius:4px;padding:3px 7px;margin:0 0 0 8px;display:inline-block;direction:ltr}
 #msg{position:absolute;top:19%;left:50%;transform:translateX(-50%);font:500 clamp(19px,2.3vw,26px)/1.35 var(--serif);text-align:center;max-width:min(620px,86vw);opacity:0;transition:opacity .5s}
 #card{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));max-width:min(330px,60vw);opacity:0;transform:translateY(8px);transition:.5s;text-align:right;background:rgba(18,21,13,.62);border-radius:8px;padding:12px 15px}
 #card b{font:600 20px/1.2 var(--serif);display:block}#card em{font-size:13.5px;color:var(--dim);font-family:var(--serif);direction:ltr;display:block;text-align:right}#card p{font-size:14px;line-height:1.45;margin-top:5px}
 .show{opacity:1!important;transform:none!important}#msg.show,#act.show{transform:translateX(-50%)!important}
 #danger{position:absolute;inset:0;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 130px 20px rgba(70,8,0,.85)}
 #marks span{position:absolute;transform:translate(-50%,-100%);font-size:13.5px;white-space:nowrap;text-align:center;opacity:.95}#marks span:after{content:"";display:block;width:9px;height:9px;border-radius:50%;margin:4px auto 0;background:var(--c);box-shadow:0 0 18px 7px var(--c)}
-#duel{position:absolute;left:50%;bottom:26%;transform:translateX(-50%);width:min(420px,80vw);text-align:center}#duel i{display:block;height:8px;border-radius:4px;background:#7c3422;margin-top:8px;overflow:hidden}#duel i:after{content:"";display:block;height:100%;width:calc(var(--k)*100%);background:var(--gold)}
+#duel{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);width:min(420px,80vw);text-align:center}#duel i{display:block;height:8px;border-radius:4px;background:#7c3422;margin-top:8px;overflow:hidden}#duel i:after{content:"";display:block;height:100%;width:calc(var(--k)*100%);background:var(--gold)}
 /* touch */
 #touch{position:fixed;inset:0;z-index:12;display:none}
 .touch #touch.on{display:block}
@@ -108,14 +110,14 @@ h1{font:700 clamp(64px,11vw,136px)/.86 var(--serif);letter-spacing:-.02em}
  <div id="duel" class="hide"><span id="dut"></span><i></i></div>
 </div>
 <div id="touch"><div id="stick"><i></i></div>
- <button class="tb" data-k="Space" style="right:22px;bottom:104px">קפיצה</button><button class="tb" data-k="ShiftLeft" style="right:94px;bottom:56px;width:72px;height:72px">דהרה</button><button class="tb" data-k="KeyE" style="right:22px;bottom:30px">אכילה</button><button class="tb" data-k="KeyR" style="right:176px;bottom:30px;width:52px;height:52px">מנוחה</button><button class="tb" data-k="KeyQ" style="right:98px;bottom:138px;width:52px;height:52px">חושים</button><button class="tb" data-k="KeyM" id="tm" style="right:28px;bottom:178px;width:52px;height:52px">סימון</button></div>
+ <button class="tb" data-k="Space" style="right:22px;bottom:104px">קפיצה</button><button class="tb" data-k="ShiftLeft" style="right:94px;bottom:56px;width:72px;height:72px">דהרה</button><button class="tb" data-k="KeyE" style="right:22px;bottom:30px">אכילה</button><button class="tb" data-k="KeyR" style="right:176px;bottom:30px;width:52px;height:52px">מנוחה</button><button class="tb" data-k="KeyQ" style="right:98px;bottom:138px;width:52px;height:52px">חושים</button><button class="tb" data-k="KeyM" id="tm" style="right:170px;bottom:96px;width:52px;height:52px">סימון</button></div>
 <nav id="mb"><button id="bj">יומן טבע</button><button id="bm">תפריט</button></nav>
 <section class="panel hide" id="journal" role="dialog" aria-label="יומן טבע"><div><div class="top"><div><h2>יומן טבע</h2><p id="jc"></p></div><button class="x" data-close>חזרה</button></div><h3>חיי הצבי שלכם</h3><div id="miles" class="cr"></div><h3>מינים</h3><div id="list"></div></div></section>
 <section class="panel hide" id="menu" role="dialog" aria-label="תפריט"><div><div class="top"><h2>הפסקה</h2><button class="x" data-close>להמשיך</button></div>
  <h3>שליטה</h3><div class="keys"><div><kbd>W A S D</kbd>תנועה</div><div><kbd>Shift</kbd>דהרה</div><div><kbd>Ctrl</kbd>הליכה שקטה</div><div><kbd>Space</kbd>קפיצה, ובדו-קרב נגיחה</div><div><kbd>E</kbd>רעייה, שתייה, הנקה</div><div><kbd>Q</kbd>ריח ושמיעה</div><div><kbd>X</kbd>ניתור התרעה</div><div><kbd>R</kbd>רביצה והעלאת גירה</div><div><kbd>M</kbd>סימון תחום (זכר)</div><div><kbd>V</kbd>מבט מעיני הצבי</div><div><kbd>J</kbd>יומן טבע</div><div><kbd>H</kbd>הסתרת תצוגה</div></div>
  <div class="row"><label for="vol">עוצמת קול</label><input id="vol" type="range" min="0" max="1" step=".05" value=".8"><button class="x" id="fs">מסך מלא</button><button class="x" id="again">חזרה למסך הפתיחה</button></div>
  <h3>איך נבנה העולם</h3><p>הגבהים הם נתוני SRTM אמיתיים של האזור. מהם הוסרו עקבות אדם: אין טרסות, דרכים, חציבות, מטעים או יערות נטועים. המדרגות שתראו הן מדפי גיר ודולומיט טבעיים. מיקום הצמחים נקבע לפי מפנה, שיפוע, סלע ולחות: חורש צפוף במפנים צפוניים, בתה ועשב במפנים דרומיים, ערבות ופטל ליד מים. שטחים פתוחים נשמרים בזכות רעייה של חיות בר ושריפות ברק.</p>
- <h3>דיוק ומגבלות</h3><p>זהו שחזור אקולוגי סביר, לא תיעוד. גודל הלהקות, מיקום המעיינות מלבד עין סטף, ומפגשי האריה והדוב הם הערכה. גוף הנמר מבוסס על מודל יגואר , האייל האדום על ואפיטי והעקב על עקב אמריקאי. כל הצלילים מסונתזים.</p>
+ <h3>דיוק ומגבלות</h3><p>זהו שחזור אקולוגי סביר, לא תיעוד. גודל הלהקות, מיקום המעיינות מלבד עין סטף, ומפגשי האריה והדוב הם הערכה. גוף הנמר מבוסס על מודל יגואר, האייל האדום על ואפיטי והעקב על עקב אמריקאי. כל הצלילים מסונתזים.</p>
  <h3>קרדיטים</h3><div class="cr" id="credits"></div></div></section>
 <section class="panel hide" id="dead" role="dialog" aria-label="סוף חיים"><div style="padding-top:18vh"><h2 id="dh"></h2><p id="dp"></p><button class="go" id="next">להמשיך כצבי אחר בעדר</button></div></section>
 <script type="module" src="./js/main.js"></script>

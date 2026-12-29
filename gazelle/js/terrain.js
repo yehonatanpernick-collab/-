@@ -27,7 +27,7 @@ export async function buildTerrain(scene) {
 varying float vLv;
 vec2 lvC(float s){return floor(uCam.xz/(2.*s))*2.*s;}`, /* glsl */`
  float L=floor(position.y/4.),cr=position.y-L*4.,s=${BASE}*exp2(L);vec2 gp=position.xz,c=lvC(s);vec2 cell=gp-vec2(mod(cr,2.),floor(cr/2.));
- bool dead=false; if(L>.5){vec2 o=(lvC(s*.5)-c)/s; vec2 q=cell-o; dead=q.x>=-GN*.25&&q.x<GN*.25&&q.y>=-GN*.25&&q.y<GN*.25;}
+ bool dead=false; if(L>.5){vec2 o=floor((lvC(s*.5)-c)/s+.5); vec2 q=floor(cell-o+.5); dead=q.x>=-GN*.25&&q.x<GN*.25&&q.y>=-GN*.25&&q.y<GN*.25;}
  vec2 wp=c+gp*s; float dm=max(abs(wp.x-uCam.x),abs(wp.y-uCam.z))/(GN*.5*s); float mk=smoothstep(.74,.95,dm); if(max(abs(gp.x),abs(gp.y))>GN*.5-1.5)mk=1.;
  vec2 od=mod(gp,2.); wp-=od*s*mk; float y=hWorld(wp);
  if(L<4.5){vec4 mm=textureLod(tMask,wp/WS+.5,0.);y+=textureLod(tDet,wp/24.,0.).r*detAmp(mm)*(1.-smoothstep(60.,110.,distance(wp,uCam.xz)));}
@@ -105,7 +105,7 @@ export function buildWater(scene) {
     const P = s.p, main = s.k === 'sorek'; let acc = 0;
     for (let i = 0; i < P.length; i++) {
       const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)]; let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l; if (i) acc += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
-      const w = main ? 6.5 : 2.2; for (const q of [-1, -.4, .4, 1]) { pos.push(P[i][0] - tz * w * q, P[i][2], P[i][1] + tx * w * q); uv.push(q, acc); fl.push(tx, tz, main ? 1 : 0); }
+      const w = main ? 6.5 : 1.3; for (const q of [-1, -.4, .4, 1]) { pos.push(P[i][0] - tz * w * q, P[i][2], P[i][1] + tx * w * q); uv.push(q, acc); fl.push(tx, tz, main ? 1 : 0); }
       if (i) { for (let j = 0; j < 3; j++) { const o = k + j; idx.push(o - 4, o, o - 3, o - 3, o, o + 1); } } k += 4;
     }
   }
@@ -113,7 +113,7 @@ export function buildWater(scene) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aFl', new THREE.Float32BufferAttribute(fl, 3)); g.setIndex(idx); g.computeVertexNormals();
   const m = hook(new THREE.MeshStandardMaterial({ color: 0x0b1208, roughness: .04, metalness: 0, transparent: true, side: THREE.DoubleSide, envMapIntensity: 1.25 }), sh => {
     vtx(sh, 'attribute vec3 aFl;varying vec3 vFl;varying vec2 vSt;varying float vDep;', /* glsl */`
-      vec3 transformed=position; float lvl=aFl.z>1.5?0.:aFl.z>.5?mix(-.28,.42,uFlow):mix(-.5,.16,smoothstep(.45,1.,uFlow)); transformed.y+=lvl; vFl=aFl;vSt=uv; vDep=transformed.y-groundH(position.xz);`);
+      vec3 transformed=position; float lvl=aFl.z>1.5?0.:aFl.z>.5?mix(-.28,.42,uFlow):mix(-.9,.10,smoothstep(.97,1.13,uFlow)); transformed.y+=lvl; vFl=aFl;vSt=uv; vDep=transformed.y-groundH(position.xz);`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_pars_fragment>', 'varying vec3 vFl;varying vec2 vSt;varying float vDep;\nfloat wAl;vec3 wN(vec2 p){vec2 d=vFl.xy*(vFl.z>1.5?1.:.55+.5*uFlow);vec2 a=texture2D(tNoise,(p-d*uTime*1.2)/2.6).ba+texture2D(tNoise,(p-d*uTime*1.9+3.1)/1.1).gb;vec2 q=(a-1.)*(vFl.z>1.5?.045:.20+.14*uFlow);return normalize(vec3(q.x,1.,q.y));}\n#include <clipping_planes_pars_fragment>')
       .replace('#include <map_fragment>', /* glsl */`float dep=vWPos.y-groundH(vWPos.xz); if(dep<.004)discard; vec4 fn=mix(texture2D(tNoise,(vWPos.xz-vFl.xy*uTime*1.4)/7.7),texture2D(tNoise,(vWPos.zx-vFl.yx*uTime*1.1)/13.1),.5); float foam=vFl.z>1.5?0.:smoothstep(.60,.78,fn.b*.55+fn.g*.45+uFlow*.08)*(.4+.6*fn.a)*smoothstep(.0,.25,.45-dep)*uFlow;
         wAl=1.-exp(-dep*3.4); vec3 mud=mix(vec3(.030,.042,.026),vec3(.12,.085,.05),uFlow*uWet*.9); diffuseColor.rgb=mix(mud,vec3(.72),foam); diffuseColor.a=clamp(wAl*.9+foam*.6,.0,1.)*smoothstep(0.,.05,dep);`)
@@ -128,5 +128,5 @@ export function buildWater(scene) {
 export function waterAt(x, z) {
   for (const s of W.meta.springs) if (Math.hypot(x - s.x, z - s.z) < s.r * 1.3) { const d = s.y - ground(x, z); if (d > .02) return d; }
   let best = 1e9, b = null; for (const p of W.stream) { const d = (p[0] - x) ** 2 + (p[1] - z) ** 2; if (d < best) { best = d; b = p; } }
-  if (best > 60) return 0; const f = U.uFlow.value, l = b[3] ? -.28 + .7 * f : -.5 + .66 * clamp((f - .45) / .55); const d = b[2] + l - ground(x, z); return d > .02 ? d : 0;
+  if (best > 60) return 0; const f = U.uFlow.value, l = b[3] ? -.28 + .7 * f : -.9 + 1.0 * clamp((f - .97) / .16); const d = b[2] + l - ground(x, z); return d > .02 ? d : 0;
 }

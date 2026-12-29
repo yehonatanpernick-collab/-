@@ -43,17 +43,26 @@ const G = [.055, .10, .025], K = {
 // [months from-to], instances, window m, where
 const FD = { anemone: [[0, 2], 2600, 44, 'smoothstep(.50,.66,n0.g*.55+n1.b*.55)*(1.-smoothstep(.1,.4,M.r))'], cyclamen: [[11, 2], 1500, 34, 'smoothstep(.12,.3,M.b+M.r*.5)*smoothstep(.45,.60,n1.g)'], asphodel: [[0, 3], 520, 90, 'smoothstep(.52,.68,n0.r*.6+n1.b*.5)*(1.-smoothstep(.1,.4,M.r))'], poppy: [[2, 4], 2000, 44, 'smoothstep(.52,.66,n0.b*.5+n1.r*.6)*(1.-smoothstep(.1,.35,M.r))'], crepis: [[1, 4], 3000, 40, 'smoothstep(.48,.64,n0.a*.3+n1.g*.75)*(1.-smoothstep(.1,.4,M.r))'], squill: [[7, 9], 260, 110, 'smoothstep(.45,.62,n1.r)*(1.-smoothstep(.1,.4,M.r))'] };
 export class Grass {
+  /** thin the blades when the frame rate asks for it (k 0-1) */
+  density(k) { for (const m of this.m) { m.userData.n ??= m.geometry.instanceCount; m.geometry.instanceCount = Math.round(m.userData.n * k); } }
+  /** keep only flowers that can be on screen: dead, distant and off-view instances never reach the GPU */
+  cull(cam) {
+    const e = cam.matrixWorld.elements, fx = -e[8], fz = -e[10], fl = Math.hypot(fx, fz), th = Math.tan(cam.fov * .00873) * cam.aspect, ca = fl > .5 ? Math.cos(Math.min(1.5, Math.atan(th) + .22 + (1 - fl) * 2)) : -2, x0 = cam.position.x, z0 = cam.position.z;
+    for (const f of this.f) { if (!f.me.visible) continue; const s = f.src, S = f.size, g = f.me.geometry, o = g.attributes.aG.array, am = f.u.uAm.value; let k = 0;
+      for (let i = 0; i < s.length; i += 4) { if (s[i + 2] > am) continue; let dx = s[i] * S - x0, dz = s[i + 1] * S - z0; dx -= Math.floor(dx / S + .5) * S; dz -= Math.floor(dz / S + .5) * S; const d = Math.hypot(dx, dz); if (d > S * .5 || (d > 2.5 && (dx * fx + dz * fz) / (d * fl) < ca)) continue; o[k] = s[i]; o[k + 1] = s[i + 1]; o[k + 2] = s[i + 2]; o[k + 3] = s[i + 3]; k += 4; }
+      g.instanceCount = k / 4; if (k) { g.attributes.aG.clearUpdateRanges(); g.attributes.aG.addUpdateRange(0, k); g.attributes.aG.needsUpdate = true; } }
+  }
   constructor(scene) {
     const b = Q.blades; this.m = [blades(b * .52 | 0, 24, 3, 1, 12, 1), blades(b * .33 | 0, 62, 2, 2.3, 31, 2), blades(b * .15 | 0, 130, 2, 5.5, 64, 3)]; scene.add(...this.m); this.f = [];
     for (const k in FD) {
-      const [mo, n, size, cond] = FD[k], f = Fl(); K[k](f); const base = new THREE.BufferGeometry(); base.setAttribute('position', new THREE.Float32BufferAttribute(f.P, 3)); base.computeVertexNormals(); const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', base.attributes.position); g.setAttribute('normal', base.attributes.normal); g.setAttribute('color', new THREE.Float32BufferAttribute(f.C, 3)); const cnt = n * Q.flowers | 0, a = new Float32Array(cnt * 4), R = rng(n); for (let i = 0; i < a.length; i++) a[i] = R(); g.setAttribute('aG', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = cnt;
-      const u = { uAm: { value: 0 }, uTrans: { value: .9 } }, S = size.toFixed(1), H = (size / 2).toFixed(1), m = hook(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .55 }), sh => {
+      const [mo, n, size, cond] = FD[k], f = Fl(); K[k](f); const base = new THREE.BufferGeometry(); base.setAttribute('position', new THREE.Float32BufferAttribute(f.P, 3)); base.computeVertexNormals(); const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', base.attributes.position); g.setAttribute('normal', base.attributes.normal); g.setAttribute('color', new THREE.Float32BufferAttribute(f.C, 3)); const cnt = n * Q.flowers | 0, a = new Float32Array(cnt * 4), R = rng(n); for (let i = 0; i < a.length; i++) a[i] = R(); g.setAttribute('aG', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = cnt; g.attributes.aG.setUsage(THREE.DynamicDrawUsage);
+      const src = a.slice(), u = { uAm: { value: 0 }, uTrans: { value: .9 } }, S = size.toFixed(1), H = (size / 2).toFixed(1), m = hook(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .55 }), sh => {
         vtx(sh, 'attribute vec4 aG;uniform float uAm;', /* glsl */`vec2 q=aG.xy*${S};vec2 w=q+floor((uCam.xz-q)/${S}+.5)*${S};float D=distance(w,uCam.xz);vec4 M=textureLod(tMask,w/WS+.5,0.),n0=textureLod(tNoise,w/310.,0.),n1=textureLod(tNoise,w/47.+.37,0.);
           float pr=${cond}*(1.-smoothstep(.60,.8,M.g))*uAm*nearK(w);float sc=(.75+.6*aG.w)*(1.-smoothstep(${(size * .38).toFixed(1)},${H},D));bool dead=aG.z>pr||sc<.05;float a=aG.w*6.283;mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));vec3 tp=position;tp.xz=r*tp.xz;tp*=sc;float k=tp.y*tp.y*2.2;tp.xz+=uWind.xy*uWind.z*(.35+.5*sin(uTime*2.6+a*3.+w.x))*k;
           vec3 transformed=dead?vec3(0.,-1e4,0.):vec3(w.x,groundH(w)-.004,w.y)+tp;`);
         sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal=normalize(normal*.5+vec3(0.,.8,0.));');
         sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n float fAO=1.;').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <aomap_fragment>', 'reflectedLight.directSpecular*=.35;reflectedLight.indirectSpecular*=.3;');
-      }, u); m.defines.FOLIAGE = ''; const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.receiveShadow = true; me.visible = false; scene.add(me); this.f.push({ k, mo, me, u });
+      }, u); m.defines.FOLIAGE = ''; const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.receiveShadow = true; me.visible = false; scene.add(me); this.f.push({ k, mo, me, u, src, size });
     }
   }
   season(m) {

@@ -12,7 +12,7 @@ export function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0
 
 // ---------------------------------------------------------------- quality
 export const TIERS = {
-  low:    { name: 'נמוכה',  px: .8, shadow: 1024, grid: 64, blades: 26000, flowers: .4, twig: 256, atlas: 2048, lod0: 20, lod1: 60, far: 900,  shrub: 80,  ao: 0, msaa: 0, clouds: 3, second: 0, fps: 30 },
+  low:    { name: 'נמוכה',  px: .8, shadow: 1024, grid: 64, blades: 20000, flowers: .4, twig: 256, atlas: 2048, lod0: 16, lod1: 50, far: 900,  shrub: 80,  ao: 0, msaa: 0, clouds: 3, second: 0, fps: 30 },
   medium: { name: 'בינונית', px: 1,  shadow: 1536, grid: 80, blades: 70000, flowers: .7, twig: 256, atlas: 4096, lod0: 28, lod1: 80, far: 1600, shrub: 130, ao: 1, msaa: 2, clouds: 4, second: 1, fps: 60 },
   high:   { name: 'גבוהה',  px: 1.25, shadow: 2048, grid: 96, blades: 130000, flowers: 1, twig: 512, atlas: 4096, lod0: 38, lod1: 110, far: 2600, shrub: 190, ao: 1, msaa: 4, clouds: 5, second: 1, fps: 60 },
   ultra:  { name: 'קיצונית', px: 1.6, shadow: 3072, grid: 112, blades: 240000, flowers: 1.5, twig: 512, atlas: 4096, lod0: 55, lod1: 150, far: 3500, shrub: 260, ao: 1, msaa: 4, clouds: 6, second: 1, fps: 60 },
@@ -59,7 +59,7 @@ vec3 aerial(vec3 col,vec3 wp){vec3 d=wp-uCam;float L=length(d);d/=max(L,1e-3);
  float b=uFog*exp(-max(uCam.y+150.,0.)/900.);float od=b*L*(abs(d.y)>1e-4?(1.-exp(-clamp(d.y*L/900.,-3.,20.)))/(d.y*L/900.+1e-5):1.);
  // valley mist: exponential layer hugging the wadi floor
  float mh=26.;float a0=exp(-clamp((uCam.y-uMistY)/mh,-2.,12.)),k=d.y*L/mh;float mi=uMist*a0*L*(abs(k)>1e-3?(1.-exp(-clamp(k,-5.,30.)))/k:1.);
- vec3 ext=exp(-(od*vec3(.75,.95,1.25)+mi));return col*ext+airlight(d)*(1.-ext);}
+ vec3 ea=exp(-od*vec3(.75,.95,1.25)),A=airlight(d);float em=exp(-mi);vec3 hz=mix(uHor,uZen,.35),M=mix(vec3(dot(hz,vec3(.25,.55,.2))),hz,.35)*1.05+uHorSun*pow(max(dot(d,uSun),0.),5.)*.35;return (col*ea+A*(1.-ea))*em+M*(1.-em);}
 `;
 
 // ---------------------------------------------------------------- patch three's chunks once: sun = 3 player-centred shadow cascades + terrain + clouds
