@@ -204,7 +204,7 @@ export class Plants {
     k.m0.material.userData.u.uFade.value.set(-2, -1, a - 3, a); k.m1.material.userData.u.uFade.value.set(a - 3, a, b - 6, b);
   }
   async rocks(nl) {
-    const gl = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('assets/rocks.glb'); gl.scene.updateMatrixWorld(true); this.rk = []; const g = {}; gl.scene.traverse(o => { if (o.isMesh) { const q = o.geometry.clone(); for (const a of ['position', 'normal', 'uv']) { const s = q.attributes[a], f = new Float32Array(s.count * s.itemSize); for (let i = 0; i < s.count; i++) for (let c = 0; c < s.itemSize; c++) f[i * s.itemSize + c] = s.getComponent(i, c); q.setAttribute(a, new THREE.BufferAttribute(f, s.itemSize)); } q.applyMatrix4(o.matrixWorld); g[o.name || o.parent.name] = q; } });
+    const gl = await new GLTFLoader().register(p => { p.textureLoader = new THREE.TextureLoader(p.options.manager); return { name: "ZVI_img" }; }).setMeshoptDecoder(MeshoptDecoder).loadAsync('assets/rocks.glb'); gl.scene.updateMatrixWorld(true); this.rk = []; const g = {}; gl.scene.traverse(o => { if (o.isMesh) { const q = o.geometry.clone(); for (const a of ['position', 'normal', 'uv']) { const s = q.attributes[a], f = new Float32Array(s.count * s.itemSize); for (let i = 0; i < s.count; i++) for (let c = 0; c < s.itemSize; c++) f[i * s.itemSize + c] = s.getComponent(i, c); q.setAttribute(a, new THREE.BufferAttribute(f, s.itemSize)); } q.applyMatrix4(o.matrixWorld); g[o.name || o.parent.name] = q; } });
     const { T } = await import('./terrain.js');
     for (let i = 0; i < 5; i++) for (let l = 0; l < 2; l++) {
       const m = hook(new THREE.MeshStandardMaterial({ roughness: .93, envMapIntensity: 1 }), sh => {

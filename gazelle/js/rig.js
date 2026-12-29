@@ -33,7 +33,7 @@ function coat(src, sp, name) {
   }, u); return m;
 }
 export async function loadAnimals(names, onDone) {
-  const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const L = new GLTFLoader().register(p => { p.textureLoader = new THREE.TextureLoader(p.options.manager); return { name: "ZVI_img" }; }).setMeshoptDecoder(MeshoptDecoder);
   await Promise.all(names.map(async n => {
     const g = await L.loadAsync(`assets/${n}.glb`), sp = SPEC[n]; g.scene.updateMatrixWorld(true);
     g.scene.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; const a = o.geometry; if (n === 'gazelle') { const c = a.attributes.position.count, h = new Float32Array(c), v = new V3(); for (let i = 0; i < c; i++) { v.fromBufferAttribute(a.attributes.position, i); o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld); h[i] = v.y > 1.098 && v.x > -.182 && v.x < -.070 && v.z > .3 ? 1 : 0; } a.setAttribute('aHorn', new THREE.BufferAttribute(h, 1)); } });
