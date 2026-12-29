@@ -1,16 +1,17 @@
 // Vehicle dynamics: bicycle model with saturating tyres, friction circle, load transfer, gearbox, assists.
 import {clamp,lerp,damp,wrapPi} from './util.js';
+// ang: comfortable drift angle (rad), rg: rear grip while sliding, kick: how eagerly the tail steps out
 export const SPECS={
-  gt:   {name:'VELA GT',      desc:'מאוזנת וסלחנית',         mass:1340,power:430e3,mu:1.50,df:.0024,drag:.60,brake:1.0, wing:0},
-  veloce:{name:'VELA Veloce', desc:'מהירות סופית גבוהה',       mass:1300,power:505e3,mu:1.43,df:.0017,drag:.50,brake:.96,wing:0},
-  corsa:{name:'VELA Corsa',   desc:'אחיזה אווירודינמית בפניות',mass:1240,power:440e3,mu:1.55,df:.0040,drag:.74,brake:1.08,wing:1},
+  gt:   {name:'VELA GT',      desc:'מאוזנת, קלה לשליטה בהחלקה', mass:1340,power:520e3,mu:1.42,df:.0014,drag:.55,brake:1.0, ang:.56,rg:.86,kick:1.0},
+  veloce:{name:'VELA Veloce', desc:'הרבה כוח, זוויות ענקיות',    mass:1300,power:640e3,mu:1.36,df:.0010,drag:.50,brake:.96,ang:.70,rg:.80,kick:1.25},
+  corsa:{name:'VELA Corsa',   desc:'אחיזה גבוהה, דריפט מהיר',   mass:1240,power:560e3,mu:1.54,df:.0024,drag:.62,brake:1.08,ang:.48,rg:.92,kick:.85},
 };
 export const GEARS=[0,3.30,2.25,1.68,1.32,1.08,.90,.76],FINAL=3.75,WR=.384,IDLE=950,REDLINE=8400;
 const A=1.40,B=1.38,G=9.81,HS=1/240;
 export class Vehicle{
-  constructor(track,spec){this.track=track;this.spec=spec;this.loc={};this.reset(0,0)}
+  constructor(track,spec){this.track=track;this.spec=spec;this.drift=true;this.loc={};this.reset(0,0)}
   reset(i,d,v=0){const t=this.track;i=t.w(((i%t.n)+t.n)%t.n);this.x=t.px[i]+t.nx[i]*d;this.z=t.pz[i]+t.nz[i]*d;this.yaw=t.yaw[i];this.vx=v;this.vy=0;this.r=0;this.steer=0;
-    this.gear=1;this.rpm=IDLE;this.shift=0;this.thr=0;this.brk=0;this.ax=0;this.ay=0;this.pitch=0;this.roll=0;this.pv=0;this.rv=0;this.heave=0;this.spin=[0,0,0,0];this.wheelV=v;this.slipR=0;this.slipF=0;this.hit=0;this.hitImp=0;this.acc=0;this.rumble=0;this.auto=true;this.spinup=0;this.draft=0;
+    this.gear=1;this.rpm=IDLE;this.shift=0;this.thr=0;this.brk=0;this.ax=0;this.ay=0;this.pitch=0;this.roll=0;this.pv=0;this.rv=0;this.heave=0;this.spin=[0,0,0,0];this.wheelV=v;this.slipR=0;this.slipF=0;this.hit=0;this.hitImp=0;this.acc=0;this.rumble=0;this.auto=true;this.spinup=0;this.sl=0;this.beta=0;this.draft=0;
     t.locate(this.x,this.z,i,this.loc);this.px=this.x;this.pz=this.z;this.pyaw=this.yaw;this.y=this.loc.y;this.tick=0}
   get speed(){return Math.hypot(this.vx,this.vy)}
   setGear(g){g=clamp(g,-1,7);if(g===this.gear)return false;this.gear=g;this.shift=.09;return true}
@@ -22,8 +23,10 @@ export class Vehicle{
     // steering: limited to useful slip angle, plus gentle countersteer help
     const down=sp.df*vt*vt,ayMax=mu*(G+down);
     const maxS=clamp(Math.atan(2.78*ayMax/Math.max(vt*vt,30))+.075,.05,.62);
-    const beta=v>4?Math.atan2(this.vy,v):0;
-    let tgt=inp.steer*maxS+(inp.assist??1)*clamp(beta*.75,-.35,.35);tgt=clamp(tgt,-.62,.62);
+    const beta=v>4?Math.atan2(this.vy,v):0;const as=inp.assist??1,dm=this.drift&&this.vx>5;this.beta=this.vx>3?Math.atan2(this.vy,this.vx):0;
+    // sl: 0 gripping, 1 sliding; hysteresis comes from the slip angle itself
+    const sl=this.sl=dm?clamp((Math.abs(this.beta)-.10)/.14,0,1)*clamp((vt-5)/4,0,1):0,dir=this.beta<0?1:-1,into=inp.steer*dir;
+    let tgt=inp.steer*maxS+(inp.assist??1)*clamp(beta*.75,-.35,.35);if(sl>0){const cs=clamp(this.beta*1.02+inp.steer*.26,-.92,.92);tgt=lerp(tgt,cs,sl*clamp(as,0,1))}tgt=clamp(tgt,-.92,.92);
     this.steer=damp(this.steer,tgt,inp.rate??13,dt);
     this.thr=damp(this.thr,inp.throttle,16,dt);this.brk=damp(this.brk,inp.brake,20,dt);
     // gearbox
@@ -40,11 +43,11 @@ export class Vehicle{
     const rn=clamp(wr/REDLINE,.12,1.05),tq=clamp(.72+1.1*rn-.85*rn*rn,.3,1.02);
     let drive=0;if(this.shift<=0&&wr<REDLINE*1.02){const P=sp.power*thr*Math.min(1,rn*1.35)*tq;drive=Math.min(P/Math.max(v,4),13500*GEARS[Math.max(1,Math.abs(this.gear))]/3.3*1.25*thr)}
     if(this.gear<0)drive=-Math.min(drive,5200)*(v<9?1:0);
-    const Df=mu*Ff,Dr=mu*Fr*(inp.hand?.62:1);
+    const Df=mu*Ff,kick=dm&&!sl&&this.thr>.8&&Math.abs(inp.steer)>.55&&vt>7&&vt<42?.80-.08*sp.kick:1,Dr=mu*Fr*(inp.hand?(dm?.42:.62):lerp(kick,sp.rg,sl));
     // traction control: leave the rear tyres the grip they already spend on cornering
-    const q=Math.sin(1.45*Math.atan(11.5*Math.abs(Math.atan2(this.vy-B*this.r,Math.max(v,3))))),tcap=Dr*.93*((inp.tc??1)>0&&!inp.hand&&v>8?Math.sqrt(1-.85*q*q):1);
+    const q=Math.sin(1.45*Math.atan(11.5*Math.abs(Math.atan2(this.vy-B*this.r,Math.max(v,3))))),tcap=Dr*.93*((inp.tc??1)>0&&!inp.hand&&v>8&&!sl&&kick===1?Math.sqrt(1-.85*q*q):1);
     const dem=Math.abs(drive);let spin=0;if(dem>tcap){spin=clamp(dem/Dr-.93,0,1.2);if((inp.tc??1)>0){drive=Math.sign(drive)*tcap;spin*=.25}else drive=Math.sign(drive)*Dr}
-    this.spinup=damp(this.spinup,v<18?spin:spin*.4,10,dt);
+    this.spinup=damp(this.spinup,Math.max(v<18?spin:spin*.4,sl*thr*.9),10,dt);
     const Bt=brk*m*14.5*sp.brake;let bf=Math.min(Bt*.6,Df*(inp.abs===0?1:.96)),br=Math.min(Bt*.4,Dr*(inp.abs===0?1:.9));if(inp.hand)br=Dr*.8;
     const sgn=this.vx>.05?1:this.vx<-.05?-1:0;
     let Fxf=-bf*sgn,Fxr=drive-br*sgn;
@@ -60,7 +63,12 @@ export class Vehicle{
     const Fy=Fyr+Fyf*Math.cos(this.steer)-drag*(vt>.01?this.vy/vt:0)-m*G*L.slope*Math.cos(hdg)*-1*0;
     const ax=Fx/m,ay=Fy/m;
     this.vx+=(ax+this.vy*this.r)*dt;this.vy+=(ay-this.vx*this.r)*dt;
-    this.r+=(A*Fyf*Math.cos(this.steer)-B*Fyr)/(m*1.75)*dt;this.r*=1-(.9+(inp.assist??1)*1.4)*dt;
+    this.r+=(A*Fyf*Math.cos(this.steer)-B*Fyr)/(m*1.75)*dt;this.r*=1-(.9+as*1.4)*(1-sl)*dt;
+    if(dm){const w=vt>1?(ay*this.vx-ax*this.vy)/(vt*vt):0;// turn rate of the velocity vector
+      if(sl>0){// hold the angle the driver asks for: steer in for more, counter-steer to straighten, lift to come back
+        const a=clamp(sp.ang*(.72+.28*this.thr)*(into>0?1+.45*into:1+1.15*into)+(inp.hand?.18:0)-(this.thr<.2&&!inp.hand?.22:0),-.25,1.02),want=w+3.1*(this.beta+dir*a);
+        this.r=damp(this.r,clamp(want,-2.6,2.6),(1.6+4.6*as)*sl,dt)}
+      if((inp.hand||kick<1)&&Math.abs(inp.steer)>.2&&sl<.9)this.r+=inp.steer*(inp.hand?5.4:2.6)*sp.kick*clamp(vt/14,0,1)*(1-sl*.8)*dt}
     if(low<1){const kr=this.vx*Math.tan(this.steer)/(A+B);this.r=lerp(kr,this.r,low);this.vy=lerp(kr*B,this.vy,Math.max(low,1-20*dt))}
     if(brk>.1&&Math.abs(this.vx)<.25&&Math.abs(drive)<500){this.vx=0;this.vy*=.9}
     this.ax=damp(this.ax,ax,14,dt);this.ay=damp(this.ay,ay+0,14,dt);
@@ -71,8 +79,8 @@ export class Vehicle{
     const pt=clamp(-this.ax*.0034,-.045,.045),rt=clamp(this.ay*.0042,-.06,.06);
     this.pv+=((pt-this.pitch)*170-this.pv*15)*dt;this.pitch+=this.pv*dt;this.rv+=((rt-this.roll)*170-this.rv*15)*dt;this.roll+=this.rv*dt;
     this.rumble=damp(this.rumble,L.surf===1?1:off?.7:0,12,dt)*clamp(vt/8,0,1);
-    const tr=IDLE+(this.spinup>.1&&v<14?2600*thr:0)+ (v<5?thr*3200:0);this.rpm=damp(this.rpm,clamp(Math.max(wr,tr),IDLE,REDLINE*1.01),this.shift>0?9:22,dt);
-    this.wheelV=this.vx+(this.spinup*9)*(this.gear<0?-1:1);
+    if(sl>0)wr=Math.max(wr,REDLINE*(.55+.36*this.thr)*sl);const tr=IDLE+(this.spinup>.1&&v<14?2600*thr:0)+ (v<5?thr*3200:0);this.rpm=damp(this.rpm,clamp(Math.max(wr,tr),IDLE,REDLINE*1.01),this.shift>0?9:22,dt);
+    this.wheelV=this.vx+(this.spinup*13)*(this.gear<0?-1:1);
     for(let i=0;i<4;i++)this.spin[i]+=((i<2?this.vx*(1):inp.hand?0:this.wheelV)/WR)*dt;
     if(this.hit>0)this.hit-=dt;
   }

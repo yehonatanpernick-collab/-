@@ -5,6 +5,9 @@ export const HALF=6.5, FLAT=22;
 const CP=[[-300,212,7],[-100,216,7],[110,212,8],[290,192,11],[402,122,16],[415,15,22],[345,-65,28],[240,-85,33],[165,-140,38],[172,-235,45],[262,-300,51],[292,-395,55],[210,-468,56],[70,-450,53],[-30,-372,47],[-62,-262,40],[-140,-185,34],[-250,-190,31],[-330,-262,32],[-430,-315,32],[-535,-268,28],[-572,-155,21],[-510,-50,16],[-520,62,11],[-545,150,8],[-480,206,7]];
 const cr=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3)};
 
+// street lamps: [sample, lateral offset, has a post]
+export function lampSpots(t){const o=[];for(let i=0;i<t.n-7;i+=14){const s=(i/14)%2?1:-1,st=t.w(i)>t.start-70&&t.w(i)<t.start+60;o.push([i,((s>0?t.wL:t.wR)[i]+1.6)*s,!st,s])}return o}
+
 export class Track{
   constructor(){
     const pts=[],m=CP.length,g=k=>CP[((k%m)+m)%m];

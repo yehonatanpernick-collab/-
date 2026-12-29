@@ -2,8 +2,8 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>ריביירה GP</title>
-<meta name="claude:search" content="A 3D car racing game that runs in the browser. The player races a concept supercar against seven computer drivers on a coastal mountain circuit, choosing car setup, paint, time of day, laps and difficulty. Realistic lighting, volumetric clouds, sea, trees and grandstands generated in code. Hebrew interface; keyboard, gamepad and touch.">
+<title>ריביירה דריפט</title>
+<meta name="claude:search" content="A 3D drift game that runs in the browser. The player slides a race car around a coastal mountain circuit for points against five computer drivers, with clipping zones, chains and tandem bonuses, choosing car setup, paint, time of day (including night), laps and difficulty. Lighting, volumetric clouds, sea, trees and grandstands are generated in code. Hebrew interface; keyboard, gamepad and touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,700;0,900;1,700;1,900&display=swap">
 <style>
@@ -32,13 +32,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 #dash{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:270px;height:210px}
 #map{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:200px;height:170px}
 #msg{position:absolute;top:26%;left:0;right:0;text-align:center;font:italic 900 clamp(38px,8vw,92px)/1 Rubik,sans-serif}#sub{position:absolute;top:17%;left:0;right:0;text-align:center;font-weight:700;font-size:22px}
+#dr{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:240px;text-align:center}#ang{width:240px;height:85px;display:block}#dr .pt{direction:ltr;display:flex;gap:12px;justify-content:center;align-items:baseline;opacity:0;transition:opacity .2s;margin-top:-4px}#dr.on .pt{opacity:1}#chain{font:italic 900 46px/1 Rubik,sans-serif}#mult{font:italic 900 28px/1 Rubik,sans-serif;color:var(--sea)}#bonus{font-weight:700;font-size:16px;min-height:24px;opacity:0}#dr.on #bonus{opacity:1}
+#pop{position:absolute;top:196px;left:0;right:0;text-align:center;font:italic 900 30px/1 Rubik,sans-serif}#pop.bad{color:#ff7a70}
+#menu h1{font-size:44px;white-space:nowrap}
+.modal th{text-align:start;font-weight:500;font-size:14px;color:var(--dim);padding:0 8px 4px}.modal th:nth-child(n+3){text-align:left}
 .modal{position:fixed;inset:0;background:rgba(8,10,12,.62);display:grid;justify-content:center;align-content:safe center;z-index:8;padding:16px;overflow:auto;touch-action:pan-y}.modal>div{width:min(560px,92vw);background:rgba(13,16,19,.93);padding:28px;display:grid;gap:14px}.modal h2{margin:0;font:italic 900 40px/1 Rubik,sans-serif}
 .modal table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.modal td{padding:6px 8px;border-top:1px solid var(--line)}.modal td:first-child{width:34px;font-weight:700}.modal td:nth-child(n+3){text-align:left;direction:ltr}.modal tr.me td{background:var(--ink);color:#111;font-weight:700}
 .alt{background:rgba(255,255,255,.12);font-weight:700;padding:10px 16px}.alt:hover{background:rgba(255,255,255,.2)}
 #touch button{position:fixed;z-index:4;width:78px;height:78px;border-radius:50%;background:rgba(12,15,18,.42);border:2px solid rgba(255,255,255,.4);font-weight:700;touch-action:none}#touch button.on{background:rgba(255,255,255,.4)}
-#tl{left:calc(18px + env(safe-area-inset-left));bottom:26px}#tr{left:calc(112px + env(safe-area-inset-left));bottom:26px}#tg{right:calc(18px + env(safe-area-inset-right));bottom:26px;height:112px!important}#tb{right:calc(112px + env(safe-area-inset-right));bottom:26px}#tp{right:50%;transform:translateX(50%);bottom:12px;width:52px!important;height:52px!important}#tc{right:calc(50% - 90px);bottom:12px;width:52px!important;height:52px!important;font-size:13px}
+#tl{left:calc(18px + env(safe-area-inset-left));bottom:26px}#tr{left:calc(112px + env(safe-area-inset-left));bottom:26px}#tg{right:calc(18px + env(safe-area-inset-right));bottom:26px;height:112px!important}#tb{right:calc(112px + env(safe-area-inset-right));bottom:26px}#th{right:calc(18px + env(safe-area-inset-right));bottom:152px}#tp{right:50%;transform:translateX(50%);bottom:12px;width:52px!important;height:52px!important}#tc{right:calc(50% - 90px);bottom:12px;width:52px!important;height:52px!important;font-size:13px}
 .touch #dash{bottom:140px;transform:scale(.62);transform-origin:bottom right}.touch #map{top:96px;bottom:auto;transform:scale(.6);transform-origin:top left}
-@media(max-width:760px){#board{width:150px;font-size:13px}#board div:nth-child(n+6):not(.me){display:none}#pos b{font-size:44px}#menu{padding-inline:22px}}
+@media(max-width:760px){#dr{top:84px}#pop{top:268px;font-size:24px}#board{width:150px;font-size:13px}#board div:nth-child(n+6):not(.me){display:none}#pos b{font-size:44px}#menu{padding-inline:22px}}
 @media(max-height:560px){#board div:nth-child(n+5):not(.me){display:none}#menu{gap:10px}}
 #busy{position:fixed;z-index:9;top:20px;left:50%;transform:translateX(-50%);background:rgba(13,16,19,.93);padding:10px 20px;font-weight:700}#busy[hidden]{display:none}
 </style>
@@ -46,9 +50,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="load"><h1>ריביירה GP</h1><div id="bar"><i></i></div><div id="lt">טוען…</div></div>
+<div id="load"><h1>ריביירה דריפט</h1><div id="bar"><i></i></div><div id="lt">טוען…</div></div>
 <section id="menu" hidden>
-  <div><h1>ריביירה GP</h1><p>3.2 ק״מ בין הים להרים, שבעה יריבים.</p></div>
+  <div><h1>ריביירה דריפט</h1><p>מי שמחליק הכי יפה מנצח. 3.2 ק״מ, חמישה יריבים.</p></div>
   <div><h2>מכונית</h2><div id="cars"></div></div>
   <div><h2>צבע</h2><div id="paint"></div></div>
   <div><h2>שעה ביום</h2><div class="seg" id="time"></div></div>
@@ -56,13 +60,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
   <button class="go" id="go">לזינוק</button>
   <div class="row"><div><h2>איכות גרפיקה</h2><div class="seg" id="qual"></div></div></div>
   <div><h2>עזרי נהיגה</h2><div class="seg" id="help"></div></div>
-  <div class="keys"><kbd>↑ ↓ ← →</kbd> או <kbd>W A S D</kbd> נהיגה · <kbd>רווח</kbd> בלם יד · <kbd>C</kbd> מצלמה · <kbd>B</kbd> מבט לאחור · <kbd>R</kbd> חזרה למסלול · <kbd>Q</kbd>/<kbd>E</kbd> הילוכים · <kbd>M</kbd> השתקה · <kbd>Esc</kbd> הפסקה. גם שלט משחק נתמך.</div>
+  <div class="keys"><b style="color:var(--ink)">איך עושים דריפט:</b> גז מלא, היגוי לתוך הפנייה ולחיצה קצרה על <kbd>רווח</kbd>. ממשיכים בגז ומכוונים את הזווית עם החיצים. עוברים על הסימונים הצבועים בכביש לבונוס. פגיעה בקיר מאבדת את הניקוד שנצבר בהחלקה.<br><kbd>↑ ↓ ← →</kbd> או <kbd>W A S D</kbd> נהיגה · <kbd>רווח</kbd> בלם יד · <kbd>C</kbd> מצלמה · <kbd>B</kbd> מבט לאחור · <kbd>R</kbd> חזרה למסלול · <kbd>Q</kbd>/<kbd>E</kbd> הילוכים · <kbd>M</kbd> השתקה · <kbd>Esc</kbd> הפסקה. גם שלט משחק נתמך.</div>
   <p style="font-size:13px">מודל המכונית: <a style="color:inherit" href="https://sketchfab.com/3d-models/race-car-01-7243b4952d4341ff96d2c5a9ff431238">Race Car 01</a> מאת toddeppe, ברישיון <a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, בעיבוד.</p>
 </section>
-<div id="hud" hidden><div id="pos"></div><div id="board"></div><canvas id="map" width="400" height="340"></canvas><canvas id="dash" width="540" height="420"></canvas><div id="sub"></div><div id="msg"></div></div>
-<div id="touch" hidden><button id="tl" aria-label="שמאלה">◀</button><button id="tr" aria-label="ימינה">▶</button><button id="tb">בלם</button><button id="tg">גז</button><button id="tp" aria-label="הפסקה">❚❚</button><button id="tc">מצלמה</button></div>
+<div id="hud" hidden><div id="pos"></div><div id="board"></div><canvas id="map" width="400" height="340"></canvas><canvas id="dash" width="540" height="420"></canvas><div id="dr"><canvas id="ang" width="480" height="170"></canvas><div class="pt"><b id="chain"></b><i id="mult"></i></div><div id="bonus"></div></div><div id="pop"></div><div id="sub"></div><div id="msg"></div></div>
+<div id="touch" hidden><button id="tl" aria-label="שמאלה">◀</button><button id="tr" aria-label="ימינה">▶</button><button id="tb">בלם</button><button id="th">בלם יד</button><button id="tg">גז</button><button id="tp" aria-label="הפסקה">❚❚</button><button id="tc">מצלמה</button></div>
 <div id="busy" hidden>מעדכן את הגרפיקה…</div>
-<div class="modal" id="pause" hidden><div><h2>הפסקה</h2><div><p style="margin:0 0 6px">איכות גרפיקה</p><div class="seg" id="qual2"></div></div><button class="go" id="resume">המשך</button><button class="alt" id="restart">מרוץ מחדש</button><button class="alt" id="quit">לתפריט</button></div></div>
-<div class="modal" id="res" hidden><div><h2 id="rt"></h2><p id="rs" style="margin:0"></p><table id="rtab"></table><button class="go" id="again">עוד מרוץ</button><button class="alt" id="back">לתפריט</button></div></div>
+<div class="modal" id="pause" hidden><div><h2>הפסקה</h2><div><p style="margin:0 0 6px">איכות גרפיקה</p><div class="seg" id="qual2"></div></div><button class="go" id="resume">המשך</button><button class="alt" id="restart">להתחיל מחדש</button><button class="alt" id="quit">לתפריט</button></div></div>
+<div class="modal" id="res" hidden><div><h2 id="rt"></h2><p id="rs" style="margin:0"></p><table id="rtab"></table><button class="go" id="again">עוד סיבוב</button><button class="alt" id="back">לתפריט</button></div></div>
 <script type="module" src="js/main.js"></script>
 </body></html>

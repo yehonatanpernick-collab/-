@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {CSM} from '../vendor/CSM.js';
 import {clamp,lerp,rng} from './util.js';
 
-export const U={uTime:{value:0},uSun:{value:new THREE.Vector3(0,1,0)},uFogCol:{value:new THREE.Color()},uFogSun:{value:new THREE.Color()},uFogDen:{value:.0003},uNoise:{value:null},uForest:{value:null},uCam:{value:new THREE.Vector3()},uSunCol:{value:new THREE.Color()}};
+export const U={uTime:{value:0},uSun:{value:new THREE.Vector3(0,1,0)},uFogCol:{value:new THREE.Color()},uFogSun:{value:new THREE.Color()},uFogDen:{value:.0003},uNoise:{value:null},uForest:{value:null},uCam:{value:new THREE.Vector3()},uSunCol:{value:new THREE.Color()},uLampK:{value:new THREE.Color(0,0,0)}};
 export const G={renderer:null,csm:null,scene:null,camera:null,q:null};
 
 const FOG_PV='varying vec3 vFogV;\n';
@@ -19,7 +19,10 @@ export function setup(mat,key,patch,lit=true){
     for(const k of ['uSun','uFogCol','uFogSun','uFogDen','uCam','uTime'])sh.uniforms[k]=U[k];
     sh.vertexShader=FOG_PV+sh.vertexShader.replace('#include <fog_vertex>','vFogV=transpose(mat3(viewMatrix))*mvPosition.xyz;');
     sh.fragmentShader=FOG_F+'uniform float uTime;\n'+sh.fragmentShader.replace('#include <fog_fragment>',mat.blending===THREE.AdditiveBlending?'':'gl_FragColor.rgb=aerial(gl_FragColor.rgb);');
-    if(patch)patch(sh);mat.userData.shader=sh};
+    if(patch)patch(sh);
+    // street-lamp pools: irradiance painted into the blue channel of the ground map, added to every lit surface
+    if(lit&&!/ShaderMaterial/.test(mat.type)){const own=!/sampler2D[^;]*uForest/.test(sh.fragmentShader);sh.uniforms.uForest=U.uForest;sh.uniforms.uLampK=U.uLampK;sh.fragmentShader=(own?'uniform sampler2D uForest;':'')+'uniform vec3 uLampK;\n'+sh.fragmentShader.replace('#include <opaque_fragment>','if(uLampK.r>0.){vec3 lw=vFogV+uCam;float lm=texture2D(uForest,(lw.xz+vec2(1300.,1500.))/2600.).b;lm*=lm*1.6+.25;vec3 ln=transpose(mat3(viewMatrix))*normal;outgoingLight+=diffuseColor.rgb*uLampK*lm*(.32+.68*clamp(ln.y,0.,1.));}\n#include <opaque_fragment>')}
+    mat.userData.shader=sh};
   const k=key||('m'+serial++);mat.customProgramCacheKey=()=>k;return mat}
 export function inject(sh,where,reps){for(const [a,b] of reps){if(!sh[where].includes(a))console.warn('inject miss',a);sh[where]=sh[where].replace(a,b)}}
 
@@ -79,9 +82,10 @@ function noise3D(N=64){const d=new Uint8Array(N*N*N*2),R=rng(5);
   const t=new THREE.Data3DTexture(d,N,N,N);t.format=THREE.RGFormat;t.minFilter=t.magFilter=THREE.LinearFilter;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.unpackAlignment=1;t.needsUpdate=true;return t}
 
 export const TIMES={
-  day:{name:'צהריים',el:44,az:214,cov:.49,fog:.00013,exp:.95,sun:9.5,env:1.65,head:0,mie:1},
-  golden:{name:'שעת הזהב',el:13,az:236,cov:.50,fog:.00026,exp:1.15,sun:11.5,env:2.15,head:0,mie:1.5},
-  dusk:{name:'שקיעה',el:3.2,az:252,cov:.60,fog:.00042,exp:2.0,sun:10,env:2.5,head:1,mie:1.8},
+  day:{name:'צהריים',el:38,az:222,cov:.44,fog:.00009,exp:.92,sun:13,env:1.35,head:0,mie:.8,lamp:0,warm:1.15},
+  golden:{name:'שעת הזהב',el:11,az:238,cov:.45,fog:.00017,exp:1.12,sun:17,env:1.75,head:0,mie:1.2,lamp:0,warm:1.55},
+  dusk:{name:'שקיעה',el:5,az:250,cov:.48,fog:.00022,exp:1.55,sun:17,env:2.2,head:1,mie:1.2,lamp:2.2,warm:1.1},
+  night:{name:'לילה',el:33,az:228,cov:.42,fog:.00022,exp:1.5,sun:2.6,env:2.6,head:1,mie:.8,lamp:17,warm:1,gain:[.020,.034,.066]},
 };
 const ATM=`
 const float RE=6371e3,RA=6471e3;const vec3 BR=vec3(5.5e-6,13.0e-6,22.4e-6);uniform float uMie;
@@ -98,9 +102,9 @@ export function sunTransmit(dir,mie){const RE=6371e3;let lr=0,lm=0;const oy=RE+6
 
 export class Sky{
   constructor(){this.n3=noise3D();
-    this.mat=new THREE.ShaderMaterial({side:THREE.BackSide,depthTest:false,depthWrite:false,uniforms:{uSun:U.uSun,uMie:{value:1},n3:{value:this.n3},cov:{value:.5},sunC:{value:new THREE.Vector3()},amb:{value:new THREE.Vector3()},uNoise:U.uNoise},
+    this.mat=new THREE.ShaderMaterial({side:THREE.BackSide,depthTest:false,depthWrite:false,uniforms:{uSun:U.uSun,uMie:{value:1},n3:{value:this.n3},cov:{value:.5},sunC:{value:new THREE.Vector3()},amb:{value:new THREE.Vector3()},uNoise:U.uNoise,gain:{value:new THREE.Vector3(1,1,1)}},
       vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
-      fragmentShader:`precision highp sampler3D;varying vec3 vD;uniform vec3 uSun,sunC,amb;uniform sampler3D n3;uniform float cov;uniform sampler2D uNoise;${ATM}
+      fragmentShader:`precision highp sampler3D;varying vec3 vD;uniform vec3 uSun,sunC,amb,gain;uniform sampler3D n3;uniform float cov;uniform sampler2D uNoise;${ATM}
 const float H0=1500.,H1=3300.;
 float den(vec3 p,bool det){float y=(p.y-H0)/(H1-H0);if(y<0.||y>1.)return 0.;float big=texture(uNoise,p.xz*.000024+.13).r;float c=cov+(big-.5)*.85;float b=texture(n3,p*vec3(.000125,.00017,.000125)).r;
  float pr=smoothstep(0.,.10,y)*smoothstep(1.,.25+.4*big,y);float d=b*pr-(1.-c)*.92;if(d<=0.)return 0.;if(det){float w=texture(n3,p*.00082).g;float w2=texture(n3,p*.0027).g;d-=(.6*w2+.4*w)*.0+(1.-w)*.16*(1.-d*2.)+(1.-w2)*.07;}return clamp(d*3.2,0.,1.);}
@@ -116,16 +120,16 @@ void main(){vec3 d=normalize(vD);vec3 rd=d;rd.y=max(rd.y,.004);rd=normalize(rd);
   if(dw>0.){float dd=dpt/dw;float f=exp(-dd*.000028*(1.+uMie*.3));L=mix(c*(1.-T),L,f);}
   float hf=smoothstep(.015,.06,rd.y);c=mix(c,c*T+L,hf);}
  if(d.y<0.)c=mix(c,c*vec3(.30,.29,.25),smoothstep(0.,-.12,d.y));
- gl_FragColor=vec4(min(c,vec3(60.)),1.);}`});
+ gl_FragColor=vec4(min(c,vec3(60.))*gain,1.);}`});
     this.box=new THREE.Mesh(new THREE.BoxGeometry(2,2,2),this.mat);this.box.frustumCulled=false;this.bs=new THREE.Scene();this.bs.add(this.box);
     this.pm=new THREE.PMREMGenerator(G.renderer);
-    this.dome=new THREE.Mesh(new THREE.SphereGeometry(1,48,32),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{sky:{value:null},uSun:U.uSun,sunC:this.mat.uniforms.sunC,uFogCol:U.uFogCol,uFogSun:U.uFogSun,disc:{value:1}},
+    this.dome=new THREE.Mesh(new THREE.SphereGeometry(1,48,32),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{sky:{value:null},uSun:U.uSun,sunC:this.mat.uniforms.sunC,uFogCol:U.uFogCol,uFogSun:U.uFogSun,disc:{value:1},star:{value:0}},
       vertexShader:'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position*100.,1.);gl_Position=p.xyww;}',
-      fragmentShader:`varying vec3 vD;uniform samplerCube sky;uniform vec3 uSun,sunC,uFogCol,uFogSun;uniform float disc;void main(){vec3 d=normalize(vD);vec3 c=textureCube(sky,d).rgb;float m=dot(d,uSun);float occ=smoothstep(3.5,.6,dot(c,vec3(.33)))*0.+1.;
-        c+=sunC*disc*(smoothstep(.99990,.99996,m)*55.+pow(max(m,0.),1800.)*1.8+pow(max(m,0.),220.)*.12)*occ;vec3 f=mix(uFogCol,uFogSun,.75*pow(max(m,0.),7.)+.25*pow(max(m,0.),2.));c=mix(c,f,smoothstep(.05,-.01,d.y)*.8);gl_FragColor=vec4(c,1.);}`}));
+      fragmentShader:`varying vec3 vD;uniform samplerCube sky;uniform vec3 uSun,sunC,uFogCol,uFogSun;uniform float disc,star;float sh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}void main(){vec3 d=normalize(vD);vec3 c=textureCube(sky,d).rgb;if(star>0.){vec3 g=d*190.,i=floor(g);float q=sh(i);float s=step(.985,q)*smoothstep(.42,.0,length(fract(g)-.5))*fract(q*913.);c+=vec3(.8,.9,1.1)*s*1.6*smoothstep(.05,.3,d.y)*smoothstep(.055,.02,c.g);}float m=dot(d,uSun);float occ=smoothstep(3.5,.6,dot(c,vec3(.33)))*0.+1.;
+        c+=sunC*disc*mix(1.,.05,star)*(smoothstep(.99990,.99996,m)*55.+pow(max(m,0.),1800.)*1.8+pow(max(m,0.),220.)*.12)*occ;vec3 f=mix(uFogCol,uFogSun,.75*pow(max(m,0.),7.)+.25*pow(max(m,0.),2.));c=mix(c,f,smoothstep(.05,-.01,d.y)*.8);gl_FragColor=vec4(c,1.);}`}));
     this.dome.frustumCulled=false;this.dome.renderOrder=-10}
   async set(id,tick){const t=this.t=TIMES[id],r=G.renderer,D=Math.PI/180;const el=t.el*D,az=t.az*D;U.uSun.value.set(Math.cos(el)*Math.sin(az),Math.sin(el),-Math.cos(el)*Math.cos(az)).normalize();
-    const tr=sunTransmit(U.uSun.value,t.mie),m=this.mat.uniforms;m.uMie.value=t.mie;m.cov.value=t.cov;m.sunC.value.set(tr[0],tr[1],tr[2]).multiplyScalar(5);
+    const tr=sunTransmit(U.uSun.value,t.mie),m=this.mat.uniforms,gn=t.gain||[1,1,1];m.gain.value.set(...gn);this.dome.material.uniforms.star.value=t.gain?1:0;m.uMie.value=t.mie;m.cov.value=t.cov;m.sunC.value.set(tr[0],tr[1],tr[2]).multiplyScalar(5);
     const e=Math.sin(el);m.amb.value.set(.20,.30,.48).multiplyScalar(.25+1.1*Math.min(1,e*1.6)).add(new THREE.Vector3(tr[0],tr[1],tr[2]).multiplyScalar(.10));
     const S=G.q.sky;if(this.rt&&this.rt.width!==S){this.rt.dispose();this.rt=null}if(!this.rt){this.rt=new THREE.WebGLCubeRenderTarget(S,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});}
     const cc=new THREE.CubeCamera(.1,10,this.rt);cc.coordinateSystem=r.coordinateSystem;cc.updateCoordinateSystem();cc.updateMatrixWorld(true);const ac=r.autoClear;r.autoClear=false;
@@ -135,14 +139,14 @@ void main(){vec3 d=normalize(vD);vec3 rd=d;rd.y=max(rd.y,.004);rd=normalize(rd);
     // probe horizon for fog colours
     const pr=new THREE.WebGLRenderTarget(4,1,{type:THREE.FloatType,depthBuffer:false});const s=U.uSun.value,h=new THREE.Vector3(s.x,0,s.z).normalize();
     const pm=new THREE.ShaderMaterial({vertexShader:QV,uniforms:{uSun:U.uSun,uMie:m.uMie,h:{value:h}},fragmentShader:`varying vec2 vUv;uniform vec3 uSun,h;${ATM}void main(){int i=int(gl_FragCoord.x);vec3 d=i==0?vec3(h.z,.05,-h.x):i==1?vec3(h.x,.06,h.z):i==2?vec3(-h.x,.06,-h.z):vec3(0.,1.,0.);gl_FragColor=vec4(atmo(normalize(d),uSun),1.);}`});blit(pm,pr);const b=new Float32Array(16);r.readRenderTargetPixels(pr,0,0,4,1,b);pr.dispose();r.setRenderTarget(null);
-    const dim=.86;U.uFogCol.value.setRGB((b[0]*.5+b[8]*.5)*dim,(b[1]*.5+b[9]*.5)*dim,(b[2]*.5+b[10]*.5)*dim);U.uFogSun.value.setRGB(Math.min(b[4],2.6)*.6,Math.min(b[5],2.1)*.6,Math.min(b[6],1.8)*.6);U.uFogDen.value=t.fog;
-    U.uSunCol.value.setRGB(...tr);
+    const dim=.86;U.uFogCol.value.setRGB((b[0]*.5+b[8]*.5)*dim,(b[1]*.5+b[9]*.5)*dim,(b[2]*.5+b[10]*.5)*dim);U.uFogSun.value.setRGB(Math.min(b[4],2.4)*.52,Math.min(b[5],1.9)*.46,Math.min(b[6],1.5)*.40);U.uFogDen.value=t.fog;for(const c of[U.uFogCol.value,U.uFogSun.value]){c.r*=gn[0];c.g*=gn[1];c.b*=gn[2]}
+    const wm=tr.map((x,i)=>x*[1,.94,.80][i]**((t.warm-1)*2.2));U.uSunCol.value.setRGB(...wm.map((x,i)=>x*(t.gain?gn[i]*3:1)));U.uLampK.value.setRGB(1,.66,.34).multiplyScalar(t.lamp);
     // lighting environment: clouds + sky, sun disc excluded (it is the directional light)
     const es=new THREE.Scene();const d2=this.dome.material.uniforms.disc.value;this.dome.material.uniforms.disc.value=0;es.add(this.dome);if(this.env)this.env.dispose();this.env=this.pm.fromScene(es,0,.1,200);
     // cars reflect asphalt and verge below the horizon, not more sky
-    const lum=.10*(.35*Math.min(1,e*2)+.25),gr=new THREE.Mesh(new THREE.CylinderGeometry(60,60,.1,48),new THREE.MeshBasicMaterial({color:new THREE.Color(lum*1.05,lum,lum*.9)})),hd=new THREE.Mesh(new THREE.CylinderGeometry(59,59,5,48,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color(lum*.7,lum*.9,lum*.4),side:THREE.BackSide}));gr.position.y=-1.2;hd.position.y=.6;es.add(gr,hd);if(this.carEnv)this.carEnv.dispose();this.carEnv=this.pm.fromScene(es,0,.1,200);this.carK=t.env*.62;for(const m of[gr,hd]){m.geometry.dispose();m.material.dispose()}
+    const lum=.10*(.35*Math.min(1,e*2)+.25)*(t.gain?.12:1),gr=new THREE.Mesh(new THREE.CylinderGeometry(60,60,.1,48),new THREE.MeshBasicMaterial({color:new THREE.Color(lum*1.05,lum,lum*.9)})),hd=new THREE.Mesh(new THREE.CylinderGeometry(59,59,5,48,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color(lum*.7,lum*.9,lum*.4),side:THREE.BackSide}));gr.position.y=-1.2;hd.position.y=.6;es.add(gr,hd);if(this.carEnv)this.carEnv.dispose();this.carEnv=this.pm.fromScene(es,0,.1,200);this.carK=t.env*.82;for(const m of[gr,hd]){m.geometry.dispose();m.material.dispose()}
     this.dome.material.uniforms.disc.value=1;G.scene.add(this.dome);G.scene.environment=this.env.texture;G.scene.environmentIntensity=t.env;
-    for(const l of G.csm.lights){l.color.setRGB(...tr.map(x=>x/Math.max(...tr)));l.intensity=t.sun*Math.max(...tr)**.8}
+    for(const l of G.csm.lights){l.color.setRGB(...(t.gain?[.55,.75,1]:wm.map(x=>x/Math.max(...wm))));l.intensity=t.sun*Math.max(...tr)**.8}
     G.csm.lightDirection.copy(U.uSun.value).negate();return t}
 }
 export function makeCSM(q){const c=new CSM({maxFar:q.shadowFar,cascades:q.cascades,mode:'custom',customSplitsCallback:(n,near,far,out)=>{const f=n===3?[.055,.24,1]:n===2?[.12,1]:[1];f.forEach(x=>out.push(x))},parent:G.scene,shadowMapSize:q.shadow,lightDirection:new THREE.Vector3(0,-1,0),camera:G.camera,lightIntensity:3,lightMargin:380,lightFar:1500,lightNear:1,shadowBias:-.00012});
