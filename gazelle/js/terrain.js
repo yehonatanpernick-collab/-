@@ -61,7 +61,7 @@ void groundShade(vec3 p,inout vec4 col){
  float lich=smoothstep(.5,.8,n3.a*.5+n3.b*.6);vec3 r0=LC[0]*mix(vec3(.80,.79,.77),vec3(.62,.62,.60),lich*.8);r0=mix(r0,r0*vec3(1.1,.92,.72),smoothstep(.55,.8,n2.b)*.5);LC[0]=r0*.92;
  LC[1]=mix(vec3(dot(LC[1],vec3(.32,.58,.10))),LC[1],.58);LC[1]=mix(LC[1]*vec3(.98,.95,.92),LC[1]*vec3(1.12,1.14,1.16),smoothstep(.45,.75,n1.r))*1.02;
  float gl=dot(LC[2],vec3(.3,.6,.1));vec3 gg=mix(vec3(.30,.38,.10),vec3(.23,.32,.075),n2.b)*(gl/.12)*.36+.008,gs=mix(vec3(.62,.50,.27),vec3(.50,.39,.21),n2.b)*(gl/.12)*.42+.03; LC[2]=mix(gs,gg,clamp(uGreen*1.25-(n2.r)*.35+M.g*.45,0.,1.));
- LC[3]=LC[3]*vec3(2.1,1.9,1.65);
+ LC[3]=mix(vec3(dot(LC[3],vec3(.35,.5,.15))),LC[3],.46)*vec3(2.0,1.82,1.6);
  vec3 c=vec3(0.),nt=vec3(0.);for(int i=0;i<5;i++){float a=wt[i]/tot;c+=LC[i]*a;nt+=vec3(LN[i].rg*2.-1.,LN[i].b)*a;}
  // distance: shrub & grass cover seen from afar, spring flower drifts
  float cov=smoothstep(35.,${(Q.shrub * 1.1).toFixed(1)},dist); vec3 garr=mix(mix(vec3(.30,.255,.135),vec3(.24,.20,.12),n2.g),mix(vec3(.105,.135,.038),vec3(.075,.10,.034),n2.g),clamp(uGreen*1.15+M.g*.3,0.,1.));
@@ -81,13 +81,13 @@ void groundShade(vec3 p,inout vec4 col){
  nt.xy*=mix(1.15,.35,smoothstep(8.,80.,dist)); vec3 T1=normalize(cross(N0,vec3(0.,0.,1.))),B1=cross(T1,N0); gNw=normalize(T1*nt.x-B1*nt.y+N0);
  gR=mix(.94,.42,wet*smoothstep(.3,.7,1.-nt.z*.8)); gAO=ao*mix(.72,1.,nt.z); gCan=M.r; col.rgb=c*mix(.8,1.,nt.z);
  // cheap far tree shade: push the canopy mask along the sun direction
- vec2 so=uSun.xz/max(uSun.y,.18)*3.2; float ts=maskAt(w-so*.0+so).r; gAO*=1.; treeSh=mix(1.,1.-.62*smoothstep(.12,.6,ts),smoothstep(120.,200.,dist)*nk);
+ vec2 so=uSun.xz/max(uSun.y,.18)*3.2; float ts=maskAt(w-so*.0+so).r; gAO*=1.; treeSh=mix(1.,1.-.80*smoothstep(.10,.5,ts),smoothstep(120.,200.,dist)*nk);
 }
 #include <clipping_planes_pars_fragment>`).replace('vec3 gNw;', 'vec3 gNw; float treeSh=1.,gCan;')
       .replace('#include <map_fragment>', 'groundShade(vWPos,diffuseColor);')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;')
       .replace('#include <normal_fragment_begin>', 'vec3 normal=normalize((viewMatrix*vec4(gNw,0.)).xyz);vec3 nonPerturbedNormal=normal;')
-      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectDiffuse+=diffuseColor.rgb*uSunCol*vec3(.95,1.,.62)*max(uSun.y,0.)*gCan*.045;reflectedLight.indirectSpecular*=gAO*.35;reflectedLight.directDiffuse*=treeSh*mix(1.,gAO,.25);');
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectDiffuse+=diffuseColor.rgb*uSunCol*vec3(.95,1.,.62)*max(uSun.y,0.)*gCan*.045;reflectedLight.indirectSpecular*=gAO*mix(.06,.35,uWet);reflectedLight.directSpecular*=mix(.08,1.,uWet);reflectedLight.directDiffuse*=treeSh*mix(1.,gAO,.25);');
   }, T);
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.receiveShadow = true; scene.add(mesh); mesh.name = 'terrain'; return mesh;
 }
@@ -106,7 +106,7 @@ export function bakeSunShadow(renderer) {
 // ---------------------------------------------------------------- water
 /** Living water. Three kinds share one surface: 0 side channel (runs in winter rains), 1 the Sorek, 2 spring pool, 3 perennial brook draped in its bed.
  *  Each stream point carries b = perennial base flow (0-1) fed by the untapped springs upstream. */
-const lvlMain = (b, f) => Math.max(lerp(-.62, -.10, clamp(b * 2.2)), lerp(-.62, .42, f)), lvlTrib = f => lerp(-.9, .10, smooth(.90, 1.1, f)), wob = (s, k) => Math.sin(s * .41 + k) * .34 + Math.sin(s * .173 + k * 2.1) * .55 + Math.sin(s * 1.07 + k) * .10;
+const lvlMain = (b, f) => Math.max(-.46, lerp(-.62, .42, f)), lvlTrib = f => lerp(-.9, .10, smooth(.90, 1.1, f)), wob = (s, k) => Math.sin(s * .41 + k) * .34 + Math.sin(s * .173 + k * 2.1) * .55 + Math.sin(s * 1.07 + k) * .10;
 export function buildWater(scene) {
   const pos = [], uv = [], idx = [], fl = []; let k = 0; W.brook = []; W.stream = [];
   W.meta.streams.forEach((s, si) => {
@@ -116,23 +116,23 @@ export function buildWater(scene) {
       W.stream.push([P[i][0], P[i][1], P[i][2], main ? 1 : 0, P[i][3]]); const w = main ? 6.5 : 1.3; for (const q of [-1, -.4, .4, 1]) { pos.push(P[i][0] - tz * w * q, P[i][2], P[i][1] + tx * w * q); uv.push(q, acc); fl.push(tx, tz, main ? 1 : 0, P[i][3]); }
       if (i) { for (let j = 0; j < 3; j++) { const o = k + j; idx.push(o - 4, o, o - 3, o - 3, o, o + 1); } } k += 4;
     }
-    if (main) return;                                                  // the perennial thread of water: half a metre wide, winding inside its bed
+    // the perennial thread of water: half a metre wide, winding inside its bed
     const C = []; for (let i = 0; i < P.length - 1; i++) { if (P[i][3] < .03 && P[i + 1][3] < .03) continue; const A = P[i], B = P[i + 1], L = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.max(1, Math.round(L / .6)); for (let j = 0; j < n; j++) { const t = j / n; C.push([lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[3], B[3], t)]); } }
-    if (C.length < 8) return; let d = 0; const D = C.map((c, i) => { const a = C[Math.max(0, i - 3)], b = C[Math.min(C.length - 1, i + 3)]; let tx = a[0] - b[0], tz = a[1] - b[1]; const l = Math.hypot(tx, tz) || 1; if (i) d += Math.hypot(c[0] - C[i - 1][0], c[1] - C[i - 1][1]); const m = wob(d, si) * .9 * Math.min(1, (C.length - i) / 12); return [c[0] - tz / l * m, c[1] + tx / l * m, c[2], tx / l, tz / l, d]; });
+    if (C.length < 8) return; let d = 0; const D = C.map((c, i) => { const a = C[Math.max(0, i - 3)], b = C[Math.min(C.length - 1, i + 3)]; let tx = a[0] - b[0], tz = a[1] - b[1]; const l = Math.hypot(tx, tz) || 1; if (i) d += Math.hypot(c[0] - C[i - 1][0], c[1] - C[i - 1][1]); const m = wob(d, si) * (main ? 1.8 : .9) * Math.min(1, (C.length - i) / 12); return [c[0] - tz / l * m, c[1] + tx / l * m, c[2], tx / l, tz / l, d]; });
     // free surface: never climbs downstream (index 0 is the lowest end), pools up behind stones
-    const g = D.map(c => ground(c[0], c[1])), y = g.slice(); for (let i = 1; i < y.length; i++) y[i] = Math.max(y[i], y[i - 1] - .02); for (let i = 1; i < y.length; i++) y[i] = Math.min(y[i] + .035, g[i] + .13); let first = 1;
-    D.forEach((c, i) => { const [x, z, b, tx, tz, s0] = c, hw = (.16 + .34 * b) * (1 + .28 * Math.sin(s0 * .9 + si) + .22 * Math.sin(s0 * .37)) * Math.min(1, i / 14 + .25), st = Math.max(0, (y[Math.min(y.length - 1, i + 1)] - y[Math.max(0, i - 1)]) / 1.2); W.brook.push([x, z, hw, y[i], b]);
-      for (const q of [-2.1, -1, 0, 1, 2.1]) { const X = x - tz * hw * q, Z = z + tx * hw * q, G = ground(X, Z); pos.push(X, Math.abs(q) > 1.5 ? Math.min(y[i], G + .012) : Math.abs(q) > .5 ? Math.max(Math.min(y[i], G + .02), Math.min(G + .006, y[i] + .05)) : y[i], Z); uv.push(q, s0); fl.push(tx, tz, 3 + Math.min(.9, st * 1.6), b); }
+    const g = D.map(c => ground(c[0], c[1])), y = g.slice(); for (let i = 1; i < y.length; i++) y[i] = Math.max(y[i], y[i - 1] - .02); for (let i = 1; i < y.length; i++) y[i] = Math.min(y[i] + (main ? .07 : .035), g[i] + (main ? .20 : .13)); let first = 1;
+    D.forEach((c, i) => { const [x, z, b, tx, tz, s0] = c, hw = (main ? .40 + 1.3 * b : .16 + .34 * b) * (1 + .28 * Math.sin(s0 * .9 + si) + .22 * Math.sin(s0 * .37)) * Math.min(1, i / 14 + .25), st = Math.max(0, (y[Math.min(y.length - 1, i + 1)] - y[Math.max(0, i - 1)]) / 1.2); W.brook.push([x, z, hw, y[i], b]);
+      for (const q of [-2.1, -1, 0, 1, 2.1]) { const X = x - tz * hw * q, Z = z + tx * hw * q, G = ground(X, Z); pos.push(X, Math.abs(q) > 1.5 ? Math.min(y[i], G + (main ? .03 : .012)) : Math.abs(q) > .5 ? Math.max(Math.min(y[i], G + (main ? .055 : .02)), Math.min(G + (main ? .045 : .006), y[i] + .05)) : y[i], Z); uv.push(q, s0); fl.push(tx, tz, 3 + Math.min(.9, st * 1.6), b); }
       if (!first) for (let j = 0; j < 4; j++) { const o = k + j; idx.push(o - 5, o, o - 4, o - 4, o, o + 1); } first = 0; k += 5; });
   });
   for (const s of W.meta.springs) { const c = k; pos.push(s.x, s.y, s.z); uv.push(0, 0); fl.push(.01, .01, 2, 1); k++; const n = 28, r = s.r * 1.25; for (let i = 0; i < n; i++) { const a = i / n * 6.2832; pos.push(s.x + Math.cos(a) * r, s.y, s.z + Math.sin(a) * r); uv.push(0, 0); fl.push(.01, .01, 2, 1); idx.push(c, k + (i + 1) % n, k + i); } k += n; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aFl', new THREE.Float32BufferAttribute(fl, 4)); g.setIndex(idx); g.computeVertexNormals();
   const m = hook(new THREE.MeshStandardMaterial({ color: 0x0b1208, roughness: .04, metalness: 0, transparent: true, side: THREE.DoubleSide, envMapIntensity: 1.25 }), sh => {
     vtx(sh, 'attribute vec4 aFl;varying vec4 vFl;varying vec2 vSt;', /* glsl */`
-      vec3 transformed=position; float lvl=aFl.z>1.5?0.:aFl.z>.5?max(mix(-.62,-.10,min(1.,aFl.w*2.2)),mix(-.62,.42,uFlow)):mix(-.9,.10,smoothstep(.90,1.1,uFlow)); transformed.y+=lvl; vFl=aFl;vSt=uv; if(aFl.z>2.5)transformed.y+=min(.35,.0012*max(0.,distance(position,uCam)-12.));`);
+      vec3 transformed=position; float lvl=aFl.z>1.5?0.:aFl.z>.5?max(-.46,mix(-.62,.42,uFlow)):mix(-.9,.10,smoothstep(.90,1.1,uFlow)); transformed.y+=lvl; vFl=aFl;vSt=uv; if(aFl.z>2.5)transformed.y+=min(.35,.0012*max(0.,distance(position,uCam)-12.));`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_pars_fragment>', `varying vec4 vFl;varying vec2 vSt;float wAl,dep,kB;
       vec3 wN(vec2 p){float sp=vFl.z>2.5?.7+vFl.z*.12:vFl.z>1.5?1.:.45+.6*uFlow;vec2 d=vFl.xy*sp;float sc=kB>.5?.42:1.;vec2 a=texture2D(tNoise,(p-d*uTime*.9)/(2.6*sc)).ba+texture2D(tNoise,(p-d*uTime*1.5+3.1)/(1.1*sc)).gb;vec2 q=(a-1.)*(kB>.5?.16+.45*fract(vFl.z):vFl.z>1.5?.045:.12+.22*uFlow);return normalize(vec3(q.x,1.,q.y));}\n#include <clipping_planes_pars_fragment>`)
-      .replace('#include <map_fragment>', /* glsl */`kB=step(2.5,vFl.z); dep=vWPos.y-groundH(vWPos.xz); float edge=1.; vec4 fn=mix(texture2D(tNoise,(vWPos.xz-vFl.xy*uTime*1.1)/(kB>.5?2.3:7.7)),texture2D(tNoise,(vWPos.zx-vFl.yx*uTime*.8)/(kB>.5?3.9:13.1)),.5);
+      .replace('#include <map_fragment>', /* glsl */`kB=step(2.5,vFl.z); dep=vWPos.y-groundH(vWPos.xz); float edge=1.; vec4 fn=kB>.5?mix(textureLod(tNoise,(vWPos.xz-vFl.xy*uTime*1.1)/2.3,3.4),textureLod(tNoise,(vWPos.zx-vFl.yx*uTime*.8)/3.9,3.4),.5):mix(texture2D(tNoise,(vWPos.xz-vFl.xy*uTime*1.1)/7.7),texture2D(tNoise,(vWPos.zx-vFl.yx*uTime*.8)/13.1),.5);
         if(kB>.5){ float rag=texture2D(tNoise,vWPos.xz/1.9).b-.5,q=abs(vSt.x)+rag*.7,on=smoothstep(.03,.10,vFl.w); float inW=1.-smoothstep(.72,1.02,q); edge=max(inW,(1.-smoothstep(.9,2.05,q))*.62)*on; if(edge<.02)discard; dep=.015+.085*inW*(1.-.35*q*q); wAl=inW; }
         else if(dep<.004)discard;
         float foam=vFl.z>1.5&&kB<.5?0.:kB>.5?smoothstep(.52,.66,fn.b*.5+fn.g*.5)*smoothstep(.12,.55,fract(vFl.z))*wAl*.7:smoothstep(.62,.80,fn.b*.55+fn.g*.45+uFlow*.04)*(.4+.6*fn.a)*smoothstep(.0,.25,.45-dep)*min(uFlow,1.)*.5;
@@ -143,7 +143,7 @@ export function buildWater(scene) {
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular*=1.-.97*smoothstep(.65,.95,uCloud);')
       .replace('#include <opaque_fragment>', 'float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),4.);diffuseColor.a=max(diffuseColor.a,fr*.9*(kB>.5?wAl:smoothstep(0.,.05,dep)));\n#include <opaque_fragment>');
   });
-  m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2;
+  m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -24;
   const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.renderOrder = 5; mesh.name = 'water'; scene.add(mesh);
   const cs = 32, H = W.bcell = new Map(); W.brook.forEach((b, i) => { const c = Math.floor(b[0] / cs) + ',' + Math.floor(b[1] / cs); let a = H.get(c); a || H.set(c, a = []); a.push(i); });
   return mesh;

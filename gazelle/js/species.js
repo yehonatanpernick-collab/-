@@ -5,8 +5,8 @@
 const ev = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
 const dec = [0, .06, .75, 1, 1, 1, 1, 1, 1, .95, .6, .12];
 export const SP = [
-  { id: 'oak', bark: 0, bt: [.62, .60, .56], h: 7.6, w: 3.9, cb: .14, stems: 2, card: .56, n: 3300, col: [.070, .092, .034], young: [2, 3, [.17, .19, .06]], den: ev, t: { ph: 's001', L: .036, A: .55, d: 95, nb: 12 } },
-  { id: 'terebinth', bark: 1, bt: [.75, .70, .64], h: 6.4, w: 3.2, cb: .20, stems: 2, card: .62, n: 2100, col: [.092, .130, .042], autumn: [9, 11, [.30, .066, .030]], young: [2, 2, [.17, .14, .05]], den: dec, t: { ph: 's022', L: .042, A: .40, m: 'pin', pr: 4, odd: 1, d: 30, nb: 9, st: [.24, .13, .08] } },
+  { id: 'oak', bark: 0, bt: [.62, .60, .56], h: 7.6, w: 3.9, cb: .14, stems: 2, card: .60, n: 2750, col: [.056, .077, .031], young: [2, 3, [.17, .19, .06]], den: ev, t: { ph: 's001', L: .036, A: .55, d: 95, nb: 12 } },
+  { id: 'terebinth', bark: 1, bt: [.75, .70, .64], h: 6.4, w: 3.2, cb: .20, stems: 2, card: .62, n: 2100, col: [.092, .130, .042], autumn: [9, 11, [.235, .062, .030]], young: [2, 2, [.17, .14, .05]], den: dec, t: { ph: 's022', L: .042, A: .40, m: 'pin', pr: 4, odd: 1, d: 30, nb: 9, st: [.24, .13, .08] } },
   { id: 'arbutus', bark: 3, bt: [2.3, 1.05, .62], h: 5.6, w: 2.5, cb: .28, stems: 2, card: .58, n: 1700, col: [.082, .120, .038], fl: [2, 3, .5, 'whitebell'], den: ev, t: { ph: 's022', L: .072, A: .50, d: 48, nb: 8, st: [.30, .11, .06] } },
   { id: 'carob', bark: 1, bt: [.7, .6, .52], h: 6.6, w: 3.9, cb: .10, stems: 1, card: .64, n: 2700, col: [.052, .078, .028], den: ev, t: { ph: 's009', L: .048, A: .74, m: 'pin', pr: 4, d: 26, nb: 9 } },
   { id: 'pine', bark: 2, bt: [.95, .85, .8], h: 11.5, w: 3.6, cb: .42, stems: 1, card: .66, n: 2300, form: 'pine', col: [.105, .140, .050], den: ev, t: { m: 'needle', L: .085, nb: 9, d: 330, st: [.26, .20, .14] } },
@@ -41,8 +41,11 @@ export const SP = [
   { id: 'vitex', shrub: 1, bark: 1, bt: [.66, .60, .52], h: 2.3, w: 1.5, cb: 0, stems: 7, card: .46, n: 520, col: [.110, .145, .075], fl: [5, 8, .6, 'violet'], den: [.05, .1, .5, .95, 1, 1, 1, 1, 1, .9, .5, .1], t: { ph: 's003', L: .070, A: .17, m: 'palm', pr: 3, d: 26, nb: 7, pal: .8, st: [.36, .33, .25] } },
   { id: 'oleander', shrub: 1, bark: 1, bt: [.66, .64, .58], h: 2.6, w: 1.5, cb: 0, stems: 9, card: .46, n: 560, col: [.088, .128, .052], fl: [4, 8, .6, 'pink'], den: ev, t: { ph: 's018', L: .125, A: .15, d: 62, nb: 5, st: [.22, .26, .12] } },
   { id: 'spartium', shrub: 1, bark: 1, bt: [.46, .56, .34], h: 2.2, w: 1.2, cb: 0, stems: 11, card: .46, n: 420, col: [.095, .150, .052], fl: [3, 5, .8, 'yellow'], den: ev, t: { ph: 's022', L: .018, A: .28, m: 'rush', d: 22, nb: 22, st: [.16, .25, .085] } },
+  { id: 'rhus', bark: 1, bt: [.56, .50, .44], h: 3.0, w: 1.55, cb: .22, stems: 3, card: .52, n: 800, col: [.098, .142, .048], fl: [6, 9, .30, 'redbud'], autumn: [9, 11, [.33, .085, .032]], den: [0, .02, .35, 1, 1, 1, 1, 1, 1, 1, .8, .2], t: { ph: 's014', L: .042, A: .42, m: 'pin', pr: 5, odd: 1, d: 20, nb: 6, pal: .4, st: [.34, .22, .13] } },
+  { id: 'rosa', shrub: 1, bark: 1, bt: [.46, .42, .30], h: 1.9, w: 1.25, cb: 0, stems: 8, card: .38, n: 480, col: [.095, .138, .050], fl: [3, 5, .5, 'pink'], autumn: [10, 11, [.38, .28, .06]], den: [.1, .1, .7, 1, 1, 1, 1, 1, 1, .9, .6, .2], droop: 1, t: { ph: 's014', L: .027, A: .60, m: 'pin', pr: 3, odd: 1, d: 26, nb: 8, st: [.22, .24, .10] } },
+  { id: 'smilax', shrub: 1, bark: 1, bt: [.34, .42, .22], h: 1.25, w: 1.30, cb: 0, stems: 9, card: .36, n: 460, col: [.062, .100, .034], den: ev, droop: 1, t: { ph: 's004', L: .055, A: .74, d: 24, nb: 7, st: [.17, .22, .09] } },
 ];
-for (const s of SP) s.v = s.shrub ? 1 : s.v || (['oak', 'terebinth', 'arbutus', 'carob', 'pine', 'olive', 'boissieri', 'styrax', 'almond', 'pear', 'willow'].includes(s.id) ? 2 : 1);
+for (const s of SP) s.v = s.shrub ? 1 : s.v || { oak: 4, terebinth: 3 }[s.id] || (['arbutus', 'carob', 'pine', 'olive', 'boissieri', 'styrax', 'almond', 'pear', 'willow'].includes(s.id) ? 2 : 1);
 /** texture layers: one leafy layer per species, then one in-flower layer for those that bloom */
 export const FL = SP.map((s, i) => i).filter(i => SP[i].fl);
 export const LAYERS = SP.length + FL.length;

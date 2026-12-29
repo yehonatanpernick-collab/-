@@ -90,9 +90,10 @@ def stair(h,step,ph):
     return (fl+g-ph)*step
 band=np.clip((slope0-7)/7,0,1)*np.clip((44-slope0)/12,0,1)
 lith=np.clip(.62+.4*fbm(N,7,3,4),0,1)
-L=band*lith*np.clip(.42+.75*n2,0,1)                # broken, intermittent outcrops - never continuous like farm terraces
-T1=stair(B,6.2,n1*.20+n3*.05); T2=stair(B,2.9,n1*.16+n2*.12+n3*.07)
-Hn=B+(T1-B)*L*.75; Hn=Hn+(stair(Hn,2.9,n1*.16+n2*.12+n3*.07)-Hn)*L*.62
+n4=fbm(N,62,4,44); gap=np.clip((n4+.5*n2-.10)*2.6,0,1); gap=gap*gap*(3-2*gap)
+L=band*lith*np.clip(.42+.75*n2,0,1)*gap            # short broken outcrops at wandering heights: continuous level benches would be farm terraces, which are man-made
+W1=n1*1.5+n2*.85+n4*.55+n3*.16; T1=stair(B,6.2,W1)
+Hn=B+(T1-B)*L*.75; Hn=Hn+(stair(Hn,2.9,W1*1.7+n4*.4)-Hn)*L*.55
 ledge=np.clip(np.hypot(*np.gradient(Hn,2.))-np.tan(np.radians(slope0)),0,3)
 Hn+=n3*.12
 # channels
@@ -159,7 +160,9 @@ for q in paths[1:]:
     v=q['b'][0]
     if v>.05:
         e=q['p'][0]; j=int(np.argmin(np.hypot(mp[:,0]-e[0],mp[:,1]-e[1]))); dd=np.arange(j+1)[::-1]*4.; paths[0]['b'][:j+1]+=v*np.exp(-dd/360)
-paths[0]['b']=np.clip(paths[0]['b'],0,1)
+# the Sorek itself: strong springs upstream of the map (Moza, Lifta) fed it, and it is recorded as having run all year before the springs were pumped;
+# a thread of water is left in the dry season, sinking into the gravel here and there and coming up again
+th=nd.gaussian_filter1d(np.random.default_rng(9).standard_normal(len(mp)),11)*6; paths[0]['b']=np.clip(np.maximum(paths[0]['b'],.27*np.clip(1.15+th*.9,0,1)),0,1)
 print('springs',[(round(q0,2),round(run)) for _,_,q0,run in flows],'brook km',sum((q['b']>.03).sum() for q in paths[1:])*.004,'sorek with base flow',(paths[0]['b']>.1).mean())
 # deep scour pools of the Sorek hold water through the summer
 pool=np.clip(nd.gaussian_filter1d(np.random.default_rng(5).standard_normal(len(mp)),4)*4.2-.75,0,1)
@@ -181,40 +184,44 @@ rock=np.clip(ledge*1.0+np.clip((slope-26)/16,0,1)*.55+np.clip(n2*.28-.12,0,.5)+.
 rock=nd.gaussian_filter(rock,.7)
 glade=fbm(N,14,3,5)                              # clearings: lightning fires and wild grazers
 moist=.42+.36*north+.10*west+.35*wet+.12*np.clip((Hn-600)/150,-1,1)
-dens=np.clip((moist+.24*glade-.16)*1.25,0,1)
+patch=fbm(N,58,4,46)                             # never cut nor grazed by flocks: closed maquis in groves, with glades between them
+dens=np.clip((moist+.30*glade-.13)*1.45+.46*patch,0,1)
 dens*=np.clip(1-(slope-34)/14,.15,1)*np.clip((dmain-5)/5,0,1)*np.clip((dtr-1.5)/2,0,1)*np.clip((dsp-6)/5,0,1)
 dens=nd.gaussian_filter(dens,3).astype(np.float32)
 rip=np.exp(-((dper-6)/6)**2); dens=np.maximum(dens,.80*rip)*np.clip((dper-1.6)/2,0,1)*np.clip((dsp-3.5)/3,0,1)     # gallery woodland along living water
 sp_x,sp_z=float(sx),float(sz)
 tab=[] # x z species scale rot
 SPEC=['oak','terebinth','arbutus','carob','pine','olive','boissieri','hawthorn','willow','mastic','rhamnus','cistus','sage','burnet','broom','bramble','cercis',
-  'cypress','tabor','atlantica','styrax','pear','almond','alaternus','phillyrea','laurel','ziziphus','fig','plane','celtis','viburnum','myrtle','vitex','oleander','spartium']   # order of js/species.js
+  'cypress','tabor','atlantica','styrax','pear','almond','alaternus','phillyrea','laurel','ziziphus','fig','plane','celtis','viburnum','myrtle','vitex','oleander','spartium','rhus','rosa','smilax']   # order of js/species.js
 ID={n:i for i,n in enumerate(SPEC)}; ROCK=64
 def samp(M,x,z): return M[np.clip(((z+R)/2).astype(int),0,N-1),np.clip(((x+R)/2).astype(int),0,N-1)]
 def jitter(cell,keep):
     n=int(S/cell); c=(np.arange(n)+.5)*cell-R; x,z=np.meshgrid(c,c); x=x.ravel()+rng.uniform(-.48,.48,n*n)*cell; z=z.ravel()+rng.uniform(-.48,.48,n*n)*cell
     k=rng.random(n*n)<keep(x,z); return x[k],z[k]
 el=lambda x,z:samp(Hn,x,z)
-x,z=jitter(7.0,lambda x,z:np.clip(samp(dens,x,z),0,1)**1.35*.94*(1-.5*samp(rock,x,z)))
+x,z=jitter(5.8,lambda x,z:np.clip(samp(dens,x,z),0,1)**1.25*.94*(1-.5*samp(rock,x,z)))
 no,we,ww,ee,rr,dn=samp(north,x,z),samp(west,x,z),samp(wet,x,z),el(x,z),samp(rock,x,z),samp(dens,x,z); C=lambda a:np.clip(a,0,1); so=C(-no)
 dp,dm,ds=samp(dper,x,z),samp(dmain,x,z),samp(dsp,x,z); nz=lambda f,k:samp(fbm(N,f,2,k),x,z); marl=C(nz(8,12)*.8+.35); dry=C(1.4-ww*1.6); bank=C(1.6-np.minimum(dp,dm*.55)/9)
 TW=dict(oak=(.62+.12*no)*dry+.12, terebinth=(.17+.05*no)*dry+.03, arbutus=(.02+.16*C(no+.2)*marl*(ee>540))*dry, carob=.012+.12*C(so+.35)*C((640-ee)/90),
   pine=.004+.034*marl+.55*C(nz(9,11)-1.45)*marl*dry, olive=.012+.045*so*dry, boissieri=.008+.19*C(no)*C((ee-590)/110)+.04*C(no)*C(ww-.3), hawthorn=.05+.04*ww, willow=1.1*bank*(dp<16)+.9*C(ww-.72)*(dm<22),
   cercis=.015+.05*C(no), cypress=.0015+.10*C((rr-.42)*3)*C((ee-520)/60)*C(nz(7,14)+.2), tabor=.09*C((545-ee)/60)*C(1-rr*2), atlantica=.004+.022*C((ww-.25)*3)*C(1-rr*2), styrax=.035+.06*C(no),
   pear=.022+.02*C(1-dn), almond=.012+.055*so*C(1.2-dn), alaternus=.03+.05*rr, phillyrea=.018+.02*C(no), laurel=.10*C((no-.45)*2)*C((ww-.42)*3)*C(nz(9,15)+.3), ziziphus=.05*C((520-ee)/50)*so,
-  fig=.9*np.exp(-ds/12)+.16*bank*(dp<14)+.03*C(rr-.6)*C(ww*2), plane=.55*bank*(dp<13)*C(nz(16,16)+.55), celtis=.05*C((ww-.4)*2)*C(no+.4))
+  fig=.9*np.exp(-ds/12)+.16*bank*(dp<14)+.03*C(rr-.6)*C(ww*2), plane=.55*bank*(dp<13)*C(nz(16,16)+.55), celtis=.05*C((ww-.4)*2)*C(no+.4),
+  rhus=.004+.16*C(nz(26,18)-.55)*C(1.25-dn)*dry+.03*C(rr-.4))
 TK=list(TW); W=np.stack([np.broadcast_to(TW[k],x.shape) for k in TK],1)
 W=np.clip(W,0,None); W/=W.sum(1,keepdims=True); s=np.array([ID[k] for k in TK])[(W.cumsum(1)<rng.random(len(x))[:,None]).sum(1).clip(0,len(TK)-1)]
 sc=np.clip(rng.lognormal(0,.26,len(x)),.5,1.65)*(.82+.25*np.clip(samp(moist,x,z),0,1))
 tab.append((x,z,s,sc))
-print('trees',len(x),{SPEC[i]:int(n) for i,n in enumerate(np.bincount(s,minlength=35)) if n})
-x,z=jitter(4.0,lambda x,z:np.clip(.50-.34*samp(dens,x,z)+.12*samp(glade,x,z)-.1*samp(wet,x,z),.04,.8)*(samp(dmain,x,z)>5)*(samp(dsp,x,z)>3.5)*(samp(dper,x,z)>2.2)*.62+.45*np.exp(-((samp(dper,x,z)-5)/4)**2)*(samp(dper,x,z)>2.2))
+print('trees',len(x),{SPEC[i]:int(n) for i,n in enumerate(np.bincount(s,minlength=40)) if n})
+scrub=fbm(N,110,4,47)                           # batha grows in patches
+x,z=jitter(3.6,lambda x,z:np.clip(.62-.30*samp(dens,x,z)+.12*samp(glade,x,z)-.1*samp(wet,x,z)+.42*samp(scrub,x,z),.05,.92)*(samp(dmain,x,z)>5)*(samp(dsp,x,z)>3.5)*(samp(dper,x,z)>2.2)*.80+.45*np.exp(-((samp(dper,x,z)-5)/4)**2)*(samp(dper,x,z)>2.2))
 no,ww,de,ee=samp(north,x,z),samp(wet,x,z),samp(dens,x,z),el(x,z); so=C(-no); dp,dm=samp(dper,x,z),samp(dmain,x,z); marl=C(nz(8,12)*.8+.35); dry=C(1.5-ww*1.6)
 SW=dict(mastic=.10+.15*so*(ee<640), rhamnus=.10+.25*de, cistus=(.24+.05*no)*dry, sage=(.13+.06*no)*dry, burnet=(.36-.25*no-.25*de)*dry, broom=.13*dry, bramble=1.5*C(ww-.62)*((dm<20)|(dp<12)),
-  viburnum=.05*C((no-.3)*2)*C(de*1.5)*C(nz(9,15)+.2), myrtle=.40*C(1.4-dp/7)*C(nz(20,17)), vitex=.75*C(1.3-dm/14)+.45*C(1.3-dp/7)*(ee<640), oleander=.28*C(1.3-np.minimum(dp,dm)/9)*C(nz(14,18)-.1)*(ee<600), spartium=.05*marl*dry*C(1.2-de))
+  viburnum=.05*C((no-.3)*2)*C(de*1.5)*C(nz(9,15)+.2), myrtle=.40*C(1.4-dp/7)*C(nz(20,17)), vitex=.75*C(1.3-dm/14)+.45*C(1.3-dp/7)*(ee<640), oleander=.28*C(1.3-np.minimum(dp,dm)/9)*C(nz(14,18)-.1)*(ee<600), spartium=.05*marl*dry*C(1.2-de),
+  rosa=.004+.10*C((ww-.35)*2)*C(1.3-de)*C(nz(30,19)), smilax=.16*C(de*1.4-.45)*C(nz(34,20)+.25))
 SK=list(SW); W=np.stack([np.broadcast_to(SW[k],x.shape) for k in SK],1)
 W=np.clip(W,0,None); W/=W.sum(1,keepdims=True); s=np.array([ID[k] for k in SK])[(W.cumsum(1)<rng.random(len(x))[:,None]).sum(1).clip(0,len(SK)-1)]
-tab.append((x,z,s,np.clip(rng.lognormal(0,.25,len(x)),.55,1.6))); print('shrubs',len(x),{SPEC[i]:int(n) for i,n in enumerate(np.bincount(s,minlength=35)) if n})
+tab.append((x,z,s,np.clip(rng.lognormal(0,.25,len(x)),.55,1.6))); print('shrubs',len(x),{SPEC[i]:int(n) for i,n in enumerate(np.bincount(s,minlength=40)) if n})
 # rocks: along ledge risers + scattered karren blocks
 x,z=jitter(3.2,lambda x,z:np.clip(samp(ledge,x,z)*.55-.10,0,.75)+.03*samp(rock,x,z)+.10*(samp(dmain,x,z)<9)); s=np.full(len(x),ROCK)+rng.integers(0,5,len(x))
 tab.append((x,z,s,np.clip(rng.lognormal(-.25,.42,len(x)),.3,2.2))); print('rocks',len(x))

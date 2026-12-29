@@ -13,8 +13,8 @@ export function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0
 // ---------------------------------------------------------------- quality
 export const TIERS = {
   low:    { name: 'נמוכה',  px: .8, shadow: 1024, grid: 64, blades: 20000, flowers: .4, twig: 256, atlas: 2048, lod0: 16, lod1: 50, far: 900,  shrub: 80,  ao: 0, msaa: 0, clouds: 3, second: 0, fps: 30 },
-  medium: { name: 'בינונית', px: 1,  shadow: 1536, grid: 80, blades: 70000, flowers: .7, twig: 256, atlas: 4096, lod0: 28, lod1: 80, far: 1600, shrub: 130, ao: 1, msaa: 2, clouds: 4, second: 1, fps: 60 },
-  high:   { name: 'גבוהה',  px: 1.25, shadow: 2048, grid: 96, blades: 130000, flowers: 1, twig: 512, atlas: 4096, lod0: 38, lod1: 110, far: 2600, shrub: 190, ao: 1, msaa: 4, clouds: 5, second: 1, fps: 60 },
+  medium: { name: 'בינונית', px: 1,  shadow: 1536, grid: 80, blades: 70000, flowers: .7, twig: 256, atlas: 4096, lod0: 25, lod1: 72, far: 1600, shrub: 130, ao: 1, msaa: 2, clouds: 4, second: 1, fps: 60 },
+  high:   { name: 'גבוהה',  px: 1.25, shadow: 2048, grid: 96, blades: 130000, flowers: 1, twig: 512, atlas: 4096, lod0: 33, lod1: 98, far: 2600, shrub: 190, ao: 1, msaa: 4, clouds: 5, second: 1, fps: 60 },
   ultra:  { name: 'קיצונית', px: 1.6, shadow: 3072, grid: 112, blades: 240000, flowers: 1.5, twig: 512, atlas: 4096, lod0: 55, lod1: 150, far: 3500, shrub: 260, ao: 1, msaa: 4, clouds: 6, second: 1, fps: 60 },
 };
 export const Q = { ...TIERS.high, key: 'high' };
@@ -80,13 +80,13 @@ uniform float uTrans;
 #if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )
  { DirectionalLight dl=directionalLights[0]; getDirectionalLightInfo(dl,directLight);
    #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 2
-   if(receiveShadow){ float sh=1.;float dz=ign(gl_FragCoord.xy)*.06;
+   if(receiveShadow){ float sh=1.;
      vec3 c0=vDirectionalShadowCoord[0].xyz,c1=vDirectionalShadowCoord[1].xyz,c2=vDirectionalShadowCoord[2].xyz;
-     float e0=max(abs(c0.x-.5),abs(c0.y-.5))+dz,e1=max(abs(c1.x-.5),abs(c1.y-.5))+dz,e2=max(abs(c2.x-.5),abs(c2.y-.5));
+     float e0=max(abs(c0.x-.5),abs(c0.y-.5)),e1=max(abs(c1.x-.5),abs(c1.y-.5)),e2=max(abs(c2.x-.5),abs(c2.y-.5));
      DirectionalLightShadow s;
-     if(e0<.49){s=directionalLightShadows[0];sh=getShadow(directionalShadowMap[0],s.shadowMapSize,1.,s.shadowBias,s.shadowRadius,vDirectionalShadowCoord[0]);}
-     else if(e1<.49){s=directionalLightShadows[1];sh=getShadow(directionalShadowMap[1],s.shadowMapSize,1.,s.shadowBias,s.shadowRadius,vDirectionalShadowCoord[1]);}
-     else if(e2<.495){s=directionalLightShadows[2];sh=mix(getShadow(directionalShadowMap[2],s.shadowMapSize,1.,s.shadowBias,s.shadowRadius,vDirectionalShadowCoord[2]),1.,smoothstep(.40,.49,e2));}
+     if(e2<.495){s=directionalLightShadows[2];if(e1>.44)sh=mix(getShadow(directionalShadowMap[2],s.shadowMapSize,1.,s.shadowBias,s.shadowRadius,vDirectionalShadowCoord[2]),1.,smoothstep(.40,.49,e2));}
+     if(e1<.49&&e0>.44){s=directionalLightShadows[1];sh=mix(getShadow(directionalShadowMap[1],s.shadowMapSize,1.,s.shadowBias,s.shadowRadius,vDirectionalShadowCoord[1]),sh,smoothstep(.44,.49,e1));}
+     if(e0<.49){s=directionalLightShadows[0];sh=mix(getShadow(directionalShadowMap[0],s.shadowMapSize,1.,s.shadowBias,s.shadowRadius,vDirectionalShadowCoord[0]),sh,smoothstep(.44,.49,e0));}
      directLight.color*=sh; }
    #endif
    #ifdef USE_FOG

@@ -7,7 +7,7 @@
 - `js/core.js` נתוני עולם, uniforms, תאורה משותפת. `terrain.js` קרקע ומים. `sky.js` אטמוספרה, שמש, ירח, צללים.
 - `js/plants.js` עצים ושיחים. `grass.js` עשב ופרחים. `post.js` עיבוד תמונה.
 - `js/rig.js` אנימציה פרוצדורלית. `animals.js` התנהגות. `audio.js` צלילים מסונתזים. `guide.js` יומן הטבע. `main.js` המשחק.
-- `js/species.js` טבלת 35 מיני העצים והשיחים. [RESEARCH.md](RESEARCH.md) מפרט על מה היא מבוססת.
+- `js/species.js` טבלת 38 מיני העצים והשיחים. [RESEARCH.md](RESEARCH.md) מפרט על מה היא מבוססת.
 - `tools/bake_world.py` בונה את `assets/*.bin` מגבהי SRTM. `tools/bake_twigs.*` ו-`tools/pack_twigs.py` בונים את `assets/twig_*.webp` מעלים מצולמים.
 
 ## קרדיטים ורישיונות
