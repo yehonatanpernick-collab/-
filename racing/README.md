@@ -23,5 +23,5 @@ cd racing && npx serve .     # או: python3 -m http.server 8000
 | `tools/bake-car.mjs` | הפקת `assets/car.js` מהמודל המקורי |
 
 ## קרדיטים
-- מודל המכונית: "Car Concept", Khronos glTF Sample Assets (CC BY 4.0), על בסיס "FREE Concept Car 004" של Unity Fan (נחלת הכלל). עבר עיבוד: איחוד חומרים, רמות פירוט וחומרים חדשים.
+- מודל המכונית: "Race Car 01" מאת toddeppe, [Sketchfab](https://sketchfab.com/3d-models/race-car-01-7243b4952d4341ff96d2c5a9ff431238) (CC BY 4.0). עבר עיבוד: רמות פירוט, צבעים, מספרים וחומרים משלנו, והסרת לוגואים. זה הנכס החיצוני היחיד; העצים, הנוף והטקסטורות נוצרים בקוד.
 - three.js (MIT). כל המותגים על השלטים בדיוניים.

@@ -1,9 +1,9 @@
 // Vegetation built entirely in code: leaf atlas painted on a canvas, trees assembled from cards and tubes, grass blades instanced along the verge.
 import * as THREE from 'three';
-import {G,U,setup,inject} from './gfx.js';
+import {G,U,setup,inject,dropMaterial} from './gfx.js';
 import {rng,clamp,lerp,sstep,vnoise} from './util.js';
 
-function leafAtlas(){const S=G.q.tex>=1024?1024:512,H=S/2,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true}),R=rng(11);
+function leafAtlas(){const S=1024,H=S/2,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true}),R=rng(11);
   const tile=(i,f)=>{g.save();g.beginPath();g.rect((i%2)*H,(i>>1)*H,H,H);g.clip();g.translate((i%2)*H,(i>>1)*H);g.scale(H/512,H/512);f();g.restore()};
   const hsl=(h,s,l)=>`hsl(${h},${s}%,${l}%)`;g.lineCap='round';
   // 0: spruce spray (stem from bottom centre to top)
@@ -52,7 +52,7 @@ export class Forest{
     // density map (ground darkening + water depth)
     const N=512,f=new Float32Array(N*N);for(const t of this.list){const r=3.6*t.s,px=(t.x+1300)/2600*N,pz=(t.z+1500)/2600*N,rr=r/2600*N*1.7;for(let j=Math.floor(pz-rr);j<=pz+rr;j++)for(let i=Math.floor(px-rr);i<=px+rr;i++)if(i>=0&&j>=0&&i<N&&j<N){const d=Math.hypot(i-px,j-pz)/rr;if(d<1)f[j*N+i]=Math.min(1,f[j*N+i]+(1-d*d)*.62)}}
     const u=new Uint8Array(N*N*4);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const o=(j*N+i)*4;u[o]=f[j*N+i]*255;const z=(j+.5)/N*2600-1500;u[o+1]=z>180?clamp(-H((i+.5)/N*2600-1300,z)/14,0,1)*255:255;u[o+3]=255}
-    const t=new THREE.DataTexture(u,N,N);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;U.uForest.value=t;
+    U.uForest.value?.dispose();const t=new THREE.DataTexture(u,N,N);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;U.uForest.value=t;
     // materials
     const atlas=leafAtlas();const wind=`#include <begin_vertex>
       vec3 iw=vec3(instanceMatrix[3][0],0.,instanceMatrix[3][2]);float ph=iw.x*.13+iw.z*.17;float bend=max(position.y,0.)*.012;transformed.x+=(sin(uTime*1.3+ph)*.7+sin(uTime*2.9+ph*2.))*bend*.5;transformed.z+=cos(uTime*1.1+ph)*bend*.4;`;
@@ -62,11 +62,12 @@ export class Forest{
         ['#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'],
         ['#include <aomap_fragment>','reflectedLight.directSpecular*=.3;reflectedLight.indirectSpecular*=.4;'],['#include <opaque_fragment>',`{vec3 sv=normalize((viewMatrix*vec4(uSun,0.)).xyz);float bk=pow(max(dot(normalize(vViewPosition),-sv),0.),3.);outgoingLight+=diffuseColor.rgb*vec3(1.1,1.25,.45)*uSunCol*(bk*1.6+.10)*vColor.r;}\n#include <opaque_fragment>`]]);
       sh.fragmentShader=sh.fragmentShader.replace('void main() {','float textureQueryLodX(vec2 u){vec2 a=dFdx(u),b=dFdy(u);return .5*log2(max(dot(a,a),dot(b,b)));}\nvoid main() {')});
-    const tm=new THREE.MeshStandardMaterial({color:0x6b5544,roughness:.95});setup(tm,'trunk',sh=>{sh.uniforms.uNoise=U.uNoise;inject(sh,'vertexShader',[['#include <begin_vertex>',wind+'vTU=uv;'],['#include <common>','#include <common>\nuniform float uTime;varying vec2 vTU;']]);inject(sh,'fragmentShader',[['#include <common>','#include <common>\nvarying vec2 vTU;uniform sampler2D uNoise;'],['#include <map_fragment>','float bk=texture2D(uNoise,vTU*vec2(1.3,.28)).b;diffuseColor.rgb*=.35+1.1*bk;']])});
+    const tm=this.trunkMat=new THREE.MeshStandardMaterial({color:0x6b5544,roughness:.95});setup(tm,'trunk',sh=>{sh.uniforms.uNoise=U.uNoise;inject(sh,'vertexShader',[['#include <begin_vertex>',wind+'vTU=uv;'],['#include <common>','#include <common>\nuniform float uTime;varying vec2 vTU;']]);inject(sh,'fragmentShader',[['#include <common>','#include <common>\nvarying vec2 vTU;uniform sampler2D uNoise;'],['#include <map_fragment>','float bk=texture2D(uNoise,vTU*vec2(1.3,.28)).b;diffuseColor.rgb*=.35+1.1*bk;']])});
     this.types=[];KINDS.forEach((k,ki)=>{for(let v=0;v<2;v++){const near=makeTree(k,ki*10+v+1,0),far=makeTree(k,ki*10+v+1,1);const cnt=this.list.filter(t=>t.k===ki&&t.v===v).length;const mk=(g,m,sh)=>{const M=new THREE.InstancedMesh(g,m,Math.max(1,cnt));M.instanceMatrix.setUsage(THREE.DynamicDrawUsage);M.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1,cnt)*3),3);M.instanceColor.setUsage(THREE.DynamicDrawUsage);M.frustumCulled=false;M.castShadow=sh;M.receiveShadow=true;M.count=0;G.scene.add(M);return M};
       const S=q.shadow>0;const Ln=mk(near.leaf,lm,S),Tn=mk(near.trunk,tm,S),Lf=mk(far.leaf,lm,false),Tf=mk(far.trunk,tm,false);Tn.instanceMatrix=Ln.instanceMatrix;Tf.instanceMatrix=Lf.instanceMatrix;Tn.instanceColor=Tf.instanceColor=null;this.types.push([Ln,Tn,Lf,Tf])}});
     const m=new THREE.Matrix4(),e=new THREE.Euler(),Q=new THREE.Quaternion();for(const t of this.list){m.compose(new THREE.Vector3(t.x,t.y,t.z),Q.setFromEuler(e.set((t.h-.5)*.09,t.r,(t.t-1)*.12)),new THREE.Vector3(t.s,t.s*(.92+t.h*.18),t.s));t.m=Float32Array.from(m.elements);t.T=t.k*2+t.v}
     this.fr=new THREE.Frustum();this.pv=new THREE.Matrix4();this.sp=new THREE.Sphere()}
+  dispose(){for(const T of this.types)for(const M of T){G.scene.remove(M);M.geometry.dispose();M.dispose()}for(const m of[this.leafMat,this.trunkMat])dropMaterial(m);this.leafMat.map.dispose()}
   update(cam,force){const c=cam.position;this.pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);this.fr.setFromProjectionMatrix(this.pv);for(const T of this.types)for(const M of T)M.count=0;const nd=G.q.treeNear,nd2=nd*nd;
     for(const t of this.list){const dx=t.x-c.x,dz=t.z-c.z,d=dx*dx+dz*dz;let near=d<nd2;if(d>4900){this.sp.center.set(t.x,t.y+7*t.s,t.z);this.sp.radius=9*t.s;if(!this.fr.intersectsSphere(this.sp))continue}
       const M=this.types[t.T][near?0:2],i=M.count++;M.instanceMatrix.array.set(t.m,i*16);const a=M.instanceColor.array;a[i*3]=t.t*(1+.12*(t.h-.5));a[i*3+1]=t.t;a[i*3+2]=t.t*.9}
@@ -78,7 +79,7 @@ export class Grass{
     const p=[],c=[],ix=[];const B=q.grass>.7?6:4;for(let b=0;b<B;b++){const a=R()*6.283,o=[(R()-.5)*.30,(R()-.5)*.30],h=.55+R()*.55,w=.011+R()*.008,ln=.18+R()*.35,s=p.length/3;const dx=Math.cos(a),dz=Math.sin(a);for(const [t,k] of [[0,1],[.5,.8]]){const l=ln*t*t;p.push(o[0]-dz*w*k+dx*l,h*t,o[1]+dx*w*k+dz*l,o[0]+dz*w*k+dx*l,h*t,o[1]-dx*w*k+dz*l);c.push(t,b/B,t,b/B)}p.push(o[0]+dx*ln,h*.96,o[1]+dz*ln);c.push(1,b/B);ix.push(s,s+1,s+2,s+1,s+3,s+2,s+2,s+3,s+4)}
     const pos=new THREE.Float32BufferAttribute(p,3),ac=new THREE.Float32BufferAttribute(c,2),nr=new THREE.Float32BufferAttribute(new Float32Array(p.length).map((_,i)=>i%3===1?1:0),3);
     const mat=this.mat=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,roughness:.62});
-    setup(mat,'grass',sh=>{sh.uniforms.uNoise=U.uNoise;sh.uniforms.uSunCol=U.uSunCol;inject(sh,'vertexShader',[['#include <common>','#include <common>\nattribute vec4 aI;attribute vec2 aB;uniform float uTime;uniform vec3 uCam;varying vec3 vGC;varying float vT;uniform sampler2D uNoise;'],
+    setup(mat,'grass'+q.grassFar,sh=>{sh.uniforms.uNoise=U.uNoise;sh.uniforms.uSunCol=U.uSunCol;inject(sh,'vertexShader',[['#include <common>','#include <common>\nattribute vec4 aI;attribute vec2 aB;uniform float uTime;uniform vec3 uCam;varying vec3 vGC;varying float vT;uniform sampler2D uNoise;'],
       ['#include <begin_vertex>',`float rr=fract(aI.w*7.13);float an=aI.w*6.283;float dd=distance(aI.xz,uCam.xz);float fade=1.-smoothstep(38.,${q.grassFar.toFixed(1)},dd+rr*12.);
        float n1=texture2D(uNoise,aI.xz*.0031).r,n2=texture2D(uNoise,aI.xz*.021).r;float hgt=(.10+.20*rr*rr+.20*smoothstep(.45,.7,n2))*fade;float ca=cos(an),sa=sin(an);vec3 q=position;q.xz=mat2(ca,sa,-sa,ca)*q.xz*(1.+.9*clamp(dd/45.,0.,1.));q.y*=hgt*1.35;
        float w=(sin(uTime*2.1+aI.x*.35+aI.z*.22)+.6*sin(uTime*4.3+aI.x*.9))*.5+.5;q.xz+=vec2(.8,.45)*w*aB.x*aB.x*hgt*.38;vec3 transformed=aI.xyz+q;vT=aB.x;
@@ -89,5 +90,6 @@ export class Grass{
     const step=20,den=q.grass*2.6;for(let i0=0;i0<track.n;i0+=step){const a=[];let cx=0,cz=0;for(let i=i0;i<Math.min(track.n,i0+step);i++)for(const s of[1,-1]){const st=track.straight[i];const run=s>0?track.runL[i]:track.runR[i],kb=(s>0?track.kerbL[i]:track.kerbR[i])>.25;
           const n=Math.round(den*(run>.5?14:30));for(let k=0;k<n;k++){const u=R();let d;const bar=s>0?track.wL[i]:track.wR[i];if(run>.5){d=u<.25?(kb?7.75:6.62)+R()*1.1:bar-.6+R()*10}else d=(kb?7.75:6.62)+Math.pow(u,1.35)*17;if(st>.3&&(d>8.9||d<6.7))continue;if(Math.abs(d-bar)<.25)continue;const f=R()*track.ds;const x=track.px[i]+track.nx[i]*d*s+track.tx[i]*f,z=track.pz[i]+track.nz[i]*d*s+track.tz[i]*f;const y=lerp(track.surfY(i,d*s),track.surfY(track.w(i+1),d*s),f/track.ds);a.push(x,y-.015,z,R())}}
       if(!a.length)continue;const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',pos);g.setAttribute('normal',nr);g.setAttribute('aB',ac);g.setIndex(ix);g.setAttribute('aI',new THREE.InstancedBufferAttribute(new Float32Array(a),4));g.instanceCount=a.length/4;const j=track.w(i0+step/2);g.boundingSphere=new THREE.Sphere(new THREE.Vector3(track.px[j],track.py[j],track.pz[j]),38);const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.matrixAutoUpdate=false;G.scene.add(m);this.chunks.push(m)}}
+  dispose(){for(const m of this.chunks){G.scene.remove(m);m.geometry.dispose()}if(this.mat)dropMaterial(this.mat);this.chunks=[]}
   update(cam){for(const m of this.chunks){const s=m.geometry.boundingSphere.center;m.visible=Math.hypot(s.x-cam.position.x,s.z-cam.position.z)<G.q.grassFar+30}}
 }

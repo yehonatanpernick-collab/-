@@ -40,6 +40,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 .touch #dash{bottom:140px;transform:scale(.62);transform-origin:bottom right}.touch #map{top:96px;bottom:auto;transform:scale(.6);transform-origin:top left}
 @media(max-width:760px){#board{width:150px;font-size:13px}#board div:nth-child(n+6):not(.me){display:none}#pos b{font-size:44px}#menu{padding-inline:22px}}
 @media(max-height:560px){#board div:nth-child(n+5):not(.me){display:none}#menu{gap:10px}}
+#busy{position:fixed;z-index:9;top:20px;left:50%;transform:translateX(-50%);background:rgba(13,16,19,.93);padding:10px 20px;font-weight:700}#busy[hidden]{display:none}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
@@ -56,11 +57,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
   <div class="row"><div><h2>איכות גרפיקה</h2><div class="seg" id="qual"></div></div></div>
   <div><h2>עזרי נהיגה</h2><div class="seg" id="help"></div></div>
   <div class="keys"><kbd>↑ ↓ ← →</kbd> או <kbd>W A S D</kbd> נהיגה · <kbd>רווח</kbd> בלם יד · <kbd>C</kbd> מצלמה · <kbd>B</kbd> מבט לאחור · <kbd>R</kbd> חזרה למסלול · <kbd>Q</kbd>/<kbd>E</kbd> הילוכים · <kbd>M</kbd> השתקה · <kbd>Esc</kbd> הפסקה. גם שלט משחק נתמך.</div>
-  <p style="font-size:13px">מודל המכונית: Car Concept מאת Khronos, על בסיס דגם של Unity Fan, ברישיון <a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, בעיבוד.</p>
+  <p style="font-size:13px">מודל המכונית: <a style="color:inherit" href="https://sketchfab.com/3d-models/race-car-01-7243b4952d4341ff96d2c5a9ff431238">Race Car 01</a> מאת toddeppe, ברישיון <a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, בעיבוד.</p>
 </section>
 <div id="hud" hidden><div id="pos"></div><div id="board"></div><canvas id="map" width="400" height="340"></canvas><canvas id="dash" width="540" height="420"></canvas><div id="sub"></div><div id="msg"></div></div>
 <div id="touch" hidden><button id="tl" aria-label="שמאלה">◀</button><button id="tr" aria-label="ימינה">▶</button><button id="tb">בלם</button><button id="tg">גז</button><button id="tp" aria-label="הפסקה">❚❚</button><button id="tc">מצלמה</button></div>
-<div class="modal" id="pause" hidden><div><h2>הפסקה</h2><button class="go" id="resume">המשך</button><button class="alt" id="restart">מרוץ מחדש</button><button class="alt" id="quit">לתפריט</button></div></div>
+<div id="busy" hidden>מעדכן את הגרפיקה…</div>
+<div class="modal" id="pause" hidden><div><h2>הפסקה</h2><div><p style="margin:0 0 6px">איכות גרפיקה</p><div class="seg" id="qual2"></div></div><button class="go" id="resume">המשך</button><button class="alt" id="restart">מרוץ מחדש</button><button class="alt" id="quit">לתפריט</button></div></div>
 <div class="modal" id="res" hidden><div><h2 id="rt"></h2><p id="rs" style="margin:0"></p><table id="rtab"></table><button class="go" id="again">עוד מרוץ</button><button class="alt" id="back">לתפריט</button></div></div>
 <script type="module" src="js/main.js"></script>
 </body></html>

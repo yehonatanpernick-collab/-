@@ -58,15 +58,17 @@ rock:{s:14.,body:`vec2 w=p+.05*vec2(fb(p*5.,5.,4),fb(p*5.+9.,5.,4));float r=rg(w
 wave:{s:1.,body:`float s=0.;for(int i=0;i<26;i++){float f=float(i);vec2 k=floor((h2(vec2(f,3.))-vec2(.5,.35))*vec2(20.,20.)*(1.+f*.10));float a=1./(1.5+length(k)*.55);s+=a*(1.-abs(sin(3.14159*(dot(k,p)+h1(vec2(f,9.))))))*1.;}
  h=clamp(s*.115+.22*fb(p*22.,22.,4)*.5,0.,1.);col=vec3(h);ro=h;`},
 };
+const texRT={};
+// Re-running this at another size keeps the same texture objects, so materials need no change.
 export function bakeTextures(){const out={},r=G.renderer,N=G.q.tex,an=Math.min(16,r.capabilities.getMaxAnisotropy());
-  const mk=(n,c)=>{const t=new THREE.WebGLRenderTarget(n,n,{type:THREE.UnsignedByteType,depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});t.texture.wrapS=t.texture.wrapT=THREE.RepeatWrapping;t.texture.anisotropy=an;return t};
-  for(const k in TEX){const n=k==='wave'?512:N,a=mk(n),b=mk(n);
+  const mk=(n,id)=>{if(texRT[id]){texRT[id].setSize(n,n);return texRT[id]}const t=texRT[id]=new THREE.WebGLRenderTarget(n,n,{type:THREE.UnsignedByteType,depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});t.texture.wrapS=t.texture.wrapT=THREE.RepeatWrapping;t.texture.anisotropy=an;return t};
+  for(const k in TEX){const n=k==='wave'?512:N,a=mk(n,k+'a'),b=mk(n,k+'n');
     const m=new THREE.ShaderMaterial({vertexShader:QV,fragmentShader:`varying vec2 vUv;${NOISE}void main(){vec2 p=vUv;vec3 col;float h,ro;${TEX[k].body}gl_FragColor=vec4(sqrt(clamp(col,0.,1.)),h);}`,depthTest:false,depthWrite:false});blit(m,a);
     const m2=new THREE.ShaderMaterial({uniforms:{t:{value:a.texture},px:{value:1/n},k:{value:{asphalt:1.6,grass:3.2,gravel:3.4,rock:9,wave:5}[k]}},vertexShader:QV,fragmentShader:`varying vec2 vUv;uniform sampler2D t;uniform float px,k;float H(vec2 o){return textureLod(t,vUv+o*px,0.).a;}
       void main(){vec2 g=vec2(H(vec2(-1,0))-H(vec2(1,0)),H(vec2(0,-1))-H(vec2(0,1)))*k;vec2 g2=vec2(H(vec2(-4,0))-H(vec2(4,0)),H(vec2(0,-4))-H(vec2(0,4)))*k*.35;vec3 n=normalize(vec3(g+g2,1.));float h=H(vec2(0));float av=0.;for(int i=0;i<12;i++){float a=float(i)*2.4;av+=H(vec2(cos(a),sin(a))*(2.+float(i)*.9));}av/=12.;
       gl_FragColor=vec4(n.xy*.5+.5,clamp(1.-(av-h)*2.2,0.,1.),h);}`,depthTest:false,depthWrite:false});blit(m2,b);m.dispose();m2.dispose();
     out[k]={a:a.texture,n:b.texture,s:1/TEX[k].s}}
-  const nz=mk(512);const m=new THREE.ShaderMaterial({vertexShader:QV,fragmentShader:`varying vec2 vUv;${NOISE}void main(){vec2 p=vUv;gl_FragColor=vec4(fb(p*4.,4.,7),fb(p*16.+3.,16.,5),rg(p*6.,6.,6),h1(gl_FragCoord.xy));}`,depthTest:false});blit(m,nz);U.uNoise.value=nz.texture;m.dispose();r.setRenderTarget(null);return out}
+  const nz=mk(512,'noise');const m=new THREE.ShaderMaterial({vertexShader:QV,fragmentShader:`varying vec2 vUv;${NOISE}void main(){vec2 p=vUv;gl_FragColor=vec4(fb(p*4.,4.,7),fb(p*16.+3.,16.,5),rg(p*6.,6.,6),h1(gl_FragCoord.xy));}`,depthTest:false});blit(m,nz);U.uNoise.value=nz.texture;m.dispose();r.setRenderTarget(null);return out}
 
 function noise3D(N=64){const d=new Uint8Array(N*N*N*2),R=rng(5);
   const perl=(per)=>{const g=new Float32Array(per**3);for(let i=0;i<g.length;i++)g[i]=R();return(x,y,z)=>{x*=per;y*=per;z*=per;const i=x|0,j=y|0,k=z|0,a=(i+1)%per,b=(j+1)%per,c=(k+1)%per;let u=x-i,v=y-j,w=z-k;u=u*u*(3-2*u);v=v*v*(3-2*v);w=w*w*(3-2*w);const q=(i,j,k)=>g[(k*per+j)*per+i];return lerp(lerp(lerp(q(i,j,k),q(a,j,k),u),lerp(q(i,b,k),q(a,b,k),u),v),lerp(lerp(q(i,j,c),q(a,j,c),u),lerp(q(i,b,c),q(a,b,c),u),v),w)}};
@@ -77,8 +79,8 @@ function noise3D(N=64){const d=new Uint8Array(N*N*N*2),R=rng(5);
   const t=new THREE.Data3DTexture(d,N,N,N);t.format=THREE.RGFormat;t.minFilter=t.magFilter=THREE.LinearFilter;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.unpackAlignment=1;t.needsUpdate=true;return t}
 
 export const TIMES={
-  day:{name:'צהריים',el:44,az:214,cov:.49,fog:.00013,exp:.95,sun:9.5,env:1.45,head:0,mie:1},
-  golden:{name:'שעת הזהב',el:13,az:236,cov:.50,fog:.00026,exp:1.1,sun:11.5,env:1.75,head:0,mie:1.5},
+  day:{name:'צהריים',el:44,az:214,cov:.49,fog:.00013,exp:.95,sun:9.5,env:1.65,head:0,mie:1},
+  golden:{name:'שעת הזהב',el:13,az:236,cov:.50,fog:.00026,exp:1.15,sun:11.5,env:2.15,head:0,mie:1.5},
   dusk:{name:'שקיעה',el:3.2,az:252,cov:.60,fog:.00042,exp:2.0,sun:10,env:2.5,head:1,mie:1.8},
 };
 const ATM=`
@@ -125,7 +127,7 @@ void main(){vec3 d=normalize(vD);vec3 rd=d;rd.y=max(rd.y,.004);rd=normalize(rd);
   async set(id,tick){const t=this.t=TIMES[id],r=G.renderer,D=Math.PI/180;const el=t.el*D,az=t.az*D;U.uSun.value.set(Math.cos(el)*Math.sin(az),Math.sin(el),-Math.cos(el)*Math.cos(az)).normalize();
     const tr=sunTransmit(U.uSun.value,t.mie),m=this.mat.uniforms;m.uMie.value=t.mie;m.cov.value=t.cov;m.sunC.value.set(tr[0],tr[1],tr[2]).multiplyScalar(5);
     const e=Math.sin(el);m.amb.value.set(.20,.30,.48).multiplyScalar(.25+1.1*Math.min(1,e*1.6)).add(new THREE.Vector3(tr[0],tr[1],tr[2]).multiplyScalar(.10));
-    const S=G.q.sky;if(!this.rt){this.rt=new THREE.WebGLCubeRenderTarget(S,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});}
+    const S=G.q.sky;if(this.rt&&this.rt.width!==S){this.rt.dispose();this.rt=null}if(!this.rt){this.rt=new THREE.WebGLCubeRenderTarget(S,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});}
     const cc=new THREE.CubeCamera(.1,10,this.rt);cc.coordinateSystem=r.coordinateSystem;cc.updateCoordinateSystem();cc.updateMatrixWorld(true);const ac=r.autoClear;r.autoClear=false;
     this.rt.scissorTest=true;const Q=S>300?2:1;const gm=this.rt.texture.generateMipmaps;
     for(let f=0;f<6;f++){for(let i=0;i<Q*Q;i++){this.rt.texture.generateMipmaps=gm&&f===5&&i===Q*Q-1;this.rt.scissor.set((i%Q)*S/Q,(i/Q|0)*S/Q,S/Q,S/Q);r.setRenderTarget(this.rt,f);r.render(this.bs,cc.children[f]);if(tick)await tick((f*Q*Q+i+1)/(6*Q*Q))}}
@@ -136,9 +138,16 @@ void main(){vec3 d=normalize(vD);vec3 rd=d;rd.y=max(rd.y,.004);rd=normalize(rd);
     const dim=.86;U.uFogCol.value.setRGB((b[0]*.5+b[8]*.5)*dim,(b[1]*.5+b[9]*.5)*dim,(b[2]*.5+b[10]*.5)*dim);U.uFogSun.value.setRGB(Math.min(b[4],2.6)*.6,Math.min(b[5],2.1)*.6,Math.min(b[6],1.8)*.6);U.uFogDen.value=t.fog;
     U.uSunCol.value.setRGB(...tr);
     // lighting environment: clouds + sky, sun disc excluded (it is the directional light)
-    const es=new THREE.Scene();const d2=this.dome.material.uniforms.disc.value;this.dome.material.uniforms.disc.value=0;es.add(this.dome);if(this.env)this.env.dispose();this.env=this.pm.fromScene(es,0,.1,200);this.dome.material.uniforms.disc.value=1;G.scene.add(this.dome);G.scene.environment=this.env.texture;G.scene.environmentIntensity=t.env;
+    const es=new THREE.Scene();const d2=this.dome.material.uniforms.disc.value;this.dome.material.uniforms.disc.value=0;es.add(this.dome);if(this.env)this.env.dispose();this.env=this.pm.fromScene(es,0,.1,200);
+    // cars reflect asphalt and verge below the horizon, not more sky
+    const lum=.10*(.35*Math.min(1,e*2)+.25),gr=new THREE.Mesh(new THREE.CylinderGeometry(60,60,.1,48),new THREE.MeshBasicMaterial({color:new THREE.Color(lum*1.05,lum,lum*.9)})),hd=new THREE.Mesh(new THREE.CylinderGeometry(59,59,5,48,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color(lum*.7,lum*.9,lum*.4),side:THREE.BackSide}));gr.position.y=-1.2;hd.position.y=.6;es.add(gr,hd);if(this.carEnv)this.carEnv.dispose();this.carEnv=this.pm.fromScene(es,0,.1,200);this.carK=t.env*.62;for(const m of[gr,hd]){m.geometry.dispose();m.material.dispose()}
+    this.dome.material.uniforms.disc.value=1;G.scene.add(this.dome);G.scene.environment=this.env.texture;G.scene.environmentIntensity=t.env;
     for(const l of G.csm.lights){l.color.setRGB(...tr.map(x=>x/Math.max(...tr)));l.intensity=t.sun*Math.max(...tr)**.8}
     G.csm.lightDirection.copy(U.uSun.value).negate();return t}
 }
 export function makeCSM(q){const c=new CSM({maxFar:q.shadowFar,cascades:q.cascades,mode:'custom',customSplitsCallback:(n,near,far,out)=>{const f=n===3?[.055,.24,1]:n===2?[.12,1]:[1];f.forEach(x=>out.push(x))},parent:G.scene,shadowMapSize:q.shadow,lightDirection:new THREE.Vector3(0,-1,0),camera:G.camera,lightIntensity:3,lightMargin:380,lightFar:1500,lightNear:1,shadowBias:-.00012});
-  c.fade=true;c.lights.forEach((l,i)=>{l.shadow.normalBias=[.018,.06,.22][i]??.1;l.shadow.radius=[1.6,1.3,1][i]??1});return c}
+  c.fade=true;tuneLights(c);return c}
+const tuneLights=c=>c.lights.forEach((l,i)=>{l.shadow.normalBias=[.018,.06,.22][i]??.1;l.shadow.radius=[1.6,1.3,1][i]??1});
+export function retuneCSM(q){const c=G.csm,old=c.lights,{color,intensity}=old[0];c.remove();c.lights=[];c.cascades=q.cascades;c.shadowMapSize=q.shadow;c.maxFar=q.shadowFar;c._createLights();tuneLights(c);for(const l of c.lights){l.color.copy(color);l.intensity=intensity}for(const l of old)l.dispose();
+  c.shaders.forEach((_,m)=>{if(m.defines.CSM_CASCADES!==q.cascades){m.defines.CSM_CASCADES=q.cascades;m.needsUpdate=true}});c.updateFrustums()}
+export function dropMaterial(m){G.csm.shaders.delete(m);m.dispose()}
