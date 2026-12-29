@@ -32,12 +32,12 @@ function decode(D) {
 
 /* Scenarios. rain = mean at Jerusalem (mm); dT = warming reached by year 75 */
 const SCN = {
-  natural:  { human:false, rain:540, dT:0, fauna:'full' },
+  natural:  { human:false, rain:550, dT:0, fauna:'full' },
   wet:      { human:false, rain:700, dT:0, fauna:'full' },   // [E] Soreq Cave: 1500-year cycles between ~700 and ~300 mm
   dry:      { human:false, rain:300, dT:0, fauna:'full' },
-  vanish:   { human:true,  rain:540, dT:0, fauna:'now' },
-  warm:     { human:true,  rain:540, rainEnd:540 * .72, dT:2.5, fauna:'now' }, // [E] CMIP5: -20..-35 %, COSMO-CLM up to ~2.5 C
-  rewild:   { human:true,  rain:540, dT:0, fauna:'return' }
+  vanish:   { human:true,  rain:550, dT:0, fauna:'now' },
+  warm:     { human:true,  rain:550, rainEnd:550 * .72, dT:2.5, fauna:'now' }, // [E] CMIP5: -20..-35 %, COSMO-CLM up to ~2.5 C
+  rewild:   { human:true,  rain:550, dT:0, fauna:'return' }
 };
 
 /* Animals. d = animals per km2 of ideal habitat [A]; hab = [woodland, shrub, open, stream, rock];
@@ -85,8 +85,8 @@ class World {
     const { D, n } = this; this.p0 = new Float32Array(n); this.val = new Float32Array(n);
     for (let k = 0; k < n; k++) {
       const x = (k % D.gx) / D.gx, e = D._el[k];
-      // rain rises with height and falls east of the watershed (rain shadow) [A, anchored to ~540 mm in Jerusalem]
-      this.p0[k] = (.84 + .19 * clamp((e - 250) / 500, 0, 1.2)) * (1 - .22 * clamp((x - .93) / .07));
+      // [E] city centre 550 mm, western edge (Ein Kerem) 650, eastern edge 450; western foothills ~500 [A]
+      this.p0[k] = (.88 + .30 * clamp((e - 250) / 450)) * (1 - .245 * clamp((x - .76) / .24));
       const km2 = Math.pow(10, D._area[k] / 45) * .001; // catchment
       this.val[k] = clamp(Math.log10(Math.max(km2, .01) / 3) / 1.8);
     }
@@ -106,11 +106,11 @@ class World {
   climate() {
     const S = this.S, R = this.R, f = this.spin ? 0 : clamp(this.year / 75);
     this.dT = S.dT * f; this.meanRain = S.rain + ((S.rainEnd || S.rain) - S.rain) * f;
-    // year-to-year variation, CV ~ 0.27 [A]
+    // year-to-year variation: CV 0.27-0.29 [E, ERA5 1991-2020]; extremes 206 and 1134 mm [E]
     const z = Math.sqrt(-2 * Math.log(R() + 1e-9)) * Math.cos(6.2832 * R());
-    this.rain = this.meanRain * clamp(1 + .27 * z, .38, 1.95);
-    // snow: a heavy fall about every 3-4 years [E, popular source]; depth distribution [A], capped near the 1950 / 2013 records
-    this.snow = R() < .29 * Math.exp(-.55 * this.dT) * Math.sqrt(this.rain / 540) ? Math.min(85, 6 - 16 * Math.log(R() + 1e-6)) : 0;
+    this.rain = this.meanRain * clamp(1 + .28 * z, .375, 2.06);
+    // snow: a heavy fall about every 3-4 years [E], typically 30-40 cm when heavy [E]
+    this.snow = R() < .29 * Math.exp(-.55 * this.dT) * Math.sqrt(this.rain / 550) ? Math.min(85, 14 - 17 * Math.log(R() + 1e-6)) : 0;
     // karst recharge, Goldschmidt & Jacob form R = 0.86 (P - 360)
     this.recharge = Math.max(0, .86 * (this.rain * .97 - 360)); this.aq = this.aq == null ? .86 * Math.max(5, this.meanRain - 360) : this.aq * .8 + this.recharge * .2;
     const pump = S.human && !this.spin ? .75 + .25 * clamp(this.year / 15) : 1; // springs recover when pumping stops [A]
@@ -194,7 +194,7 @@ class World {
     return h.map(x => x * D.km2);
   }
   fauna() {
-    const h = this.habitat(), N = this.N, S = this.S, R = this.R, prod = clamp(.4 + .6 * this.meanRain / 540, .3, 1.25) * clamp(.75 + .25 * this.rain / this.meanRain, .6, 1.15);
+    const h = this.habitat(), N = this.N, S = this.S, R = this.R, prod = clamp(.4 + .6 * this.meanRain / 550, .3, 1.25) * clamp(.75 + .25 * this.rain / this.meanRain, .6, 1.15);
     const apex = clamp(((N.lion || 0) * 150 + (N.leopard || 0) * 45 + (N.wolf || 0) * 25) / 1800);
     let bio = 0;
     for (const a of FAUNA) {

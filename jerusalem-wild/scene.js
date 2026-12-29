@@ -285,7 +285,7 @@ return {
     for (const [src, sp] of [[PLACES, 0], [SPRINGS, 1]]) for (const p of src) { const [x, z] = xz(p[0], p[1]), el = document.createElement('div'); if (Math.abs(x) > LX || Math.abs(z) > LZ) continue; el.className = sp ? 'lb sp' : 'lb ' + p[3]; el.textContent = p[2]; labelBox.append(el); labels.push({ x, z, y: base(x, z) * VX + (sp ? 6 : 40), el, spring: sp }); }
     const fit = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 56 : 42; cam.updateProjectionMatrix(); }; const ro = new ResizeObserver(fit); ro.observe(canvas); fit(); setLight(); requestAnimationFrame(frame);
   },
-  setState(c, n, o) { cover = c; N = n; human = o.human; st.km = o.km; st.flow = o.rain / 540; st.burn = o.burn; paint(); plantBuildings(); setWater(); dirty = 7; },
+  setState(c, n, o) { cover = c; N = n; human = o.human; st.km = o.km; st.flow = o.rain / 550; st.burn = o.burn; paint(); plantBuildings(); setWater(); dirty = 7; },
   season() { paint(); setLight(); setWater(); dirty |= 3; }, light: setLight, snow(v) { U.uSnow.value = v; }, weather: setLight,
   fly(x, z, d, a, p) { auto = false; Object.assign(goal, { x, z, d, p }); if (a != null) goal.a = a; }, flyLL(lon, lat, d, a, p) { const [x, z] = xz(lon, lat); this.fly(x, z, d, a, p); },
   goAnimal(id) { // the best habitat for this species in the current state
