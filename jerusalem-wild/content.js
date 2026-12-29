@@ -1,0 +1,152 @@
+/* Catalogue and texts. st: wild = native and here today, back = reintroduced, gone = lost through people,
+   rare = native but marginal, alien = brought by people, never = did not live here.
+   src = keys of SOURCES; entries without src rest on general naturalist knowledge. */
+const ST = {
+  wild:['טבעי, קיים היום','#2a7a3f'], back:['הושב לטבע','#2f7fc1'], gone:['נעלם בגלל האדם','#b0487f'],
+  rare:['טבעי אך נדיר או שולי','#93a81e'], alien:['הובא בידי אדם','#d2452f'], never:['לא חי כאן באופן טבעי','#77736a']
+};
+const GROUPS = [
+ ['conifer','מחטניים',[
+  ['אורן ירושלים','Pinus halepensis','rare','למרות השם, בעצים מחפירות הוא מופיע באחוז זעיר, ואבקת אורן בכמות של ממש מופיעה רק במאה ה-20. היערות של היום ניטעו. במודל: עצים בודדים במדרונות חוואר.','pine'],
+  ['ברוש מצוי','Cupressus sempervirens','alien','ניטע ביערות ובבתי קברות. אין ראיה טובה לחורש ברושים טבעי בהרי ירושלים.'],
+  ['אורן קפריסאי (ברוטיה)','Pinus brutia','alien','ניטע ביערות קק"ל, מתחרה באורן ירושלים.'],
+  ['ערער','Juniperus','never','ערער ארזי גדל בגליל, ערער פיניקי בסיני ובאדום. לא כאן.']]],
+ ['decid','נשירים',[
+  ['אלון התולע','Quercus boissieri (infectoria)','rare','עץ המפנה הצפוני הגבוה והלח. שרידים בלבד. בתרחיש הטבעי הוא מכסה כ-6% מהשטח.'],
+  ['אלה ארץ-ישראלית','Pistacia palaestina','wild','בת הלוויה הקבועה של האלון המצוי. עליה אדומים בסתיו.','oakpist'],
+  ['לבנה רפואי','Styrax officinalis','wild','פריחה לבנה באפריל.'],
+  ['עוזרר קוצני','Crataegus aronia','wild','פרי למאכל עופות, דלקים וגיריות.'],
+  ['שקד מצוי','Prunus amygdalus','wild','פורח בינואר-פברואר, עוד לפני העלים.'],
+  ['אגס סורי','Pyrus syriaca','rare','פרטים בודדים.'],
+  ['כליל החורש','Cercis siliquastrum','wild','פריחה ורודה במרץ-אפריל.'],
+  ['ערבה ותאנה','Salix, Ficus carica','wild','סביב נביעות ובערוצים לחים.']]],
+ ['ever','ירוקי-עד רחבי עלים',[
+  ['אלון מצוי','Quercus calliprinos','wild','הצמח השליט. נבטים שורדים הכי טוב מתחת לחופת אלון (67%), והוא מתחדש מהגזם אחרי שריפה.','oaksow'],
+  ['קטלב מצוי','Arbutus andrachne','wild','גזע אדום מתקלף, על קרקע חווארית. שמו של נחל קטלב.'],
+  ['חרוב מצוי','Ceratonia siliqua','wild','במורדות המערביים הנמוכים והחמים.'],
+  ['אלת המסטיק','Pistacia lentiscus','wild','שיח-עץ של הרום הנמוך.'],
+  ['אשחר רחב-עלים','Rhamnus alaternus','wild','בחורש הלח.'],
+  ['בר-זית בינוני','Phillyrea latifolia','wild','קרוב-בר של הזית בחורש.'],
+  ['זית אירופי','Olea europaea','wild','יש אוכלוסיות בר, אך רוב הזיתים כאן ניטעו ויתנוונו לאט בלי גיזום.'],
+  ['איקליפטוס, שיטה מכחילה, אילנתה','Eucalyptus, Acacia saligna, Ailanthus','alien','פולשים ונטועים. במודל האורן והפולשים נדחקים על ידי האלון תוך מאות שנים.']]],
+ ['shrub','שיחים ובתה',[
+  ['סירה קוצנית','Sarcopoterium spinosum','wild','חלוצה של שטח פתוח. נבטי אלון מצליחים לנבוט בתוכה (54%).','oaksow'],
+  ['לוטם שעיר ולוטם מרווני','Cistus creticus, C. salviifolius','wild','נובטים בהמוניהם אחרי שריפה.'],
+  ['קידה שעירה','Calicotome villosa','wild','פריחה צהובה במרץ.'],
+  ['מרווה משולשת','Salvia fruticosa','wild','ריח המדרונות.'],
+  ['אזוב מצוי','Majorana syriaca','wild','הזעתר.'],
+  ['צתרה ורודה, קורנית מקורקפת','Satureja thymbra, Coridothymus','wild','בתה חמה ומסולעת.']]],
+ ['geo','גאופיטים',[
+  ['רקפת מצויה','Cyclamen persicum','wild','ינואר-מרץ, בסדקי סלע ובצל.','bloom'],
+  ['כלנית מצויה','Anemone coronaria','wild','ינואר-מרץ. בהר בעיקר סגולות, לבנות וורודות.'],
+  ['סתוונית ירושלים','Colchicum hierosolymitanum','wild','פורחת בראשית הסתיו. ב-2023 נרשמה פריחה ראשונה בירושלים ב-12 באוקטובר.','colch'],
+  ['חצב מצוי','Drimia maritima (aphylla)','wild','עמודי פריחה לבנים באוגוסט-אוקטובר.'],
+  ['כרכום חורפי','Crocus hyemalis','wild','נובמבר-ינואר.'],
+  ['חלמונית גדולה','Sternbergia clusiana','rare','סתיו, צהוב בוהק.'],
+  ['צבעוני ההרים','Tulipa agenensis','wild','מרץ, אדום.'],
+  ['אירוס ארץ-ישראלי','Iris palaestina','wild','ינואר-פברואר.'],
+  ['סחלב פרפרני, סחלב הגליל','Anacamptis papilionacea, Orchis galilaea','wild','פברואר-אפריל. סחלב הגליל, למרות שמו, פורח גם כאן.'],
+  ['דבורנית','Ophrys spp.','wild','פרח שמחקה דבורה כדי לקבל האבקה.'],
+  ['נרקיס מצוי','Narcissus tazetta','wild','נובמבר-ינואר, בסדקי סלע ובקרקע לחה.'],
+  ['עירית גדולה','Asphodelus ramosus','wild','בעלי חיים אינם אוכלים אותה, ולכן היא שולטת בשטחי רעייה.']]],
+ ['cats','חתולים',[
+  ['חתול בר','Felis lybica','wild','הבעיה הגדולה שלו היום היא הכלאה עם חתולי בית. בלי אדם חתולי הרחוב קורסים תוך שנים.','','wildcat'],
+  ['קרקל','Caracal caracal','rare','רשומות עבר מירושלים, וכיום בעיקר במדבר יהודה.','palmam','caracal'],
+  ['חתול ביצות','Felis chaus','rare','קשור למים, ולכן מעט מאוד מקום בהר.','','jungle'],
+  ['נמר','Panthera pardus','gone','הטורף הגדול של החורש. הנמרים האחרונים במדבר יהודה ובנגב נעלמו בעשורים האחרונים.','lions','leopard'],
+  ['אריה','Panthera leo','gone','שרד עד ימי הצלבנים, והאחרון ניצוד לפי המסורת ליד מגידו בסוף המאה ה-16. ההר לבדו נושא במודל רק כ-4.','lions','lion'],
+  ['ברדלס','Acinonyx jubatus','never','חיית מישור פתוח. נראה בערבה עוד בשנות ה-50.','lions'],
+  ['חתול רחוב','Felis catus','alien','המספר ההתחלתי במודל (40,000) הוא הנחה.','','feralcat']]],
+ ['herb','אוכלי עשב',[
+  ['צבי ארץ-ישראלי','Gazella gazella','wild','הפרסתן הנפוץ בכל אתרי החפירה בכל התקופות. כ-5,000 בישראל, מעוז אחרון למין.','gazelle','gazelle'],
+  ['יחמור פרסי','Dama mesopotamica','back','חי בהרי יהודה עד התקופה הרומית. הושב לנחל שורק. ב-2020 נאמדו 90-100 פרטים בהרי יהודה.','fallow,tsahar','fallow'],
+  ['אייל הכרמל','Capreolus capreolus','gone','חי באזור ההר הים-תיכוני עד שהיער צומצם. אחרוני הפרטים ניצודו במאות ה-19-20.','tsahar','roe'],
+  ['אייל אדום','Cervus elaphus','gone','תמיד היה נדיר מהיחמור. השרידים האחרונים מהמאות ה-12-16.','tsahar','red'],
+  ['שור הבר','Bos primigenius','gone','נכחד בתקופת הברזל. רוב השרידים מהשפלה ומעמק יזרעאל, ולכן בהר הוא שולי.','tsahar','aurochs'],
+  ['ארנבת מצויה','Lepus capensis','wild','מזון עיקרי לקרקל ולעיט.','','hare'],
+  ['דרבן','Hystrix indica','wild','אוכל בצלים ופקעות. שותף פעיל בעולם הגאופיטים.','','porcupine'],
+  ['שפן סלע','Procavia capensis','wild','מתיישב בערמות סלע שיוצר פיתוח עירוני, ולכן ההריסות מיטיבות איתו בתחילה.','hyrax','hyrax'],
+  ['בקר מתפרא','Bos taurus','alien','אם ישרוד, ימלא חלקית את תפקיד שור הבר.','','cattle'],
+  ['יעל, ראם, היפופוטם','Capra nubiana, Oryx, Hippopotamus','never','היעל והראם מדבריים. ההיפופוטם חי בנחלי מישור החוף.','tsahar']]],
+ ['mam','יונקים אחרים',[
+  ['זאב','Canis lupus','rare','חי במדבר יהודה ובגולן. במודל הוא חוזר לבדו תוך שנים ספורות.','','wolf'],
+  ['דוב חום סורי','Ursus arctos syriacus','gone','שרד עד ראשית המאה ה-20.','lions','bear'],
+  ['צבוע מפוספס','Hyaena hyaena','wild','נצפה גם בשולי העיר ירושלים.','urban','hyena'],
+  ['תן זהוב','Canis aureus','wild','נהנה היום מפסולת. בלי אדם אוכלוסייתו קטנה.','urban','jackal'],
+  ['שועל מצוי','Vulpes vulpes','wild','','urban','fox'],
+  ['חזיר בר','Sus scrofa','wild','הופך את הקרקע ופותח מקום לנבטים.','tsahar','boar'],
+  ['גירית מצויה','Meles canescens','wild','','','badger'],
+  ['דלק','Martes foina','wild','בחורש, במצוקים ובהריסות.','','marten'],
+  ['נמייה','Herpestes ichneumon','wild','','','mongoose'],
+  ['עטלפים','Chiroptera','wild','תשעה מינים נמצאו בסקר בירושלים. מערות הקארסט, וגם הבניינים הנטושים, הם בית.','urban']]],
+ ['bird','עופות',[
+  ['חוויאי','Circaetus gallicus','wild','צפיפות הקינון ביהודה היא כנראה מהגבוהות בתפוצתו.','eagle'],
+  ['עקב עיטי','Buteo rufinus','wild','הרחיב את תחומו לכאן בעשורים האחרונים.','eagle'],
+  ['נשר מקראי','Gyps fulvus','gone','ניזון מפגרים. בלי הרעלות ועם עדרי בר הוא יכול לחזור ממדבר יהודה.'],
+  ['עיט ניצי','Aquila fasciata','rare','בסכנת הכחדה חמורה. הגורם המרכזי הוא התחשמלות בקווי מתח.','bonelli'],
+  ['עורבני, ירגזי, שחרור, אדום-חזה','Passeriformes','wild','העורבני קובר בלוטים, וכך נוטע את החורש. כך מתפשט האלון גם במודל.'],
+  ['חוגלת סלעים','Alectoris chukar','wild','בבתה ובשטח הפתוח.'],
+  ['דררה, מיינה','Psittacula, Acridotheres','alien','תלויות בעיר ובגינות.']]],
+ ['herp','זוחלים ודו-חיים',[
+  ['קרפדה ירוקה','Bufotes sitibundus (viridis)','rare','בסכנת הכחדה. נחקרה בעמק הצבאים בירושלים.','toad,amph'],
+  ['אילנית מצויה','Hyla','wild','מטילה בבריכות נביעה ובשלוליות. מירושלים תואר אף מין אח.','amph,hyla'],
+  ['צפרדע נחלים','Pelophylax bedriagae','wild','במקווי מים קבועים, ולכן מוגבלת כאן.','amph'],
+  ['טריטון הפסים','Ommatotriton vittatus','rare','דרוש מקווה חורף בלי דגים.','amph'],
+  ['סלמנדרה מצויה','Salamandra infraimmaculata','never','גבול התפוצה הדרומי הוא הכרמל.','salam'],
+  ['צב יבשה מצוי','Testudo graeca','wild',''],
+  ['חרדון, חומט, לטאה זריזה','Stellagama, Trachylepis, Phoenicolacerta','wild',''],
+  ['צפע מצוי, זעמן, תלום-קשקשים','Daboia, Dolichophis, Malpolon','wild','']]],
+ ['fish','דגים וחיי מים',[
+  ['דגי נחל מקומיים','Acanthobrama, Garra, Capoeta','never','בנחלי ההר אין זרימה רציפה בקיץ, ולכן סביר שלא הייתה כאן אוכלוסיית דגים קבועה. דגים חיו במורד, בשורק של מישור החוף.'],
+  ['גמבוזיה, דגי זהב, שפמנון','Gambusia, Carassius, Clarias','alien','שוחררו למעיינות. הם אוכלים ביצי וראשני דו-חיים. במקווה שמתייבש הם נעלמים.','springs2'],
+  ['סרטן נחלים','Potamon potamios','wild','יכול לצאת מהמים ולשרוד במחילה לחה.','springs2'],
+  ['חסרי חוליות של נקבות ומערות','Stygofauna','wild','במי התהום הקארסטיים. נחקרו מעט.']]]
+];
+const GEO = [ // from the top of the ridge down. th = relative drawing height
+  ['קירטון מנוחה','קירטון רך, בשוליים המזרחיים','#e9e2cf',.7,'קרקע רנדזינה בהירה, בתה'],
+  ['חבורת יהודה עליונה (בינה, ורדים, כפר שאול)','גיר ודולומיט קשים. כאן ה"מלכה" וה"מיזי חילו" של אבן ירושלים, 25-60 מ\' כל אחד','#d9b98a',1.3,'טרה רוסה, חורש צפוף'],
+  ['עמינדב','דולומיט קארסטי, אקוויפר','#c79a63',1.2,'מערות, מצוקים'],
+  ['מוצא','חוואר רך ואטום','#9db27a',.45,'קו המעיינות. מדרגה רחבה וירוקה'],
+  ['בית מאיר','דולומיט וחוואר, עד 60 מ\'','#cfae7c',.9,'מדרגות סלע טבעיות'],
+  ['כסלון','דולומיט קשה','#b98d5b',1,'מצוקים בנחל כסלון ובשורק'],
+  ['שורק','דולומיט, גיר וחוואר','#c9b78e',1.1,'מדרגות, מעיינות קטנים. מערת הנטיפים'],
+  ['גבעת יערים','דולומיט, הסלע העתיק שנחשף בלב הקמר','#a3805a',.9,'קרקעית הנחלים העמוקים']];
+/* lon, lat, name, kind. Positions are approximate unless replaced by build_osm.py */
+const PLACES = [
+  [35.1803,31.8330,'נבי סמואל','peak'],[35.1437,31.7959,'הקסטל','peak'],[35.1264,31.7706,'הר איתן והסטף','peak'],[35.0236,31.8136,'שער הגיא','place'],
+  [35.2345,31.7767,'ירושלים','city'],[35.1628,31.7672,'עין כרם','place'],[35.0760,31.7290,'בר גיורא','place'],[35.0220,31.7560,'מערת שורק','place'],[35.0640,31.7440,'נס הרים','place'],[35.0560,31.7930,'נחל כסלון','valley'],[35.1080,31.7530,'נחל שורק','valley'],[35.1480,31.7420,'נחל רפאים','valley']];
+const SPRINGS = [[35.1290,31.7717,'עין סטף'],[35.1624,31.7665,'עין כרם'],[35.1960,31.7955,'עין ליפתא (מי נפתוח)'],[35.1450,31.7560,'עין חנדק'],[35.1570,31.7440,'עין חניה'],[35.1880,31.7440,'עין לבן'],[35.1280,31.7300,'עין קובי'],[35.2360,31.7730,'הגיחון']];
+const SOURCES = {
+  tsahar:['Tsahar et al. 2009, PLoS ONE: פרסתנים בהולוקן, 382 מכלולי עצמות מ-190 אתרים','https://pmc.ncbi.nlm.nih.gov/articles/PMC2670510/','נקרא במלואו'],
+  pine:['Liphschitz & Biger 2001, The Holocene: תפוצת אורן ירושלים בעבר','https://acnpsearch.tweb-dev.unibo.it/singlejournalindex/87030645','תקציר'],
+  galil:['Carmel & Kadmon 1999, Plant Ecology: כיסוי עצים 2% ל-41% ב-28 שנה (גליל)','https://link.springer.com/article/10.1023/A:1009872306093','תקציר'],
+  oaksow:['הזרעת אלון מצוי בשלבי סוקצסיה, האוניברסיטה העברית','https://cris.huji.ac.il/en/publications/effect-of-successional-stages-on-the-establishment-of-quercus-cal/','תקציר'],
+  oakpist:['אגודת אלון מצוי ואלה ארץ-ישראלית: רשימת הפניות, Israel J. Plant Sciences 54','https://informahealthcare.com/doi/ref/10.1560/IJPS_54_2_137','הפניה בלבד'],
+  carmel:['התאוששות יער אורן בכרמל אחרי שריפה, 30-40 שנה','https://informahealthcare.com/doi/abs/10.1080/07929978.1997.10676693','תקציר'],
+  soreq:['מערת שורק: גשם של 300 עד 700 מ"מ במחזורים של כ-1,500 שנה','https://meetingorganizer.copernicus.org/EGU2016/EGU2016-549.pdf','תוצאות חיפוש'],
+  hoch:['Hochman et al.: תחזית COSMO-CLM לישראל','https://cris.huji.ac.il/en/publications/high-resolution-projection-of-climate-change-and-extremity-over-i/','תקציר'],
+  cmip:['CMIP5 במזרח הים התיכון: ירידה של 20-35% בגשם','https://cris.huji.ac.il/en/publications/cmip5-predicted-climate-shifts-over-the-east-mediterranean-implic/','תקציר'],
+  springs:['סקר רשות הטבע והגנים: 67 מתוך כ-90 מעיינות בין ירושלים לבית שמש','https://www.biblicalarchaeology.org/daily/news/israels-ancient-springs-under-threat/','דיווח על הסקר'],
+  springs2:['החברה להגנת הטבע ומשרד החינוך: מעיינות','https://meyda.education.gov.il/files/Mazkirut_Pedagogit/MadaeySviva/Springs.pdf','תוצאות חיפוש'],
+  carbone:['Carbone & Gittleman 2002, Science: 90 ק"ג טורף לכל 10,000 ק"ג טרף','https://pmc.ncbi.nlm.nih.gov/articles/PMC3061189','ציטוט במאמר המשך'],
+  fallow:['ג\'רוזלם פוסט 2020: היחמור הפרסי בישראל','https://jpost.com/israel-news/persian-fallow-deer-roe-bucking-extinction-636083','כתבה'],
+  gazelle:['Yom-Tov et al., Oryx: מצב הצבי הארץ-ישראלי','https://www.cambridge.org/core/product/EE6B2AC340EC8B04F6BC1F0AA9EB65A7/core-reader','תוצאות חיפוש'],
+  lions:['Mosaic 2022: אריות, דובים ונמרים בארץ ישראל','https://mosaicmagazine.com/picks/history-ideas/2022/07/when-israel-was-a-land-of-lions-saber-toothed-tigers-and-elephants/','כתבה'],
+  urban:['סקר טבע עירוני בירושלים','https://mideastenvironment.apps01.yorku.ca/?p=689','כתבה'],
+  hyrax:['שפני סלע וערמות סלע סביב ירושלים','https://pmc.ncbi.nlm.nih.gov/articles/PMC7244799','תוצאות חיפוש'],
+  palmam:['The Terrestrial Mammals of Palestine: A Preliminary Checklist','https://www.researchgate.net/publication/304782453_The_Terrestrial_Mammals_of_Palestine_A_Preliminary_Checklist','תוצאות חיפוש'],
+  eagle:['חוויאי ועקב עיטי בשפלת יהודה','https://cris.iucc.ac.il/en/publications/nest-site-characteristics-breeding-success-and-competitive-intera/','תקציר'],
+  bonelli:['הספר האדום: עיט ניצי','https://redlist.parks.org.il/en/aves/detail/Hieraaetus%20fasciatus/','תוצאות חיפוש'],
+  toad:['קרפדה ירוקה בירושלים, מדע אזרחי, bioRxiv 2023','https://www.biorxiv.org/content/10.1101/2023.07.19.549780v1','תקציר'],
+  hyla:['A new, sibling, tree frog from Jerusalem, J. Natural History 41','https://www.tandfonline.com/doi/full/10.1080/00222930701261794','כותרת'],
+  amph:['דו-חיים בישראל, רשות הטבע והגנים','https://www.parks.org.il/category/amphibia/','תוצאות חיפוש'],
+  salam:['סלמנדרה מצויה: גבול התפוצה הדרומי בכרמל','https://amphibiaweb.org/species/5919','תוצאות חיפוש'],
+  bloom:['מפת פריחה, רשות הטבע והגנים','https://meyda.education.gov.il/files/Mazkirut_Pedagogit/MadaeySviva/2018-2019/flowers_leaflet_2019.pdf','תוצאות חיפוש'],
+  colch:['כלנית: סתוונית ירושלים התחילה לפרוח','https://www.kalanit.org.il/botanical_news/סתוונית-ירושלים-התחילה-לפרוח/?print=pdf','תוצאות חיפוש'],
+  snow:['שלג בישראל (ויקיפדיה): 1950 ו-2013','https://en.wikipedia.org/wiki/Snow_in_Israel','תוצאות חיפוש'],
+  geol:['גאולוגיה של ירושלים ואבני הבנייה','https://www.researchgate.net/publication/335761910_Appendix_1_Bedrock_Geology_and_Building_Stones_in_the_Western_Wall_Plaza_Excavations_and_the_Jerusalem_Area','תוצאות חיפוש'],
+  soils:['פסיפס הקרקעות של הרי יהודה','https://tour-yehuda.org.il/soils-of-the-judean-hills-and-foothills/','תוצאות חיפוש'],
+  dem:['Terrain Tiles (AWS Open Data): גובה, כ-30 מ\'','https://registry.opendata.aws/terrain-tiles/','נתונים'],
+  wc:['ESA WorldCover 2021 v200: כיסוי קרקע, 10 מ\'','https://esa-worldcover.org','נתונים']
+};
+if (typeof module !== 'undefined') module.exports = { GROUPS, SOURCES, ST, PLACES, SPRINGS };
