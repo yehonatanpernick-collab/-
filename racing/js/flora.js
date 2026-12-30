@@ -12,10 +12,12 @@ const SPRIG=`vec4 lt=texture2D(map,vMapUv,-1.8);float solid=step(${(3/COLS).toFi
 const FAR=`float fk=smoothstep(.9,2.6,lv)*(1.-solid);vec2 fn=vec2(.5);if(fk>0.){float l0=floor(lv);vec2 fu=lu/1100.*exp2(-l0);fn=mix(textureLod(uNoise,fu,0.).ag,textureLod(uNoise,fu*.5+.37,0.).ag,lv-l0);fn.y=textureLod(uNoise,fu.yx+.61,0.).a;diffuseColor.a+=(fn.x-.56)*1.05*fk;lt.r=mix(lt.r,.30+.62*fn.x*fn.x+.22*fn.y,fk*.85);}`;
 const TILT=`{vec2 tl=(lt.gb*2.-1.)*(1.-solid)*clamp(1.4-.28*lv,0.,1.);vec3 p1=dFdx(-vViewPosition),p2=dFdy(-vViewPosition);vec2 d1=dFdx(vMapUv),d2=dFdy(vMapUv);float dt=sign(d1.x*d2.y-d2.x*d1.y);vec3 T=(p1*d2.y-p2*d1.y)*dt,B=(p2*d1.x-p1*d2.x)*dt;float im=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-24));normal=normalize(normal+(T*tl.x+B*tl.y)*im*.9);}`;
 export class Forest{
-  constructor(track,H,tex){this.list=[];const R=rng(77),q=G.q;const W=[-1250,-1450,2500,2600];
+  constructor(track,H,tex){this.list=[];const R=rng(77),q=G.q,grid=new Map(),WIDE=[2.8,3.5,3.9,2.6,1.1,3.2];const W=[-1250,-1450,2500,2600];
     const add=(x,z,near,cl)=>{const n=track.nearest(x,z);const bar=(n.d>0?track.wL[n.i]:track.wR[n.i]);if(n.dist<bar+5.5||inStand(track,n.i,n.d))return;const st=track.straight[n.i];if(st>.1&&n.dist<62&&track.w(n.i)<330)return;const y=H(x,z);if(y<4||y>330)return;const e=3,sl=Math.hypot(H(x+e,z)-y,H(x,z+e)-y)/e;if(sl>.72)return;
       const hi=sstep(60,190,y+30*vnoise(x*.01,z*.01));let k;const r=R(),coast=sstep(-60,140,z);if(r<hi)k=0;else{const s=R();k=s<.42-.25*coast?1:s<.60+.05*coast?2:s<.66+coast*.24?3:s<.78+coast*.10?4:s<.88?2:1;if(coast<.3&&R()<.30)k=0;if(near){const g=vnoise(x*.011+3,z*.011+8);if(coast>.55?g>.62:g>.47)k=5;else if(coast>.55&&R()<.5)k=3}}
-      this.list.push({x,y:y-.1,z,k,v:R()*2|0,s:(.72+R()*.6)*(k===3?1.25:1)*(near?1:1.12),r:R()*6.283,t:.82+R()*.36,h:R()})};
+      const T={x,y:y-.1,z,k,v:R()*2|0,s:(.72+R()*.6)*(k===3?1.25:1)*(near?1:1.12),r:R()*6.283,t:.82+R()*.36,h:R()};
+      // crowns may touch, but no tree stands inside another
+      const w=WIDE[k]*T.s,gx=x/9|0,gz=z/9|0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const o of grid.get((gx+a)*4096+gz+b)||[])if(Math.hypot(o.x-x,o.z-z)<.66*(w+WIDE[o.k]*o.s))return;const g=gx*4096+gz;grid.has(g)?grid.get(g).push(T):grid.set(g,[T]);this.list.push(T)};
     for(let i=0;i<track.n;i+=2)for(const s of[-1,1]){const d=(s>0?track.wL[i]:track.wR[i])+6+R()*R()*46;if(R()<(q.trees>.6?.8:.5)){const g=vnoise(i*.03+s*9,2.2);if(g>.24)add(track.px[i]+track.nx[i]*d*s,track.pz[i]+track.nz[i]*d*s,1)}}
     const n=q.trees*9000|0;for(let i=0;i<n;i++){const x=W[0]+R()*W[2],z=W[1]+R()*W[3];const d=vnoise(x*.006+5,z*.006)*.7+vnoise(x*.021,z*.021)*.3;if(d>.44+R()*.14)add(x,z,0)}
     // ground cover along the circuit: bushes behind the barrier, flower patches, boulders on the slopes
