@@ -58,6 +58,7 @@
 ## מבנה
 
 - `js/world.js`: צורת הארץ (הרים, קניונים, דיונות), מים והשתקפויות, שלג, עקבות
+- `js/fir.js`: אשוחים שנבנים מאלפי ענפונים קטנים, כל אחד מכופף ומוצל בנפרד
 - `js/ground.js`: פני הקרקע: שכבות של שלג, חול, עלים, אזוב וסלע מתוך סריקות
 - `js/flora.js`: עצים בשלוש רמות פירוט, צמחים, אבנים, והתנגשויות איתם
 - `js/sky.js`: שמיים מצולמים, זוהר צפוני, והאור שהם נותנים לעולם
@@ -67,6 +68,7 @@
 - `js/post.js`: תאורה סופית ועומק שדה; `js/audio.js`: צליל מסונתז
 - `js/game.js`: חוקי המשחק, מצלמה, קלט וממשק
 - `tools/sky.py`, `tools/ground.py`, `tools/bake/`: הופכים צילומי שמיים, חומרי קרקע, עצים וצמחים סרוקים (לפעמים מיליוני משולשים) לקבצים קטנים שדפדפן מצייר מהר
+- `tools/erode.py`: חותך ערוצים ורכסים בהרים הקרים כמו מים וקרח; `tools/bake/fir.py`: מצייר את ענפוני האשוח מחט אחר מחט
 - `tools/skyfix.py`: מנקה את קו האופק של שמיים מוכנים ומכוון את הגוון שלהם; `tools/bodies.py`: ליטוש אחרון לגופי החתולים (קו גב מעוגל, מפרקים חלקים, בסיס זנב טבעי)
 - `tools/pack.py`: אורז מודלים (`.glb`) ל־`assets/*.json` ולתמונות. קובצי `.glb` לא נשלחים למבקרים בקישור ציבורי
 
@@ -76,7 +78,7 @@
 Tiger rebuilt (kenchoo), [Eurasian Lynx - Standing 3D Model](https://sketchfab.com/3d-models/47fc38bfdc7b4a8b971c2ff917176de6) (s8819296), [Realistic Cheetah - Spotted Big Cat](https://sketchfab.com/3d-models/6903ae10e89a484aada8830b3215d2c2) (s8819296), [Jaguarsf](https://sketchfab.com/3d-models/194775ef066e41cf8f4e6f69608f3310) (kenchoo), [Bengal cat](https://sketchfab.com/3d-models/700819fd4fc749ab9aeef22fea18b030) (3dYaroslav), [Puma Gray](https://sketchfab.com/3d-models/90f0fd2c4ce24d05acce011256953ca5) (Novaky), [black panther](https://sketchfab.com/3d-models/7fca11c89cca4362a525c891a8345112) (kenchoo), [Prowling Leopard 3D Model Free](https://sketchfab.com/3d-models/d02a9709556348968fef810684b4e3fa) (rt699448), [Camouflaged-leopard](https://sketchfab.com/3d-models/89b59872815b4a3295d6dc5b65d979e8) (eyork4633), Realistic Animated Elk / Doe Animated / BigHorn Animated (WildMesh_3D), Deer Animated Cel Shading (WildMesh_3D), Black Rat (Nestaeric), Acacia tree (evolveduk), Hare (animated) (bluekiwi.dog), Capybara (Ear.Rodriguez), Wild Boar - Male (Dakta.Grower.Nzl), Tropical Plants Pack M02P (MozzarellaARC), Tropical Plant monstera deliciosa (evolveduk), Banana Plant (evolveduk), Taro (The_Structure_World). קישורים מלאים במסך הקרדיטים במשחק.
 
 שמיים, עצים, צמחים, אבנים וחומרי קרקע הם סריקות של העולם האמיתי ברישיון CC0 (נחלת הכלל):
-- [Poly Haven](https://polyhaven.com): צילומי השמיים; `fir_tree_01`, `jacaranda_tree`, `tree_small_02`, `fir_sapling`, `searsia_burchellii`, `searsia_lucida`; `fern_02`, `calathea_orbifolia_01`, `anthurium_botany_01`, `pachira_aquatica_01`, `weed_plant_02`, `shrub_sorrel_01`, `shrub_02`, `shrub_03`, `grass_medium_01`, `grass_medium_02`, `wild_rooibos_bush`, `othonna_cerarioides`, `dry_branches_medium_01`; `namaqualand_boulder_02` עד `06`, `namaqualand_rocks_01`, `namaqualand_stones_01`, `boulder_01`, `rock_09`, `dead_tree_trunk_02`; ורוב חומרי הקרקע.
+- [Poly Haven](https://polyhaven.com): צילומי השמיים; `marble_cliff_01` (סלע ההרים); `fir_tree_01` (קליפה), `jacaranda_tree`, `tree_small_02`, `fir_sapling`, `searsia_burchellii`, `searsia_lucida`; `fern_02`, `calathea_orbifolia_01`, `anthurium_botany_01`, `pachira_aquatica_01`, `weed_plant_02`, `shrub_sorrel_01`, `shrub_02`, `shrub_03`, `grass_medium_01`, `grass_medium_02`, `wild_rooibos_bush`, `othonna_cerarioides`, `dry_branches_medium_01`; `namaqualand_boulder_02` עד `06`, `namaqualand_rocks_01`, `namaqualand_stones_01`, `boulder_01`, `rock_09`, `dead_tree_trunk_02`; ורוב חומרי הקרקע.
 - [ambientCG](https://ambientcg.com): שלג וסלע.
 
 גופנים: Frank Ruhl Libre ו־Assistant, רישיון SIL OFL (`assets/fonts-OFL.txt`).

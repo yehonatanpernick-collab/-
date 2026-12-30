@@ -92,7 +92,10 @@ const SPRAY = /* glsl */`uniform vec4 uLeaf;uniform float uSnowy,uFull,uPads;
 vec4 spray(sampler2D m,vec2 uv,float ao,vec3 p,float up){
  // sprays with snow lying on them: seen from below they are green
  if(uPads>.5){float l=max(0.,qlod(m,uv));float nb=.5+.5*sin(p.x*1.7+p.z*2.3+p.y*3.1);if(uv.x>.5&&up<-.02-.85*nb*nb)uv.x-=.5;vec4 c=texture2D(m,uv,-.5);c.a*=1.+l*uFull;float w=smoothstep(.20,.50,min(c.r,c.b));c.rgb=mix(c.rgb*uLeaf.rgb*1.25*mix(uLeaf.w,1.15,ao),c.rgb*mix(.50,1.,ao),w);return c;}
- float l=max(0.,qlod(m,uv)),nr=uSnowy>0.?1.-smoothstep(1.2,3.,l):0.;vec4 c=texture2D(m,uv,-.7*nr);float g=c.a,b=dot(c.rgb,vec3(.33));c.a*=1.+l*uFull;c.rgb*=mix(uLeaf.w,1.12,ao)*uLeaf.rgb*mix(1.,mix(.30,1.25,smoothstep(.30,.95,g))*mix(.6,1.5,smoothstep(.02,.14,b)),nr);
+ float l=max(0.,qlod(m,uv)),nr=uSnowy>0.?1.-smoothstep(1.2,3.,l):0.;vec4 c=texture2D(m,uv,uSnowy>0.?-.7*nr:-1.);
+ // broad leaves: gaps between the leaves stay open, and light and shade change from twig to twig instead of from card to card
+ if(uSnowy<=0.){float t=texture2D(tNoise,p.xy/2.3+p.z/3.1).g*.55+texture2D(tNoise,p.zy/.83+p.x/1.7).r*.45;c.rgb*=mix(.42,1.62,smoothstep(.30,.70,t))*mix(.55,1.10,smoothstep(.35,.95,c.a));c.a-=.34*(1.-smoothstep(.28,.44,t));}
+ float g=c.a,b=dot(c.rgb,vec3(.33));c.a*=1.+l*uFull;c.rgb*=mix(uLeaf.w,1.12,ao)*uLeaf.rgb*mix(1.,mix(.30,1.25,smoothstep(.30,.95,g))*mix(.6,1.5,smoothstep(.02,.14,b)),nr);
  if(uSnowy>0.){float den=textureLod(m,uv,l+3.6).a,n=texture2D(tNoise,p.xz/5.3+p.y/3.7).r*.6+texture2D(tNoise,p.zx/1.3+p.y*.41).g*.4,f=texture2D(tNoise,p.xz/.9+p.yy*.7).g;float w=smoothstep(.06,.42,up),s=den*.42+up*.34+(n-.5)*1.05+uSnowy*(.35+.4*ao)-(1.-w)*.5+(f-.5)*.34*nr+(g-.7)*.30*nr;s=smoothstep(mix(.44,.50,nr),mix(.66,.62,nr),s);c.rgb=mix(c.rgb,vec3(.80,.84,.90)*mix(.62,1.,ao)*mix(1.,.80+.36*f,nr),s*.94);}
  return c;}`;
 const FACEUP = 'vec3 fN=normalize(cross(dFdx(vWP),dFdy(vWP)));fN*=sign(dot(fN,cameraPosition-vWP));';
@@ -166,7 +169,7 @@ export class Flora {
       fPars: `uniform vec4 uWood;uniform float uSnowy;varying vec3 vWN,vOP,vON;varying float vAO;float gH;
 vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosition),a=cross(y,N),b=cross(N,x);float d=dot(x,a);vec3 g=sign(d)*(dFdx(h)*a+dFdy(h)*b);return normalize(abs(d)*N+g*s);}`,
       fColor: `${tri ? 'vec3 bw=pow(abs(normalize(vON)),vec3(4.));bw/=bw.x+bw.y+bw.z;vec3 q_=vOP/uWood.w;vec3 bk=vec3(0.);if(bw.x>.05)bk+=texture2D(map,q_.zy).rgb*bw.x;if(bw.z>.05)bk+=texture2D(map,q_.xy).rgb*bw.z;if(bw.y>.05)bk+=texture2D(map,q_.xz).rgb*bw.y;' : 'vec3 bk=texture2D(map,vMapUv).rgb*1.2;'}
- gH=dot(bk,vec3(.33));vec3 wn=normalize(vWN);float n1=texture2D(tNoise,vec2(vWP.x+vWP.z,vWP.y*.45)/3.1).r,n2=texture2D(tNoise,vec2(vWP.x-vWP.z,vWP.y)/.9).g;bk*=uWood.rgb*mix(.45,1.05,vAO)*(.75+.5*n1);
+ gH=dot(bk,vec3(.33));vec3 wn=normalize(vWN);float sx=smoothstep(.35,.65,abs(wn.x)/(abs(wn.x)+abs(wn.z)+.001)),n1=mix(texture2D(tNoise,vWP.xy*vec2(1.,.45)/3.1).r,texture2D(tNoise,vWP.zy*vec2(1.,.45)/3.1).r,sx),n2=mix(texture2D(tNoise,vWP.xy/.9).g,texture2D(tNoise,vWP.zy/.9).g,sx);bk*=uWood.rgb*mix(.45,1.05,vAO)*(.75+.5*n1);
  if(uJun>0.){float m=smoothstep(.52,.72,n1*.55+n2*.30+max(wn.y,0.)*.35+(1.-smoothstep(0.,3.5,vOP.y))*.28);bk=mix(bk*.80,vec3(.052,.080,.020)*(.55+n2),m*.85);float li=smoothstep(.66,.74,n2*.6+(1.-n1)*.4);bk=mix(bk,vec3(.27,.29,.24)*(.6+.6*n1),li*.5);}
  else if(uSnowy>0.){float w=dot(wn.xz,normalize(uWind+1e-3));float s=smoothstep(.60,.80,n2*.45+n1*.25+w*.18+max(wn.y,0.)*.9);bk=mix(bk,vec3(.82,.86,.91),s*.92);}
  bk*=mix(.55,1.,smoothstep(-.1,.7,vOP.y));diffuseColor.rgb=bk;`, fNormal: 'normal=bumped(normal,gH,.05);', fLit: AWAY + 'reflectedLight.indirectDiffuse*=mix(.35,1.,vAO);reflectedLight.indirectSpecular*=vAO*.5;',
