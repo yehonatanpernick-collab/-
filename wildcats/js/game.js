@@ -22,6 +22,7 @@ const QUAL = {
   high: { name: 'גבוהה', tex: 1024, aniso: 8, mirror: 20, min: 1.25, scale: 1.5, msaa: 4, shells: 26, preyShells: 1, trees: 460, fine: 40, treeDist: 105, grid: 144, cover: 1, dense: 1, shadow: 4096, ao: 12, rays: 24, dof: 36, flakes: 5000 },
   ultra: { name: 'אולטרה', tex: 1024, aniso: 8, mirror: 24, min: 1.6, scale: 2, msaa: 4, shells: 38, preyShells: 1.5, trees: 800, fine: 80, treeDist: 150, grid: 176, cover: 1.3, dense: 1, shadow: 4096, ao: 18, rays: 36, dof: 48, flakes: 7000 },
 };
+if (TOUCH) QUAL.high.shadow = QUAL.ultra.shadow = 3072; // tablets and phones share their memory with everything else
 const CATS = {
   snow: { name: 'נמר שלג', at: 'ההימלאיה', d: 'רוח הרפאים של ההרים. הזנב הארוך מאזן זינוקים אדירים בין המצוקים, והפרווה נעלמת בתוך הסלע.', s: { מהירות: .74, התגנבות: 1, זינוק: 1, עוצמה: .6 } },
   tiger: { name: 'טיגריס סיבירי', at: 'טייגת עמק האמור', d: 'הגדול בחתולים. מפיל אייל בוגר לבדו בלב היער הקפוא, אבל כל צעד שלו נשמע למרחוק.', s: { מהירות: .8, התגנבות: .55, זינוק: .66, עוצמה: 1 } },
@@ -162,7 +163,7 @@ const qualUI = () => { $('qual').innerHTML = [['auto', chosen ? 'אוטומטי�
 // switch quality on the spot: the hunt, the animals and the camera stay exactly where they are
 function setQuality(k) {
   chosen = take(k); store.set('q', chosen ? k : ''); resScale = 1; steady = false; was = flat = wait = 0; fr.length = 0;
-  const f = post.fin.uniforms, n = new Post(renderer, q); for (const u of ['foc', 'dof', 'fade', 'hurt', 'exposure', 'punch', 'key', 'veil', 'lite', 'shad']) n.fin.uniforms[u].value = f[u].value; post.dispose(); post = n;
+  const f = post.fin.uniforms, n = new Post(renderer, q); for (const u of ['foc', 'dof', 'fade', 'hurt', 'exposure', 'punch', 'key', 'blue', 'veil', 'lite', 'shad']) n.fin.uniforms[u].value = f[u].value; post.dispose(); post = n;
   shadowArea(); sun.shadow.mapSize.set(q.shadow, q.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; terrain.rebuild(); terrain.update(cam.position); flora.last = null; flora.update(cat.pos); mood(); setLod(0); factory.quality(prey); const l = ground.load(land(), q.tex, undefined, q.aniso).catch(e => console.error(e)); renderer.shadowMap.needsUpdate = true; qualUI(); draw(); return l;
 }
 $('qual').onclick = async e => { const k = e.target.dataset?.q; if (!k || !terrain || busy) return; setQuality(k); if (!store.get('sp')) await tune(); };
