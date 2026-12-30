@@ -1,9 +1,12 @@
 // טורפי הפסגות: game loop, controls, hunting rules, camera, interface.
 import * as T from 'three';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
-import { U, BIOMES, TIMES, DESERT, JUNGLE, Terrain, Trail, Flora, Snow, makeSky, noiseTexture, clamp, lerp, smooth, rng } from './world.js';
+import { U, BIOMES, TIMES, DESERT, JUNGLE, Terrain, Trail, Snow, noiseTexture, clamp, lerp, smooth, rng } from './world.js';
 import { Cat, PreyFactory, PREY, SPECIES, strandTexture, angDiff, damp } from './animals.js';
+import { Ground } from './ground.js';
+import { Flora } from './flora.js';
 import { Post } from './post.js';
+import { Sky, SKIES } from './sky.js';
 import { Audio } from './audio.js';
 
 const $ = i => document.getElementById(i), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), qs = new URLSearchParams(location.search);
@@ -13,10 +16,10 @@ const store = { get(k, d) { try { return localStorage.getItem('pk_' + k) ?? tab[
 const TOUCH = matchMedia('(pointer:coarse)').matches || qs.has('touch'); if (TOUCH) document.body.classList.add('touch');
 
 const QUAL = {
-  low: { name: 'נמוכה', min: 1, scale: 1, msaa: 2, shells: 12, preyShells: 0, trees: 90, treeDist: 42, grid: 80, grass: 700, plants: 110, plantDist: 34, grassDist: 18, shadow: 1024, ao: 0, rays: 10, dof: 14, flakes: 1500, imps: 7000 },
-  mid: { name: 'בינונית', min: 1, scale: 1.25, msaa: 2, shells: 18, preyShells: .7, trees: 190, treeDist: 62, grid: 112, grass: 1700, plants: 260, plantDist: 46, grassDist: 26, shadow: 2048, ao: 8, rays: 16, dof: 22, flakes: 3000, imps: 9000 },
-  high: { name: 'גבוהה', min: 1.25, scale: 1.5, msaa: 4, shells: 26, preyShells: 1, trees: 340, treeDist: 88, grid: 144, grass: 3200, plants: 520, plantDist: 62, grassDist: 36, shadow: 4096, ao: 12, rays: 24, dof: 36, flakes: 5000, imps: 9000 },
-  ultra: { name: 'אולטרה', min: 1.6, scale: 2, msaa: 4, shells: 38, preyShells: 1.5, trees: 620, treeDist: 125, grid: 176, grass: 5200, plants: 900, plantDist: 82, grassDist: 46, shadow: 4096, ao: 18, rays: 36, dof: 48, flakes: 7000, imps: 9000 },
+  low: { name: 'נמוכה', tex: 512, aniso: 2, mirror: 0, min: 1, scale: 1, msaa: 2, shells: 12, preyShells: 0, trees: 110, fine: 8, treeDist: 46, grid: 80, cover: 0.5, dense: 0.6, shadow: 1024, ao: 0, rays: 10, dof: 14, flakes: 1500 },
+  mid: { name: 'בינונית', tex: 1024, aniso: 4, mirror: 16, min: 1, scale: 1.25, msaa: 2, shells: 18, preyShells: .7, trees: 240, fine: 18, treeDist: 70, grid: 112, cover: 0.75, dense: 0.85, shadow: 2048, ao: 8, rays: 16, dof: 22, flakes: 3000 },
+  high: { name: 'גבוהה', tex: 1024, aniso: 8, mirror: 20, min: 1.25, scale: 1.5, msaa: 4, shells: 26, preyShells: 1, trees: 460, fine: 40, treeDist: 105, grid: 144, cover: 1, dense: 1, shadow: 4096, ao: 12, rays: 24, dof: 36, flakes: 5000 },
+  ultra: { name: 'אולטרה', tex: 1024, aniso: 8, mirror: 24, min: 1.6, scale: 2, msaa: 4, shells: 38, preyShells: 1.5, trees: 800, fine: 80, treeDist: 150, grid: 176, cover: 1.3, dense: 1, shadow: 4096, ao: 18, rays: 36, dof: 48, flakes: 7000 },
 };
 const CATS = {
   snow: { name: 'נמר שלג', at: 'ההימלאיה', d: 'רוח הרפאים של ההרים. הזנב הארוך מאזן זינוקים אדירים בין המצוקים, והפרווה נעלמת בתוך הסלע.', s: { מהירות: .74, התגנבות: 1, זינוק: 1, עוצמה: .6 } },
@@ -48,8 +51,8 @@ const q = { ...QUAL[qName] }; let chosen = !!(qs.get('q') || store.get('q')); co
 let renderer; try { renderer = new T.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance' }); } catch (e) { $('lT').textContent = 'הדפדפן הזה לא תומך בגרפיקה תלת־ממדית (WebGL 2). נסה דפדפן מעודכן.'; throw e; }
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.toneMapping = T.NoToneMapping; renderer.outputColorSpace = T.LinearSRGBColorSpace; renderer.info.autoReset = false;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .08, 7000), snd = new Audio(); let post = new Post(renderer, q), resScale = 1;
-const sun = new T.DirectionalLight(0xffffff, 4); sun.castShadow = true; sun.shadow.mapSize.set(q.shadow, q.shadow); let SR; const shadowArea = () => { SR = q.shadow < 2048 ? 26 : 38; Object.assign(sun.shadow.camera, { left: -SR, right: SR, top: SR, bottom: -SR, near: 1, far: 260 }); sun.shadow.camera.updateProjectionMatrix(); }; shadowArea(); sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; sun.shadow.radius = 1.6; scene.add(sun, sun.target);
-const sky = makeSky(); scene.add(sky); const pmrem = new T.PMREMGenerator(renderer);
+const sun = new T.DirectionalLight(0xffffff, 4); sun.castShadow = true; sun.shadow.mapSize.set(q.shadow, q.shadow); let SR; const shadowArea = () => { U.uSR.value = SR = q.shadow < 2048 ? 26 : 38; Object.assign(sun.shadow.camera, { left: -SR, right: SR, top: SR, bottom: -SR, near: 1, far: 260 }); sun.shadow.camera.updateProjectionMatrix(); }; shadowArea(); sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; sun.shadow.radius = 1.6; scene.add(sun, sun.target);
+const sky = new Sky(renderer); scene.add(sky.mesh);
 
 // ---------- loading ----------
 const man = { need: 0, got: 0 }; const prog = () => { $('lB').style.width = Math.min(100, man.got / Math.max(man.need, 1) * 100) + '%'; };
@@ -65,48 +68,57 @@ const model = async n => {
   [0x46546C67, 2, out.length, a, 0x4E4F534A].forEach((x, i) => v.setUint32(i * 4, x, true)); out.fill(32, 20, 20 + a); out.set(js, 20); v.setUint32(20 + a, bin.length, true); v.setUint32(24 + a, 0x004E4942, true); out.set(bin, 28 + a); return GL.parseAsync(out.buffer, 'assets/');
 };
 const tex = (n, srgb, rep) => track(TL.loadAsync(`assets/${n}.webp`).then(t => { if (srgb) t.colorSpace = T.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t; }));
-const coats = {}, shapes = {}, preyG = {}, files = {}; let TX, terrain, trail, flora, snow, cat, factory, strand, envRT;
+const coats = {}, shapes = {}, preyG = {}, files = {}; let TX, terrain, ground, trail, flora, snow, cat, factory, strand;
 const loadShape = async k => shapes[k] ||= (await packed(k + '_body')).bin.buffer;
 const loadCoat = async k => coats[k] ||= await tex(k, true).then(t => (t.flipY = false, t.needsUpdate = true, t));
 // several animals may share one model and differ in coat
 const loadPrey = async k => { if (preyG[k]) return; const { file, map } = PREY[k], [g, m] = await Promise.all([files[file] ||= track(model(file)), map ? tex(map, 1) : null]); if (m) { m.flipY = false; m.needsUpdate = true; } preyG[k] = { scene: g.scene, animations: g.animations, map: m }; };
-const loadDesert = async () => { if (flora.kits.acacia) return; const [g, map, bark] = await Promise.all([track(model('acacia')), tex('acacia_leaf', 1), tex('acacia_bark', 1, 1)]), geo = {}; g.scene.traverse(o => { if (o.isMesh) geo[o.name] = o.geometry; }); for (const t of [map, bark]) { t.flipY = false; t.needsUpdate = true; } flora.kits.acacia = { geo, map, bark, wide: .95, trunk: 0x6b5138, dry: 1 }; };
-const loadJungle = async () => {
-  if (flora.kits.great) return; const [g, leaf, bark, pl, pb, pt, lit] = await Promise.all([track(model('jungle')), tex('jleaf', 1), tex('jbark', 1, 1), tex('palmleaf', 1), tex('palmbark', 1, 1), tex('jplants', 1), tex('litter', 1, 1)]), o = {}; g.scene.traverse(x => { if (x.isMesh) o[x.name] = x.geometry; }); for (const t of [leaf, bark, pl, pb, pt]) { t.flipY = false; t.needsUpdate = true; } TX.litter = lit;
-  flora.kits.great = { geo: { leaves: o.jt_leaves, trunk: o.jt_trunk }, map: leaf, bark, wide: .60, trunk: 0x5a5138, edge: 0x24361a, dry: 1 }; flora.kits.palm = { geo: { leaves: o.pa_leaves, trunk: o.pa_trunk }, map: pl, bark: pb, wide: .40, trunk: 0x62594a, edge: 0x24361a, dry: 1 }; flora.undergrowth(o, pt);
-};
+// trees and plants that were modelled for the game earlier, next to the scanned ones (js/flora.js)
+const olds = {}, old = n => olds[n === 'palm' ? 'jungle' : n] ||= (async () => {
+  const w = n === 'acacia', [g, l, b] = await Promise.all([track(model(w ? 'acacia' : 'jungle')), tex(w ? 'acacia_leaf' : 'palmleaf', 1), tex(w ? 'acacia_bark' : 'palmbark', 1, 1)]), o = {}; g.scene.traverse(x => { if (x.isMesh) o[x.name] = x.geometry; }); for (const t of [l, b]) { t.flipY = false; t.needsUpdate = true; }
+  return { trees: { [w ? 'acacia' : 'palm']: { leaves: w ? o.leaves : o.pa_leaves, trunk: w ? o.trunk : o.pa_trunk, map: l, bark: b, wide: w ? .95 : .40 } }, plants: o };
+})();
 
 async function init() {
   U.tNoise.value = noiseTexture(); strand = strandTexture();
-  const [cg, eg, ...t] = await Promise.all([track(model('cat')), track(model('env')), tex('branch', 1), tex('bark', 1, 1), tex('rock', 0, 1), tex('rock_n', 0, 1), tex('snow_n', 0, 1), tex('crag', 1, 1), tex('crag_n', 0, 1), tex('log', 1, 1)]);
-  TX = Object.fromEntries(['branch', 'bark', 'rock', 'rock_n', 'snow_n', 'crag', 'crag_n', 'log'].map((k, i) => [k, t[i]])); for (const k of ['branch', 'bark', 'crag', 'crag_n', 'log']) { TX[k].flipY = false; TX[k].needsUpdate = true; }
-  const geo = {}; eg.scene.traverse(o => { if (o.isMesh) geo[o.name] = o.geometry; });
-  terrain = new Terrain(q); scene.add(terrain.group, terrain.water); trail = new Trail(renderer, 4096); terrain.u.tTrail.value = trail.rt.texture; flora = new Flora(q, TX, geo, renderer); scene.add(flora.group); snow = new Snow(7000); snow.mesh.geometry.setDrawRange(0, q.flakes); scene.add(snow.mesh, snow.puffs);
+  const [cg, sn] = await Promise.all([track(model('cat')), tex('snow_n', 0, 1)]); TX = { snow_n: sn };
+  ground = new Ground(renderer); terrain = new Terrain(q, ground); scene.add(terrain.group, terrain.water); trail = new Trail(renderer, 4096); terrain.u.tTrail.value = trail.rt.texture; flora = new Flora(q, renderer, ground); scene.add(flora.group); snow = new Snow(7000); snow.mesh.geometry.setDrawRange(0, q.flakes); scene.add(snow.mesh, snow.puffs);
   cat = new Cat(cg, coats, strand, q, shapes); scene.add(cat.group); factory = new PreyFactory(preyG, strand, q);
 }
 let kind = store.get('cat', 'snow'); if (!CATS[kind]) kind = 'snow'; if (CATS[qs.get('cat')]) kind = qs.get('cat');
 let B, hour = store.get('hour', 'dawn'); if (!TIMES[hour]) hour = 'dawn'; if (TIMES[qs.get('hour')]) hour = qs.get('hour'); let prey = [], herds = [], view = 0, busy = false; const spawn = V();
 
 // where the light comes from and what it looks like
-const time = () => ({ ...TIMES[hour], ...(B.desert ? DESERT[hour] : B.jungle ? JUNGLE[hour] : 0) });
-function daylight(trees) {
+const time = () => { const s = SKIES[B.sky[hour]], t = { ...TIMES[hour], ...(B.desert ? DESERT[hour] : B.jungle ? JUNGLE[hour] : 0) }; return s ? { ...t, horizon: s.hor, zenith: s.zen, glow: s.glow, sun: s.sun, sunI: s.I, shade: s.shade } : t; };
+async function daylight(trees) {
     const t = time(); U.uSand.value = B.jungle ? 1 : B.desert || 0; U.uJun.value = B.jungle ? 1 : 0; if (B.sand) U.uSandC.value.copy(B.sand);
-    // the sun comes through the lowest gap in the ridge line
+    // the sun comes through the lowest gap in the ridge line; over the dunes it shines across the crests
     const hz = a => { let m = 0; for (let d = 60; d < 1900; d += 24) m = Math.max(m, Math.atan2(terrain.base(Math.sin(a) * d, Math.cos(a) * d) - terrain.base(0, 0), d)); return m; };
-    let best = 9, az = 0; for (let i = 0; i < 72; i++) { const a = i / 72 * 6.283, s = hz(a) + Math.abs(angDiff(a, B.sunAz)) * .02; if (s < best) { best = s; az = a; } } const el = t.el ? Math.max(t.el, hz(az) + .12) : clamp(hz(az) + .10, B.sunEl, .62);
-    const S = U.uSun.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); U.uZen.value.copy(t.zenith ?? B.zenith); U.uHor.value.copy(t.horizon ?? B.horizon); U.uCloud.value = B.cloud * (t.cloud ?? 1); U.uNight.value = t.night ?? 0; U.uFog.value.set(B.fog, B.fall, terrain.base(0, 0), 0); sun.color.copy(t.sun ?? B.sun); post.fin.uniforms.exposure.value = 1.32 * (B.jungle ? t.night ? 1.9 : 1.22 : 1) * (t.expo ?? 1); weather = 0; mood();
+    let best = 9, az = 0; for (let i = 0; i < 72; i++) { const a = i / 72 * 6.283, s = hz(a) + Math.abs(angDiff(a, B.sunAz)) * (B.desert === 2 ? .3 : .02); if (s < best) { best = s; az = a; } } const el = t.el ? Math.max(t.el, hz(az) + .12) : clamp(hz(az) + .10, B.sunEl, .62);
+    await sky.set(B.sky[hour], el); const S = U.uSun.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); U.uZen.value.copy(t.zenith); U.uCloud.value = t.cloud ?? .3; U.uNight.value = t.night ?? 0; U.uAmbS.value = t.night ? 1 : B.desert ? .8 : B.jungle ? .7 : .62;
+    U.uFog.value.set(B.fog, B.fall, terrain.base(0, 0), 0); sun.color.copy(t.sun); post.fin.uniforms.exposure.value = 1.32 * (B.jungle ? t.night ? 1.9 : 1.50 : 1) * (t.expo ?? 1); weather = 0; mood();
     terrain.light(S, trees);
-    sky.material.uniforms.uDisc.value = 0; const es = new T.Scene(); es.add(sky); envRT?.dispose(); envRT = pmrem.fromScene(es, 0, .1, 100); scene.environment = envRT.texture; scene.add(sky); sky.material.uniforms.uDisc.value = 1;
+    // the ground throws its own colour back up: white snow, warm sand, dark forest floor
+    const up = _hc.copy(t.sun).multiplyScalar(t.sunI * Math.sin(el) * .26).add(_gc.copy(t.zenith).lerp(t.horizon, .4)); sky.light(scene, up.multiply(B.jungle ? _gc.setRGB(.07, .085, .035) : B.desert ? _gc.copy(B.sand).multiplyScalar(.8) : _gc.setRGB(.70, .73, .78)));
     return az;
 }
+// how a place looks in one direction: how much of the land in sight is lit and how much lies in shade, and how high it rises
+function vista(x, z, a) {
+  const eye = terrain.base(x, z) + 2.4; let lit = 0, dark = 0, top = -1;
+  for (let i = -2; i < 3; i++) { const sx = Math.sin(a + i * .19), sz = Math.cos(a + i * .19); let e = -.24, m = -1; for (let d = 11; d < 900; d *= 1.13) { const X = x + sx * d, Z = z + sz * d, k = (terrain.base(X, Z) - eye) / d; if (k > e) { const w = Math.min(k - e, .12) * Math.min(1, d / 45); if (terrain.sunAt(X, Z) > .5) lit += w; else dark += w; e = m = k; } } top = Math.max(top, m); }
+  return { shade: dark / (lit + dark + .01), top };
+}
+const land = () => B.jungle ? 'jungle' : B.desert ? 'dry' : 'cold';
 async function setCat(k) {
   if (busy) return; busy = true; $('go').disabled = true; $('load').classList.remove('hide'); $('lT').textContent = `בדרך אל ${CATS[k].name}…`; man.need = man.got = 0; prog(); await new Promise(r => setTimeout(r, 60));
   try {
-    kind = k; store.set('cat', k); B = BIOMES[k]; await Promise.all([loadCoat(k), loadShape(k), ...SPECIES[k].prey.map(loadPrey), B.desert ? loadDesert() : 0, B.jungle ? loadJungle() : 0, track(terrain.load(k, B, TX))]); store.set('last_' + worldOf(k), k); if (B.jungle) terrain.u.tLit.value = TX.litter;
-    const trees = flora.populate(terrain, B), az = daylight(trees);
+    kind = k; store.set('cat', k); B = BIOMES[k]; await Promise.all([loadCoat(k), loadShape(k), ...SPECIES[k].prey.map(loadPrey), flora.load(land(), track, old), ground.load(land(), q.tex, track, q.aniso), track(terrain.load(k, B, TX))]); store.set('last_' + worldOf(k), k);
+    const trees = flora.populate(terrain, B), az = await daylight(trees);
     // a sunny, open, fairly level place to begin, looking at the high ridges
-    let bs = -1e9; const r = rng(B.seed); for (let i = 0; i < 900; i++) { const a = r() * 6.28, d = r() * 330, x = Math.cos(a) * d, z = Math.sin(a) * d, p = { x, z }; if (terrain.base(x, z) < (B.lake ?? -1e9) + 1) continue; const s = terrain.sunAt(x, z) * 3 - terrain.slope(x, z) * 5 - flora.cover(p, 5) * 4 - d * .002; if (s > bs) { bs = s; spawn.set(x, terrain.height(x, z), z); } }
+    let bs = -1e9; const r = rng(B.seed), dunes = []; for (let i = 0; i < 900; i++) { const a = r() * 6.28, d = r() * 330, x = Math.cos(a) * d, z = Math.sin(a) * d, p = { x, z }; if (terrain.base(x, z) < (B.lake ?? -1e9) + 1) continue; const s = terrain.sunAt(x, z) * 3 - terrain.slope(x, z) * 5 - flora.cover(p, 5) * 4 - d * .002; if (B.desert === 2 && s > 2.1) dunes.push([x, z]); if (s > bs) { bs = s; spawn.set(x, terrain.height(x, z), z); } }
     let bv = -9; for (let i = 0; i < 48; i++) { const a = i / 48 * 6.283, rel = Math.abs(angDiff(a, az)); let sc = -Math.abs(rel - 1.35) * .45, m = 0; for (let d = 100; d < 1800; d += 40) { const x = spawn.x + Math.sin(a) * d, z = spawn.z + Math.cos(a) * d, e = Math.atan2(terrain.base(x, z) - spawn.y, d); if (e > m) { m = e; } } sc += Math.min(m, .42) * 1.6; if (sc > bv) { bv = sc; view = a; } }
+    // among the dunes: where lit crests stand against slopes in shade
+    if (dunes.length) { bv = -9; for (const [x, z] of dunes.slice(0, 120)) for (const rel of [-2.1, -1.7, -1.3, -.95, .95, 1.3, 1.7, 2.1]) { const v = vista(x, z, az + rel), sc = -Math.abs(v.shade - .42) * 2 + Math.min(v.top, .16) * 3; if (sc > bv) { bv = sc; view = az + rel; spawn.set(x, terrain.height(x, z), z); } } }
     cat.set(k); if (lod) setLod(lod); cat.pos.copy(spawn); cat.yaw = view + Math.PI - .75; cat.sp = 0; cat.vel.set(0, 0, 0); cat.stop(); cat.settle(); trail.clearAll(); clearPrey(); flora.last = null; menuUI();
     world(.016); for (let i = 0; i < 20; i++) cat.update(.05, terrain); state = 'menu'; setCam(1, true); warm(); post.fin.uniforms.fade.value = 0;
   } catch (e) { console.error(e); $('lT').textContent = 'הטעינה נכשלה. בדוק את החיבור ורענן את הדף.'; busy = false; return; }
@@ -123,7 +135,7 @@ function menuUI() {
 }
 $('cats').onclick = e => { const k = e.target.dataset?.k; if (k && k !== kind) { snd.start(); setCat(k); } };
 $('worlds').onclick = e => { const w = e.target.dataset?.w; if (!w || busy || w === worldOf(kind)) return; const c = store.get('last_' + w); snd.start(); setCat(WORLDS[w].cats.includes(c) ? c : WORLDS[w].cats[0]); };
-$('hours').onclick = e => { const h = e.target.dataset?.h; if (!h || h === hour || busy) return; hour = h; store.set('hour', h); daylight(flora.trees); renderer.shadowMap.needsUpdate = true; post.fin.uniforms.fade.value = .15; menuUI(); };
+$('hours').onclick = e => { const h = e.target.dataset?.h; if (!h || h === hour || busy || turning) return; turning = true; hour = h; store.set('hour', h); menuUI(); daylight(flora.trees).catch(e => console.error(e)).finally(() => { turning = false; renderer.shadowMap.needsUpdate = true; post.fin.uniforms.fade.value = .15; }); }; let turning = false;
 const KEYS = TOUCH ? [['ג׳ויסטיק', 'תנועה'], ['גרירה', 'מבט'], ['התגנבות', 'גוף צמוד לקרקע'], ['ריצה', 'ספרינט'], ['זינוק', 'זינוק ואחיזה בטרף'], ['חושים', 'לראות את הטרף והרוח'], ['אכילה', 'ליד הטרף שנתפס']] : [['WASD', 'תנועה'], ['עכבר', 'מבט'], ['C', 'התגנבות'], ['Shift', 'ריצה'], ['רווח', 'זינוק, או לחיצה שמאלית'], ['Q', 'חושים: כל הטרף שבסביבה'], ['E', 'אכילה'], ['R', 'שאגה'], ['Esc', 'הפסקה'], ['גלגלת', 'מרחק מצלמה']];
 $('keys').innerHTML = KEYS.map(([a, b]) => `<div><kbd>${a}</kbd>${b}</div>`).join('');
 const qualUI = () => { $('qual').innerHTML = [['auto', 'אוטומטית'], ...Object.entries(QUAL).map(([k, v]) => [k, v.name])].map(([k, n]) => `<button data-q="${k}" aria-pressed="${k === (chosen ? qName : 'auto')}">${n}</button>`).join(''); }; qualUI();
@@ -131,7 +143,7 @@ const qualUI = () => { $('qual').innerHTML = [['auto', 'אוטומטית'], ...O
 function setQuality(k) {
   chosen = k !== 'auto'; store.set('q', chosen ? k : ''); qName = chosen ? k : autoQ(); Object.assign(q, QUAL[qName]); resScale = 1; steady = false; was = flat = wait = 0; fr.length = 0;
   const f = post.fin.uniforms, n = new Post(renderer, q); for (const u of ['foc', 'dof', 'fade', 'hurt', 'exposure']) n.fin.uniforms[u].value = f[u].value; post.dispose(); post = n;
-  shadowArea(); sun.shadow.mapSize.set(q.shadow, q.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; terrain.rebuild(); terrain.update(cam.position); flora.last = null; flora.update(cat.pos); mood(); setLod(0); factory.quality(prey); renderer.shadowMap.needsUpdate = true; qualUI(); draw();
+  shadowArea(); sun.shadow.mapSize.set(q.shadow, q.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; terrain.rebuild(); terrain.update(cam.position); flora.last = null; flora.update(cat.pos); mood(); setLod(0); factory.quality(prey); ground.load(land(), q.tex, undefined, q.aniso).catch(e => console.error(e)); renderer.shadowMap.needsUpdate = true; qualUI(); draw();
 }
 $('qual').onclick = e => { const k = e.target.dataset?.q; if (k && terrain && !busy) setQuality(k); };
 $('credits').innerHTML = 'מודלים תלת־ממדיים מ־Sketchfab, רישיון <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, בעיבוד למשחק: ' + [['Tiger rebuilt', 'kenchoo', '6b5d14b2de984ffcb00ee00e404ad208'], ['Eurasian Lynx - Standing 3D Model', 's8819296', '47fc38bfdc7b4a8b971c2ff917176de6'], ['Realistic Cheetah - Spotted Big Cat', 's8819296', '6903ae10e89a484aada8830b3215d2c2'], ['Jaguarsf', 'kenchoo', '194775ef066e41cf8f4e6f69608f3310'], ['Bengal cat', '3dYaroslav', '700819fd4fc749ab9aeef22fea18b030'], ['Puma Gray', 'Novaky', '90f0fd2c4ce24d05acce011256953ca5'], ['black panther', 'kenchoo', '7fca11c89cca4362a525c891a8345112'], ['Prowling Leopard 3D Model Free', 'rt699448', 'd02a9709556348968fef810684b4e3fa'], ['Camouflaged-leopard', 'eyork4633', '89b59872815b4a3295d6dc5b65d979e8'], ['Realistic Animated Elk', 'WildMesh_3D', '787834f9caa2474d9f1814b807c072d7'], ['Doe Animated', 'WildMesh_3D', '60fc44be35c44736a0fdcb816a89d903'], ['BigHorn Animated', 'WildMesh_3D', 'af8f7d0ad22e4bebbf14772e54a74523'], ['Hare (animated)', 'bluekiwi.dog', '948938cd237d49a9868662213fa05543'], ['Spruce Trees', 'Cyber_Int', '43b4157fe30245a88e07141ad39bec27'], ['Valley Gray Cliff', 'c3posw01', 'e6b9729834dc4fdf99a8c932bc3c6a24'], ['Snowy Fallen Tree', 'Mart1n3D', '65f7df5aefbc405881a88690eec53187'], ['Deer Animated Cel Shading', 'WildMesh_3D', 'f798cc7ee1214ddcb3417329636c4433'], ['Black Rat', 'Nestaeric', '3db3acb4140d4de8bd62a171212bad9c'], ['Acacia tree', 'evolveduk', 'bb14c2bb679b4d0bb1c578a27e2ddabf'], ['Capybara', 'Ear.Rodriguez', '95f171f43a9149438988de80c30eaf35'], ['Wild Boar - Male', 'Dakta.Grower.Nzl', '12f708036ee4452b96c0352acb1c6fbf'], ['Jungle Tree', 'kobaltsecond6c7d6150917a4267', '46f83ec5f6c04abf9d509c1070f67d1e'], ['Tropical Plants Pack M02P', 'MozzarellaARC', '2f093afb792742438f0f7ba7eaab90f0'], ['Tropical Plant monstera deliciosa', 'evolveduk', '2fa12ba0af5442c9af8f9bead1a7d020'], ['Banana Plant', 'evolveduk', '85695b82c7ba4b3497a663616cc3bf25'], ['Taro', 'The_Structure_World', '3c9390ddb8c04387afa22241ada26a7b'], ['Jungle Ground 2 tailable sides', 'iGauravRajput', '1ce5fa26a4ce49d6b170988dd4bc5ee2']].map(([n, a, u]) => `<a href="https://sketchfab.com/3d-models/${u}"><bdi>${n}</bdi></a> מאת <bdi>${a}</bdi>`).join(', ') + '. חומרי סלע ושלג: <a href="https://ambientcg.com">ambientCG</a> (CC0). מנוע: three.js (MIT).';
@@ -362,13 +374,13 @@ function world(dt) {
   U.uTime.value += dt; const t = U.uTime.value; U.uFall.value += dt * (B.jungle ? .10 + weather * 6 : 1); wind.a += Math.sin(t * .021) * dt * .02; const ws = (wind.s + weather * 5) * (1 + .3 * Math.sin(t * .4) + .2 * Math.sin(t * 1.13)); U.uWind.value.set(Math.sin(wind.a) * ws, Math.cos(wind.a) * ws); U.uDrift.value.addScaledVector(U.uWind.value, dt); U.uCenter.value.copy(cat.pos); if (terrain.wet) { const d = terrain.depth(cat.pos.x, cat.pos.z), r = terrain.rip.value; r.set(cat.pos.x, cat.pos.z, damp(r.z, d > .01 ? clamp(.3 + cat.sp * .35, 0, 1) : 0, 4, dt), 0); }
 }
 // Now and then a snowstorm crosses the mountain: the prey sees, hears and smells less, and so do you.
-let weather = 0; const _hc = new T.Color();
+let weather = 0; const _hc = new T.Color(), _gc = new T.Color();
 function sky2(dt) {
   const g = G; let to = 0; if (state === 'play') { g.next ??= 75 + Math.random() * 40; g.next -= dt; if (g.next < 0 && !g.storm && !g.grab) { g.storm = 38 + Math.random() * 14; say(W_().storm + ' הטרף רואה ושומע פחות, זה הזמן להתגנב.', 5.5); } if (g.storm) { g.storm -= dt; to = 1; if (g.storm <= 0) { g.storm = 0; g.next = 100 + Math.random() * 70; to = 0; say('הסופה נחלשת. הטרף שוב ערני.', 3.5); } } }
   const o = weather; weather += clamp(to - weather, -dt / 9, dt / 9); if (weather !== o) mood();
 }
 function mood() {
-  const t = time(), dry = !!B.desert, wet = !!B.jungle, s = smooth(0, 1, weather); U.uStorm.value = s; U.uFog.value.x = lerp(B.fog, wet ? .0060 : .0085, s * s); { const h = U.uHor.value.copy(t.horizon ?? B.horizon), l = (h.r + h.g + h.b) / 3; h.lerp(wet ? _hc.setRGB(l * .74, l * .84, l * .82) : dry ? _hc.setRGB(l * (t.night ? 1.2 : 1.30), l * (t.night ? .95 : .90), l * (t.night ? .72 : .50)) : _hc.setRGB(l * (t.night ? .72 : .97), l, l * (t.night ? 1.35 : 1.05)), s * .85); } sun.intensity = (t.sunI ?? B.sunI) * (1 - .88 * s); scene.environmentIntensity = (wet ? t.night ? 2.6 : 1.75 : .95) + .25 * s; U.uGlow.value.copy(t.glow ?? B.glow).multiplyScalar(.8 * (1 - .75 * s)); U.uSunCol.value.copy(t.sun ?? B.sun).multiplyScalar((t.lum ?? 1) * (1 - .6 * s));
+  const t = time(), dry = !!B.desert, wet = !!B.jungle, s = smooth(0, 1, weather); U.uStorm.value = s; U.uFog.value.x = lerp(B.fog, wet ? .0060 : .0085, s * s); { U.uShade.value = (t.shade ?? 0) * (1 - s); const h = U.uHor.value.copy(t.horizon), l = (h.r + h.g + h.b) / 3; h.lerp(wet ? _hc.setRGB(l * .74, l * .84, l * .82) : dry ? _hc.setRGB(l * (t.night ? 1.2 : 1.30), l * (t.night ? .95 : .90), l * (t.night ? .72 : .50)) : _hc.setRGB(l * (t.night ? .72 : .97), l, l * (t.night ? 1.35 : 1.05)), s * .85); } sun.intensity = t.sunI * (1 - .88 * s); scene.environmentIntensity = (wet ? t.night ? 2.6 : 1.75 : .95) + .25 * s; U.uGlow.value.copy(t.glow).multiplyScalar(1 - .75 * s); U.uSunCol.value.copy(t.sun).multiplyScalar((t.lum ?? 1) * (1 - .6 * s));
   snow.u.uAmt.value = lerp(B.snowfall, 1, s); snow.mesh.geometry.setDrawRange(0, Math.min(7000, Math.round(q.flakes * (1 + 3 * s))));
 }
 function hud(dt, info) {

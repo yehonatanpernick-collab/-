@@ -1,6 +1,6 @@
 // Film look: ambient occlusion, god rays, bloom, focus, tone curve, grain.
 import * as T from 'three';
-import { U } from './world.js';
+import { U, REF } from './world.js';
 const VS = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 export class Post {
   constructor(r, q) {
@@ -33,6 +33,8 @@ export class Post {
  c=aces(c);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.10);c=mix(c,c*c*(3.-2.*c),.18);c+=vec3(-.006,.0,.012)*(1.-l)*(1.-l);c*=1.-r2*.55;c=mix(c,vec3(l*.6,.0,.0),hurt*smoothstep(.08,.5,r2)*.8);
  c=mix(12.92*c,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));c*=fade;gl_FragColor=vec4(c,dot(c,vec3(.299,.587,.114)));}`, { t: { value: null }, b: { value: null }, tD: { value: null }, tA: { value: null }, px: { value: new T.Vector2() }, apx: { value: new T.Vector2() }, time: U.uTime, exposure: { value: 1.32 }, sense: U.uSense, hurt: { value: 0 }, foc: { value: 5 }, dof: { value: 0 }, fade: { value: 1 }, nf: { value: .1 }, fr: { value: 100 }, asp: { value: 1 }, kill: { value: 0 }, uGlow: U.uGlow });
     this.fin.defines = { DOF: q.dof };
+    // the picture water mirrors in the next frame: colour, and how far away everything is
+    this.keep = M(`varying vec2 v;uniform sampler2D t,tD;uniform float nf,fr;void main(){float z=texture2D(tD,v).r*2.-1.;gl_FragColor=vec4(min(texture2D(t,v).rgb,vec3(20.)),2.*nf*fr/(fr+nf-z*(fr-nf)));}`, { t: { value: null }, tD: { value: null }, nf: { value: .1 }, fr: { value: 100 } });
     // edge smoothing on the finished picture, then a trace of grain
     this.aa = M(`varying vec2 v;uniform sampler2D t;uniform vec2 px;uniform float time;
  float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -49,14 +51,17 @@ export class Post {
  void main(){vec3 c=fx();c+=(h(gl_FragCoord.xy+fract(time)*91.)-.5)*.012;gl_FragColor=vec4(c,1.);}`, { t: { value: null }, px: { value: new T.Vector2() }, time: U.uTime });
   }
   size(w, h) {
-    if (this.w === w && this.h === h) return; this.w = w; this.h = h; this.rt?.dispose(); this.a?.dispose(); this.o?.dispose(); this.mips?.forEach(m => m.forEach(x => x.dispose()));
+    if (this.w === w && this.h === h) return; this.w = w; this.h = h; this.rt?.dispose(); this.a?.dispose(); this.o?.dispose(); this.prev?.dispose(); this.prev = null; REF.tPrev.value = null; REF.uRefN.value = 0; this.mips?.forEach(m => m.forEach(x => x.dispose()));
     const O = { type: T.HalfFloatType, depthBuffer: false }; this.rt = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: this.q.msaa, depthTexture: new T.DepthTexture(w, h, T.UnsignedIntType) }); const a = Math.max(2, w >> 1), b = Math.max(2, h >> 1); this.a = new T.WebGLRenderTarget(a, b, { depthBuffer: false }); this.o = new T.WebGLRenderTarget(w, h, { depthBuffer: false });
     this.mips = []; let x = w, y = h; for (let i = 0; i < 6; i++) { x = Math.max(2, x >> 1); y = Math.max(2, y >> 1); this.mips.push([new T.WebGLRenderTarget(x, y, O), new T.WebGLRenderTarget(x, y, O)]); }
   }
-  dispose() { this.w = 0; for (const t of [this.rt, this.a, this.o, ...(this.mips || []).flat()]) t?.dispose(); for (const m of [this.down, this.up, this.aux, this.fin, this.aa]) m.dispose(); this.quad.geometry.dispose(); }
+  dispose() { this.w = 0; REF.tPrev.value = null; REF.uRefN.value = 0; for (const t of [this.rt, this.a, this.o, this.prev, ...(this.mips || []).flat()]) t?.dispose(); for (const m of [this.down, this.up, this.aux, this.fin, this.aa, this.keep]) m.dispose(); this.quad.geometry.dispose(); }
   pass(m, rt) { this.quad.material = m; this.r.setRenderTarget(rt); this.r.render(this.sc, this.cam); }
   render(scene, cam) {
     const r = this.r, { rt, mips } = this; r.setRenderTarget(rt); r.setClearColor(0, 1); r.clear(); r.render(scene, cam);
+    if (U.uJun.value > 0 && this.q.mirror) {
+      this.prev ||= new T.WebGLRenderTarget(this.a.width, this.a.height, { type: T.HalfFloatType, depthBuffer: false, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }); const k = this.keep.uniforms; k.t.value = rt.texture; k.tD.value = rt.depthTexture; k.nf.value = cam.near; k.fr.value = cam.far; this.pass(this.keep, this.prev); REF.tPrev.value = this.prev.texture; REF.uPVP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); REF.uRefN.value = this.q.mirror;
+    } else REF.uRefN.value = 0;
     let src = rt.texture, sw = this.w, sh = this.h; mips.forEach((m, i) => { const u = this.down.uniforms; u.t.value = src; u.p.value.set(1 / sw, 1 / sh); u.first.value = i ? 0 : 1; this.pass(this.down, m[0]); src = m[0].texture; sw = m[0].width; sh = m[0].height; });
     for (let i = mips.length - 2; i >= 0; i--) { const u = this.up.uniforms; u.t.value = i === mips.length - 2 ? mips[i + 1][0].texture : mips[i + 1][1].texture; u.b.value = mips[i][0].texture; u.p.value.set(1 / mips[i + 1][0].width, 1 / mips[i + 1][0].height); this.pass(this.up, mips[i][1]); }
     const s = new T.Vector3().copy(U.uSun.value).multiplyScalar(1000).add(cam.position), f = new T.Vector3(); cam.getWorldDirection(f); const fd = f.dot(U.uSun.value); s.project(cam);
