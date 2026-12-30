@@ -66,6 +66,31 @@ vec3 applyFog(vec3 c,vec3 wp){vec3 d=wp-cameraPosition;float L=length(d);vec3 v=
 vec2 lightMap(vec3 wp){vec2 l=texture2D(uLM,wp.xz/4096.+.5).rg;if(uShade>0.)l.x*=1.-uShade*smoothstep(.50,.66,texture2D(tNoise,(wp.xz-uSun.xz/max(uSun.y,.15)*wp.y)/1900.-uDrift*.0011).r);return l;}
 `;
 // the stock light loop, with the light map in it and the sunlight that arrives kept for leaves and snow to use
+// Shadow edges: a smooth tent over 5x5 texels from nine filtered reads (3x3 from four when the radius is small).
+// three.js turns its five reads by a random angle in every pixel, which shows as a fine mesh of dots along every shadow.
+{
+  const C = T.ShaderChunk, k = 'float getShadow( sampler2DShadow', s = C.shadowmap_pars_fragment, i = s.indexOf(k), j = s.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )', i);
+  if (i > 0 && j > i) C.shadowmap_pars_fragment = s.slice(0, i) + `float getShadow( sampler2DShadow m, vec2 size, float strength, float bias, float radius, vec4 c ) {
+ c.xyz /= c.w;
+ #ifdef USE_REVERSED_DEPTH_BUFFER
+  c.z -= bias;
+ #else
+  c.z += bias;
+ #endif
+ if ( c.x < 0. || c.x > 1. || c.y < 0. || c.y > 1. || c.z > 1. ) return 1.;
+ vec2 q = c.xy * size, b = floor( q + .5 ), f = q + .5 - b, t = 1. / size; b = ( b - .5 ) * t; float r;
+ #define SH( x, y ) texture( m, vec3( b + vec2( x, y ), c.z ) )
+ if ( radius > 1. ) {
+  vec3 u = vec3( 4. - 3. * f.x, 7., 1. + 3. * f.x ), v = vec3( 4. - 3. * f.y, 7., 1. + 3. * f.y ), x = vec3( ( 3. - 2. * f.x ) / u.x - 2., ( 3. + f.x ) / 7., f.x / u.z + 2. ) * t.x, y = vec3( ( 3. - 2. * f.y ) / v.x - 2., ( 3. + f.y ) / 7., f.y / v.z + 2. ) * t.y;
+  r = ( v.x * ( u.x * SH( x.x, y.x ) + u.y * SH( x.y, y.x ) + u.z * SH( x.z, y.x ) ) + v.y * ( u.x * SH( x.x, y.y ) + u.y * SH( x.y, y.y ) + u.z * SH( x.z, y.y ) ) + v.z * ( u.x * SH( x.x, y.z ) + u.y * SH( x.y, y.z ) + u.z * SH( x.z, y.z ) ) ) / 144.;
+ } else {
+  vec2 u = vec2( 3. - 2. * f.x, 1. + 2. * f.x ), v = vec2( 3. - 2. * f.y, 1. + 2. * f.y ), x = vec2( ( 2. - f.x ) / u.x - 1., f.x / u.y + 1. ) * t.x, y = vec2( ( 2. - f.y ) / v.x - 1., f.y / v.y + 1. ) * t.y;
+  r = ( v.x * ( u.x * SH( x.x, y.x ) + u.y * SH( x.y, y.x ) ) + v.y * ( u.x * SH( x.x, y.y ) + u.y * SH( x.y, y.y ) ) ) / 16.;
+ }
+ return mix( 1., r, strength );
+}
+` + s.slice(j);
+}
 const LIGHTS = (() => { const s = T.ShaderChunk.lights_fragment_begin, k = 'getDirectionalLightInfo( directionalLight, directLight );', i = s.indexOf(k) + k.length, j = s.indexOf('RE_Direct(', i); return s.slice(0, i) + 'directLight.color*=gLM.x;' + s.slice(i, j) + 'gSunL=directLight.color;' + s.slice(j); })();
 // Adds haze, terrain-cast shadow and optional extra code to a built-in material.
 export function patch(mat, o = {}) {

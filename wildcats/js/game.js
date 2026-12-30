@@ -53,7 +53,7 @@ let chosen = take(qs.get('q') || store.get('q'));
 let renderer; try { renderer = new T.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance' }); } catch (e) { $('lT').textContent = 'הדפדפן הזה לא תומך בגרפיקה תלת־ממדית (WebGL 2). נסה דפדפן מעודכן.'; throw e; }
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.toneMapping = T.NoToneMapping; renderer.outputColorSpace = T.LinearSRGBColorSpace; renderer.info.autoReset = false;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .08, 7000), snd = new Audio(); let post = new Post(renderer, q), resScale = 1;
-const sun = new T.DirectionalLight(0xffffff, 4); sun.castShadow = true; sun.shadow.mapSize.set(q.shadow, q.shadow); let SR; const shadowArea = () => { U.uSR.value = SR = q.shadow < 2048 ? 26 : 38; Object.assign(sun.shadow.camera, { left: -SR, right: SR, top: SR, bottom: -SR, near: 1, far: 260 }); sun.shadow.camera.updateProjectionMatrix(); }; shadowArea(); sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; sun.shadow.radius = 1.6; scene.add(sun, sun.target);
+const sun = new T.DirectionalLight(0xffffff, 4); sun.castShadow = true; sun.shadow.mapSize.set(q.shadow, q.shadow); let SR; const shadowArea = () => { U.uSR.value = SR = q.shadow < 2048 ? 26 : 38; sun.shadow.radius = q.shadow < 2048 ? 1 : 2; Object.assign(sun.shadow.camera, { left: -SR, right: SR, top: SR, bottom: -SR, near: 1, far: 260 }); sun.shadow.camera.updateProjectionMatrix(); }; shadowArea(); sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; scene.add(sun, sun.target);
 const sky = new Sky(renderer); scene.add(sky.mesh);
 
 // ---------- loading ----------
@@ -385,7 +385,7 @@ function measure() { const a = mview + Math.PI, c = Math.cos(a), n = -Math.sin(a
 function setCam(dt, snap) {
   const S = cat.S, s = S.size; let want, tgt, F = 48, dof = 0, foc = 4;
   if (state === 'menu') {
-    const W = innerWidth, H = innerHeight, port = H > W, a = mview + Math.PI + Math.sin(U.uTime.value * .07) * .16, bx = i => $(i).getBoundingClientRect(), top = bx('worlds').bottom / H, tan = Math.tan((port ? 27.5 : 21) * Math.PI / 180), w = pose.r - pose.l + .30 * s, h = pose.t + .30 * s;
+    const W = innerWidth, H = innerHeight, port = H > W, a = mview + Math.PI + Math.sin(U.uTime.value * .07) * .16, bx = i => $(i).getBoundingClientRect(), top = bx('worlds').bottom / H, tan = Math.tan((port ? 27.5 : 21) * Math.PI / 180), w = pose.r - pose.l + .30 * s, h = pose.t + (port ? .42 : .30) * s;
     // feet: where the paws stand, at: where the middle of the cat stands (parts of the picture)
     let D, feet, at = .5; if (port) { const low = bx('pick').top / H, room = Math.max(.2, low - top - .02); D = Math.max(h / (2 * tan * room), w / (2 * tan * W / H * .96)); feet = low - .012 - Math.max(0, room - h / (2 * tan * D)) * .35; }
     else { const l = bx('set').right / W, r = ($('cats').lastElementChild || $('cats')).getBoundingClientRect().left / W; at = clamp((l + r) / 2, .4, .6); feet = .70; D = Math.max(h / (2 * tan * .57), w / (2 * tan * W / H * clamp((r - l) * 1.4, .3, .56))); }
