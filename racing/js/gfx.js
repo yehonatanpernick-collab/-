@@ -99,8 +99,8 @@ wave:{s:1.,body:`float s=0.;for(int i=0;i<26;i++){float f=float(i);vec2 k=floor(
 };
 const texRT={};
 // Re-running this at another size keeps the same texture objects, so materials need no change.
-export function bakeTextures(){const out={},r=G.renderer,N=G.q.tex,an=Math.min(16,r.capabilities.getMaxAnisotropy());
-  const mk=(n,id)=>{if(texRT[id]){texRT[id].setSize(n,n);return texRT[id]}const t=texRT[id]=new THREE.WebGLRenderTarget(n,n,{type:THREE.UnsignedByteType,depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});t.texture.wrapS=t.texture.wrapT=THREE.RepeatWrapping;t.texture.anisotropy=an;return t};
+export function bakeTextures(){const out={},r=G.renderer,N=G.q.tex,an=Math.min(G.q.aniso,r.capabilities.getMaxAnisotropy());
+  const mk=(n,id)=>{if(texRT[id]){const t=texRT[id];if(t.texture.anisotropy!==an){t.texture.anisotropy=an;t.dispose()}t.setSize(n,n);return t}const t=texRT[id]=new THREE.WebGLRenderTarget(n,n,{type:THREE.UnsignedByteType,depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});t.texture.wrapS=t.texture.wrapT=THREE.RepeatWrapping;t.texture.anisotropy=an;return t};
   for(const k in TEX){const n=k==='wave'?512:N,a=mk(n,k+'a'),b=mk(n,k+'n');
     const m=new THREE.ShaderMaterial({vertexShader:QV,fragmentShader:`varying vec2 vUv;${NOISE}void main(){vec2 p=vUv;vec3 col;float h,ro;${TEX[k].body}gl_FragColor=vec4(sqrt(clamp(col,0.,1.)),h);}`,depthTest:false,depthWrite:false});blit(m,a);
     const m2=new THREE.ShaderMaterial({uniforms:{t:{value:a.texture},px:{value:1/n},k:{value:{asphalt:1.6,grass:1.7,gravel:2.2,rock:6,wave:5}[k]}},vertexShader:QV,fragmentShader:`varying vec2 vUv;uniform sampler2D t;uniform float px,k;float H(vec2 o){return textureLod(t,vUv+o*px,0.).a;}

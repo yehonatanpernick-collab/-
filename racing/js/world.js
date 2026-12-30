@@ -7,19 +7,19 @@ import {rng,clamp,lerp,sstep,vnoise,fbm} from './util.js';
 
 const COMMON=`
 uniform sampler2D tGa,tGn,tVa,tVn,tRa,tRn,uNoise,uForest;varying vec3 vWP,vWN;varying vec2 vSp;
-vec3 sq(vec4 t){return t.rgb*t.rgb;}`;
+vec3 sq(vec4 t){return t.rgb*t.rgb;}
+vec4 tri(sampler2D t,float k,vec3 w,vec3 a,vec3 b){vec3 p=vWP*k;a*=k;b*=k;return textureGrad(t,p.zy,a.zy,b.zy)*w.x+textureGrad(t,p.xy,a.xy,b.xy)*w.z+textureGrad(t,p.xz,a.xz,b.xz)*w.y;}`;
 const SURF=`
 vec3 wN=normalize(vWN);vec2 wp=vWP.xz;float dist=length(vWP-uCam);
 float n1=texture2D(uNoise,wp*.0021).r,n2=texture2D(uNoise,wp*.013).r,n3=texture2D(uNoise,wp*.071).g,n4=texture2D(uNoise,wp*.0007+.4).r;
 vec2 gu=wp*.3333,gu2=mat2(.8,-.6,.6,.8)*wp*.107;vec4 ga=texture2D(tGa,gu),gb=texture2D(tGa,gu2);vec4 gn=texture2D(tGn,gu);
 vec3 grass=mix(sq(ga),sq(gb),.35+.35*smoothstep(8.,60.,dist))*1.62;grass*=mix(vec3(.74,1.12,.66),vec3(1.30,1.20,.90),smoothstep(.36,.74,n1*.65+n2*.35));grass*=.46+1.02*n3;
-vec4 va=texture2D(tVa,wp*.5),vn=texture2D(tVn,wp*.5);vec3 grav=mix(sq(va),sq(texture2D(tVa,gu2*1.7)),.3)*1.15*(.8+.4*n2);
-vec3 bw=pow(abs(wN),vec3(4.));bw/=bw.x+bw.y+bw.z;vec2 rx=vWP.zy*.1429,rz=vWP.xy*.1429,ry=wp*.1429;
-vec4 ra=texture2D(tRa,rx)*bw.x+texture2D(tRa,rz)*bw.z+texture2D(tRa,ry)*bw.y;vec4 rb=texture2D(tRa,rx*.21)*bw.x+texture2D(tRa,rz*.21)*bw.z+texture2D(tRa,ry*.21)*bw.y;
-vec4 rn=texture2D(tRn,rx)*bw.x+texture2D(tRn,rz)*bw.z+texture2D(tRn,ry)*bw.y;vec4 rn2=texture2D(tRn,rx*.21)*bw.x+texture2D(tRn,rz*.21)*bw.z+texture2D(tRn,ry*.21)*bw.y;
-vec3 rock=sq(ra)*(.35+1.25*rb.a)*.86;rock*=mix(vec3(1.),vec3(1.12,.98,.84),n1);
-float rk=smoothstep(.86,.74,wN.y+(n2-.5)*.22-(ra.a-.5)*.12+(ga.a-.4)*.05);
-float dirt=smoothstep(.60,.72,n2*.6+n3*.4+(1.-ga.a)*.08)*.75;
+// gravel and rock are read only where the ground really shows them: most pixels are plain grass and skip fifteen texture reads
+vec3 gx=dFdx(vWP),gy=dFdy(vWP);float dirt=smoothstep(.60,.72,n2*.6+n3*.4+(1.-ga.a)*.08)*.75;
+vec4 va=vec4(.5),vn=vec4(.5,.5,1.,1.);vec3 grav=vec3(.1);if(dirt>0.||vSp.x>.02){va=textureGrad(tVa,wp*.5,gx.xz*.5,gy.xz*.5);vn=textureGrad(tVn,wp*.5,gx.xz*.5,gy.xz*.5);grav=sq(va);if(vSp.x>.02)grav=mix(grav,sq(textureGrad(tVa,gu2*1.7,gx.xz*.182,gy.xz*.182)),.3);grav*=1.15*(.8+.4*n2);}
+float rq=wN.y+(n2-.5)*.22+(ga.a-.4)*.05,rk=0.;vec3 bw=vec3(0.,1.,0.),rock=vec3(.1);vec4 ra=vec4(.5),rb=ra,rn=vec4(.5,.5,1.,1.),rn2=rn;
+if(rq<.92||vWP.y>200.){bw=pow(abs(wN),vec3(4.));bw/=bw.x+bw.y+bw.z;ra=tri(tRa,.1429,bw,gx,gy);rb=tri(tRa,.03,bw,gx,gy);rn=tri(tRn,.1429,bw,gx,gy);rn2=tri(tRn,.03,bw,gx,gy);
+rock=sq(ra)*(.35+1.25*rb.a)*.86;rock*=mix(vec3(1.),vec3(1.12,.98,.84),n1);rk=smoothstep(.86,.74,rq-(ra.a-.5)*.12);}
 vec3 col=mix(grass,grav*vec3(.85,.72,.55),dirt);float ro=mix(.93,.95,dirt);vec3 nn=vec3(gn.xy*2.-1.,gn.z);float nk=.9;
 float sp=clamp(vSp.x*1.3-.15+(va.a-.5)*.5,0.,1.);sp*=step(.02,vSp.x);col=mix(col,grav,sp);nn=mix(nn,vec3(vn.xy*2.-1.,vn.z),max(sp,dirt));
 float sand=smoothstep(5.2,2.6,vWP.y+(n2-.5)*3.)*step(180.,vWP.z)*(1.-rk);col=mix(col,vec3(.42,.34,.235)*(.8+.4*n3)*(vWP.y<.55+.4*n3?.55:1.),sand);
@@ -202,7 +202,7 @@ export class World{
       // sections of about 26 m, each with its own detail level; the three levels share one set of positions
       const lo=P2.reduce((a,p)=>p[0]*7+p[2]<a[0]*7+a[2]?p:a),hi=P2.reduce((a,p)=>Math.hypot(p[0]-lo[0],p[2]-lo[2])>Math.hypot(a[0]-lo[0],a[2]-lo[2])?p:a),L=Math.hypot(hi[0]-lo[0],hi[2]-lo[2])||1,ux=(hi[0]-lo[0])/L,uz=(hi[2]-lo[2])/L,n=Math.max(1,Math.round(L/26)),B=Array.from({length:n},()=>[[],[]]);
       P2.forEach((p,i)=>{const b=B[Math.max(0,Math.min(n-1,((p[0]-lo[0])*ux+(p[2]-lo[2])*uz)/L*n|0))];b[0].push(p);b[1].push(C2[i])});
-      B.forEach(([p,c],i)=>{if(!p.length)return;const h=this.inst(gH,cm,p,false,c),s=h.boundingSphere,mk=(g,m)=>{const o=new THREE.InstancedMesh(g,m,0);o.instanceMatrix=h.instanceMatrix;o.instanceColor=h.instanceColor;o.boundingSphere=s;o.receiveShadow=true;o.visible=false;G.scene.add(o);return o};this.fans.push({x:s.center.x,z:s.center.z,r:s.radius,n:p.length,m:[h,mk(gL,cm),mk(gF,fm)],fl:i?null:F,fx:x,fz:z,fr:r})})};
+      B.forEach(([p,c],i)=>{if(!p.length)return;const h=this.inst(gH,cm,p,false,c),s=h.boundingSphere,mk=(g,m)=>{const o=new THREE.InstancedMesh(g,m,0);o.instanceMatrix=h.instanceMatrix;o.instanceColor=h.instanceColor;o.boundingSphere=s;o.receiveShadow=true;o.visible=false;G.scene.add(o);return o},mid=mk(gL,cm);h.userData.noMir=mid.userData.noMir=true;this.fans.push({x:s.center.x,z:s.center.z,r:s.radius,n:p.length,m:[h,mid,mk(gF,fm)],fl:i?null:F,fx:x,fz:z,fr:r})})};
     const ban={p:[],a:[],i:[]},banner=(q,b)=>{const n=ban.p.length/3;for(const v of q)ban.p.push(...v);ban.a.push((b+1)/8,0,b/8,0,b/8,1,(b+1)/8,1);ban.i.push(n,n+1,n+2,n,n+2,n+3)};
     for(const {a,b,s,rows,D} of standSpots(t)){const k=new Kit(),pp=[],pc=[],N=4;let bad=0;for(let i=a;i+N<=b;i+=N){const mid=i+N/2,f=this.F(mid,0),kv=t.curv[mid];k.at(f[0],t.surfY(mid,D*s*.6)-.3,f[2],f[3]);const e=k.M.elements,Ln=x=>N*t.ds*Math.max(.3,1-kv*x*s)+.12;{const x=(D+rows*.86+3)*s,n=t.nearest(e[0]*x+e[12],e[2]*x+e[14]);if(n.dist<D-1)bad++}
           const bx=(x,y,z,w,h,d)=>k.box(x*s,y,z,w,h,d),qd=(p,q,r,u)=>{const m=v=>[v[0]*s,v[1],v[2]];s>0?k.quad(m(p),m(q),m(r),m(u)):k.quad(m(u),m(r),m(q),m(p))};
@@ -259,7 +259,8 @@ export class World{
   setCrowd(){this.fanK=1}
   weather(w){for(const f of this.float)if(f[3])f[0].visible=w==='clear'}
   // k<1 when the machine is falling behind: fewer people, and simpler ones sooner
-  look(c){const k=this.fanK,[H,L]=G.q.fan;for(const s of this.fans){const d=Math.max(0,Math.hypot(s.x-c.x,s.z-c.z)-s.r),l=d<H*k?0:d<L*k?1:2;for(let i=0;i<3;i++){const m=s.m[i];m.visible=i===l&&d<900;m.count=Math.round(s.n*G.q.crowd*k*(d>260?.6:1))}if(s.fl)s.fl.visible=Math.hypot(s.fx-c.x,s.fz-c.z)<s.fr+G.q.fan[2]*k}}
+  // three levels by distance; the wet road (layer 1) always shows the flat one
+  look(c){const k=this.fanK,[H,L]=G.q.fan;for(const s of this.fans){const d=Math.max(0,Math.hypot(s.x-c.x,s.z-c.z)-s.r),l=d<H*k?0:d<L*k?1:2;for(let i=0;i<3;i++){const m=s.m[i];m.visible=(i===l||i===2)&&d<900;if(i===2)m.layers.mask=l===2?3:2;m.count=Math.round(s.n*G.q.crowd*k*(d>260?.6:1))}if(s.fl)s.fl.visible=Math.hypot(s.fx-c.x,s.fz-c.z)<s.fr+G.q.fan[2]*k}}
   crowdMeshes(){return this.fanAll??=this.fans.flatMap(s=>s.fl?[...s.m,s.fl]:s.m)}
   update(T){for(const [m,y,o,b] of this.float){m.position.y=y+Math.sin(T*(b?.25:.9)+o)*(b?3:.18);if(!b)m.rotation.z=Math.sin(T*.8+o)*.05}}
 }

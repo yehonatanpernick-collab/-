@@ -15,10 +15,10 @@ import {Sound} from './audio.js';
 import {clamp,lerp,damp,wrapPi,fmtTime} from './util.js';
 const $=i=>document.getElementById(i),P=new URLSearchParams(location.search);
 const QUAL={
-  low:{name:'נמוכה',rain:1800,cover:.12,taa:0,vol:0,fan:[-1,8,90],ssr:12,px:1.0,ss:1,probeS:128,smoke:0.35,msaa:0,shadow:1024,cascades:2,shadowFar:120,tex:512,sky:1024,grass:.2,grassFar:34,trees:.4,carNear:9,treeNear:55,treeHi:0,crowd:.35,terr:12,terrChunk:25,probe:0,ao:true,aoN:[1,3],mb:.20,mbN:7,bloomN:5,rays:0},
-  medium:{name:'בינונית',rain:3500,cover:.3,taa:1,vol:12,fan:[4,16,130],ssr:14,px:1.0,ss:1,probeS:128,smoke:0.7,msaa:0,shadow:1536,shN:[6,9],cascades:3,shadowFar:180,tex:1024,sky:2048,grass:.45,grassFar:60,trees:.6,carNear:16,treeNear:70,treeHi:26,crowd:.7,terr:8,terrChunk:30,probe:1,mir:.45,mirAA:0,ao:true,aoN:[1,5],mb:.28,mbN:10,bloomN:6,rays:20},
-  high:{name:'גבוהה',rain:5500,cover:.5,taa:1,vol:20,fan:[9,30,180],ssr:24,px:1.5,ss:1.1,probeS:256,smoke:1,msaa:2,shadow:2048,shN:[7,13],cascades:3,shadowFar:240,tex:1024,sky:3072,grass:.8,grassFar:80,trees:1,treeNear:105,treeHi:42,crowd:1,terr:6,terrChunk:40,probe:1,mir:.5,mirAA:2,ao:true,aoN:[2,5],mb:.32,mbN:13,bloomN:6,rays:32},
-  ultra:{name:'אולטרה',rain:8000,cover:.7,taa:1,vol:32,fan:[18,50,260],ssr:36,px:2.0,ss:1.5,probeS:256,smoke:1.4,msaa:4,shadow:4096,shN:[10,20],cascades:3,shadowFar:320,tex:2048,sky:4096,grass:1.25,grassFar:100,trees:1.4,treeNear:150,treeHi:60,crowd:1,terr:6,terrChunk:40,probe:2,mir:.55,mirAA:4,ao:true,aoN:[3,6],mb:.36,mbN:18,bloomN:7,rays:48}};
+  low:{name:'נמוכה',rain:1800,cover:.12,taa:0,vol:0,fan:[-1,8,90],ssr:12,px:1.0,ss:1,probeS:128,smoke:0.35,msaa:0,shadow:1024,cascades:2,shadowFar:120,tex:512,aniso:4,sky:1024,grass:.2,grassFar:34,trees:.4,carNear:9,treeNear:55,treeHi:0,crowd:.35,terr:12,terrChunk:25,probe:0,ao:true,aoN:[1,3],mb:.20,mbN:7,bloomN:5,rays:0},
+  medium:{name:'בינונית',rain:3500,cover:.3,taa:1,vol:12,fan:[4,16,130],ssr:14,px:1.0,ss:1,probeS:128,smoke:0.7,msaa:0,shadow:1536,shN:[6,9],cascades:3,shadowFar:180,tex:1024,aniso:8,sky:2048,grass:.45,grassFar:60,trees:.6,carNear:16,treeNear:70,treeHi:26,crowd:.7,terr:8,terrChunk:30,probe:1,mir:.45,mirAA:0,ao:true,aoN:[1,5],mb:.28,mbN:10,bloomN:6,rays:20},
+  high:{name:'גבוהה',rain:5500,cover:.5,taa:1,vol:20,fan:[9,30,180],ssr:24,px:1.5,ss:1.1,probeS:256,smoke:1,msaa:2,shadow:2048,shN:[7,13],cascades:3,shadowFar:240,tex:1024,aniso:16,sky:3072,grass:.8,grassFar:80,trees:1,treeNear:105,treeHi:42,crowd:1,terr:6,terrChunk:40,probe:1,mir:.5,mirAA:2,ao:true,aoN:[2,5],mb:.32,mbN:13,bloomN:6,rays:32},
+  ultra:{name:'אולטרה',rain:8000,cover:.7,taa:1,vol:32,fan:[18,50,260],ssr:36,px:2.0,ss:1.5,probeS:256,smoke:1.4,msaa:4,shadow:4096,shN:[10,20],cascades:3,shadowFar:320,tex:2048,aniso:16,sky:4096,grass:1.25,grassFar:100,trees:1.4,treeNear:150,treeHi:60,crowd:1,terr:6,terrChunk:40,probe:2,mir:.55,mirAA:4,ao:true,aoN:[3,6],mb:.36,mbN:18,bloomN:7,rays:48}};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('rgp_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('rgp_'+k,JSON.stringify(v))}catch{}}};
 const opt=Object.assign({car:'gt',paint:0,time:'dusk',wx:'rain',laps:2,diff:1,qual:null,help:1,vol:.8,mute:false},(o=>o.wx?o:{...o,time:'dusk'})(store.get('opt',{})));for(const k of ['car','time','qual','wx'])if(P.get(k))opt[k]=P.get(k);
 const PAINTS=[['אדום קרמין',0xa80812,0x0c0d10],['כחול ים',0x06408a,0xe9e6dc],['לבן פנינה',0xdedcd4,0x0c0d10],['שחור לילה',0x0c0d10,0xb80a14],['כתום שקיעה',0xd23c04,0x0c0d10],['ירוק מרוץ',0x07401f,0xe9d9a0],['כסף',0x8b9197,0x0b2a55]];
@@ -39,7 +39,7 @@ function makeProbe(){if(probe){envCars();probe.rt.dispose();probe.out?.dispose()
 // Switches quality in place: only what differs between the two levels is rebuilt, the race state is untouched.
 async function setQuality(n){if(S.busy||n===S.qn)return;const a=G.q,b=quality(n),H=(x,z,q)=>track.height(x,z,q),diff=(...k)=>k.some(x=>a[x]!==b[x]);lock(true);
   try{await tickFrame();G.q=b;S.qn=n;opt.qual=n;store.set('opt',opt);
-    if(diff('tex')){bakeTextures();await tickFrame()}
+    if(diff('tex','aniso')){bakeTextures();await tickFrame()}
     if(diff('shadow','cascades','shadowFar'))retuneCSM(b);
     if(diff('terr','terrChunk')){world.terrain(H,true);await tickFrame()}
     if(diff('trees','cover')){const old=forest;forest=new Forest(track,H,world.tex);old.dispose();await tickFrame()}
