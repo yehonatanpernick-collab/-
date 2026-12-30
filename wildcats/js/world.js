@@ -40,7 +40,7 @@ export const TIMES = {
 // colour), in the dry air of the desert and in the damp air of the forest. key: how bright a view should look on the whole, in stops; the eye
 // opens more than halfway to it in the shade of a mountain and closes a little on snow in full sun
 export const COLD = { dawn: { amb: .38, tint: [.77, .97, 1.32], white: .15, mist: [.0016, .115], key: .2 }, noon: { amb: .5, tint: [.87, .98, 1.17], key: .25 }, dusk: { amb: .5, tint: [.85, .96, 1.22], white: .16, key: 0 }, night: { key: -1.8 } };
-export const DESERT = { dawn: { amb: .7, tint: [.88, .98, 1.18], mist: [.0007, .06], key: -.3 }, noon: { key: -.2, expo: .60, lite: C(1.05, 1.0, .92) }, dusk: { amb: .7, tint: [.88, .97, 1.2], mist: [.0007, .05], key: -.7 }, night: { horizon: C(.040, .054, .088), cloud: .08, amb: .5, tint: [.72, .94, 1.4], sun: C(.48, .72, 1.12), blue: .68, mist: [0, .1], key: -2.1 } };
+export const DESERT = { dawn: { amb: .7, tint: [.88, .98, 1.18], mist: [.0007, .06], key: -.3 }, noon: { key: -.2, expo: .60, lite: C(1.05, 1.0, .92) }, dusk: { amb: .7, tint: [.88, .97, 1.2], mist: [.0007, .05], key: -.7 }, night: { horizon: C(.040, .054, .088), cloud: .08, amb: .5, tint: [.72, .94, 1.4], sun: C(.62, .78, 1.0), blue: .35, lite: C(1.06, 1.0, .92), shad: C(.88, .97, 1.14), mist: [0, .1], key: -2.1 } };
 export const JUNGLE = { dawn: { mist: [.0036, .10], env: 1, expo: .95, key: -1.5 }, noon: { el: .86, expo: .86, mist: [.0006, .09], key: -1.2 }, dusk: { mist: [.0030, .09], env: 1.05, expo: 1, key: -1.55 }, night: { horizon: C(.029, .052, .072), sunI: 1.4, mist: [.0040, .10], key: -2.75 } };
 // ---------- uniforms shared by every material ----------
 export const U = {

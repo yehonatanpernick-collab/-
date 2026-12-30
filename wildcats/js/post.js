@@ -23,7 +23,7 @@ export class Post {
  gl_FragColor=vec4(ao,g,0.,1.);}`, { tD: { value: null }, iP: { value: new T.Matrix4() }, px: { value: new T.Vector2() }, sun: { value: new T.Vector3() }, nf: { value: .1 }, fr: { value: 100 }, sc: { value: 1 }, seed: { value: 0 } });
     this.aux.defines = { AO: q.ao, RAYS: q.rays };
     // the eye: how bright the view is on the whole, mostly around the cat, followed slowly and kept in a single pixel
-    this.eye = M(`uniform sampler2D t,p;uniform float k;void main(){float s=0.,w=0.;for(int y=0;y<10;y++)for(int x=0;x<16;x++){vec2 u=(vec2(x,y)+.5)/vec2(16.,10.),d=(u-vec2(.5,.42))*vec2(1.3,1.7);float g=exp(-2.*dot(d,d));s+=g*log2(clamp(dot(texture2D(t,u).rgb,vec3(.25,.65,.1)),.004,3.));w+=g;}gl_FragColor=vec4(mix(texture2D(p,vec2(.5)).r,s/w,k),0.,0.,1.);}`, { t: { value: null }, p: { value: null }, k: { value: 1 } });
+    this.eye = M(`uniform sampler2D t,p;uniform float k,mid;void main(){float s=0.,w=0.;for(int y=0;y<10;y++)for(int x=0;x<16;x++){vec2 u=(vec2(x,y)+.5)/vec2(16.,10.),d=(u-vec2(.5,mid))*vec2(1.3,1.7);float g=exp(-2.*dot(d,d));s+=g*log2(clamp(dot(texture2D(t,u).rgb,vec3(.25,.65,.1)),.004,3.));w+=g;}gl_FragColor=vec4(mix(texture2D(p,vec2(.5)).r,s/w,k),0.,0.,1.);}`, { t: { value: null }, p: { value: null }, k: { value: 1 }, mid: { value: .42 } });
     this.e = [0, 1].map(() => new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter })); this.seen = -1;
     this.fin = M(`varying vec2 v;uniform sampler2D t,b,tD,tA,tE;uniform vec2 px,apx;uniform float time,exposure,blue,sense,hurt,foc,dof,fade,nf,fr,asp,punch,veil,key;uniform vec3 uGlow,lite,shad;
  float lin(float d){float z=d*2.-1.;return 2.*nf*fr/(fr+nf-z*(fr-nf));}

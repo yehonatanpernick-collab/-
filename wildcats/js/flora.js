@@ -22,6 +22,12 @@ function sprays(g) {
   for (let i = 0; i < n; i++) if (up[i] === i) { c++; rim += S[i * 5 + 4]; } g.spray = [rim / c > .5 ? 1 : 0, len / n * 1.25]; X.needsUpdate = true;
 }
 // a young fir, one metre high: rings of branches around a thin stem, every branch made of two sprays that lie across each other (pictures of tr_fir, the outer part of a branch)
+// the fallen trunk: its underside is made level, so that it lies on the ground over its whole length, and its rough skin gets one soft, rounded shade
+function lay(g) {
+  const P = g.attributes.position, N = g.attributes.normal, n = P.count, X = [], out = []; for (let i = 0; i < n; i++) { P.setY(i, Math.max(P.getY(i) - .088 * (P.getX(i) + .2), -.03)); X.push([P.getX(i), P.getY(i), P.getZ(i), N.getX(i), N.getY(i), N.getZ(i)]); }
+  for (const a of X) { let x = 0, y = 0, z = 0; for (const b of X) { const d = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2; if (d < .0049 && a[3] * b[3] + a[4] * b[4] + a[5] * b[5] > -.2) { const w = 1 - d / .0049; x += b[3] * w; y += b[4] * w; z += b[5] * w; } } const l = Math.hypot(x, y, z) || 1; x = x / l * .8 + a[3] * .2; y = y / l * .8 + a[4] * .2; z = z / l * .8 + a[5] * .2; const m = Math.hypot(x, y, z) || 1; out.push([x / m, y / m, z / m]); }
+  out.forEach((v, i) => N.setXYZ(i, ...v)); P.needsUpdate = N.needsUpdate = true;
+}
 function sapling(seed, fine) {
   const r = rng(seed * 7919), P = [], N = [], V = [], X = [], I = [], put = (x, y, z, u, v, nx, ny, nz, a) => { const l = Math.hypot(nx, ny, nz) || 1; P.push(x, y, z); N.push(127 * nx / l, 127 * ny / l, 127 * nz / l, 0); V.push(u * 65535, v * 65535); X.push(255 * clamp(a, 0, 1), 0, 0, 0); };
   const net = (cols, rows, at) => { const o = P.length / 3; for (let i = 0; i <= rows; i++) for (let j = 0; j <= cols; j++) at(i / rows, j / cols); for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const a = o + i * (cols + 1) + j, b = a + cols + 1; I.push(a, b, a + 1, a + 1, b, b + 1); } };
@@ -91,7 +97,7 @@ const COVER = {
   ],
 };
 const WHITE = .06; // in the snow a stone's third axis is up to this much longer: how deep the snow lies around it
-const KMAX = 13, SINK = .17, LAID = .10; // how deep a boulder stands and a fallen trunk lies in the ground, as a part of their size
+const KMAX = 13, SINK = .17, LAID = .115; // how deep a boulder stands and a fallen trunk lies in the ground, as a part of their size
 
 // ---------- shared pieces of shader code ----------
 // how green a colour is: snow and dry wood let no light through
@@ -103,6 +109,8 @@ vec4 spray(sampler2D m,vec2 uv,float ao,vec3 p,float up){float l=max(0.,qlod(m,u
  if(uSnowy>0.){float den=textureLod(m,uv,l+3.6).a,n=texture2D(tNoise,p.xz/5.3+p.y/3.7).r*.6+texture2D(tNoise,p.zx/1.3+p.y*.41).g*.4,f=texture2D(tNoise,p.xz/.9+p.yy*.7).g;float w=smoothstep(.06,.42,up),s=den*.42+up*.34+(n-.5)*1.05+uSnowy*(.35+.4*ao)-(1.-w)*.5+(f-.5)*.34*nr+(g-.7)*.30*nr;s=smoothstep(mix(.44,.50,nr),mix(.66,.62,nr),s);c.rgb=mix(c.rgb,vec3(.80,.84,.90)*mix(.62,1.,ao)*mix(1.,.80+.36*f,nr),s*.94);}
  return c;}`;
 const FACEUP = 'vec3 fN=normalize(cross(dFdx(vWP),dFdy(vWP)));fN*=sign(dot(fN,cameraPosition-vWP));';
+// a young tree whose stem stands right between the eye and the cat makes room
+const YOUNG = '{vec2 a=uCenter.xz,d=cameraPosition.xz-a;if(sz<3.4)transformed*=smoothstep(.08,.34,distance(ip.xz,a+d*clamp(dot(ip.xz-a,d)/max(dot(d,d),.01),0.,1.)));}';
 const vWNe = 'vWN=normalize(mat3(instanceMatrix)*objectNormal);';
 // the side that is turned away from the sun gets none of it, whatever the grain of the surface says
 const AWAY = '{float f=smoothstep(-.02,.18,dot(normalize(vWN),uSun));reflectedLight.directDiffuse*=f;reflectedLight.directSpecular*=f;}';
@@ -116,7 +124,7 @@ vDirectionalShadowCoord[0].z-=${k};
 export class Flora {
   constructor(q, renderer, ground) {
     this.q = q; this.tA = ground.tA; this.tB = ground.tB; this.renderer = renderer; this.group = new T.Group(); this.items = []; this.trees = []; this.rocks = []; this.grid = new Map(); this.im = {}; this.packs = {}; this.old = {}; this.uNear = { value: q.treeDist }; this.kits = {};
-    this.uKind = { value: Array.from({ length: KMAX }, () => new T.Vector4(1e9, 0, 0, 0)) }; this.uTint = { value: Array.from({ length: KMAX }, () => new T.Vector4(1, 1, 1, 1)) }; this.uRK = { value: new Float32Array(KMAX).fill(1e9) }; this.uBig = { value: Array.from({ length: KMAX }, () => new T.Vector2()) };
+    this.uKind = { value: Array.from({ length: KMAX }, () => new T.Vector4(1e9, 0, 0, 0)) }; this.uPose = { value: new T.Vector2(.3, .2) }; this.uTint = { value: Array.from({ length: KMAX }, () => new T.Vector4(1, 1, 1, 1)) }; this.uRK = { value: new Float32Array(KMAX).fill(1e9) }; this.uBig = { value: Array.from({ length: KMAX }, () => new T.Vector2()) };
   }
   // ---------- loading ----------
   async pack(n, track, bump) {
@@ -148,7 +156,7 @@ export class Flora {
  {float sw=position.y*position.y,ph=ip.x*.3+ip.z*.2;transformed.xz+=(uWind*(.012+.010*uStorm)*(.6+sin(uTime*.9+ph))+vec2(sin(uTime*2.3+vLoc.x*1.1+ph),cos(uTime*2.+vLoc.z*1.1+ph))*(.05+.05*uStorm)/max(sz,3.))*sw;transformed.y+=sin(uTime*2.7+vLoc.x*1.3+vLoc.z*.9)*(.03+.05*uStorm)/max(sz,3.)*sw;}
  // a branch between the eye and the cat, or right before the eye, draws back to the trunk as a whole; loose sprays shrink where they are
  {vec3 an=vec3(aX.z*2.-1.,aX.y*1.1,aX.w*2.-1.),A=uCenter+vec3(0.,.35,0.),D=cameraPosition-A,w=(instanceMatrix*vec4(an,1.)).xyz;float L=dot(D,D);
- if(L<400.){float t=clamp(dot(w-A,D)/max(L,.01),0.,1.),k=smoothstep(.75,1.2,distance(w,A+D*t)/(mix(uSpray.y,length(an.xz),uSpray.x)*sz*(1.+1.2*t*t)+mix(.12,.8,t*t)));an.xz*=1.-uSpray.x;transformed=an+(transformed-an)*k;}if(vFade<=0.)transformed*=0.;}`,
+ if(L<400.){float t=clamp(dot(w-A,D)/max(L,.01),0.,1.),k=smoothstep(.75,1.2,distance(w,A+D*t)/(mix(uSpray.y,length(an.xz),uSpray.x)*sz*(1.+1.2*t*t)+mix(.12,.8,t*t)));an.xz*=1.-uSpray.x;transformed=an+(transformed-an)*k;${YOUNG}}if(vFade<=0.)transformed*=0.;}`,
       vEnd: vWNe + nudge('length(instanceMatrix[1].xyz)*.030/259.'), fPars: 'varying vec3 vWN,vLoc,vTone;varying float vAO,vFade;uniform float uGlowL;' + LEAFY + SPRAY,
       fColor: `${FACEUP}vec4 sp=spray(map,vMapUv,vAO,vLoc,fN.y);diffuseColor=vec4(sp.rgb*vTone,sp.a*mix(.30,1.,vFade));`, fNormal: 'normal=normalize((viewMatrix*vec4(normalize(vWN),0.)).xyz);', fRough: 'roughnessFactor=mix(.95,.62,vAO);',
       fLit: `reflectedLight.directSpecular*=.22;reflectedLight.indirectDiffuse*=mix(.40,1.,vAO);reflectedLight.indirectSpecular*=vAO*.5;{float bk=max(dot(normalize(vWP-cameraPosition),uSun),0.);reflectedLight.directDiffuse+=gSunL*diffuseColor.rgb*vec3(1.05,1.15,.50)*RECIPROCAL_PI*uGlowL*leafy(diffuseColor.rgb)*mix(.35,1.,vAO)*(.22+.78*bk*bk*bk);}`,
@@ -166,8 +174,7 @@ export class Flora {
     const tri = !!k.tri; return patch(new T.MeshStandardMaterial({ map: k.barkMap, roughness: .92 }), {
       key: tri ? 'bark3' : 'bark1', noMap: true, uniforms: { uWood: { value: new T.Vector4(...(k.wood || [1, 1, 1]), k.px || 1) }, uSnowy: this.uSnowy },
       vPars: 'attribute vec4 aX;varying vec3 vWN,vOP,vON;varying float vAO;', vBegin: `vAO=aX.x;vec4 ip=instanceMatrix[3];float sz=length(instanceMatrix[1].xyz);vOP=position*sz;vON=objectNormal;{float sw=position.y*position.y;transformed.xz+=uWind*(.012+.010*uStorm)*(.6+sin(uTime*.9+ip.x*.3+ip.z*.2))*sw;}
- // a young tree right in the way
- if(sz<3.4){vec2 A=uCenter.xz,D=cameraPosition.xz-A;float L=dot(D,D);if(L<400.)transformed*=smoothstep(.08,.34,distance(ip.xz,A+D*clamp(dot(ip.xz-A,D)/max(L,.01),0.,1.)));}`, vEnd: vWNe,
+ if(distance(uCenter,cameraPosition)<20.)${YOUNG}`, vEnd: vWNe,
       fPars: `uniform vec4 uWood;uniform float uSnowy;varying vec3 vWN,vOP,vON;varying float vAO;float gH;
 vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosition),a=cross(y,N),b=cross(N,x);float d=dot(x,a);vec3 g=sign(d)*(dFdx(h)*a+dFdy(h)*b);return normalize(abs(d)*N+g*s);}`,
       fColor: `${tri ? 'vec3 bw=pow(abs(normalize(vON)),vec3(4.));bw/=bw.x+bw.y+bw.z;vec3 q_=vOP/uWood.w;vec3 bk=vec3(0.);if(bw.x>.05)bk+=texture2D(map,q_.zy).rgb*bw.x;if(bw.z>.05)bk+=texture2D(map,q_.xy).rgb*bw.z;if(bw.y>.05)bk+=texture2D(map,q_.xz).rgb*bw.y;' : 'vec3 bk=texture2D(map,vMapUv).rgb*1.2;'}
@@ -191,7 +198,7 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
  vec4 cv=vec4(0.,0.,0.,.5);if(uSand<=0.||uJun>0.){float cl=uJun,cs=uJun>0.?1.25:1.7;vec3 q=vWP/cs;cv=vec4(0.);vec4 g;if(aw.x>.04){cv+=texture(tA,vec3(q.zy,cl))*aw.x;g=texture(tB,vec3(q.zy,cl));gCn+=aw.x*vec3(0.,g.y*2.-1.,g.x*2.-1.);}if(aw.y>.04){cv+=texture(tA,vec3(q.xz,cl))*aw.y;g=texture(tB,vec3(q.xz,cl));gCn+=aw.y*vec3(g.x*2.-1.,0.,g.y*2.-1.);}if(aw.z>.04){cv+=texture(tA,vec3(q.xy,cl))*aw.z;g=texture(tB,vec3(q.xy,cl));gCn+=aw.z*vec3(g.x*2.-1.,g.y*2.-1.,0.);}gCn*=fd;}
  if(uJun>0.){c=mix(vec3(L),c,.22)*vec3(.54,.60,.50)*(.7+.5*n1);top=mix(vec3(dot(cv.rgb,vec3(.2126,.7152,.0722))),cv.rgb,.55)*vec3(.62,.98,.42)*(.70+.75*n2);ty=smoothstep(.43,.53,wn.y*.42+n1*.55+n2*.18+(d1.a-.5)*.20+(cv.a-.5)*.30);}
  else if(uSand>0.){c=mix(vec3(L),c,.30)*mix(vec3(1.),uSandC*1.9,.72)*1.25*(.80+.40*n1);top=uSandC*.80*(.9+.2*n2);ty=smoothstep(.78,.98,wn.y+(n1-.5)*.35+(d1.a-.5)*.25)*.7;}
- else{c=mix(vec3(L),c,.34)*vec3(1.30,1.29,1.31)*(.78+.44*n1);top=vec3(.855,.878,.905);ty=smoothstep(.40,.56,wn.y*.62+(n1-.5)*.42+(n2-.5)*.16+(d1.a-.5)*.20+uSnowy*.35-(1.-vSn)*.40);ty*=smoothstep(.05,.22,vHt+.12);}
+ else{c=mix(vec3(L),c,.34)*vec3(1.30,1.29,1.31)*(.78+.44*n1);top=vec3(.855,.878,.905)*(.90+.16*n2);ty=smoothstep(.40,.56,wn.y*.62+(n1-.5)*.42+(n2-.5)*.24+(d1.a-.5)*.24+uSnowy*.35-(1.-vSn)*.40);ty*=smoothstep(.05,.22,vHt+.12);}
  // the ground creeps up around it
  float ft=1.-smoothstep(-.02,.03+.26*n1*n1+.10*n2,vHt);gSt=max(ty,ft*(uJun>0.?.75:uSand>0.?.8:.9*vSn)*smoothstep(-.2,.5,wn.y+.35));c=mix(c,top,gSt);diffuseColor.rgb=c;`,
       fNormal: 'vec3 wm=normalize((vec4(normal,0.)*viewMatrix).xyz+gDn*1.1*gDt);wm=normalize(mix(wm,normalize(vWN)+vec3(0.,.35,0.)+gCn*(uJun>0.?1.15:.40),gSt*.85));normal=normalize((viewMatrix*vec4(wm,0.)).xyz);', fRough: 'roughnessFactor=mix(mix(.86,.55,uStorm*uJun),.92,gSt);', fLit: AWAY + `reflectedLight.indirectDiffuse*=mix(.42,1.,vAO);reflectedLight.indirectSpecular*=vAO*mix(.7,min(.7,.18+.5*uStorm+.4*uNight),uJun);
@@ -201,19 +208,21 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
   }
   plantM(map) {
     return patch(new T.MeshStandardMaterial({ map, side: T.DoubleSide, alphaTest: .40, alphaToCoverage: true, roughness: .72 }), {
-      key: 'cover', uniforms: { uKind: this.uKind, uTint: this.uTint, uBig: this.uBig, uSnowy: this.uSnowy },
-      vPars: `attribute vec4 aX;uniform vec4 uKind[${KMAX}],uTint[${KMAX}];uniform vec2 uBig[${KMAX}];varying vec3 vWN;varying vec4 vTi;varying float vAO,vGl,vFr,vBig;`,
+      key: 'cover', uniforms: { uKind: this.uKind, uTint: this.uTint, uBig: this.uBig, uSnowy: this.uSnowy, uPose: this.uPose },
+      vPars: `attribute vec4 aX;uniform vec4 uKind[${KMAX}],uTint[${KMAX}];uniform vec2 uBig[${KMAX}];uniform vec2 uPose;varying vec3 vWN;varying vec4 vTi;varying float vAO,vGl,vFr,vBig;`,
       vBegin: `vAO=aX.x;int K=int(aX.w*255.+.5);vec4 kd=uKind[K];vTi=uTint[K];vGl=kd.z;float tall=step(1.5,kd.w);vFr=kd.w-2.*tall;vec4 ip=instanceMatrix[3];float sz=length(instanceMatrix[1].xyz);vec2 aw=ip.xz-uCenter.xz;float dd=length(aw),rr=kd.x*(.55+.45*fract(ip.x*7.13+ip.z*3.77));
  transformed*=1.-smoothstep(rr*.80,rr,dd);vBig=smoothstep(.45,.6,uBig[K].x);
  // between the eye and the cat: a plant whose stem stands in the way makes room, leaves that only reach in are pressed aside
  if(tall>.5){vec2 bg=uBig[K]*sz,D=cameraPosition.xz-uCenter.xz;float Ld=max(length(D),.01);vec2 u=D/Ld,nn=vec2(-u.y,u.x);float s=-dot(aw,-u),l=dot(aw,nn),sd=l<0.?-1.:1.;l*=sd;
   float on=step(Ld,22.)*smoothstep(-bg.x-.5,-bg.x*.3,s)*(1.-smoothstep(Ld+.6,Ld+1.6,s-bg.x))*step(l,bg.x+1.);if(on>0.){transformed*=mix(1.,smoothstep(.14,.58,l),on*smoothstep(.0,.45,s)*smoothstep(.34,.70,bg.y));
   vec3 wv=mat3(instanceMatrix)*transformed;float ws=s+dot(wv.xz,u),wl=l+dot(wv.xz,nn)*sd,c=mix(.40,.66,clamp(ws/Ld,0.,1.));vec2 ps=nn*sd*max(c-wl,0.)*.88*on*smoothstep(-1.1,-.2,ws)*smoothstep(.10,.45,wv.y);transformed+=vec3(ps.x,0.,ps.y)*mat3(instanceMatrix)/(sz*sz);}}
+ // the small ones stay below the line of sight
+ else{vec2 bg=uBig[K]*sz,D=cameraPosition.xz-uCenter.xz;float Ld=max(length(D),.01),t=dot(aw,D)/(Ld*Ld),l=abs(dot(aw,vec2(-D.y,D.x)))/Ld;transformed*=mix(1.,clamp((mix(uPose.y,cameraPosition.y-ip.y,min(t,1.))-.04)/max(bg.y,.01),0.,1.),smoothstep(.02,.12,t)*step(t,1.15)*(1.-smoothstep(0.,.3,l-bg.x*.5-uPose.x*(1.-min(t,1.)))));}
  {vec2 bn=uWind*(.16+.13*sin(uTime*1.7+ip.x*.6+ip.z*.4))*(1.+uStorm)+vec2(sin(uTime*3.1+ip.x*9.+position.x*6.),cos(uTime*2.7+ip.z*9.+position.z*6.))*.05*(1.+uStorm)+aw/(dd+.02)*(1.-smoothstep(.15,.95,dd))*1.1*step(.01,kd.y);float b=min(position.y*position.y,.35)*2.*kd.y;vec3 o=vec3(bn.x,0.,bn.y)*b*sz;transformed+=o*mat3(instanceMatrix)/(sz*sz);transformed.y-=dot(bn,bn)*b*.35;}`,
       vEnd: vWNe, fPars: 'uniform float uSnowy;varying vec3 vWN;varying vec4 vTi;varying float vAO,vGl,vFr,vBig;',
       fColor: `diffuseColor.a*=1.+max(0.,qlod(map,vMapUv))*.34;{vec3 c=diffuseColor.rgb;float L=dot(c,vec3(.2126,.7152,.0722)),n=texture2D(tNoise,vWP.xz/9.).r,n2=texture2D(tNoise,vWP.zx/1.1+vWP.y*.7).g;c=mix(vec3(L),c,vTi.a)*vTi.rgb*mix(.34,1.10,vAO)*mix(vec3(.80,.86,.84),vec3(1.16,1.08,.92),n);
  if(uSnowy>0.&&vFr>0.){${FACEUP}float s=smoothstep(.62,.80,n2*.55+n*.20+fN.y*.22+uSnowy*.30);c=mix(c,vec3(.82,.86,.91),s*vFr);}if(vBig>0.)c*=mix(1.,(.62+.62*texture2D(tNoise,vMapUv*7.).r)*(.80+.34*texture2D(tNoise,vMapUv*31.).g),vBig);diffuseColor.rgb=c;}`,
-      fNormal: 'normal=normalize(mix(normal,(viewMatrix*vec4(normalize(vWN*vec3(1.,.4,1.)+vec3(0.,1.1,0.)),0.)).xyz,mix(.45,.10,vBig)));', fRough: 'roughnessFactor=mix(roughnessFactor,.58,vBig);', fLit: `reflectedLight.directSpecular*=mix(.45,.30,vBig);reflectedLight.indirectDiffuse*=mix(.45,1.,vAO);reflectedLight.indirectSpecular*=vAO*mix(vec3(.38),diffuseColor.rgb/max(dot(diffuseColor.rgb,vec3(.33)),.02)*.34,uJun*.6);{float bk=max(dot(normalize(vWP-cameraPosition),uSun),0.);reflectedLight.directDiffuse+=gSunL*diffuseColor.rgb*vec3(1.08,1.12,.60)*RECIPROCAL_PI*vGl*mix(.4,1.,vAO)*(.30+1.3*bk*bk);}`,
+      fNormal: 'normal=normalize(mix(normal,(viewMatrix*vec4(normalize(vWN*vec3(1.,.4,1.)+vec3(0.,1.1,0.)),0.)).xyz,mix(.45,.10,vBig)));', fRough: 'roughnessFactor=mix(roughnessFactor,.58,vBig);', fLit: `reflectedLight.directSpecular=min(reflectedLight.directSpecular*mix(.45,.30,vBig),gSunL*(diffuseColor.rgb*.9+.012));reflectedLight.indirectDiffuse*=mix(.45,1.,vAO);reflectedLight.indirectSpecular*=vAO*mix(vec3(.38),diffuseColor.rgb/max(dot(diffuseColor.rgb,vec3(.33)),.02)*.34,uJun*.6);{float bk=max(dot(normalize(vWP-cameraPosition),uSun),0.);reflectedLight.directDiffuse+=gSunL*diffuseColor.rgb*vec3(1.08,1.12,.60)*RECIPROCAL_PI*vGl*mix(.4,1.,vAO)*(.30+1.3*bk*bk);}`,
     });
   }
   impM(s) {
@@ -250,7 +259,7 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
       const kit = this.kits[n], L0 = this.leafM(kit, 1), L1 = this.leafM(kit, 0), W = kit.lod[0].trunk ? this.trunkM(kit) : null, shot = this.shoot(kit), imp = this.impM(shot); this.mesh('leaf' + i, kit.lod[0].leaves, L0, 170, 1); this.mesh('leafB' + i, kit.lod[1].leaves, L1, 900, 1); if (world === 'jungle') this.im['leaf' + i].customDepthMaterial = this.im['leafB' + i].customDepthMaterial = this.shadeM(); if (W) { this.mesh('trunk' + i, kit.lod[0].trunk, W, 170, 1); this.mesh('trunkB' + i, kit.lod[1].trunk, W, 900, 1); }
       const m = this.mesh('imp' + i, shot.plane, imp, 9000, 0); m.receiveShadow = false; m.geometry.setAttribute('aYaw', new T.InstancedBufferAttribute(new Float32Array(9000), 1)); return { kit, shot, imp };
     });
-    const mR = this.mR = this.rockM(rk), used = new Set(), tag = (g, k, deep = 0) => { if (used.has(g)) { const c = new T.BufferGeometry(); for (const n in g.attributes) c.setAttribute(n, g.attributes[n]); c.setIndex(g.index); c.setAttribute('aX', g.attributes.aX.clone()); g = c; } used.add(g); const a = g.attributes.aX.array; if (a[3] !== k || deep) { for (let i = 3; i < a.length; i += 4) { a[i] = k; if (deep) a[i - 1] = deep * 1020; } g.attributes.aX.needsUpdate = true; } return g; }; this.uRK.value.fill(1e9); this.uRK.value[0] = 1e9;
+    if (!rk.laid) { rk.laid = 1; lay(rk.g.log[0]); } const mR = this.mR = this.rockM(rk), used = new Set(), tag = (g, k, deep = 0) => { if (used.has(g)) { const c = new T.BufferGeometry(); for (const n in g.attributes) c.setAttribute(n, g.attributes[n]); c.setIndex(g.index); c.setAttribute('aX', g.attributes.aX.clone()); g = c; } used.add(g); const a = g.attributes.aX.array; if (a[3] !== k || deep) { for (let i = 3; i < a.length; i += 4) { a[i] = k; if (deep) a[i - 1] = deep * 1020; } g.attributes.aX.needsUpdate = true; } return g; }; this.uRK.value.fill(1e9); this.uRK.value[0] = 1e9;
     this.rockKind = ROCKS[world]; this.rockKind.forEach((n, i) => { this.mesh('rock' + i, tag(rk.g[n][0], 0, SINK), mR, 240, 1); this.mesh('rockB' + i, tag(rk.g[n][1], 0, SINK), mR, 1100, 1); }); rk.g.log[0].computeBoundingBox(); this.mesh('log', tag(rk.g.log[0], 0, LAID), mR, 60, 1);
     rk.g[this.rockKind[0]][0].computeBoundingBox(); this.rockTop = this.rockKind.map(n => { rk.g[n][0].computeBoundingBox(); return rk.g[n][0].boundingBox.max.y; });
     // small plants and stones. A plant may have a stem that sits on another part of the picture
