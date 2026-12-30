@@ -45,7 +45,7 @@ export function setup(mat,key,patch,lit=true){
     if(/Standard|Physical/.test(mat.type))sh.fragmentShader=sh.fragmentShader.replace('#include <lights_physical_fragment>','roughnessFactor*=1.-.42*uRain;\n#include <lights_physical_fragment>');
     if(patch)patch(sh);
     // street-lamp pools: irradiance painted into the blue channel of the ground map, added to every lit surface
-    if(lit&&!/ShaderMaterial/.test(mat.type)){const own=!/sampler2D[^;]*uForest/.test(sh.fragmentShader);sh.uniforms.uForest=U.uForest;sh.uniforms.uLampK=U.uLampK;sh.fragmentShader=(own?'uniform sampler2D uForest;':'')+'uniform vec3 uLampK;\n'+sh.fragmentShader.replace('#include <opaque_fragment>','if(uLampK.r>0.){vec3 lw=vFogV+uCam;float lm=texture2D(uForest,(lw.xz+vec2(1300.,1500.))/2600.).b;lm*=lm*1.6+.25;vec3 ln=transpose(mat3(viewMatrix))*normal;outgoingLight+=diffuseColor.rgb*uLampK*lm*(.32+.68*clamp(ln.y,0.,1.));}\n#include <opaque_fragment>')}
+    if(lit&&!/ShaderMaterial/.test(mat.type)){const own=!/sampler2D[^;]*uForest/.test(sh.fragmentShader);sh.uniforms.uForest=U.uForest;sh.uniforms.uLampK=U.uLampK;sh.fragmentShader=(own?'uniform sampler2D uForest;':'')+'uniform vec3 uLampK;\n'+sh.fragmentShader.replace('#include <opaque_fragment>','if(uLampK.r>0.){vec3 lw=vFogV+uCam;float lm=texture2D(uForest,(lw.xz+vec2(1300.,1500.))/2600.).b;lm*=lm*1.25+.28;vec3 ln=transpose(mat3(viewMatrix))*normal;outgoingLight+=diffuseColor.rgb*uLampK*lm*(.32+.68*clamp(ln.y,0.,1.));}\n#include <opaque_fragment>')}
     mat.userData.shader=sh};
   const k=key||('m'+serial++);mat.customProgramCacheKey=()=>k;return mat}
 export function inject(sh,where,reps){for(const [a,b] of reps){if(!sh[where].includes(a))console.warn('inject miss',a);sh[where]=sh[where].replace(a,b)}}
@@ -130,8 +130,8 @@ export function noise3D(N=64){const d=new Uint8Array(N*N*N*2),R=rng(5);
 export const TIMES={
   day:{name:'צהריים',el:38,az:222,cov:.42,fog:.00060,exp:.84,gr:[[-.010,.001,.014],[.030,.012,-.024],1.14],sun:22,env:1.15,vol:.0017,wet:.15,head:0,mie:.8,lamp:0,warm:1.15},
   golden:{name:'שעת הזהב',el:14,az:238,cov:.46,fog:.00080,exp:1.03,gd:1,gr:[[-.004,.001,.012],[.044,.014,-.040],1.12],sun:46,env:2.1,vol:.0026,wet:.22,head:0,mie:1.2,lamp:0,warm:1.55},
-  dusk:{name:'שקיעה',el:7.5,az:246,cov:.50,fog:.00085,exp:1.62,sun:62,env:1.75,vol:.0060,dk:1,gr:[[-.006,.001,.016],[.036,.010,-.028],1.08],wet:.30,head:1,mie:1.2,lamp:7,warm:1.1},
-  night:{name:'לילה',el:33,az:228,cov:.42,fog:.00085,exp:1.75,gr:[[-.010,.002,.026],[.030,.010,-.024],1.12],sun:5,env:4.2,vol:.013,wet:.6,head:1,mie:.8,lamp:17,warm:1,gain:[.020,.034,.066]},
+  dusk:{name:'שקיעה',el:7.5,az:246,cov:.50,fog:.00085,exp:1.62,sun:56,env:1.75,vol:.0060,dk:1,gr:[[-.006,.001,.016],[.036,.010,-.028],1.08],wet:.30,head:1,mie:1.2,lamp:7,warm:1.1},
+  night:{name:'לילה',el:33,az:228,cov:.42,fog:.00085,exp:1.75,gr:[[-.010,.002,.026],[.030,.010,-.024],1.12],sun:5,env:4.2,vol:.013,wet:.6,head:1,mie:.8,lamp:15.5,warm:1,gain:[.020,.034,.066]},
 };
 const ATM=`
 const float RE=6371e3,RA=6471e3;const vec3 BR=vec3(5.5e-6,13.0e-6,22.4e-6);uniform float uMie;
