@@ -87,17 +87,17 @@ async function init() {
   cat = new Cat(cg, coats, strand, q, shapes); scene.add(cat.group); factory = new PreyFactory(preyG, strand, q);
 }
 let kind = store.get('cat', 'snow'); if (!CATS[kind]) kind = 'snow'; if (CATS[qs.get('cat')]) kind = qs.get('cat');
-let B, hour = store.get('hour', 'dawn'); if (!TIMES[hour]) hour = 'dawn'; if (TIMES[qs.get('hour')]) hour = qs.get('hour'); let prey = [], herds = [], view = 0, busy = false; const spawn = V();
+let B, hour = store.get('hour', 'dawn'); if (!TIMES[hour]) hour = 'dawn'; if (TIMES[qs.get('hour')]) hour = qs.get('hour'); let prey = [], herds = [], view = 0, mview = 0, busy = false; const spawn = V();
 
 // where the light comes from and what it looks like
 const time = () => { const s = SKIES[B.sky[hour]], t = { ...TIMES[hour], ...(B.desert ? DESERT[hour] : B.jungle ? JUNGLE[hour] : 0) }; return s ? { ...t, horizon: s.hor, zenith: s.zen, glow: s.glow, sun: s.sun, sunI: s.I, shade: s.shade } : t; };
-async function daylight(trees) {
+async function daylight(trees, at) {
     const t = time(); U.uSand.value = B.jungle ? 1 : B.desert || 0; U.uJun.value = B.jungle ? 1 : 0; if (B.sand) U.uSandC.value.copy(B.sand);
     // the sun comes through the lowest gap in the ridge line; over the dunes it shines across the crests
-    const hz = a => { let m = 0; for (let d = 60; d < 1900; d += 24) m = Math.max(m, Math.atan2(terrain.base(Math.sin(a) * d, Math.cos(a) * d) - terrain.base(0, 0), d)); return m; };
-    let best = 9, az = 0; for (let i = 0; i < 72; i++) { const a = i / 72 * 6.283, s = hz(a) + Math.abs(angDiff(a, B.sunAz)) * (B.desert === 2 ? .3 : .02); if (s < best) { best = s; az = a; } } const el = t.el ? Math.max(t.el, hz(az) + .12) : clamp(hz(az) + .10, B.sunEl, .62);
-    await sky.set(B.sky[hour], el); const S = U.uSun.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); U.uZen.value.copy(t.zenith); U.uCloud.value = t.cloud ?? .3; U.uNight.value = t.night ?? 0; U.uAmbS.value = t.night ? 1 : B.desert ? .8 : B.jungle ? .7 : .62;
-    U.uFog.value.set(B.fog, B.fall, terrain.base(0, 0), 0); sun.color.copy(t.sun); post.fin.uniforms.exposure.value = 2.9 * (B.jungle ? t.night ? 1.9 : 1.50 : 1) * (t.expo ?? 1); post.fin.uniforms.punch.value = (B.jungle ? 1.56 : 1.7) - (t.night ? .25 : 0); weather = 0; mood();
+    const hz = (a, X = 0, Z = 0) => { let m = 0; const y = terrain.base(X, Z); for (let d = 60; d < 1900; d += 24) m = Math.max(m, Math.atan2(terrain.base(X + Math.sin(a) * d, Z + Math.cos(a) * d) - y, d)); return m; };
+    let best = 9, az = 0; for (let i = 0; i < 72; i++) { const a = i / 72 * 6.283, s = hz(a) + Math.abs(angDiff(a, B.sunAz)) * (B.desert === 2 ? .3 : .02); if (s < best) { best = s; az = a; } } const rise = Math.max(hz(az), at ? hz(az, at.x, at.z) : 0), el = t.el ? Math.max(t.el, rise + .12) : t.low ? clamp(rise + .06, .20, .5) : clamp(rise + .09, B.sunEl, .62);
+    const seen = await sky.set(B.sky[hour], el); U.uSunV.value.set(Math.sin(az) * Math.cos(seen), Math.sin(seen), Math.cos(az) * Math.cos(seen)); const S = U.uSun.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); U.uZen.value.copy(t.zenith); U.uCloud.value = t.cloud ?? .3; U.uNight.value = t.night ?? 0; U.uAmbS.value = t.amb;
+    U.uFog.value.set(B.fog, B.fall, terrain.base(0, 0), 0); U.uMist.value.set(t.mist[0], t.mist[1], terrain.base(0, 0), 0); sun.color.copy(t.sun); { const f = post.fin.uniforms; f.lite.value.setFromColor(t.lite); f.shad.value.setFromColor(t.shad); f.veil.value = t.veil; } post.fin.uniforms.exposure.value = 2.9 * (B.jungle ? t.night ? 1.9 : 1.50 : 1) * (t.expo ?? 1); post.fin.uniforms.punch.value = (B.jungle ? 1.56 : 1.7) - (t.night ? .25 : 0); weather = 0; mood();
     terrain.light(S, trees);
     // the ground throws its own colour back up: white snow, warm sand, dark forest floor
     const up = _hc.copy(t.sun).multiplyScalar(t.sunI * Math.sin(el) * .26).add(_gc.copy(t.zenith).lerp(t.horizon, .4)); sky.light(scene, up.multiply(B.jungle ? _gc.setRGB(.07, .085, .035) : B.desert ? _gc.copy(B.sand).multiplyScalar(.8) : _gc.setRGB(.70, .73, .78)));
@@ -115,7 +115,7 @@ function tidy(k) {
   flora.rest(); for (const n in coats) if (n !== k) coats[n].dispose?.();
   const keep = new Set(), all = [], pics = (n, f) => { const g = preyG[n]; if (g.map) f(g.map); g.scene.traverse(o => { for (const m of [o.material].flat()) if (m) for (const x of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) if (m[x]) f(m[x]); }); }; for (const n in preyG) pics(n, t => (SPECIES[k].prey.includes(n) ? keep.add(t) : all.push(t))); for (const t of all) if (!keep.has(t)) t.dispose();
 }
-let tuned = false;
+let tuned = false, face = 1;
 async function setCat(k) {
   if (busy) return; busy = true; $('go').disabled = true; $('load').classList.remove('hide'); $('lT').textContent = `בדרך אל ${CATS[k].name}…`; man.need = man.got = 0; prog(); await new Promise(r => setTimeout(r, 60));
   try {
@@ -123,12 +123,15 @@ async function setCat(k) {
     const trees = flora.populate(terrain, B), az = await daylight(trees); tidy(k);
     // a sunny, open, fairly level place to begin, looking at the high ridges
     let bs = -1e9; const r = rng(B.seed), dunes = []; for (let i = 0; i < 900; i++) { const a = r() * 6.28, d = r() * 330, x = Math.cos(a) * d, z = Math.sin(a) * d, p = { x, z }; if (terrain.base(x, z) < (B.lake ?? -1e9) + 1) continue; const s = terrain.sunAt(x, z) * 3 - terrain.slope(x, z) * 5 - flora.cover(p, 5) * 4 - d * .002; if (B.desert === 2 && s > 2.1) dunes.push([x, z]); if (s > bs) { bs = s; spawn.set(x, terrain.height(x, z), z); } }
-    let bv = -9; for (let i = 0; i < 48; i++) { const a = i / 48 * 6.283, rel = Math.abs(angDiff(a, az)); let sc = -Math.abs(rel - 1.35) * .45, m = 0; for (let d = 100; d < 1800; d += 40) { const x = spawn.x + Math.sin(a) * d, z = spawn.z + Math.cos(a) * d, e = Math.atan2(terrain.base(x, z) - spawn.y, d); if (e > m) { m = e; } } sc += Math.min(m, .42) * 1.6; if (sc > bv) { bv = sc; view = a; } }
+    // where to look: peaks with sky above them. The hunt begins with the sun to one side ahead, the portrait has it behind the photographer's shoulder
+    const ridge = Array.from({ length: 72 }, (_, i) => { const a = i / 72 * 6.283; let m = 0; for (let d = 70; d < 1800; d += 34) m = Math.max(m, Math.atan2(terrain.base(spawn.x + Math.sin(a) * d, spawn.z + Math.cos(a) * d) - spawn.y - 1, d)); return m; });
+    const scene_ = (turn, w) => { let b = -99, v = 0; for (let i = 0; i < 72; i++) { const a = i / 72 * 6.283; let m = 0, q = 0, top = 0; for (let j = -7; j < 8; j++) { const r = ridge[(i + j + 72) % 72]; m += r / 15; q += r * r / 15; top = Math.max(top, r); } const sc = -Math.abs(Math.abs(angDiff(a, az)) - turn) * w - Math.abs(m - .15) * 2.6 - Math.max(0, top - .30) * 2 + Math.sqrt(Math.max(0, q - m * m)) * 2.2; if (sc > b) { b = sc; v = a; } } return v; };
+    view = scene_(1.05, .5); mview = scene_(1, .6); let bv;
     // among the dunes: where lit crests stand against slopes in shade
-    if (dunes.length) { bv = -9; for (const [x, z] of dunes.slice(0, 120)) for (const rel of [-2.1, -1.7, -1.3, -.95, .95, 1.3, 1.7, 2.1]) { const v = vista(x, z, az + rel), sc = -Math.abs(v.shade - .42) * 2 + Math.min(v.top, .16) * 3; if (sc > bv) { bv = sc; view = az + rel; spawn.set(x, terrain.height(x, z), z); } } }
+    if (dunes.length) { bv = -9; for (const [x, z] of dunes.slice(0, 120)) for (const rel of [-2.1, -1.7, -1.3, -.95, .95, 1.3, 1.7, 2.1]) { const v = vista(x, z, az + rel), sc = -Math.abs(v.shade - .42) * 2 + Math.min(v.top, .16) * 3; if (sc > bv) { bv = sc; view = mview = az + rel; spawn.set(x, terrain.height(x, z), z); } } }
     // a step aside when a bush or a trunk stands in the picture, between the eye and the cat or right before its nose
-    { const sx = Math.sin(view), sz = Math.cos(view); let bb = 1e9, bx = spawn.x, bz = spawn.z; for (let i = 0; i < 40; i++) { const R = i ? 1.5 + i * .22 : 0, a = i * 2.4, x = spawn.x + Math.cos(a) * R, z = spawn.z + Math.sin(a) * R; let s = R * .012 + terrain.slope(x, z) * .5 + (terrain.sunAt(x, z) < .5 ? .5 : 0) + flora.cover({ x, z }, 2.5); for (const [t, k] of [[0, .9], [.1, .35], [-.1, .35], [.24, .12], [-.24, .12]]) if (flora.blocked({ x, z }, { x: x + Math.sin(view + t) * 17, z: z + Math.cos(view + t) * 17 })) s += k; for (const d of [-3.2, -2.2, -1.5, -.9, -.3, .5, 1.2, 2, 3]) { const q = { x: x + sx * d, z: z + sz * d }; s += Math.max(flora.thicket(q), Math.min(1, flora.step(q.x, q.z) * 5)); } if (s < bb - .02) { bb = s; bx = x; bz = z; } } spawn.set(bx, terrain.height(bx, bz), bz); }
-    cat.set(k); if (lod) setLod(lod); cat.pos.copy(spawn); cat.yaw = view + Math.PI - .75; cat.sp = 0; cat.vel.set(0, 0, 0); cat.stop(); cat.settle(); trail.clearAll(); clearPrey(); flora.last = null; menuUI();
+    { let bb = 1e9, bx = spawn.x, bz = spawn.z; for (let i = 0; i < 40; i++) { const R = i ? 1.5 + i * .22 : 0, a = i * 2.4, x = spawn.x + Math.cos(a) * R, z = spawn.z + Math.sin(a) * R; let s = R * .012 + terrain.slope(x, z) * .5 + (terrain.sunAt(x, z) < .5 ? .5 : 0) + flora.cover({ x, z }, 2.5); for (const v of [view, mview]) for (const [t, k] of [[0, .9], [.1, .35], [-.1, .35], [.24, .12], [-.24, .12]]) if (flora.blocked({ x, z }, { x: x + Math.sin(v + t) * 17, z: z + Math.cos(v + t) * 17 })) s += k; for (const [v, D] of [[view, [-3.2, -2.2, -1.5, -.9, -.3, .5, 1.2, 2, 3]], [mview, [-4, -3, -2.1, -1.3, -.6, .8, 1.8]]]) for (const d of D) { const q = { x: x + Math.sin(v) * d, z: z + Math.cos(v) * d }; s += Math.max(flora.thicket(q), Math.min(1, flora.step(q.x, q.z) * 5)); } if (s < bb - .02) { bb = s; bx = x; bz = z; } } spawn.set(bx, terrain.height(bx, bz), bz); }
+    cat.set(k); if (lod) setLod(lod); cat.pos.copy(spawn); face = angDiff(az, mview) > 0 ? 1 : -1; cat.yaw = mview + Math.PI - .85 * face; cat.sp = 0; cat.vel.set(0, 0, 0); cat.stop(); cat.settle(); trail.clearAll(); clearPrey(); flora.last = null; menuUI();
     world(.016); for (let i = 0; i < 20; i++) cat.update(.05, terrain); state = 'menu'; setCam(1, true); warm(); if (!tuned) { tuned = true; await tune(); } post.fin.uniforms.fade.value = 0;
   } catch (e) { console.error(e); $('lT').textContent = 'הטעינה נכשלה. בדוק את החיבור ורענן את הדף.'; busy = false; return; }
   busy = false; $('go').disabled = false; $('load').classList.add('hide'); $('menu').classList.remove('hide');
@@ -144,14 +147,14 @@ function menuUI() {
 }
 $('cats').onclick = e => { const k = e.target.dataset?.k; if (k && k !== kind) { snd.start(); setCat(k); } };
 $('worlds').onclick = e => { const w = e.target.dataset?.w; if (!w || busy || w === worldOf(kind)) return; const c = store.get('last_' + w); snd.start(); setCat(WORLDS[w].cats.includes(c) ? c : WORLDS[w].cats[0]); };
-$('hours').onclick = e => { const h = e.target.dataset?.h; if (!h || h === hour || busy || turning) return; turning = true; hour = h; store.set('hour', h); menuUI(); daylight(flora.trees).catch(e => console.error(e)).finally(() => { turning = false; renderer.shadowMap.needsUpdate = true; post.fin.uniforms.fade.value = .15; }); }; let turning = false;
+$('hours').onclick = e => { const h = e.target.dataset?.h; if (!h || h === hour || busy || turning) return; turning = true; hour = h; store.set('hour', h); menuUI(); daylight(flora.trees, spawn).catch(e => console.error(e)).finally(() => { turning = false; renderer.shadowMap.needsUpdate = true; post.fin.uniforms.fade.value = .15; }); }; let turning = false;
 const KEYS = TOUCH ? [['ג׳ויסטיק', 'תנועה'], ['גרירה', 'מבט'], ['התגנבות', 'גוף צמוד לקרקע'], ['ריצה', 'ספרינט'], ['זינוק', 'זינוק ואחיזה בטרף'], ['חושים', 'לראות את הטרף והרוח'], ['אכילה', 'ליד הטרף שנתפס']] : [['WASD', 'תנועה'], ['עכבר', 'מבט'], ['C', 'התגנבות'], ['Shift', 'ריצה'], ['רווח', 'זינוק, או לחיצה שמאלית'], ['Q', 'חושים: כל הטרף שבסביבה'], ['E', 'אכילה'], ['R', 'שאגה'], ['Esc', 'הפסקה'], ['גלגלת', 'מרחק מצלמה']];
 $('keys').innerHTML = KEYS.map(([a, b]) => `<div><kbd>${a}</kbd>${b}</div>`).join('');
 const qualUI = () => { $('qual').innerHTML = [['auto', chosen ? 'אוטומטית' : `אוטומטית (${QUAL[qName].name})`], ...Object.entries(QUAL).map(([k, v]) => [k, v.name])].map(([k, n]) => `<button data-q="${k}" aria-pressed="${k === (chosen ? qName : 'auto')}">${n}</button>`).join(''); }; qualUI();
 // switch quality on the spot: the hunt, the animals and the camera stay exactly where they are
 function setQuality(k) {
   chosen = take(k); store.set('q', chosen ? k : ''); resScale = 1; steady = false; was = flat = wait = 0; fr.length = 0;
-  const f = post.fin.uniforms, n = new Post(renderer, q); for (const u of ['foc', 'dof', 'fade', 'hurt', 'exposure', 'punch']) n.fin.uniforms[u].value = f[u].value; post.dispose(); post = n;
+  const f = post.fin.uniforms, n = new Post(renderer, q); for (const u of ['foc', 'dof', 'fade', 'hurt', 'exposure', 'punch', 'veil', 'lite', 'shad']) n.fin.uniforms[u].value = f[u].value; post.dispose(); post = n;
   shadowArea(); sun.shadow.mapSize.set(q.shadow, q.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; terrain.rebuild(); terrain.update(cam.position); flora.last = null; flora.update(cat.pos); mood(); setLod(0); factory.quality(prey); const l = ground.load(land(), q.tex, undefined, q.aniso).catch(e => console.error(e)); renderer.shadowMap.needsUpdate = true; qualUI(); draw(); return l;
 }
 $('qual').onclick = async e => { const k = e.target.dataset?.q; if (!k || !terrain || busy) return; setQuality(k); if (k === 'auto' && !store.get('q1')) await tune(); };
@@ -376,10 +379,10 @@ const cPos = V(), cTgt = V(), camOff = V(); let fov = 46, shake = 0; const KC = 
 function setCam(dt, snap) {
   const S = cat.S, s = S.size; let want, tgt, F = 48, dof = 0, foc = 4;
   if (state === 'menu') {
-    const port = innerHeight > innerWidth, a = view + Math.PI + Math.sin(U.uTime.value * .07) * .22, sd = port ? 0 : .42 * s, b = $(port ? 'worlds' : 'stats').getBoundingClientRect();
+    const port = innerHeight > innerWidth, a = mview + Math.PI + Math.sin(U.uTime.value * .07) * .16, sd = port ? 0 : .42 * s, b = $(port ? 'worlds' : 'stats').getBoundingClientRect();
     // the whole cat stands above the buttons: `low` is where they begin, `feet` where its paws go (parts of the picture's height)
     const low = b.height ? b.top / innerHeight : port ? .46 : .9, room = low - .09, D = port ? clamp(1.84 / room, 5.4, 10) * s + .1 : 4.8 * s + .15, feet = port ? low - .03 - Math.max(0, room - 1.51 * s / D) * .35 : Math.min(.67, low - .02), up = .55 * s + .04, tilt = Math.atan((1 - 2 * feet) * Math.tan((port ? 27.5 : 21) * Math.PI / 180)) + Math.atan(up / D);
-    tgt = V(cat.pos.x + Math.cos(a) * sd, cat.pos.y + up - Math.tan(tilt) * D, cat.pos.z - Math.sin(a) * sd); want = V(tgt.x + Math.sin(a) * D, cat.pos.y + up, tgt.z + Math.cos(a) * D); F = port ? 44 : 42; dof = .75; foc = D - .1;
+    tgt = V(cat.pos.x + Math.cos(a) * sd, cat.pos.y + up - Math.tan(tilt) * D, cat.pos.z - Math.sin(a) * sd); want = V(tgt.x + Math.sin(a) * D, cat.pos.y + up, tgt.z + Math.cos(a) * D); F = port ? 44 : 42; dof = .35; foc = D - .1;
   } else if (G.kc && G.kc.t < KC) {
     const k = G.kc; k.t += dt; if (k.t > 1.5 && (inp.x || inp.y || ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyE'].some(c => keys.has(c)))) k.t = KC; const p = body(k.p, _b), a = k.a + k.t * .16, D = 2.6 + k.p.P.size * 1.7; tgt = V((p.x + cat.pos.x) / 2, (p.y + cat.pos.y) / 2 + .5, (p.z + cat.pos.z) / 2); want = V(tgt.x + Math.sin(a) * D, tgt.y + .45, tgt.z + Math.cos(a) * D); F = 40; dof = .9; foc = D; if (!k.go) { k.go = 1; snap = true; } if (k.t >= KC) cy = Math.atan2(tgt.x - want.x, tgt.z - want.z);
   } else {
@@ -388,7 +391,7 @@ function setCam(dt, snap) {
     G.ek = damp(G.ek || 0, G.eating ? 1 : 0, 3, dt); if (G.ek > .01 && G.meal) { const p = body(G.meal, _b), k = G.ek * .5, x = (p.x - cat.pos.x) * k, z = (p.z - cat.pos.z) * k, bk = G.ek * (.5 + .45 * s); tgt.x += x; tgt.z += z; tgt.y -= .5 * s * G.ek; want.x += x - Math.sin(cy) * bk; want.z += z - Math.cos(cy) * bk; want.y += .25 * G.ek; }
   }
   const mn = (x, z) => Math.max(terrain.height(x, z), terrain.wet ? terrain.lake - .05 : -1e9) + .10 + .25 * S.size; want.y = Math.max(want.y, mn(want.x, want.z)); for (const t of [.35, .6, .82]) { const x = lerp(tgt.x, want.x, t), z = lerp(tgt.z, want.z, t), y = lerp(state === 'menu' ? cat.pos.y + .5 * s : tgt.y, want.y, t), h = mn(x, z) - .06; if (y < h) want.y += (h - y) / t; }
-  if (state !== 'menu') { _m.copy(want); const sd = flora.aside(cat.pos, want, camOff); _m.x += sd[0]; _m.z += sd[1]; flora.collide(_m, .35); _m.sub(want).setY(0); camOff.lerp(_m, snap ? 1 : 1 - Math.exp(-7 * dt)); want.x += camOff.x; want.z += camOff.z; want.y = Math.max(want.y, mn(want.x, want.z)); }
+  if (state !== 'menu') { _m.copy(want); const sd = flora.aside(cat.pos, want, camOff); _m.x += sd[0]; _m.z += sd[1]; flora.collide(_m, .35, 0, 1); _m.sub(want).setY(0); camOff.lerp(_m, snap ? 1 : 1 - Math.exp(-7 * dt)); want.x += camOff.x; want.z += camOff.z; want.y = Math.max(want.y, mn(want.x, want.z)); }
   if (snap) { cPos.copy(want); cTgt.copy(tgt); fov = F; } else { const k = state === 'menu' ? 3 : G.kc && G.kc.t < KC ? 4 : 13; if (k > 4 && !G.air) { const l = cat.sp * .5 / k; want.x += Math.sin(cat.yaw) * l; want.z += Math.cos(cat.yaw) * l; } /* a fast cat must not run away from the camera */ cPos.lerp(want, 1 - Math.exp(-k * dt)); cTgt.lerp(tgt, 1 - Math.exp(-(k + 5) * dt)); fov = damp(fov, F, 4, dt); }
   shake = damp(shake, G.grab ? .035 : G.air ? .004 : cat.sp > 8 ? .010 : 0, 6, dt); const t = U.uTime.value; cam.position.copy(cPos); cam.position.x += Math.sin(t * 31) * shake; cam.position.y += Math.sin(t * 37 + 1) * shake; cam.lookAt(cTgt); cam.fov = fov * (cam.aspect < 1 ? 1.25 : 1); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   const u = post.fin.uniforms; u.foc.value = damp(u.foc.value, foc, snap ? 1e3 : 6, dt); u.dof.value = damp(u.dof.value, dof, snap ? 1e3 : 4, dt);
@@ -406,7 +409,7 @@ function sky2(dt) {
   const o = weather; weather += clamp(to - weather, -dt / 9, dt / 9); if (weather !== o) mood();
 }
 function mood() {
-  const t = time(), dry = !!B.desert, wet = !!B.jungle, s = smooth(0, 1, weather); U.uStorm.value = s; U.uFog.value.x = lerp(B.fog, wet ? .0060 : .0085, s * s); { U.uShade.value = (t.shade ?? 0) * (1 - s); const h = U.uHor.value.copy(t.horizon), l = (h.r + h.g + h.b) / 3; h.lerp(wet ? _hc.setRGB(l * .74, l * .84, l * .82) : dry ? _hc.setRGB(l * (t.night ? 1.2 : 1.30), l * (t.night ? .95 : .90), l * (t.night ? .72 : .50)) : _hc.setRGB(l * (t.night ? .72 : .97), l, l * (t.night ? 1.35 : 1.05)), s * .85); } sun.intensity = t.sunI * (1 - .88 * s); scene.environmentIntensity = (wet ? t.night ? 2.6 : 1.75 : .95) + .25 * s; U.uGlow.value.copy(t.glow).multiplyScalar(1 - .75 * s); U.uSunCol.value.copy(t.sun).multiplyScalar((t.lum ?? 1) * (1 - .6 * s));
+  const t = time(), dry = !!B.desert, wet = !!B.jungle, s = smooth(0, 1, weather); U.uStorm.value = s; U.uFog.value.x = lerp(B.fog, wet ? .0060 : .0085, s * s); U.uMist.value.x = t.mist[0] * (1 - s); { U.uShade.value = (t.shade ?? 0) * (1 - s); const h = U.uHor.value.copy(t.horizon), l = (h.r + h.g + h.b) / 3; h.lerp(wet ? _hc.setRGB(l * .74, l * .84, l * .82) : dry ? _hc.setRGB(l * (t.night ? 1.2 : 1.30), l * (t.night ? .95 : .90), l * (t.night ? .72 : .50)) : _hc.setRGB(l * (t.night ? .72 : .97), l, l * (t.night ? 1.35 : 1.05)), s * .85); } sun.intensity = t.sunI * (1 - .88 * s); scene.environmentIntensity = (wet ? t.night ? 2.6 : 1.75 : .95) * lerp(t.env ?? 1, 1.2, s); U.uGlow.value.copy(t.glow).multiplyScalar(1 - .75 * s); U.uSunCol.value.copy(t.sun).multiplyScalar((t.lum ?? 1) * (1 - .6 * s));
   snow.u.uAmt.value = lerp(B.snowfall, 1, s); snow.mesh.geometry.setDrawRange(0, Math.min(7000, Math.round(q.flakes * (1 + 3 * s))));
 }
 function hud(dt, info) {

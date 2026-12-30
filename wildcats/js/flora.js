@@ -57,8 +57,8 @@ const COVER = {
     { v: ['weed_0', 'weed_1', 'weed_2'], g: .92, R: 30, s: [1.1, 2.5], near: 8, tint: [1.0, 1.2, 1.0, 1], flex: .7, glow: 1, tilt: .7, p: (m, b) => .12 + .60 * m.clump * smooth(.30, .55, m.n1) },
     { v: ['cala_0', 'cala_1', 'cala_2'], g: 2.6, R: 50, s: [.8, 1.7], near: 11, tint: [1.0, 1.25, 1.0, 1], flex: .3, glow: .8, tilt: .4, hide: .45, p: (m, b) => b.plants * .55 * smooth(.45, .66, 1 - m.n1) },
     { v: ['anth_0', 'anth_1', 'anth_2'], g: 2.9, R: 58, s: [.9, 1.9], near: 12, tint: [1.15, 1.5, 1.0, 1], flex: .25, glow: .8, tilt: .4, hide: .6, p: (m, b) => b.plants * .60 * smooth(.34, .58, m.n2) },
-    { v: ['taro', 'monstera'], g: 3.1, R: 62, s: [.8, 1.7], near: 62, tint: [.80, .72, .8, 1], flex: .35, glow: .9, tilt: .3, hide: .6, p: (m, b) => b.plants * (.16 + .7 * m.wet) },
-    { v: ['banana'], g: 6.8, R: 90, s: [1.9, 3.9], near: 90, tint: [.80, .74, .8, 1], flex: .40, glow: 1, cast: 1, hide: .5, p: (m, b) => b.plants * .42 * (.5 + .5 * m.wet) * (1 - smooth(.5, .8, m.slope)) },
+    { v: ['taro', 'monstera'], g: 3.1, R: 62, s: [.8, 1.7], near: 62, tint: [.56, .58, .50, 1], flex: .35, glow: .62, tilt: .3, hide: .6, p: (m, b) => b.plants * (.16 + .7 * m.wet) },
+    { v: ['banana'], g: 6.8, R: 90, s: [1.9, 3.9], near: 90, tint: [.66, .66, .58, 1], flex: .40, glow: .85, cast: 1, hide: .5, p: (m, b) => b.plants * .42 * (.5 + .5 * m.wet) * (1 - smooth(.5, .8, m.slope)) },
     { v: ['pach_0', 'pach_1'], g: 4.4, R: 92, s: [1.3, 3.4], near: 16, tint: [1.05, 1.15, .9, 1], flex: .20, glow: 1, cast: 1, hide: .3, p: (m, b) => b.plants * .55 * smooth(.38, .62, m.n1 * .5 + m.n2 * .5) * (1 - smooth(.6, .9, m.slope)) },
     { v: ['pach_0', 'pach_1'], g: 1.75, R: 40, s: [.28, .75], near: 5, tint: [1.15, 1.35, 1.0, 1], flex: .5, glow: 1, tilt: .5, p: (m, b) => b.plants * .50 * smooth(.40, .60, 1 - m.n2 * .6 - m.n1 * .3 + .1) },
     { m: 'rock', v: four('rock'), g: 2.4, R: 48, s: [.18, .75], near: 12, tilt: .7, sink: .08, cast: 1, p: (m, b) => .05 + .32 * m.wet + .3 * smooth(.35, .8, m.slope) },
@@ -88,7 +88,7 @@ vDirectionalShadowCoord[0].z-=${k};
 export class Flora {
   constructor(q, renderer, ground) {
     this.q = q; this.tA = ground.tA; this.tB = ground.tB; this.renderer = renderer; this.group = new T.Group(); this.items = []; this.trees = []; this.rocks = []; this.grid = new Map(); this.im = {}; this.packs = {}; this.old = {}; this.uNear = { value: q.treeDist }; this.kits = {};
-    this.uKind = { value: Array.from({ length: KMAX }, () => new T.Vector4(1e9, 0, 0, 0)) }; this.uTint = { value: Array.from({ length: KMAX }, () => new T.Vector4(1, 1, 1, 1)) }; this.uRK = { value: new Float32Array(KMAX).fill(1e9) };
+    this.uKind = { value: Array.from({ length: KMAX }, () => new T.Vector4(1e9, 0, 0, 0)) }; this.uTint = { value: Array.from({ length: KMAX }, () => new T.Vector4(1, 1, 1, 1)) }; this.uRK = { value: new Float32Array(KMAX).fill(1e9) }; this.uBig = { value: Array.from({ length: KMAX }, () => new T.Vector2()) };
   }
   // ---------- loading ----------
   async pack(n, track, bump) {
@@ -123,6 +123,14 @@ export class Flora {
       fColor: `${FACEUP}vec4 sp=spray(map,vMapUv,vAO,vLoc,fN.y);diffuseColor=vec4(sp.rgb*vTone,sp.a*mix(.30,1.,vFade));`, fNormal: 'normal=normalize((viewMatrix*vec4(normalize(vWN),0.)).xyz);', fRough: 'roughnessFactor=mix(.95,.62,vAO);',
       fLit: `reflectedLight.directSpecular*=.22;reflectedLight.indirectDiffuse*=mix(.40,1.,vAO);reflectedLight.indirectSpecular*=vAO*.5;{float bk=max(dot(normalize(vWP-cameraPosition),uSun),0.);reflectedLight.directDiffuse+=gSunL*diffuseColor.rgb*vec3(1.05,1.15,.50)*RECIPROCAL_PI*uGlowL*leafy(diffuseColor.rgb)*mix(.35,1.,vAO)*(.22+.78*bk*bk*bk);}`,
     });
+  }
+  // the shadow of the crowns in the rain forest. Gaps that lie behind each other as seen from the sun let flecks of light through to the ground
+  shadeM() {
+    const m = new T.MeshDepthMaterial(); m.onBeforeCompile = s => {
+      Object.assign(s.uniforms, { tNoise: U.tNoise, uSun: U.uSun, uCenter: U.uCenter, uTime: U.uTime });
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 uSun,uCenter;uniform float uTime;varying vec2 vFl;').replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 w=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;\n#endif\nvFl=w.xz-uSun.xz*((w.y-uCenter.y)/max(uSun.y,.15))+vec2(sin(uTime*.61),cos(uTime*.47))*.05;}');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tNoise;varying vec2 vFl;').replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\nif(texture2D(tNoise,vFl/21.).r*.45+texture2D(tNoise,vFl.yx/6.3).g*.55>FLECK)discard;'.replace('FLECK', '.535'));
+    }; m.customProgramCacheKey = () => 'flecks'; return m;
   }
   trunkM(k) {
     const tri = !!k.tri; return patch(new T.MeshStandardMaterial({ map: k.barkMap, roughness: .92 }), {
@@ -161,15 +169,19 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
   }
   plantM(map) {
     return patch(new T.MeshStandardMaterial({ map, side: T.DoubleSide, alphaTest: .40, alphaToCoverage: true, roughness: .72 }), {
-      key: 'cover', uniforms: { uKind: this.uKind, uTint: this.uTint, uSnowy: this.uSnowy },
-      vPars: `attribute vec4 aX;uniform vec4 uKind[${KMAX}],uTint[${KMAX}];varying vec3 vWN;varying vec4 vTi;varying float vAO,vGl,vFr;`,
+      key: 'cover', uniforms: { uKind: this.uKind, uTint: this.uTint, uBig: this.uBig, uSnowy: this.uSnowy },
+      vPars: `attribute vec4 aX;uniform vec4 uKind[${KMAX}],uTint[${KMAX}];uniform vec2 uBig[${KMAX}];varying vec3 vWN;varying vec4 vTi;varying float vAO,vGl,vFr,vBig;`,
       vBegin: `vAO=aX.x;int K=int(aX.w*255.+.5);vec4 kd=uKind[K];vTi=uTint[K];vGl=kd.z;float tall=step(1.5,kd.w);vFr=kd.w-2.*tall;vec4 ip=instanceMatrix[3];float sz=length(instanceMatrix[1].xyz);vec2 aw=ip.xz-uCenter.xz;float dd=length(aw),rr=kd.x*(.55+.45*fract(ip.x*7.13+ip.z*3.77));
- {vec2 A=uCenter.xz,B=cameraPosition.xz,D=B-A;float t=clamp(dot(ip.xz-A,D)/max(dot(D,D),.01),0.,1.),dl=distance(ip.xz,A+D*t);float clr=mix(1.,smoothstep(.40,1.15,dl/(.35+.45*sz)),smoothstep(.03,.18,t)*step(dot(D,D),500.));transformed*=mix(1.,clr,tall)*(1.-smoothstep(rr*.80,rr,dd));}
+ transformed*=1.-smoothstep(rr*.80,rr,dd);vBig=smoothstep(.45,.6,uBig[K].x);
+ // between the eye and the cat: a plant whose stem stands in the way makes room, leaves that only reach in are pressed aside
+ if(tall>.5){vec2 bg=uBig[K]*sz,D=cameraPosition.xz-uCenter.xz;float Ld=max(length(D),.01);vec2 u=D/Ld,nn=vec2(-u.y,u.x);float s=-dot(aw,-u),l=dot(aw,nn),sd=l<0.?-1.:1.;l*=sd;
+  float on=step(Ld,22.)*smoothstep(-bg.x-.5,-bg.x*.3,s)*(1.-smoothstep(Ld+.6,Ld+1.6,s-bg.x))*step(l,bg.x+1.);if(on>0.){transformed*=mix(1.,smoothstep(.14,.58,l),on*smoothstep(.0,.45,s)*smoothstep(.34,.70,bg.y));
+  vec3 wv=mat3(instanceMatrix)*transformed;float ws=s+dot(wv.xz,u),wl=l+dot(wv.xz,nn)*sd,c=mix(.40,.66,clamp(ws/Ld,0.,1.));vec2 ps=nn*sd*max(c-wl,0.)*.88*on*smoothstep(-1.1,-.2,ws)*smoothstep(.10,.45,wv.y);transformed+=vec3(ps.x,0.,ps.y)*mat3(instanceMatrix)/(sz*sz);}}
  {vec2 bn=uWind*(.16+.13*sin(uTime*1.7+ip.x*.6+ip.z*.4))*(1.+uStorm)+vec2(sin(uTime*3.1+ip.x*9.+position.x*6.),cos(uTime*2.7+ip.z*9.+position.z*6.))*.05*(1.+uStorm)+aw/(dd+.02)*(1.-smoothstep(.15,.95,dd))*1.1*step(.01,kd.y);float b=min(position.y*position.y,.35)*2.*kd.y;vec3 o=vec3(bn.x,0.,bn.y)*b*sz;transformed+=o*mat3(instanceMatrix)/(sz*sz);transformed.y-=dot(bn,bn)*b*.35;}`,
-      vEnd: vWNe, fPars: 'uniform float uSnowy;varying vec3 vWN;varying vec4 vTi;varying float vAO,vGl,vFr;',
+      vEnd: vWNe, fPars: 'uniform float uSnowy;varying vec3 vWN;varying vec4 vTi;varying float vAO,vGl,vFr,vBig;',
       fColor: `diffuseColor.a*=1.+max(0.,qlod(map,vMapUv))*.34;{vec3 c=diffuseColor.rgb;float L=dot(c,vec3(.2126,.7152,.0722)),n=texture2D(tNoise,vWP.xz/9.).r,n2=texture2D(tNoise,vWP.zx/1.1+vWP.y*.7).g;c=mix(vec3(L),c,vTi.a)*vTi.rgb*mix(.34,1.10,vAO)*mix(vec3(.80,.86,.84),vec3(1.16,1.08,.92),n);
- if(uSnowy>0.&&vFr>0.){${FACEUP}float s=smoothstep(.62,.80,n2*.55+n*.20+fN.y*.22+uSnowy*.30);c=mix(c,vec3(.82,.86,.91),s*vFr);}diffuseColor.rgb=c;}`,
-      fNormal: 'normal=normalize(mix(normal,(viewMatrix*vec4(normalize(vWN*vec3(1.,.4,1.)+vec3(0.,1.1,0.)),0.)).xyz,.45));', fLit: `reflectedLight.directSpecular*=.45;reflectedLight.indirectDiffuse*=mix(.45,1.,vAO);reflectedLight.indirectSpecular*=vAO*mix(vec3(.38),diffuseColor.rgb/max(dot(diffuseColor.rgb,vec3(.33)),.02)*.34,uJun*.6);{float bk=max(dot(normalize(vWP-cameraPosition),uSun),0.);reflectedLight.directDiffuse+=gSunL*diffuseColor.rgb*vec3(1.08,1.12,.60)*RECIPROCAL_PI*vGl*mix(.4,1.,vAO)*(.30+1.3*bk*bk);}`,
+ if(uSnowy>0.&&vFr>0.){${FACEUP}float s=smoothstep(.62,.80,n2*.55+n*.20+fN.y*.22+uSnowy*.30);c=mix(c,vec3(.82,.86,.91),s*vFr);}if(vBig>0.)c*=mix(1.,(.62+.62*texture2D(tNoise,vMapUv*7.).r)*(.80+.34*texture2D(tNoise,vMapUv*31.).g),vBig);diffuseColor.rgb=c;}`,
+      fNormal: 'normal=normalize(mix(normal,(viewMatrix*vec4(normalize(vWN*vec3(1.,.4,1.)+vec3(0.,1.1,0.)),0.)).xyz,mix(.45,.10,vBig)));', fRough: 'roughnessFactor=mix(roughnessFactor,.58,vBig);', fLit: `reflectedLight.directSpecular*=mix(.45,.30,vBig);reflectedLight.indirectDiffuse*=mix(.45,1.,vAO);reflectedLight.indirectSpecular*=vAO*mix(vec3(.38),diffuseColor.rgb/max(dot(diffuseColor.rgb,vec3(.33)),.02)*.34,uJun*.6);{float bk=max(dot(normalize(vWP-cameraPosition),uSun),0.);reflectedLight.directDiffuse+=gSunL*diffuseColor.rgb*vec3(1.08,1.12,.60)*RECIPROCAL_PI*vGl*mix(.4,1.,vAO)*(.30+1.3*bk*bk);}`,
     });
   }
   impM(s) {
@@ -203,7 +215,7 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
     if (same) { this.slots.forEach((s, i) => { for (const t of s.shot.rt) t.dispose(); const pl = s.shot.plane, m = this.im['imp' + i]; s.shot = this.shoot(s.kit); s.shot.plane.dispose(); s.shot.plane = pl; m.material.dispose(); m.material = this.impM(s.shot); }); return; }
     for (const i of Object.values(this.im)) { this.group.remove(i); i.dispose(); i.material.dispose(); } for (const s of this.slots || []) { for (const t of s.shot.rt) t.dispose(); s.shot.plane.dispose(); } this.im = {};
     this.slots = STAND[world].map((n, i) => {
-      const kit = this.kits[n], L0 = this.leafM(kit, 1), L1 = this.leafM(kit, 0), W = kit.lod[0].trunk ? this.trunkM(kit) : null, shot = this.shoot(kit), imp = this.impM(shot); this.mesh('leaf' + i, kit.lod[0].leaves, L0, 170, 1); this.mesh('leafB' + i, kit.lod[1].leaves, L1, 900, 1); if (W) { this.mesh('trunk' + i, kit.lod[0].trunk, W, 170, 1); this.mesh('trunkB' + i, kit.lod[1].trunk, W, 900, 1); }
+      const kit = this.kits[n], L0 = this.leafM(kit, 1), L1 = this.leafM(kit, 0), W = kit.lod[0].trunk ? this.trunkM(kit) : null, shot = this.shoot(kit), imp = this.impM(shot); this.mesh('leaf' + i, kit.lod[0].leaves, L0, 170, 1); this.mesh('leafB' + i, kit.lod[1].leaves, L1, 900, 1); if (world === 'jungle') this.im['leaf' + i].customDepthMaterial = this.im['leafB' + i].customDepthMaterial = this.shadeM(); if (W) { this.mesh('trunk' + i, kit.lod[0].trunk, W, 170, 1); this.mesh('trunkB' + i, kit.lod[1].trunk, W, 900, 1); }
       const m = this.mesh('imp' + i, shot.plane, imp, 9000, 0); m.receiveShadow = false; m.geometry.setAttribute('aYaw', new T.InstancedBufferAttribute(new Float32Array(9000), 1)); return { kit, shot, imp };
     });
     const mR = this.mR = this.rockM(rk), used = new Set(), tag = (g, k, deep = 0) => { if (used.has(g)) { const c = new T.BufferGeometry(); for (const n in g.attributes) c.setAttribute(n, g.attributes[n]); c.setIndex(g.index); c.setAttribute('aX', g.attributes.aX.clone()); g = c; } used.add(g); const a = g.attributes.aX.array; if (a[3] !== k || deep) { for (let i = 3; i < a.length; i += 4) { a[i] = k; if (deep) a[i - 1] = deep * 1020; } g.attributes.aX.needsUpdate = true; } return g; }; this.uRK.value.fill(1e9); this.uRK.value[0] = 1e9;
@@ -214,6 +226,7 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
     this.kinds = COVER[world].map((c, i) => {
       const rock = c.m === 'rock', src = rock ? rk.g : pl.g, id = i + 1; if (rock) this.uRK.value[id] = c.R; else { this.uKind.value[id].set(c.R, c.flex || 0, c.glow || 0, (c.frost || 0) + (c.hide || c.cast ? 2 : 0)); this.uTint.value[id].set(...c.tint); }
       const meshes = c.v.map((n, j) => { const [g, h] = src[n], area = Math.PI / (c.g * c.g) / c.v.length * 1.6; return [this.mesh(`c${i}_${j}`, tag(g, id, rock ? c.sink : 0), rock ? mR : mP, Math.min(4000, Math.ceil(area * (c.near + 4) ** 2) + 8), c.cast || rock && c.g > 1), g === h ? null : this.mesh(`c${i}_${j}b`, tag(h, id, rock ? c.sink : 0), rock ? mR : mP, Math.min(6000, Math.ceil(area * (c.R * 1.25) ** 2 * .7) + 8), c.cast)]; });
+      if (!rock) { const u = this.uBig.value[id].set(0, 0); for (const n of c.v) { const g = src[n][0]; g.boundingBox || g.computeBoundingBox(); const b = g.boundingBox; u.x = Math.max(u.x, -b.min.x, b.max.x, -b.min.z, b.max.z); u.y = Math.max(u.y, b.max.y * (c.flat || 1)); } }
       const w = c.w || c.v.map(() => 1 / c.v.length), cum = []; w.reduce((s, x, k) => cum[k] = s + x, 0); return { ...c, id, rock, meshes, cum, cells: new Map() };
     });
   }
@@ -229,7 +242,7 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
       if (h < lake + .7 || sl > .85 || R < 9 || R > 120 && [[14, 0], [-14, 0], [0, 14], [0, -14]].some(([i, j]) => ter.slope(x + i, z + j) > .8)) continue; const tl = b.treeline * (.8 + .4 * v), n = nz(x, z); if (h - Math.max(lake, b.min) > tl + 60 * n * .3) continue;
       if (u > b.trees * smooth(-1.3, .9, n + (b.trees - .5)) * (R < 60 ? wet ? .75 : .45 : 1)) continue; let k, s, rad, gap = 2.2, soft = false, big = false, w = .85 + r() * .4;
       if (wet) { // tall crowns stand apart, everything else fills the space below them
-        if (c < .24) { k = 0; s = 21 + v * 15; gap = 9.5; big = true; } else if (c < .44) { k = 1; s = 15 + v * 12; gap = 7.5; big = true; } else if (c < .44 + b.palms * .9) { k = 2; s = v < .4 ? 2.4 + r() * 2 : 5 + r() * 6.5; gap = 2.6; soft = s < 4.4; } else if (c < .84) { k = 1; s = 3.4 + v * 5.5; gap = 3.4; soft = s < 5; } else continue; rad = k === 2 ? .10 + s * .016 : k === 0 ? .15 + s * .020 : .08 + s * .024;
+        if (c < .24) { k = 0; s = 21 + v * 15; gap = 9.5; big = true; } else if (c < .44) { k = 1; s = 15 + v * 12; gap = 7.5; big = true; } else if (c < .44 + b.palms * .9) { k = 2; s = v < .4 ? 2.4 + r() * 2 : 5 + r() * 6.5; gap = 2.6; soft = s < 4.4; } else if (c < .84) { k = 1; s = 3.4 + v * 5.5; gap = 3.4; soft = s < 5; } else continue; rad = k === 2 ? .10 + s * .016 : k === 0 ? s * .040 * w : .08 + s * .024;
       } else if (dry) {
         const pa = b.desert === 2 ? .25 : b.grass > .8 ? .42 : .24; if (c < pa) { k = 0; s = v < .30 ? 1.4 + r() * 1.3 : 3.8 + r() * 4.2; rad = .08 + s * .022; soft = s < 3; gap = 4; } else if (c < pa + .16 && b.desert !== 2) { k = 1; s = 2.6 + v * 4.4; rad = .07 + s * .024; soft = s < 3.4; gap = 4; } else { k = 2; s = .42 + v * v * 1.15; w = 2.0 + r() * 1.2; rad = .2; soft = true; gap = 1.4; }
       } else { k = v > .46 && c < .70 ? 0 : 1; s = k ? v < .46 ? 1.7 + r() * 4.6 : 5.5 + r() * 7 : 11 + r() * 12; w = 1.02 + r() * .42; rad = .07 + s * .015; soft = s < 4.6; gap = 1.3 + s * .085; }
@@ -300,12 +313,12 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
   }
   // ---------- questions the game asks ----------
   // push a circle out of trunks and boulders; returns true when touching
-  collide(p, rad, skipLow = 0) {
+  collide(p, rad, skipLow = 0, eye = 0) {
     let hit = null; for (let i = -1; i < 2; i++)for (let j = -1; j < 2; j++)for (const o of this.grid.get(this.key(p.x + i * 16, p.z + j * 16)) || []) {
       if (o.t === 2) { // a fallen trunk is long and thin
         if (skipLow && o.y + .25 < p.y + skipLow) continue; const ax = Math.cos(o.a), az = -Math.sin(o.a), t = clamp((p.x - o.x) * ax + (p.z - o.z) * az, -o.s * .47, o.s * .47), dx = p.x - o.x - ax * t, dz = p.z - o.z - az * t, d = Math.hypot(dx, dz), R = o.s * .075 + rad; if (d < R && d > 1e-4) { p.x += dx / d * (R - d); p.z += dz / d * (R - d); hit = o; } continue;
       }
-      if (o.t === 1 && o.s < .8 || o.soft) continue; if (skipLow && o.t === 1 && o.top < p.y + skipLow) continue; const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), R = o.r + rad; if (d < R && d > 1e-4) { p.x = o.x + dx / d * R; p.z = o.z + dz / d * R; hit = o; }
+      if (o.t === 1 && o.s < .8 || o.soft) continue; if (skipLow && o.t === 1 && o.top < p.y + skipLow) continue; const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), R = o.r * (eye && o.big ? 1.4 : 1) + rad; if (d < R && d > 1e-4) { p.x = o.x + dx / d * R; p.z = o.z + dz / d * R; hit = o; }
     } return hit;
   }
   // a stone seen from above: the height of its top over a small square grid
@@ -344,10 +357,10 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
     const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L; let best = 0; const k = Math.sign(keep.x * nx + keep.z * nz);
     for (let i = -1; i < 2; i++)for (let j = -1; j < 2; j++)for (const o of this.grid.get(this.key(a.x + i * 16, a.z + j * 16)) || []) {
       if (o.t === 2 || o.t === 1 && (o.s < 1.2 || o.top < Math.min(a.y, b.y)) || o.soft) continue; const u = (o.x - a.x) * dx / L + (o.z - a.z) * dz / L; if (u < .5 || u > L + .3) continue;
-      const p = (o.x - a.x) * nx + (o.z - a.z) * nz, R = o.r + .32; if (Math.abs(p) >= R) continue; const sd = Math.abs(p) < R * .8 && k ? k : p > 0 ? -1 : 1, e = (p + sd * R) * L / Math.max(u, L * .3); if (Math.abs(e) > Math.abs(best)) best = e;
+      const p = (o.x - a.x) * nx + (o.z - a.z) * nz, R = o.r * (o.big ? 1.4 : 1) + .32; if (Math.abs(p) >= R) continue; const sd = Math.abs(p) < R * .8 && k ? k : p > 0 ? -1 : 1, e = (p + sd * R) * L / Math.max(u, L * .3); if (Math.abs(e) > Math.abs(best)) best = e;
     }
-    best = clamp(best, -2.6, 2.6); return [nx * best, nz * best];
+    best = clamp(best, -3.2, 3.2); return [nx * best, nz * best];
   }
   // is a trunk or boulder standing between two points?
-  blocked(a, b) { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), n = Math.ceil(L / 8), seen = new Set(); for (let k = 0; k <= n; k++) { const x = a.x + dx * k / n, z = a.z + dz * k / n; for (const o of this.grid.get(this.key(x, z)) || []) { if (seen.has(o) || o.t === 2 || o.t === 1 && o.s < 1.8 || o.soft) continue; seen.add(o); const t = ((o.x - a.x) * dx + (o.z - a.z) * dz) / (L * L); if (t < .02 || t > .97) continue; const px = a.x + dx * t - o.x, pz = a.z + dz * t - o.z; if (px * px + pz * pz < (o.r * 1.1) ** 2) return true; } } return false; }
+  blocked(a, b) { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), n = Math.ceil(L / 8), seen = new Set(); for (let k = 0; k <= n; k++) { const x = a.x + dx * k / n, z = a.z + dz * k / n; for (const o of this.grid.get(this.key(x, z)) || []) { if (seen.has(o) || o.t === 2 || o.t === 1 && o.s < 1.8 || o.soft) continue; seen.add(o); const t = ((o.x - a.x) * dx + (o.z - a.z) * dz) / (L * L); if (t < .02 || t > .97) continue; const px = a.x + dx * t - o.x, pz = a.z + dz * t - o.z; if (px * px + pz * pz < (o.r * (o.big ? 1.5 : 1.1)) ** 2) return true; } } return false; }
 }

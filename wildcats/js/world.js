@@ -12,33 +12,36 @@ const C = (r, g, b) => new T.Color(r, g, b);
 // Every land has its own height map, light, sky and plants. land: how the ground materials mix (js/ground.js):
 // cold [bare ground, dry grass], desert [sand, dry lake beds, dark stone pavement]. sky: the photograph for each hour (js/sky.js)
 export const BIOMES = {
-  snow:  { land: [.26, .10, 0], high: [60, 200, 4, .80, .80], min: -61.7219, max: 1272.4508, lake: null, trees: .10, treeline: 60, rocks: 1.0, grass: .35, sunAz: 2.35, sunEl: .30, sky: { dawn: 'alp', noon: 'cumulus' }, fog: .00018, fall: .006, snowfall: .35, detail: 1.2, seed: 11 },
-  tiger: { land: [.10, .16, 0], high: [25, 110, 4, .80, .90], min: -8.686, max: 571.74, lake: -8.686, trees: 1.0, treeline: 210, rocks: .3, grass: .8, sunAz: .75, sunEl: .20, sky: { dawn: 'gold', noon: 'cumulus' }, fog: .00046, fall: .02, snowfall: .55, detail: .8, seed: 22 },
-  lynx:  { land: [.02, .10, 0], high: [25, 110, 4, .80, .90], min: -.4718, max: 680.79, lake: -.4718, trees: .72, treeline: 230, rocks: .5, grass: .6, sunAz: 4.2, sunEl: .36, sky: { dawn: 'flock', noon: 'cumulus' }, fog: .00048, fall: .016, snowfall: 1.0, detail: .9, seed: 33 },
-  puma:  { land: [.30, .22, 0], high: [35, 150, 4, .80, .80], min: -7.398, max: 1105.3, lake: -7.398, trees: .32, treeline: 130, rocks: .75, grass: 1.0, sunAz: 5.35, sunEl: .24, sky: { dawn: 'rocky', noon: 'cumulus' }, fog: .00026, fall: .009, snowfall: .18, detail: 1.0, seed: 44 },
+  snow:  { land: [.26, .10, 0], high: [60, 200, 4, .80, .80], min: -61.7219, max: 1272.4508, lake: null, trees: .10, treeline: 60, rocks: 1.0, grass: .35, sunAz: 2.35, sunEl: .30, sky: { dawn: 'pearl', noon: 'cumulus', dusk: 'fire' }, fog: .00018, fall: .006, snowfall: .35, detail: 1.2, seed: 11 },
+  tiger: { land: [.10, .16, 0], high: [25, 110, 4, .80, .90], min: -8.686, max: 571.74, lake: -8.686, trees: 1.0, treeline: 210, rocks: .3, grass: .8, sunAz: .75, sunEl: .20, sky: { dawn: 'gold', noon: 'cumulus', dusk: 'shore' }, fog: .00046, fall: .02, snowfall: .55, detail: .8, seed: 22 },
+  lynx:  { land: [.02, .10, 0], high: [25, 110, 4, .80, .90], min: -.4718, max: 680.79, lake: -.4718, trees: .72, treeline: 230, rocks: .5, grass: .6, sunAz: 4.2, sunEl: .36, sky: { dawn: 'flock', noon: 'cumulus', dusk: 'fire' }, fog: .00048, fall: .016, snowfall: 1.0, detail: .9, seed: 33 },
+  puma:  { land: [.30, .22, 0], high: [35, 150, 4, .80, .80], min: -7.398, max: 1105.3, lake: -7.398, trees: .32, treeline: 130, rocks: .75, grass: 1.0, sunAz: 5.35, sunEl: .24, sky: { dawn: 'rose', noon: 'cumulus', dusk: 'fire' }, fog: .00026, fall: .009, snowfall: .18, detail: 1.0, seed: 44 },
   // deserts. desert: 1 stone desert with sandy wadis, 2 a sea of dunes
-  caracal: { land: [-.12, .06, .8], mesa: [70, 330, 74], carve: [.40, 1.5, 21], min: -2.803, max: 546.93, lake: null, desert: 1, sand: C(.62, .45, .29), trees: .22, treeline: 60, rocks: .8, grass: .80, sunAz: 1.2, sunEl: .27, sky: { dawn: 'canyon', noon: 'clear' }, fog: .00026, fall: .010, snowfall: 0, detail: .8, seed: 55 },
-  leopard: { land: [-.26, 0, .6], mesa: [120, 520, 62], carve: [.40, 1.5, 21], min: 1.8398, max: 682.8887, lake: null, desert: 1, sand: C(.66, .51, .36), trees: .26, treeline: 46, rocks: 1.0, grass: .65, sunAz: 4.4, sunEl: .30, sky: { dawn: 'alp', noon: 'clear' }, fog: .00026, fall: .010, snowfall: 0, detail: .8, seed: 77 },
-  cheetah: { land: [-.02, .12, .5], mesa: [45, 210, 90], carve: [.35, 1.5, 21], min: -8.3451, max: 419.0587, lake: null, desert: 1, sand: C(.70, .54, .35), trees: .17, treeline: 40, rocks: .28, grass: 1.35, sunAz: .4, sunEl: .24, sky: { dawn: 'plain', noon: 'clear' }, fog: .00034, fall: .012, snowfall: 0, detail: .5, seed: 88 },
+  caracal: { land: [-.12, .06, .8], mesa: [70, 330, 74], carve: [.40, 1.5, 21], min: -2.803, max: 546.93, lake: null, desert: 1, sand: C(.62, .45, .29), trees: .22, treeline: 60, rocks: .8, grass: .80, sunAz: 1.2, sunEl: .27, sky: { dawn: 'canyon', noon: 'clear', dusk: 'fire' }, fog: .00026, fall: .010, snowfall: 0, detail: .8, seed: 55 },
+  leopard: { land: [-.26, 0, .6], mesa: [120, 520, 62], carve: [.40, 1.5, 21], min: 1.8398, max: 682.8887, lake: null, desert: 1, sand: C(.66, .51, .36), trees: .26, treeline: 46, rocks: 1.0, grass: .65, sunAz: 4.4, sunEl: .30, sky: { dawn: 'rose', noon: 'clear', dusk: 'fire' }, fog: .00026, fall: .010, snowfall: 0, detail: .8, seed: 77 },
+  cheetah: { land: [-.02, .12, .5], mesa: [45, 210, 90], carve: [.35, 1.5, 21], min: -8.3451, max: 419.0587, lake: null, desert: 1, sand: C(.70, .54, .35), trees: .17, treeline: 40, rocks: .28, grass: 1.35, sunAz: .4, sunEl: .24, sky: { dawn: 'plain', noon: 'clear', dusk: 'fire' }, fog: .00034, fall: .012, snowfall: 0, detail: .5, seed: 88 },
   // rain forests: open rivers instead of ice, two kinds of trees and a green undergrowth
-  jaguar:  { land: [0, 0, 0], min: -3.4, max: 533.3415, lake: 0, jungle: 1, desert: 0, sand: C(.30, .33, .17), trees: .50, treeline: 420, rocks: .16, grass: .8, plants: .8, palms: .34, sunAz: 1.0, sunEl: .40, sky: { dawn: 'gold', noon: 'tropic' }, fog: .00100, fall: .018, snowfall: .10, detail: .7, seed: 101 },
-  ocelot:  { land: [0, 0, 0], min: -3.3934, max: 537.0472, lake: 0, jungle: 1, desert: 0, sand: C(.28, .33, .17), trees: .58, treeline: 460, rocks: .34, grass: .7, plants: 1, palms: .22, sunAz: 3.6, sunEl: .46, sky: { dawn: 'flock', noon: 'tropic' }, fog: .00115, fall: .016, snowfall: .12, detail: .8, seed: 112 },
-  clouded: { land: [0, 0, 0], min: -3.3885, max: 546.3771, lake: 0, jungle: 1, desert: 0, sand: C(.30, .33, .18), trees: .52, treeline: 440, rocks: .5, grass: .75, plants: .9, palms: .12, sunAz: 5.2, sunEl: .36, sky: { dawn: 'rocky', noon: 'tropic' }, fog: .00125, fall: .015, snowfall: .10, detail: .8, seed: 123 },
-  sand:  { land: [.6, 0, 0], min: -17.379, max: 194.935, lake: null, desert: 2, sand: C(.72, .49, .285), trees: .035, treeline: 26, rocks: .05, grass: .8, sunAz: 3.75, sunEl: .25, sky: { dawn: 'dune', noon: 'clear' }, fog: .00017, fall: .012, snowfall: 0, detail: .22, seed: 66 },
+  jaguar:  { land: [0, 0, 0], min: -3.4, max: 533.3415, lake: 0, jungle: 1, desert: 0, sand: C(.30, .33, .17), trees: .50, treeline: 420, rocks: .16, grass: .8, plants: .8, palms: .34, sunAz: 1.0, sunEl: .40, sky: { dawn: 'gold', noon: 'tropic', dusk: 'fire' }, fog: .00100, fall: .018, snowfall: .10, detail: .7, seed: 101 },
+  ocelot:  { land: [0, 0, 0], min: -3.3934, max: 537.0472, lake: 0, jungle: 1, desert: 0, sand: C(.28, .33, .17), trees: .58, treeline: 460, rocks: .34, grass: .7, plants: 1, palms: .22, sunAz: 3.6, sunEl: .46, sky: { dawn: 'flock', noon: 'tropic', dusk: 'shore' }, fog: .00115, fall: .016, snowfall: .12, detail: .8, seed: 112 },
+  clouded: { land: [0, 0, 0], min: -3.3885, max: 546.3771, lake: 0, jungle: 1, desert: 0, sand: C(.30, .33, .18), trees: .52, treeline: 440, rocks: .5, grass: .75, plants: .9, palms: .12, sunAz: 5.2, sunEl: .36, sky: { dawn: 'rocky', noon: 'tropic', dusk: 'fire' }, fog: .00125, fall: .015, snowfall: .10, detail: .8, seed: 123 },
+  sand:  { land: [.6, 0, 0], min: -17.379, max: 194.935, lake: null, desert: 2, sand: C(.72, .49, .285), trees: .035, treeline: 26, rocks: .05, grass: .8, sunAz: 3.75, sunEl: .25, sky: { dawn: 'dune', noon: 'clear', dusk: 'shore' }, fog: .00017, fall: .012, snowfall: 0, detail: .22, seed: 66 },
 };
 
 // The same land at another hour. The night has no photograph: its sky is painted from these colours.
+// mist: how thick it lies in the low places and how fast it thins out upwards. lite, shad: the print of the film, lights and
+// shadows. amb: how much of its own colour the light from the sky keeps, env: its strength. veil: glow of the air in front of the sun
 export const TIMES = {
-  dawn: { name: 'זריחה', sight: 1 },
-  noon: { name: 'צהריים', sight: 1.05, el: .78, expo: .63 },
-  night: { name: 'לילה', sight: .72, el: .52, sun: C(.62, .78, 1.0), sunI: 1.25, lum: .24, zenith: C(.0085, .019, .050), horizon: C(.030, .055, .105), glow: C(.045, .062, .095), cloud: .3, night: 1, expo: 1.55 },
+  dawn: { name: 'זריחה', sight: 1, mist: [.0030, .115], lite: C(1.05, 1.0, .93), shad: C(.94, .985, 1.08), amb: .95, env: .78, expo: .86, veil: .26 },
+  noon: { name: 'צהריים', sight: 1.05, el: .78, expo: .63, mist: [0, .1], lite: C(1.02, 1.0, .97), shad: C(.97, 1.0, 1.05), amb: .70, veil: .24 },
+  dusk: { name: 'שקיעה', sight: .92, low: 1, mist: [.0016, .10], lite: C(1.06, .99, .90), shad: C(.97, .95, 1.09), amb: 1, env: .82, expo: .90, veil: .34 },
+  night: { name: 'לילה', sight: .72, el: .52, sun: C(.62, .78, 1.0), sunI: 1.25, lum: .24, zenith: C(.0085, .019, .050), horizon: C(.030, .055, .105), glow: C(.045, .062, .095), cloud: .3, night: 1, expo: 1.55, mist: [.0022, .11], lite: C(1, 1, 1), shad: C(1, 1, 1), amb: 1, veil: .3 },
 };
 // what differs in the dry air of the desert and the damp air of the forest
-export const DESERT = { night: { horizon: C(.044, .054, .082), cloud: .08 } };
-export const JUNGLE = { noon: { el: .86, expo: .86 }, night: { horizon: C(.029, .052, .072), sunI: 1.4 } };
+export const DESERT = { dawn: { mist: [.0007, .06] }, dusk: { mist: [.0007, .05] }, night: { horizon: C(.044, .054, .082), cloud: .08, mist: [0, .1] } };
+export const JUNGLE = { dawn: { mist: [.0036, .10], env: 1, expo: .95 }, noon: { el: .86, expo: .86, mist: [.0006, .09] }, dusk: { mist: [.0030, .09], env: 1.05, expo: 1 }, night: { horizon: C(.029, .052, .072), sunI: 1.4, mist: [.0040, .10] } };
 // ---------- uniforms shared by every material ----------
 export const U = {
-  uTime: { value: 0 }, uSun: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: C(1, 1, 1) }, uZen: { value: C(0, 0, 0) }, uHor: { value: C(1, 1, 1) }, uGlow: { value: C(1, 1, 1) },
+  uTime: { value: 0 }, uSun: { value: new T.Vector3(0, 1, 0) }, uSunV: { value: new T.Vector3(0, 1, 0) }, uMist: { value: new T.Vector4(0, .1, 0, 0) }, uSunCol: { value: C(1, 1, 1) }, uZen: { value: C(0, 0, 0) }, uHor: { value: C(1, 1, 1) }, uGlow: { value: C(1, 1, 1) },
   uFog: { value: new T.Vector4(.0003, .01, 0, 0) }, uLM: { value: null }, uCloud: { value: .5 }, uWind: { value: new T.Vector2(1, 0) }, uCenter: { value: new T.Vector3() }, uSense: { value: 0 },
   tNoise: { value: null }, uDrift: { value: new T.Vector2() }, uStorm: { value: 0 }, uNight: { value: 0 }, uSand: { value: 0 }, uSandC: { value: C(1, 1, 1) }, uJun: { value: 0 }, uFall: { value: 0 }, uAmbS: { value: 1 }, uShade: { value: 0 }, uTS: { value: null }, uSR: { value: 38 },
 };
@@ -48,13 +51,15 @@ export const PHOTO = /* glsl */`uniform float uPhoto,uSkyK;uniform sampler2D tSk
 vec3 photo(vec3 v){vec2 h=v.xz,s=uSun.xz;float a=atan(h.x*s.y-h.y*s.x,dot(h,s));vec3 c=textureLod(tSky,vec2(a*.15915494+.5,pow(max(asin(clamp(v.y,0.,1.))*.63661977,1e-5),uSkyK)),0.).rgb;c*=c;return 1.6*c/(1.-min(c,vec3(.955)));}
 `;
 export const COMMON = /* glsl */`
-uniform float uTime,uFall,uAmbS,uShade,uCloud,uSense,uStorm,uNight,uSand,uJun;uniform vec2 uDrift;uniform vec3 uSandC,uSun,uSunCol,uZen,uHor,uGlow,uCenter;uniform vec4 uFog;uniform sampler2D uLM,tNoise,uTS;uniform float uSR;uniform vec2 uWind;
+uniform float uTime,uFall,uAmbS,uShade,uCloud,uSense,uStorm,uNight,uSand,uJun;uniform vec2 uDrift;uniform vec3 uSandC,uSun,uSunV,uSunCol,uZen,uHor,uGlow,uCenter;uniform vec4 uFog,uMist;uniform sampler2D uLM,tNoise,uTS;uniform float uSR;uniform vec2 uWind;
 `;
 export const FOG = /* glsl */`
-vec3 hazeColor(vec3 v){float m=max(dot(v,uSun),0.),q=m*m;return uHor+uGlow*(.70*q*q*q+.30*q);}
-// blue light scatters first: far ridges turn blue long before they fade away
+vec3 hazeColor(vec3 v){float m=max(dot(v,uSunV),0.),q=m*m;return uHor+uGlow*(.70*q*q*q+.30*q);}
+// blue light scatters first: far ridges turn blue long before they fade away. In the low places lies mist, thick here and thin there
 vec3 applyFog(vec3 c,vec3 wp){vec3 d=wp-cameraPosition;float L=length(d);vec3 v=d/L;float b=uFog.y,dy=d.y*b;float t=abs(dy)>1e-3?(1.-exp(-dy))/dy:1.;
- float od=uFog.x*L*exp(-max(cameraPosition.y-uFog.z,-20.)*b)*t+L*.000055;vec3 f=1.-exp(-od*mix(vec3(.72,.95,1.35),vec3(1.),uStorm));return mix(c,hazeColor(v),f);}
+ float od=uFog.x*L*exp(-max(cameraPosition.y-uFog.z,-20.)*b)*t+L*.000055,ml=0.;
+ if(uMist.x>0.){float e=uMist.y,y0=cameraPosition.y-uMist.z,dm=max(d.y,-max(y0,0.)-12.)*e;ml=uMist.x*L*exp(-max(y0,-6.)*e)*(abs(dm)>1e-3?(1.-exp(-dm))/dm:1.)*smoothstep(4.,55.,L)*(.25+1.5*smoothstep(.32,.70,texture2D(tNoise,wp.xz/380.+uDrift*.0007).r));}
+ vec3 f=1.-exp(-od*mix(vec3(.72,.95,1.35),vec3(1.),uStorm)-ml);return mix(c,hazeColor(v),f);}
 // how much sun (x) and open sky (y) a place gets; clouds drift across the sun
 vec2 lightMap(vec3 wp){vec2 l=texture2D(uLM,wp.xz/4096.+.5).rg;if(uShade>0.)l.x*=1.-uShade*smoothstep(.50,.66,texture2D(tNoise,(wp.xz-uSun.xz/max(uSun.y,.15)*wp.y)/1900.-uDrift*.0011).r);return l;}
 `;

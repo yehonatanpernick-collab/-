@@ -21,9 +21,9 @@ export const SPECIES = {
   sand: { size: 0.219, fur: 0.9, ruff: .35, tuft: 0, iris: [.86, .92, .42], walk: .95, trot: 2.5, run: 11.2, accel: 13, stamina: 1.05, stealth: 1.5, leap: 1.2, power: .4, prey: ['jird', 'sandhare'], coat: 'sand', deep: 1.25, tint: [.86, .83, .78] },
   leopard: { size: 0.445, fur: 0.65, ruff: 0, tuft: 0, iris: [.84, .84, .42], shut: 0.07, walk: 1.35, trot: 3.4, run: 13.6, accel: 11, stamina: 1.0, stealth: 1.3, leap: 1.5, power: .85, prey: ['nubian', 'hyrax'], coat: 'leopard' },
   cheetah: { size: 0.632, fur: 0.55, ruff: 0, tuft: 0, iris: [1.0, .66, .22], walk: 1.45, trot: 3.8, run: 17.6, accel: 14, stamina: .72, stealth: 1.0, leap: 1.15, power: .72, prey: ['dama', 'sandhare'], coat: 'cheetah', deep: 1.15, tint: [.98, .94, .88] },
-  jaguar: { size: 0.567, fur: 0.6, ruff: 0, tuft: 0, iris: [.96, .72, .28], walk: 1.45, trot: 3.5, run: 13.2, accel: 10, stamina: .95, stealth: 1.2, leap: 1.25, power: 1.35, prey: ['capybara', 'peccary'], coat: 'jaguar' },
-  ocelot: { size: 0.364, fur: 0.55, ruff: 0, tuft: 0, iris: [.80, .54, .28], walk: 1.1, trot: 2.9, run: 12.2, accel: 13, stamina: .95, stealth: 1.35, leap: 1.35, power: .5, prey: ['agouti', 'spinyrat'], coat: 'ocelot' },
-  clouded: { size: 0.364, fur: 0.8, ruff: 0, tuft: 0, iris: [.84, .74, .40], walk: 1.25, trot: 3.1, run: 12.6, accel: 11, stamina: .95, stealth: 1.35, leap: 1.6, power: .7, prey: ['muntjac', 'mousedeer'], coat: 'clouded' },
+  jaguar: { size: 0.567, fur: 0.6, ruff: 0, tuft: 0, iris: [.96, .72, .28], walk: 1.45, trot: 3.5, run: 13.2, accel: 10, stamina: .95, stealth: 1.2, leap: 1.25, power: 1.35, prey: ['capybara', 'peccary'], coat: 'jaguar', deep: 1.12 },
+  ocelot: { size: 0.364, fur: 0.55, ruff: 0, tuft: 0, iris: [.80, .54, .28], walk: 1.1, trot: 2.9, run: 12.2, accel: 13, stamina: .95, stealth: 1.35, leap: 1.35, power: .5, prey: ['agouti', 'spinyrat'], coat: 'ocelot', deep: 1.36, tint: [.98, .92, .70] },
+  clouded: { size: 0.364, fur: 0.8, ruff: 0, tuft: 0, iris: [.84, .74, .40], walk: 1.25, trot: 3.1, run: 12.6, accel: 11, stamina: .95, stealth: 1.35, leap: 1.6, power: .7, prey: ['muntjac', 'mousedeer'], coat: 'clouded', deep: 1.35, tint: [1.0, .93, .80] },
 };
 
 export const LAYERS = 38;

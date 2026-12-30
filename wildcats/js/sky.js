@@ -15,6 +15,11 @@ export const SKIES = {
   dune: { el: 18.3, hor: c(.36, .47, .56), glow: c(1.2, 1.08, .88), zen: c(.084, .153, .32), sun: c(1, .81, .60), I: 7.0, shade: 0 },
   cumulus: { el: 47.9, hor: c(.30, .36, .47), glow: c(.8, .85, .95), zen: c(.29, .34, .48), sun: c(1, .955, .89), I: 7.0, shade: .6 },
   clear: { el: 42.9, hor: c(.34, .43, .56), glow: c(1.2, 1.12, 1.0), zen: c(.20, .27, .40), sun: c(1, .95, .87), I: 7.4, shade: .1 },
+  // the coloured hours: a sky on fire, a violet morning, the sun on the horizon under a flock of clouds, a pearl grey one with gold at its foot
+  fire: { el: 3.2, hor: c(.385, .29, .345), glow: c(1.24, .55, .10), zen: c(.25, .24, .40), sun: c(1, .56, .29), I: 7.6, shade: .30 },
+  rose: { el: 4.2, hor: c(.41, .335, .54), glow: c(1.30, 1.10, .82), zen: c(.18, .20, .48), sun: c(1, .69, .50), I: 6.8, shade: .30 },
+  shore: { el: 2, hor: c(.21, .27, .34), glow: c(.95, .42, .12), zen: c(.20, .30, .48), sun: c(1, .60, .33), I: 7.2, shade: .35 },
+  pearl: { el: 2.5, hor: c(.31, .285, .32), glow: c(1.35, 1.12, .78), zen: c(.25, .27, .42), sun: c(1, .73, .50), I: 7.0, shade: .35 },
   tropic: { el: 43, hor: c(.31, .36, .36), glow: c(1.0, .90, .66), zen: c(.225, .255, .275), sun: c(1, .93, .80), I: 7.0, shade: .5 },
 };
 
@@ -39,7 +44,7 @@ vec3 night(vec3 v,float m){float y=max(v.y,0.);
  return c;}
 void main(){vec3 v=normalize(vDir);float m=max(dot(v,uSun),0.);vec3 h=hazeColor(v),c;
  if(uPhoto>.5){c=photo(v);if(uDisc<.5)c=min(c,vec3(3.));c=mix(c,h,exp(-max(v.y,0.)*22.));}else c=night(v,m);
- c+=uSunCol*uDisc*uPhoto*(1.-uStorm)*smoothstep(.99990,.99996,dot(v,uSun))*30.;
+ c+=uSunCol*uDisc*uPhoto*(1.-uStorm)*smoothstep(.99986,.99994,dot(v,uSunV))*30.;
  c=mix(c,h,uStorm*.92);
  if(v.y<0.)c=mix(h,uDisc<.5?uGnd:h,smoothstep(0.,-.10,v.y));
  gl_FragColor=vec4(c,1.);}`;
@@ -55,8 +60,9 @@ export class Sky {
     if (!name) return; let p = this.pics.get(name); this.pics.delete(name); p ||= new T.TextureLoader().loadAsync(`assets/sky_${name}.jpg`).then(t => { t.wrapS = T.RepeatWrapping; t.generateMipmaps = false; t.minFilter = T.LinearFilter; return t; }).catch(e => { this.pics.delete(name); throw e; });
     this.pics.set(name, p); for (const [k, q] of this.pics) { if (this.pics.size <= this.keep) break; if (k !== name && k !== this.name) { this.pics.delete(k); q.then(t => t.dispose(), () => { }); } } return p;
   }
-  // show a sky; el: the height of the sun over this land, which gently bends the photograph to fit
-  async set(name, el) { const s = SKIES[name]; if (s) { this.u.tSky.value = await this.load(name); this.u.uSkyK.value = .5 * Math.log(s.el / 90) / Math.log(el * 57.2958 / 90); } this.u.uPhoto.value = s ? 1 : 0; this.name = name; }
+  // show a sky; el: the height of the sun over this land, which gently bends the photograph to fit. A sun that stood very low
+  // in the photograph cannot rise all the way without pulling the clouds out of shape: returns where it is seen
+  async set(name, el) { const s = SKIES[name]; let e = el * 57.2958; if (s) { this.u.tSky.value = await this.load(name); e = Math.min(e, 90 * (s.el / 90) ** (1 / 1.5)); this.u.uSkyK.value = .5 * Math.log(s.el / 90) / Math.log(e / 90); } this.u.uPhoto.value = s ? 1 : 0; this.name = name; return e / 57.2958; }
   // did the light really arrive? (a driver under load can lose a drawing, and the land would stay without light from the sky)
   lit(rt) { try { const b = new Uint16Array(4); this.pm._renderer.readRenderTargetPixels(rt, rt.width >> 1, rt.height >> 1, 1, 1, b, 2); return b[0] + b[1] + b[2] > 0; } catch { return true; } }
   // light from the whole sky and from the ground, for every surface
