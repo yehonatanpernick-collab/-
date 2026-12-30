@@ -17,7 +17,9 @@ export class Post {
  #if AO>0
  if(z<140.){vec3 a=vp(v+vec2(px.x,0.))-p,a2=p-vp(v-vec2(px.x,0.)),b=vp(v+vec2(0.,px.y))-p,b2=p-vp(v-vec2(0.,px.y));if(abs(a2.z)<abs(a.z))a=a2;if(abs(b2.z)<abs(b.z))b=b2;vec3 n=normalize(cross(a,b));float o=0.;float R=.34+z*.012;for(int i=0;i<AO;i++){float f=(float(i)+.5+n0*.6)/float(AO);float an=float(i)*2.399+n0*6.28;vec2 u=v+vec2(cos(an),sin(an)*sc)*f*min(R/z*.9,.12);vec3 q=vp(u)-p;float l=length(q);o+=max(dot(n,q)/(l+1e-4)-.12-z*.0008,0.)*smoothstep(R*2.2,R*.4,l);}ao=clamp(1.-o/float(AO)*2.3,0.,1.);ao=mix(ao,1.,smoothstep(70.,140.,z));}
  #endif
- float g=0.;if(sun.z>0.){vec2 d=(sun.xy-v);float L=length(d*vec2(1.,sc));d*=min(1.,.75/max(L,.001));float w=1.;for(int i=0;i<RAYS;i++){vec2 u=v+d*(float(i)+n0)/float(RAYS);float s=step(.99999,texture2D(tD,clamp(u,0.001,.999)).r);g+=s*w;w*=.965;}g/=float(RAYS)*.68;g*=smoothstep(1.15,.0,L)*sun.z;}
+ float g=0.;if(sun.z>0.){vec2 d=(sun.xy-v);float L=length(d*vec2(1.,sc));d*=min(1.,.75/max(L,.001));float w=1.;for(int i=0;i<RAYS;i++){vec2 u=v+d*(float(i)+n0)/float(RAYS),e=min(u,1.-u);
+ // beyond the frame nothing is known: a soft half light, not a copy of the frame's last row (that drew upright stripes)
+ float s=step(.99999,texture2D(tD,clamp(u,0.001,.999)).r);g+=mix(.4,s,smoothstep(.0,.08,min(e.x,e.y)))*w;w*=.965;}g/=float(RAYS)*.68;g*=smoothstep(1.15,.0,L)*sun.z;}
  gl_FragColor=vec4(ao,g,0.,1.);}`, { tD: { value: null }, iP: { value: new T.Matrix4() }, px: { value: new T.Vector2() }, sun: { value: new T.Vector3() }, nf: { value: .1 }, fr: { value: 100 }, sc: { value: 1 }, seed: { value: 0 } });
     this.aux.defines = { AO: q.ao, RAYS: q.rays };
     this.fin = M(`varying vec2 v;uniform sampler2D t,b,tD,tA;uniform vec2 px,apx;uniform float time,exposure,night,sense,hurt,foc,dof,fade,nf,fr,asp,punch;uniform vec3 uGlow;
@@ -68,7 +70,7 @@ export class Post {
     let src = rt.texture, sw = this.w, sh = this.h; mips.forEach((m, i) => { const u = this.down.uniforms; u.t.value = src; u.p.value.set(1 / sw, 1 / sh); u.first.value = i ? 0 : 1; this.pass(this.down, m[0]); src = m[0].texture; sw = m[0].width; sh = m[0].height; });
     for (let i = mips.length - 2; i >= 0; i--) { const u = this.up.uniforms; u.t.value = i === mips.length - 2 ? mips[i + 1][0].texture : mips[i + 1][1].texture; u.b.value = mips[i][0].texture; u.p.value.set(1 / mips[i + 1][0].width, 1 / mips[i + 1][0].height); this.pass(this.up, mips[i][1]); }
     const s = new T.Vector3().copy(U.uSun.value).multiplyScalar(1000).add(cam.position), f = new T.Vector3(); cam.getWorldDirection(f); const fd = f.dot(U.uSun.value); s.project(cam);
-    const a = this.aux.uniforms; a.tD.value = rt.depthTexture; a.iP.value.copy(cam.projectionMatrixInverse); a.px.value.set(2 / this.w, 2 / this.h); a.nf.value = cam.near; a.fr.value = cam.far; a.sc.value = cam.aspect; a.sun.value.set(s.x * .5 + .5, s.y * .5 + .5, fd > .05 ? Math.min(1, (fd - .05) * 2.5) : 0); this.pass(this.aux, this.a);
+    const a = this.aux.uniforms; a.tD.value = rt.depthTexture; a.iP.value.copy(cam.projectionMatrixInverse); a.px.value.set(2 / this.w, 2 / this.h); a.nf.value = cam.near; a.fr.value = cam.far; a.sc.value = cam.aspect; const out = Math.max(Math.abs(s.x), Math.abs(s.y)); a.sun.value.set(s.x * .5 + .5, s.y * .5 + .5, fd > .05 ? Math.min(1, (fd - .05) * 2.5) * Math.min(1, Math.max(0, 2.2 - out)) : 0); this.pass(this.aux, this.a);
     const u = this.fin.uniforms; u.t.value = rt.texture; u.b.value = mips[0][1].texture; u.tD.value = rt.depthTexture; u.tA.value = this.a.texture; u.px.value.set(1 / this.w, 1 / this.h); u.apx.value.set(1 / this.a.width, 1 / this.a.height); u.nf.value = cam.near; u.fr.value = cam.far; u.asp.value = cam.aspect; this.pass(this.fin, this.o); this.aa.uniforms.t.value = this.o.texture; this.aa.uniforms.px.value.set(1 / this.w, 1 / this.h); this.pass(this.aa, null);
   }
 }
