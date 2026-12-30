@@ -6,7 +6,6 @@ const c = (r, g, b) => new T.Color(r, g, b);
 // el: how high the sun stood in the photograph. hor + glow: the haze all around and towards the sun. zen: overhead.
 // sun, I: colour and strength of the sunlight. shade: how strongly passing clouds darken the land.
 export const SKIES = {
-  alp: { el: 12.9, hor: c(.27, .385, .535), glow: c(1.05, .98, .80), zen: c(.14, .16, .23), sun: c(1, .835, .66), I: 6.6, shade: .55 },
   gold: { el: 8, hor: c(.30, .32, .345), glow: c(.95, .62, .30), zen: c(.16, .22, .32), sun: c(1, .76, .52), I: 6.2, shade: .45 },
   flock: { el: 16.4, hor: c(.30, .345, .365), glow: c(.75, .60, .40), zen: c(.15, .21, .28), sun: c(1, .86, .70), I: 6.4, shade: .5 },
   rocky: { el: 7.3, hor: c(.32, .43, .53), glow: c(1.1, .92, .66), zen: c(.16, .18, .23), sun: c(1, .79, .56), I: 6.4, shade: .55 },
@@ -15,11 +14,10 @@ export const SKIES = {
   dune: { el: 18.3, hor: c(.36, .47, .56), glow: c(1.2, 1.08, .88), zen: c(.084, .153, .32), sun: c(1, .81, .60), I: 7.0, shade: 0 },
   cumulus: { el: 47.9, hor: c(.30, .36, .47), glow: c(.8, .85, .95), zen: c(.29, .34, .48), sun: c(1, .955, .89), I: 7.0, shade: .6 },
   clear: { el: 42.9, hor: c(.34, .43, .56), glow: c(1.2, 1.12, 1.0), zen: c(.20, .27, .40), sun: c(1, .95, .87), I: 7.4, shade: .1 },
-  // the coloured hours: a sky on fire, a violet morning, the sun on the horizon under a flock of clouds, a pearl grey one with gold at its foot
+  // the coloured hours: a sky on fire, a violet morning, the sun on the horizon under a flock of clouds
   fire: { el: 3.2, hor: c(.385, .29, .345), glow: c(1.24, .55, .10), zen: c(.25, .24, .40), sun: c(1, .56, .29), I: 7.6, shade: .30 },
   rose: { el: 4.2, hor: c(.385, .345, .455), glow: c(1.30, 1.10, .82), zen: c(.18, .21, .42), sun: c(1, .69, .50), I: 6.8, shade: .30 },
   shore: { el: 2, hor: c(.21, .27, .34), glow: c(.95, .42, .12), zen: c(.20, .30, .48), sun: c(1, .60, .33), I: 7.2, shade: .35 },
-  pearl: { el: 2.5, hor: c(.31, .285, .32), glow: c(1.35, 1.12, .78), zen: c(.25, .27, .42), sun: c(1, .73, .50), I: 7.0, shade: .35 },
   tropic: { el: 43, hor: c(.31, .36, .36), glow: c(1.0, .90, .66), zen: c(.225, .255, .275), sun: c(1, .93, .80), I: 7.0, shade: .5 },
 };
 
