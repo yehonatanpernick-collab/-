@@ -123,7 +123,21 @@ IncidentLight directLight;
 	DirectionalLightShadow directionalLightShadow;
 	#endif
 
-	#if defined( USE_SHADOWMAP ) && defined( CSM_FADE )
+	#if defined( USE_SHADOWMAP ) && CSM_CASCADES > 2
+		// one shadow value for the whole sun: the cascade is picked per pixel, with a dithered seam, and shared by the four pixels of a block
+		{ vec3 sa = dFdx( vDirectionalShadowCoord[ 0 ].xyz ), sb = dFdy( vDirectionalShadowCoord[ 0 ].xyz ); float dt = sa.x * sb.y - sa.y * sb.x;
+		  shG = abs( dt ) < 1e-14 ? vec2( 0. ) : vec2( sa.z * sb.y - sb.z * sa.y, sb.z * sa.x - sa.z * sb.x ) / dt * directionalLightShadows[ 0 ].shadowRadius; float gl = length( shG ) * 1499.; if ( gl > 14. ) shG *= 14. / gl; }
+		getDirectionalLightInfo( directionalLights[ 0 ], directLight );
+		if ( receiveShadow ) {
+			float sun = 1., sz = linearDepth * ( 1. + .14 * shNoise() );
+			if ( sz < CSM_cascades[ 0 ].y ) sun = getShadow( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, directionalLightShadows[ 0 ].shadowIntensity, directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] );
+			else if ( sz < CSM_cascades[ 1 ].y ) sun = getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, directionalLightShadows[ 1 ].shadowIntensity, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] );
+			else if ( sz < CSM_cascades[ 2 ].y ) sun = mix( getShadow( directionalShadowMap[ 2 ], directionalLightShadows[ 2 ].shadowMapSize, directionalLightShadows[ 2 ].shadowIntensity, directionalLightShadows[ 2 ].shadowBias, directionalLightShadows[ 2 ].shadowRadius, vDirectionalShadowCoord[ 2 ] ), 1., smoothstep( .8, 1., linearDepth / CSM_cascades[ 2 ].y ) );
+			vec2 qd = .5 - mod( floor( gl_FragCoord.xy ), 2. ); sun += dFdx( sun ) * qd.x; sun += dFdy( sun ) * qd.y; sun = clamp( sun, 0., 1. );
+			directLight.color *= sun;
+		}
+		RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+	#elif defined( USE_SHADOWMAP ) && defined( CSM_FADE )
 		vec2 cascade;
 		float cascadeCenter;
 		float closestEdge;
