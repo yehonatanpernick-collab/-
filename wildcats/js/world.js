@@ -37,10 +37,11 @@ export const TIMES = {
   night: { name: 'לילה', sight: .72, el: .52, sun: C(.62, .78, 1.0), sunI: 1.25, lum: .24, zenith: C(.0085, .019, .050), horizon: C(.030, .055, .105), glow: C(.045, .062, .095), cloud: .3, night: 1, expo: 1.55, mist: [.0022, .11], lite: C(1, 1, 1), shad: C(1, 1, 1), amb: 1, veil: .3 },
 };
 // what differs over snow, which stays white where the sun strikes it and blue where it does not (white: how far the sun is from its own
-// colour), in the dry air of the desert and in the damp air of the forest
-export const COLD = { dawn: { amb: .60, white: .38, mist: [.0026, .115] }, dusk: { amb: .66, white: .24 } };
-export const DESERT = { dawn: { mist: [.0007, .06] }, dusk: { mist: [.0007, .05] }, night: { horizon: C(.044, .054, .082), cloud: .08, mist: [0, .1] } };
-export const JUNGLE = { dawn: { mist: [.0036, .10], env: 1, expo: .95 }, noon: { el: .86, expo: .86, mist: [.0006, .09] }, dusk: { mist: [.0030, .09], env: 1.05, expo: 1 }, night: { horizon: C(.029, .052, .072), sunI: 1.4, mist: [.0040, .10] } };
+// colour), in the dry air of the desert and in the damp air of the forest. key: how bright a view should look on the whole, in stops; the eye
+// opens more than halfway to it in the shade of a mountain and closes a little on snow in full sun
+export const COLD = { dawn: { amb: .60, white: .38, mist: [.0026, .115], key: 0 }, noon: { key: .15 }, dusk: { amb: .66, white: .24, key: -.2 }, night: { key: -1.8 } };
+export const DESERT = { dawn: { mist: [.0007, .06], key: -.4 }, noon: { key: 0 }, dusk: { mist: [.0007, .05], key: -.8 }, night: { horizon: C(.044, .054, .082), cloud: .08, mist: [0, .1], key: -2.2 } };
+export const JUNGLE = { dawn: { mist: [.0036, .10], env: 1, expo: .95, key: -1.5 }, noon: { el: .86, expo: .86, mist: [.0006, .09], key: -1.2 }, dusk: { mist: [.0030, .09], env: 1.05, expo: 1, key: -1.55 }, night: { horizon: C(.029, .052, .072), sunI: 1.4, mist: [.0040, .10], key: -2.75 } };
 // ---------- uniforms shared by every material ----------
 export const U = {
   uTime: { value: 0 }, uSun: { value: new T.Vector3(0, 1, 0) }, uSunV: { value: new T.Vector3(0, 1, 0) }, uMist: { value: new T.Vector4(0, .1, 0, 0) }, uSunCol: { value: C(1, 1, 1) }, uZen: { value: C(0, 0, 0) }, uHor: { value: C(1, 1, 1) }, uGlow: { value: C(1, 1, 1) },

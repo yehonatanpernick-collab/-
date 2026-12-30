@@ -65,7 +65,7 @@ const COVER = {
     { v: ['stick_0', 'stick_1', 'stick_2'], g: 1.9, R: 32, s: [.7, 1.6], near: 9, tint: [.95, .92, .85, 1], flex: 0, glow: 0, tilt: 1, sink: -.05, p: (m, b) => .42 },
   ],
 };
-const KMAX = 13, SINK = .17; // how deep a boulder stands in the ground
+const KMAX = 13, SINK = .17, LAID = .10; // how deep a boulder stands and a fallen trunk lies in the ground, as a part of their size
 
 // ---------- shared pieces of shader code ----------
 // how green a colour is: snow and dry wood let no light through
@@ -219,7 +219,7 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
       const m = this.mesh('imp' + i, shot.plane, imp, 9000, 0); m.receiveShadow = false; m.geometry.setAttribute('aYaw', new T.InstancedBufferAttribute(new Float32Array(9000), 1)); return { kit, shot, imp };
     });
     const mR = this.mR = this.rockM(rk), used = new Set(), tag = (g, k, deep = 0) => { if (used.has(g)) { const c = new T.BufferGeometry(); for (const n in g.attributes) c.setAttribute(n, g.attributes[n]); c.setIndex(g.index); c.setAttribute('aX', g.attributes.aX.clone()); g = c; } used.add(g); const a = g.attributes.aX.array; if (a[3] !== k || deep) { for (let i = 3; i < a.length; i += 4) { a[i] = k; if (deep) a[i - 1] = deep * 1020; } g.attributes.aX.needsUpdate = true; } return g; }; this.uRK.value.fill(1e9); this.uRK.value[0] = 1e9;
-    this.rockKind = ROCKS[world]; this.rockKind.forEach((n, i) => { this.mesh('rock' + i, tag(rk.g[n][0], 0, SINK), mR, 240, 1); this.mesh('rockB' + i, tag(rk.g[n][1], 0, SINK), mR, 1100, 1); }); rk.g.log[0].computeBoundingBox(); this.mesh('log', tag(rk.g.log[0], 0, .025), mR, 60, 1);
+    this.rockKind = ROCKS[world]; this.rockKind.forEach((n, i) => { this.mesh('rock' + i, tag(rk.g[n][0], 0, SINK), mR, 240, 1); this.mesh('rockB' + i, tag(rk.g[n][1], 0, SINK), mR, 1100, 1); }); rk.g.log[0].computeBoundingBox(); this.mesh('log', tag(rk.g.log[0], 0, LAID), mR, 60, 1);
     rk.g[this.rockKind[0]][0].computeBoundingBox(); this.rockTop = this.rockKind.map(n => { rk.g[n][0].computeBoundingBox(); return rk.g[n][0].boundingBox.max.y; });
     // small plants and stones. A plant may have a stem that sits on another part of the picture
     const mP = this.plantM(pl.map); if (world === 'jungle' && !pl.g.pach_0.joined) { for (const j of [0, 1]) pl.g['pach_' + j] = pl.g['pach_' + j].map((g, l) => { const a = pl.g['pacb_' + j][l], o = new T.BufferGeometry(); for (const k of ['position', 'normal', 'uv', 'aX']) { const x = g.attributes[k], y = a.attributes[k], z = new x.array.constructor(x.array.length + y.array.length); z.set(x.array); z.set(y.array, x.array.length); o.setAttribute(k, new T.BufferAttribute(z, x.itemSize, x.normalized)); } const n = g.attributes.position.count, I = new Uint16Array(g.index.count + a.index.count); I.set(g.index.array); a.index.array.forEach((v, i) => { I[g.index.count + i] = v + n; }); o.setIndex(new T.BufferAttribute(I, 1)); return o; }); pl.g.pach_0.joined = 1; }
@@ -252,13 +252,13 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
       const R = 1100 * Math.sqrt(r()), a = r() * 6.283, x = Math.cos(a) * R, z = Math.sin(a) * R, sl = ter.slope(x, z), u = r(); if (ter.base(x, z) < lake + .4 || R < 10 || u > .12 + sl * 1.1) continue;
       const big = r() < .12, s = big ? 3.2 + r() * 6.5 : .55 + r() ** 2 * 2.8, k = r() * 4 | 0; if (!free(x, z, s * .5)) continue; put({ t: 1, k, x, z, s, a: r() * 6.28, tx: (r() - .5) * .5, tz: (r() - .5) * .5, r: s * .40, w: .85 + r() * .4 });
     }
-    for (let i = 0; i < (dry ? 60 : wet ? 300 : 170) * b.trees; i++) { const R = 30 + 600 * r(), a = r() * 6.283, x = Math.cos(a) * R, z = Math.sin(a) * R; if (ter.base(x, z) < lake + .7 || ter.slope(x, z) > .4 || !free(x, z, 3)) continue; put({ t: 2, x, z, s: 2.8 + r() * 3.6, a: r() * 6.28, r: .5, w: 1 }); }
+    for (let i = 0; i < (dry ? 60 : wet ? 300 : 170) * b.trees; i++) { const R = 30 + 600 * r(), a = r() * 6.283, x = Math.cos(a) * R, z = Math.sin(a) * R; if (ter.base(x, z) < lake + .7 || ter.slope(x, z) > .4 || !free(x, z, 3)) continue; put({ t: 2, x, z, s: 2.8 + r() * 2.6, a: r() * 6.28, r: .5, w: 1 }); }
     const m = new T.Matrix4(); this.slots.forEach((_, i) => { const im = this.im['imp' + i], yw = im.geometry.attributes.aYaw; let n = 0; for (const o of its) if (o.t === 0 && o.k === i && n < 9000) { yw.array[n] = o.a; m.makeScale(o.s * o.w, o.s, o.s * o.w).setPosition(o.x, o.y - .12, o.z); im.setMatrixAt(n++, m); } im.count = n; yw.needsUpdate = true; im.instanceMatrix.needsUpdate = true; });
     for (const o of its) o.m = this.mat(o, new T.Matrix4()); this.rocks = its.filter(o => o.t !== 0); this.trees = its.filter(o => o.t === 0); this.lastR = this.job = null; return this.trees;
   }
   mat(o, m) {
     const [gx, gz] = o.t ? this.ter.grad(o.x, o.z, Math.max(.6, o.s * .3)) : [0, 0], q = new T.Quaternion().setFromEuler(new T.Euler(o.tx || 0, o.a, o.tz || 0)); if (o.t) q.premultiply(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(-gx * .8, 1, -gz * .8).normalize()));
-    if (o.t === 1) o.top = o.y + o.s * (this.rockTop[o.k] - SINK); return m.compose(new T.Vector3(o.x, o.y - (o.t === 1 ? o.s * SINK : o.t === 2 ? o.s * .025 : .12), o.z), q, new T.Vector3(o.s * o.w, o.s, o.s * o.w));
+    if (o.t === 1) o.top = o.y + o.s * (this.rockTop[o.k] - SINK); return m.compose(new T.Vector3(o.x, o.y - (o.t === 1 ? o.s * SINK : o.t === 2 ? o.s * LAID : .12), o.z), q, new T.Vector3(o.s * o.w, o.s, o.s * o.w));
   }
   // ---------- the ground in one place, the same way js/ground.js paints it ----------
   noise(c, x, y) { const d = U.tNoise.value.image.data, u = x * 256 - .5, v = y * 256 - .5, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, a = i & 255, b = a + 1 & 255, e = (j & 255) * 256, h = (j + 1 & 255) * 256; return lerp(lerp(d[(e + a) * 4 + c], d[(e + b) * 4 + c], f), lerp(d[(h + a) * 4 + c], d[(h + b) * 4 + c], f), g) / 255; }
@@ -360,6 +360,13 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
       const p = (o.x - a.x) * nx + (o.z - a.z) * nz, R = o.r * (o.big ? 1.4 : 1) + .32; if (Math.abs(p) >= R) continue; const sd = Math.abs(p) < R * .8 && k ? k : p > 0 ? -1 : 1, e = (p + sd * R) * L / Math.max(u, L * .3); if (Math.abs(e) > Math.abs(best)) best = e;
     }
     best = clamp(best, -3.2, 3.2); return [nx * best, nz * best];
+  }
+  // how high the camera at b must be to see the cat at a (its back at height y) over a fallen trunk that lies between them
+  over(a, y, b) {
+    let up = -1e9; const dx = b.x - a.x, dz = b.z - a.z; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const o of this.grid.get(this.key(a.x + i * 16, a.z + j * 16)) || []) {
+      if (o.t !== 2) continue; const ax = Math.cos(o.a), az = -Math.sin(o.a), D = dx * az - dz * ax; if (Math.abs(D) < .05) continue; const ex = o.x - a.x, ez = o.z - a.z, t = (ex * az - ez * ax) / D, u = (ex * dz - ez * dx) / D;
+      if (t < .08 || t > 1.15 || Math.abs(u) > o.s * .5 + .25) continue; up = Math.max(up, Math.min(y + (this.ter.base(o.x + ax * u, o.z + az * u) + o.s * .13 + .05 - y) / Math.min(t, 1), b.y + 1.6));
+    } return up;
   }
   // is a trunk or boulder standing between two points?
   blocked(a, b) { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), n = Math.ceil(L / 8), seen = new Set(); for (let k = 0; k <= n; k++) { const x = a.x + dx * k / n, z = a.z + dz * k / n; for (const o of this.grid.get(this.key(x, z)) || []) { if (seen.has(o) || o.t === 2 || o.t === 1 && o.s < 1.8 || o.soft) continue; seen.add(o); const t = ((o.x - a.x) * dx + (o.z - a.z) * dz) / (L * L); if (t < .02 || t > .97) continue; const px = a.x + dx * t - o.x, pz = a.z + dz * t - o.z; if (px * px + pz * pz < (o.r * (o.big ? 1.5 : 1.1)) ** 2) return true; } } return false; }
