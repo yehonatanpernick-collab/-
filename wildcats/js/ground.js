@@ -6,7 +6,7 @@ import * as T from 'three';
 export const GROUND = {
   cold: [['powder', 2.4, .29, [.736, .862, .976], [.800, .822, .850]], ['crust', 5.2, .71, [.575, .582, .586], [.760, .790, .830]], ['scree', 2.7, 2.24, [.299, .224, .151], [.200, .184, .166]], ['slate', 5.8, 1.63, [.189, .179, .136], [.215, .205, .196]], ['straw', 2.3, 1.69, [.425, .304, .202], [.270, .208, .122]]],
   dry: [['ripple', 1.75, .64, [.541, .356, .186], [1, 1, 1]], ['gravel', 2.5, .91, [.312, .182, .084], [.74, .70, .68]], ['scree', 2.8, 2.24, [.299, .224, .151], [.62, .62, .64]], ['strata', 7.5, 1.14, [.210, .091, .034], [.80, .72, .64]], ['playa', 3.1, 2.43, [.634, .403, .226], [1.0, 1.02, 1.06]]],
-  jungle: [['leaves', 1.9, 2.22, [.071, .047, .019], [.165, .112, .058]], ['moss', 2.4, 1.11, [.169, .111, .028], [.098, .108, .030]], ['mud', 2.8, 2.69, [.093, .073, .048], [.105, .078, .048]], ['mossrock', 6.5, 1.97, [.172, .122, .051], [.130, .125, .080]], ['creeper', 2.3, 2.27, [.139, .099, .038], [.092, .088, .034]]],
+  jungle: [['leaves', 1.9, 2.22, [.071, .047, .019], [.165, .112, .058]], ['moss', 2.4, 1.11, [.169, .111, .028], [.080, .112, .026]], ['mud', 2.8, 2.69, [.093, .073, .048], [.105, .078, .048]], ['mossrock', 6.5, 1.97, [.172, .122, .051], [.130, .125, .080]], ['creeper', 2.3, 2.27, [.139, .099, .038], [.092, .088, .034]]],
 };
 
 export class Ground {
@@ -32,7 +32,7 @@ export function paint(world, light) {
   const pars = `#define W ${W}
 precision highp sampler2DArray;uniform sampler2DArray tA,tB;uniform sampler2D tG,tDG,tTrail;uniform vec3 uHP;uniform vec4 uHole,uLand;uniform vec2 uTrail;varying float vH;
 const float LS[5]=float[5](${L.map(l => f(l[1]))}),LK[5]=float[5](${L.map(l => f(l[2]))});const vec3 LC[5]=vec3[5](${L.map(l => v3(l[4].map((c, i) => c / l[3][i])))}),LT[5]=vec3[5](${L.map(l => v3(l[4]))});
-vec3 gN,gX,gY;float gNear,gFar;float gRock,gIce,gTr,gSp,gRo,gAO,gWr;
+vec3 gN,gX,gY;float gNear,gFar;float gRock,gIce,gTr,gSp,gRo,gAO,gWr,gWt;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float lum(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
 struct Mat{vec3 c;float h;vec2 g;float o,r;}; // colour, height, slope, occlusion, roughness
@@ -63,7 +63,7 @@ void face(vec3 p,vec3 a,vec3 b,vec3 w,float s,out vec4 c,out vec4 n){p/=s;a/=s;b
  float shore=uHP.x<-999.?1.:smoothstep(uHP.x+.02,uHP.x+1.6,vH);
  vec2 dg=texture2D(tDG,(P*4.+.5)/256.).rg*.42*uHP.y*shore;float nf=1.-smoothstep(120.,500.,dist),slope=length(g);
  float n1=texture2D(tNoise,P/90.).r,n2=texture2D(tNoise,P/13.).g,n3=texture2D(tNoise,P/410.+.3).r,kt=texture2D(tNoise,P/61.+.17).r,near=1.-smoothstep(25.,130.,dist);gNear=near;gFar=smoothstep(240.,360.,dist);
- g+=dg*mix(.25,1.,nf);gRo=.9;gAO=1.;gSp=gTr=gIce=gWr=0.;
+ g+=dg*mix(.25,1.,nf);gRo=.9;gAO=1.;gSp=gTr=gIce=gWr=gWt=0.;
  // ---- where rock breaks through; the higher up, the more snow clings to it
  ${W === 0 ? 'float hi=smoothstep(90.,400.,vWP.y);' : 'const float hi=0.;'}
  gRock=smoothstep(.62,.98,slope+(n1-.5)*.75+(n2-.5)*.42+(n3-.5)*.5-G.b*.22-hi*.26${W === 2 ? '-.42' : ''}+max(cvf,0.)*.25);
@@ -126,7 +126,7 @@ ${W === 1 ? ' float erg=max(uSand-1.,0.);gRock*=1.-erg;' : ' const float erg=0.;
  // ---- forest floor: leaf litter, moss, creepers on bare soil and mud along the river
  float m1=smoothstep(.53,.70,n1*.5+n3*.25+n2*.32-cvf*.2),m2=smoothstep(.50,.66,(1.-n1)*.45+n2*.4+n3*.2);
  Mat a=lay(0,P,dx,dy,kt);if(m1>.01)a=over(a,lay(1,P,dx,dy,kt),m1*.92);if(m2>.01)a=over(a,lay(4,P,dx,dy,kt),m2*.85);
- float wet=1.-smoothstep(uHP.x+.05,uHP.x+.8+1.1*n2,vH);if(wet>.01){a=over(a,lay(2,P,dx,dy,kt),wet);a.c*=mix(1.,vH<uHP.x?.55:.72,wet);a.r=mix(a.r,.30,wet);}
+ float wet=1.-smoothstep(uHP.x+.05,uHP.x+.8+1.1*n2,vH);if(wet>.01){a=over(a,lay(2,P,dx,dy,kt),wet);a.c*=mix(1.,vH<uHP.x?.55:.72,wet);a.r=mix(a.r,.30,wet);gWt=wet;}
  col=a.c*(.70+.62*n1);bump=a.g*.9*near;gAO=mix(1.,a.o,near);gRo=mix(a.r*.92,.5,uStorm*.6);col*=1.-.32*uStorm;
  float cp=texture2D(tNoise,P/8.3).r;vec3 cn=mix(vec3(.024,.042,.011),vec3(.082,.112,.030),texture2D(tNoise,P/47.).g*.55+cp*.45)*(.45+1.1*cp);col=mix(col,cn,smoothstep(110.,420.,dist)*.92);
  col=mix(col,col*vec3(.70,.66,.62),clamp(gTr*.9+length(tg)*1.2,0.,.75));tg*=.7;
@@ -136,7 +136,7 @@ ${W === 1 ? ' float erg=max(uSand-1.,0.);gRock*=1.-erg;' : ' const float erg=0.;
  gN=normalize(vec3(-ng.x,1.,-ng.y));gN=normalize(mix(gN,rN,gRock));`;
   // light that spreads inside snow and thin sand, glitter, and shade between the stones
   const lit = `reflectedLight.directSpecular*=${[.8, .45, .30][W]};{float fs=mix(1.,texture2D(uTS,vWP.xz/4096.+.5).r,smoothstep(uSR*.95,uSR*1.5,distance(vWP.xz,uCenter.xz)));reflectedLight.directDiffuse*=fs;reflectedLight.directSpecular*=fs;gSunL*=fs;}
-{reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectSpecular*=gAO;reflectedLight.directDiffuse*=mix(1.,gAO,.35);float nl=dot(normalize((vec4(normal,0.)*viewMatrix).xyz),uSun);
+{reflectedLight.indirectDiffuse*=gAO${W === 2 ? '*vec3(1.05,1.04,.80)' : ''};reflectedLight.indirectSpecular*=gAO${W === 2 ? '*mix(vec3(.16,.20,.12),vec3(1.),max(max(gWt,uStorm*.6),uNight*.75))' : ''};reflectedLight.directDiffuse*=mix(1.,gAO,.35);float nl=dot(normalize((vec4(normal,0.)*viewMatrix).xyz),uSun);
 reflectedLight.directDiffuse+=gSunL*diffuseColor.rgb*RECIPROCAL_PI*max(0.,(nl+.32)/1.32-max(nl,0.))*.55*gWr;${W === 0 ? 'reflectedLight.directSpecular+=gSunL*gSp*2.2;' : ''}}`;
   return { pars, color, lit };
 }

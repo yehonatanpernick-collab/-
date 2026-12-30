@@ -142,17 +142,19 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
       key: 'stone', uniforms: { tA: this.tA, tB: this.tB, uRK: this.uRK, uSnowy: this.uSnowy },
       vPars: `attribute vec4 aX;uniform float uRK[${KMAX}];varying vec3 vWN;varying float vAO,vHt;`,
       vBegin: `vAO=aX.x;{vec4 ip=instanceMatrix[3];float R=uRK[int(aX.w*255.+.5)],dd=distance(ip.xz,uCenter.xz),rr=R*(.55+.45*fract(ip.x*7.13+ip.z*3.77));transformed*=1.-smoothstep(rr*.82,rr,dd);vHt=(position.y-aX.z*.25)*length(instanceMatrix[1].xyz);}`, vEnd: vWNe,
-      fPars: 'precision highp sampler2DArray;uniform sampler2DArray tA,tB;uniform float uSnowy;varying vec3 vWN;varying float vAO,vHt;float gSt,gDt;vec3 gDn;',
+      fPars: 'precision highp sampler2DArray;uniform sampler2DArray tA,tB;uniform float uSnowy;varying vec3 vWN;varying float vAO,vHt;float gSt,gDt;vec3 gDn,gCn;',
       fColor: `vec3 wn=normalize(vWN),aw=pow(abs(wn),vec3(5.));aw/=aw.x+aw.y+aw.z;float L=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),lk=pow(clamp(L,.02,.6)/.20,-.42);L*=lk;diffuseColor.rgb*=lk;float fd=1.-smoothstep(18.,75.,distance(vWP,cameraPosition));vec4 d1=vec4(0.),d2=vec4(0.),e;gDn=vec3(0.);
  {vec3 q=vWP/2.6;if(aw.x>.04){d1+=texture(tA,vec3(q.zy,3.))*aw.x;e=texture(tB,vec3(q.zy,3.));gDn+=aw.x*vec3(0.,e.y*2.-1.,e.x*2.-1.);}if(aw.y>.04){d1+=texture(tA,vec3(q.xz,3.))*aw.y;e=texture(tB,vec3(q.xz,3.));gDn+=aw.y*vec3(e.x*2.-1.,0.,e.y*2.-1.);}if(aw.z>.04){d1+=texture(tA,vec3(q.xy,3.))*aw.z;e=texture(tB,vec3(q.xy,3.));gDn+=aw.z*vec3(e.x*2.-1.,e.y*2.-1.,0.);}}
  gDt=fd*smoothstep(.10,.6,vHt+.1);float dl=dot(d1.rgb,vec3(.2126,.7152,.0722))/.155;float n1=texture2D(tNoise,vWP.xz/7.+vWP.y/9.).r,n2=texture2D(tNoise,vWP.zx/1.3+vWP.y/1.7).g;vec3 c=diffuseColor.rgb*mix(1.,clamp(dl,.45,1.8),.55*gDt);
- vec3 top;float ty;
- if(uJun>0.){c=mix(vec3(L),c,.45)*vec3(.62,.66,.58)*(.7+.5*n1);top=vec3(.070,.092,.022)*(.55+1.0*n2);ty=smoothstep(.34,.60,wn.y*.42+n1*.55+n2*.18+(d1.a-.5)*.22);}
+ vec3 top;float ty;gCn=vec3(0.);
+ // what lies on it is the real thing from the ground: moss in the jungle, powder snow in the mountains
+ vec4 cv=vec4(0.,0.,0.,.5);if(uSand<=0.||uJun>0.){float cl=uJun,cs=uJun>0.?1.25:1.7;vec3 q=vWP/cs;cv=vec4(0.);vec4 g;if(aw.x>.04){cv+=texture(tA,vec3(q.zy,cl))*aw.x;g=texture(tB,vec3(q.zy,cl));gCn+=aw.x*vec3(0.,g.y*2.-1.,g.x*2.-1.);}if(aw.y>.04){cv+=texture(tA,vec3(q.xz,cl))*aw.y;g=texture(tB,vec3(q.xz,cl));gCn+=aw.y*vec3(g.x*2.-1.,0.,g.y*2.-1.);}if(aw.z>.04){cv+=texture(tA,vec3(q.xy,cl))*aw.z;g=texture(tB,vec3(q.xy,cl));gCn+=aw.z*vec3(g.x*2.-1.,g.y*2.-1.,0.);}gCn*=fd;}
+ if(uJun>0.){c=mix(vec3(L),c,.22)*vec3(.54,.60,.50)*(.7+.5*n1);top=mix(vec3(dot(cv.rgb,vec3(.2126,.7152,.0722))),cv.rgb,.55)*vec3(.62,.98,.42)*(.70+.75*n2);ty=smoothstep(.43,.53,wn.y*.42+n1*.55+n2*.18+(d1.a-.5)*.20+(cv.a-.5)*.30);}
  else if(uSand>0.){c=mix(vec3(L),c,.30)*mix(vec3(1.),uSandC*1.9,.72)*1.25*(.80+.40*n1);top=uSandC*.80*(.9+.2*n2);ty=smoothstep(.78,.98,wn.y+(n1-.5)*.35+(d1.a-.5)*.25)*.7;}
  else{c=mix(vec3(L),c,.34)*vec3(1.30,1.29,1.31)*(.78+.44*n1);top=vec3(.855,.878,.905);ty=smoothstep(.40,.56,wn.y*.62+(n1-.5)*.42+(n2-.5)*.16+(d1.a-.5)*.20+uSnowy*.35);ty*=smoothstep(.05,.22,vHt+.12);}
  // the ground creeps up around it
  float ft=1.-smoothstep(-.02,.03+.26*n1*n1+.10*n2,vHt);gSt=max(ty,ft*(uJun>0.?.75:uSand>0.?.8:.9)*smoothstep(-.2,.5,wn.y+.35));c=mix(c,top,gSt);diffuseColor.rgb=c;`,
-      fNormal: 'vec3 wm=normalize((vec4(normal,0.)*viewMatrix).xyz+gDn*1.1*gDt);wm=normalize(mix(wm,normalize(vWN)+vec3(0.,.35,0.),gSt*.85));normal=normalize((viewMatrix*vec4(wm,0.)).xyz);', fRough: 'roughnessFactor=mix(mix(.86,.55,uStorm*uJun),.92,gSt);', fLit: `reflectedLight.indirectDiffuse*=mix(.42,1.,vAO);reflectedLight.indirectSpecular*=vAO*.7;
+      fNormal: 'vec3 wm=normalize((vec4(normal,0.)*viewMatrix).xyz+gDn*1.1*gDt);wm=normalize(mix(wm,normalize(vWN)+vec3(0.,.35,0.)+gCn*(uJun>0.?1.15:.40),gSt*.85));normal=normalize((viewMatrix*vec4(wm,0.)).xyz);', fRough: 'roughnessFactor=mix(mix(.86,.55,uStorm*uJun),.92,gSt);', fLit: `reflectedLight.indirectDiffuse*=mix(.42,1.,vAO);reflectedLight.indirectSpecular*=vAO*mix(.7,min(.7,.18+.5*uStorm+.4*uNight),uJun);
  // the bright ground around it lights its shaded sides
  if(uJun<.5){vec3 wb=normalize((vec4(normal,0.)*viewMatrix).xyz);reflectedLight.indirectDiffuse+=diffuseColor.rgb*uSunCol*gLM.r*mix(vec3(.80),uSandC,min(uSand,1.))*(.30-.18*wb.y)*mix(.5,1.,vAO);}`,
     });
