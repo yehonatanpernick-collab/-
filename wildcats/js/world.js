@@ -12,10 +12,10 @@ const C = (r, g, b) => new T.Color(r, g, b);
 // Every land has its own height map, light, sky and plants. land: how the ground materials mix (js/ground.js):
 // cold [bare ground, dry grass], desert [sand, dry lake beds, dark stone pavement]. sky: the photograph for each hour (js/sky.js)
 export const BIOMES = {
-  snow:  { land: [.13, .10, 0], high: [60, 200, 4, .80, .80], min: -61.7219, max: 1272.4508, lake: null, trees: .24, treeline: 120, rocks: 1.0, grass: .35, sunAz: 2.35, sunEl: .30, sky: { dawn: 'canyon', noon: 'cumulus', dusk: 'fire' }, fog: .00018, fall: .006, snowfall: .35, detail: 1.2, seed: 11 },
-  tiger: { land: [.10, .16, 0], high: [25, 110, 4, .80, .90], min: -8.686, max: 571.74, lake: -8.686, trees: 1.0, treeline: 210, rocks: .3, grass: .8, sunAz: .75, sunEl: .20, sky: { dawn: 'gold', noon: 'cumulus', dusk: 'shore' }, fog: .00046, fall: .02, snowfall: .55, detail: .8, seed: 22 },
-  lynx:  { land: [.02, .10, 0], high: [25, 110, 4, .80, .90], min: -.4718, max: 680.79, lake: -.4718, trees: .72, treeline: 230, rocks: .5, grass: .6, sunAz: 4.2, sunEl: .36, sky: { dawn: 'flock', noon: 'cumulus', dusk: 'fire' }, fog: .00048, fall: .016, snowfall: 1.0, detail: .9, seed: 33 },
-  puma:  { land: [.30, .22, 0], high: [35, 150, 4, .80, .80], min: -7.398, max: 1105.3, lake: -7.398, trees: .32, treeline: 130, rocks: .75, grass: 1.0, sunAz: 5.35, sunEl: .24, sky: { dawn: 'rose', noon: 'cumulus', dusk: 'fire' }, fog: .00026, fall: .009, snowfall: .18, detail: 1.0, seed: 44 },
+  snow:  { land: [.13, .10, 0], high: 1, min: -61.7219, max: 1272.4508, lake: null, trees: .24, treeline: 120, rocks: 1.0, grass: .35, sunAz: 2.35, sunEl: .30, sky: { dawn: 'canyon', noon: 'cumulus', dusk: 'fire' }, fog: .00018, fall: .006, snowfall: .35, detail: 1.2, seed: 11 },
+  tiger: { land: [.10, .16, 0], high: 1, min: -8.686, max: 571.74, lake: -8.686, trees: 1.0, treeline: 210, rocks: .3, grass: .8, sunAz: .75, sunEl: .20, sky: { dawn: 'gold', noon: 'cumulus', dusk: 'shore' }, fog: .00046, fall: .02, snowfall: .55, detail: .8, seed: 22 },
+  lynx:  { land: [.02, .10, 0], high: 1, min: -.4718, max: 680.79, lake: -.4718, trees: .72, treeline: 230, rocks: .5, grass: .6, sunAz: 4.2, sunEl: .36, sky: { dawn: 'flock', noon: 'cumulus', dusk: 'fire' }, fog: .00048, fall: .016, snowfall: 1.0, detail: .9, seed: 33 },
+  puma:  { land: [.30, .22, 0], high: 1, min: -7.398, max: 1105.3, lake: -7.398, trees: .32, treeline: 130, rocks: .75, grass: 1.0, sunAz: 5.35, sunEl: .24, sky: { dawn: 'rose', noon: 'cumulus', dusk: 'fire' }, fog: .00026, fall: .009, snowfall: .18, detail: 1.0, seed: 44 },
   // deserts. desert: 1 stone desert with sandy wadis, 2 a sea of dunes
   caracal: { land: [-.12, .06, .8], mesa: [70, 330, 74], carve: [.40, 1.5, 21], min: -2.803, max: 546.93, lake: null, desert: 1, sand: C(.62, .45, .29), trees: .22, treeline: 60, rocks: .8, grass: .80, sunAz: 1.2, sunEl: .27, sky: { dawn: 'canyon', noon: 'clear', dusk: 'fire' }, fog: .00026, fall: .010, snowfall: 0, detail: .8, seed: 55 },
   leopard: { land: [-.26, 0, .6], mesa: [120, 520, 62], carve: [.40, 1.5, 21], min: 1.8398, max: 682.8887, lake: null, desert: 1, sand: C(.58, .41, .25), trees: .26, treeline: 46, rocks: 1.0, grass: .65, sunAz: 4.4, sunEl: .30, sky: { dawn: 'rose', noon: 'clear', dusk: 'fire' }, fog: .00026, fall: .010, snowfall: 0, detail: .8, seed: 77 },
@@ -152,8 +152,8 @@ export class Terrain {
     const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0); const px = cx.getImageData(0, 0, N, N).data;
     const H = this.H = new Float32Array(N * N), F = this.flow = new Uint8Array(N * N), s = (b.max - b.min) / 65535;
     for (let i = 0; i < N * N; i++) { H[i] = b.min + ((px[i * 4] << 8) | px[i * 4 + 1]) * s; F[i] = px[i * 4 + 2]; }
-    if (b.mesa) { this.mesa(b.seed, b.mesa); this.wear(b.mesa[0] * .5, 5, .12); } else if (b.jungle) this.wear(60, 4, .25); else if (b.high) { this.ease(...b.high); this.wear(b.high[0], 3, .45); }
-    if (b.desert === 2) this.dunes(b.seed); else this.carve(b.seed, ...(b.carve || []));
+    if (b.mesa) { this.mesa(b.seed, b.mesa); this.wear(b.mesa[0] * .5, 5, .12); } else if (b.jungle) this.wear(60, 4, .25); 
+    if (b.desert === 2) this.dunes(b.seed); else if (!b.high) this.carve(b.seed, ...(b.carve || [])); // the cold mountains are cut beforehand: tools/erode.py
     const G = this.G = new Float32Array(N * N * 2), hg = new Uint16Array(N * N * 4), hf = T.DataUtils.toHalfFloat, at = (x, y) => H[clamp(y, 0, N - 1) * N + clamp(x, 0, N - 1)];
     for (let y = 0; y < N; y++)for (let x = 0; x < N; x++) {
       const i = y * N + x, gx = ((at(x + 1, y - 1) - at(x - 1, y - 1)) + 4 * (at(x + 1, y) - at(x - 1, y)) + (at(x + 1, y + 1) - at(x - 1, y + 1))) / 48, gy = ((at(x - 1, y + 1) - at(x - 1, y - 1)) + 4 * (at(x, y + 1) - at(x, y - 1)) + (at(x + 1, y + 1) - at(x + 1, y - 1))) / 48;
@@ -165,15 +165,6 @@ export class Terrain {
     this.lake = b.lake; this.u.uHP.value.set(b.lake === null ? -9999 : b.lake, b.detail, 0);
     this.wet = !!b.jungle; this.water.visible = this.wet; this.water.position.y = b.lake || 0; this.u.tSnowN.value = tx.snow_n; this.u.uLand.value.set(...b.land, 0);
     const w = b.jungle ? 'jungle' : b.desert ? 'dry' : 'cold'; if (w !== this.world) { this.world = w; if (this.levels) this.rebuild(); else this.build(); }
-  }
-  // high mountains: the small teeth between the gullies melt into great faces, where snow can lie
-  ease(lo, hi, r, k, tall) {
-    const H = this.H; let A = Float32Array.from(H), B = new Float32Array(N * N);
-    for (let n = 0; n < 3; n++) for (const d of [1, N]) {
-      for (let u = 0; u < N; u++) { const o = d === 1 ? u * N : u; let s = A[o] * (r + 1); for (let x = 0; x < r; x++) s += A[o + x * d]; for (let x = 0; x < N; x++) { s += A[o + Math.min(x + r, N - 1) * d] - A[o + Math.max(x - r - 1, 0) * d]; B[o + x * d] = s / (2 * r + 1); } }
-      [A, B] = [B, A];
-    }
-    for (let i = 0; i < N * N; i++) { const m = smooth(lo, hi, A[i]); if (m <= 0) continue; const h = H[i] + (A[i] - H[i]) * m * k; H[i] = h - Math.max(0, h - hi) * (1 - tall); }
   }
   // smaller dunes on the backs of the great ones: a long rise into the wind, a knife edge, a steep slide behind it.
   // Low parts of a ridge travel faster, which bends it into sickles

@@ -6,24 +6,24 @@ import { Rig, bake, rotW, aimW, damp } from './rig.js';
 export { damp };
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quaternion();
-const _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _q = Q(), _q2 = Q(), _q3 = Q();
+const _a = V(), _b = V(), _c = V(), _c2 = V(), _d = V(), _e = V(), _q = Q(), _q2 = Q(), _q3 = Q();
 export const angDiff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 
 // ---------- species ----------
 // size: metres per model unit. Every shape stands 1.235 units at the shoulder, so the cats have the shoulder height of the real animal:
 // snow 60, tiger 100, lynx 65, puma 68, caracal 45, sand 27, leopard 55, cheetah 78, jaguar 70, ocelot 45, clouded 45 cm
 export const SPECIES = {
-  snow: { size: 0.486, fur: 1.38, ruff: .15, tuft: 0, iris: [.62, .70, .50], shut: 0.08, walk: 1.35, trot: 3.4, run: 13.2, accel: 10, stamina: 1.0, stealth: 1.35, leap: 1.45, power: .8, prey: ['ibex', 'woolly'], coat: 'snow', tint: [.665, .655, .64] },
-  tiger: { size: 0.810, fur: 1.0, ruff: .45, tuft: 0, iris: [1.0, .72, .26], shut: 0.1, walk: 1.7, trot: 4.0, run: 14.0, accel: 8.5, stamina: .85, stealth: .95, leap: 1.15, power: 1.5, prey: ['elk', 'sika'], coat: 'tiger', tint: [1.0, 1.08, 1.2] },
-  lynx: { size: 0.526, fur: 1.22, ruff: .55, tuft: 1, iris: [1.0, .74, .30], shut: 0.07, walk: 1.25, trot: 3.2, run: 13.0, accel: 12, stamina: .95, stealth: 1.3, leap: 1.25, power: .6, prey: ['hare', 'roe'], coat: 'lynx' },
-  puma: { size: 0.551, fur: 0.6, ruff: 0, tuft: 0, iris: [.92, .78, .40], walk: 1.45, trot: 3.6, run: 15.2, accel: 11, stamina: 1.1, stealth: 1.1, leap: 1.4, power: 1.0, prey: ['doe', 'bighorn'], coat: 'puma', deep: 1.2, tint: [.98, .92, .84] },
-  caracal: { size: 0.364, fur: 0.5, ruff: 0, tuft: .9, iris: [.80, .84, .46], walk: 1.25, trot: 3.2, run: 13.6, accel: 13, stamina: .9, stealth: 1.25, leap: 1.6, power: .58, prey: ['gazelle', 'sandhare'], coat: 'caracal', deep: 1.36, tint: [.93, .88, .82] },
-  sand: { size: 0.219, fur: 0.9, ruff: .35, tuft: 0, iris: [.86, .92, .42], walk: .95, trot: 2.5, run: 11.2, accel: 13, stamina: 1.05, stealth: 1.5, leap: 1.2, power: .4, prey: ['jird', 'sandhare'], coat: 'sand', deep: 1.25, tint: [.86, .83, .78] },
-  leopard: { size: 0.445, fur: 0.65, ruff: 0, tuft: 0, iris: [.84, .84, .42], shut: 0.07, walk: 1.35, trot: 3.4, run: 13.6, accel: 11, stamina: 1.0, stealth: 1.3, leap: 1.5, power: .85, prey: ['nubian', 'hyrax'], coat: 'leopard' },
-  cheetah: { size: 0.632, fur: 0.55, ruff: 0, tuft: 0, iris: [1.0, .66, .22], walk: 1.45, trot: 3.8, run: 17.6, accel: 14, stamina: .72, stealth: 1.0, leap: 1.15, power: .72, prey: ['dama', 'sandhare'], coat: 'cheetah', deep: 1.15, tint: [.98, .94, .88] },
-  jaguar: { size: 0.567, fur: 0.6, ruff: 0, tuft: 0, iris: [.96, .72, .28], walk: 1.45, trot: 3.5, run: 13.2, accel: 10, stamina: .95, stealth: 1.2, leap: 1.25, power: 1.35, prey: ['capybara', 'peccary'], coat: 'jaguar', deep: 1.12 },
-  ocelot: { size: 0.364, fur: 0.55, ruff: 0, tuft: 0, iris: [.80, .54, .28], walk: 1.1, trot: 2.9, run: 12.2, accel: 13, stamina: .95, stealth: 1.35, leap: 1.35, power: .5, prey: ['agouti', 'spinyrat'], coat: 'ocelot', deep: 1.36, tint: [.98, .92, .70] },
-  clouded: { size: 0.364, fur: 0.8, ruff: 0, tuft: 0, iris: [.84, .74, .40], walk: 1.25, trot: 3.1, run: 12.6, accel: 11, stamina: .95, stealth: 1.35, leap: 1.6, power: .7, prey: ['muntjac', 'mousedeer'], coat: 'clouded', deep: 1.35, tint: [1.0, .93, .80] },
+  snow: { size: 0.486, fur: 1.38, ruff: .15, tuft: 0, iris: [.62, .70, .50], shut: 0.08, walk: 1.15, trot: 2.6, run: 11.6, accel: 6.2, stamina: 1.0, stealth: 1.35, leap: 1.45, power: .8, prey: ['ibex', 'woolly'], coat: 'snow', tint: [.665, .655, .64] },
+  tiger: { size: 0.810, fur: 1.0, ruff: .45, tuft: 0, iris: [1.0, .72, .26], shut: 0.1, walk: 1.45, trot: 3.2, run: 12.3, accel: 5.3, stamina: .85, stealth: .95, leap: 1.15, power: 1.5, prey: ['elk', 'sika'], coat: 'tiger', tint: [1.0, 1.08, 1.2] },
+  lynx: { size: 0.526, fur: 1.22, ruff: .55, tuft: 1, iris: [1.0, .74, .30], shut: 0.07, walk: 1.05, trot: 2.5, run: 11.4, accel: 7.4, stamina: .95, stealth: 1.3, leap: 1.25, power: .6, prey: ['hare', 'roe'], coat: 'lynx' },
+  puma: { size: 0.551, fur: 0.6, ruff: 0, tuft: 0, iris: [.92, .78, .40], walk: 1.25, trot: 2.8, run: 13.4, accel: 6.8, stamina: 1.1, stealth: 1.1, leap: 1.4, power: 1.0, prey: ['doe', 'bighorn'], coat: 'puma', deep: 1.2, tint: [.98, .92, .84] },
+  caracal: { size: 0.364, fur: 0.5, ruff: 0, tuft: .9, iris: [.80, .84, .46], walk: 1.0, trot: 2.4, run: 12.0, accel: 8.1, stamina: .9, stealth: 1.25, leap: 1.6, power: .58, prey: ['gazelle', 'sandhare'], coat: 'caracal', deep: 1.36, tint: [.93, .88, .82] },
+  sand: { size: 0.219, fur: 0.9, ruff: .35, tuft: 0, iris: [.86, .92, .42], walk: 0.7, trot: 1.7, run: 9.9, accel: 8.1, stamina: 1.05, stealth: 1.5, leap: 1.2, power: .4, prey: ['jird', 'sandhare'], coat: 'sand', deep: 1.25, tint: [.86, .83, .78] },
+  leopard: { size: 0.445, fur: 0.65, ruff: 0, tuft: 0, iris: [.84, .84, .42], shut: 0.07, walk: 1.15, trot: 2.6, run: 12.0, accel: 6.8, stamina: 1.0, stealth: 1.3, leap: 1.5, power: .85, prey: ['nubian', 'hyrax'], coat: 'leopard' },
+  cheetah: { size: 0.632, fur: 0.55, ruff: 0, tuft: 0, iris: [1.0, .66, .22], walk: 1.3, trot: 3.1, run: 15.5, accel: 8.7, stamina: .72, stealth: 1.0, leap: 1.15, power: .72, prey: ['dama', 'sandhare'], coat: 'cheetah', deep: 1.15, tint: [.98, .94, .88] },
+  jaguar: { size: 0.567, fur: 0.6, ruff: 0, tuft: 0, iris: [.96, .72, .28], walk: 1.2, trot: 2.7, run: 11.6, accel: 6.2, stamina: .95, stealth: 1.2, leap: 1.25, power: 1.35, prey: ['capybara', 'peccary'], coat: 'jaguar', deep: 1.12 },
+  ocelot: { size: 0.364, fur: 0.55, ruff: 0, tuft: 0, iris: [.80, .54, .28], walk: 0.9, trot: 2.1, run: 10.7, accel: 8.1, stamina: .95, stealth: 1.35, leap: 1.35, power: .5, prey: ['agouti', 'spinyrat'], coat: 'ocelot', deep: 1.36, tint: [.98, .92, .70] },
+  clouded: { size: 0.364, fur: 0.8, ruff: 0, tuft: 0, iris: [.84, .74, .40], walk: 1.0, trot: 2.3, run: 11.1, accel: 6.8, stamina: .95, stealth: 1.35, leap: 1.6, power: .7, prey: ['muntjac', 'mousedeer'], coat: 'clouded', deep: 1.35, tint: [1.0, .93, .80] },
 };
 
 export const LAYERS = 38;
@@ -75,9 +75,9 @@ export function addShells(mesh, mat, n) {
 const leg4 = (p, front, L) => ({ top: p + (front ? L + 'Clavicle' : L + 'Thigh'), front, b: (front ? ['UpperArm', 'Forearm', 'Hand', 'Finger0'] : ['Thigh', 'Calf', 'HorseLink', 'Toe0']).map(n => p + L + n) });
 // legs in order: left front, right front, left hind, right hind. c: touchdown in the clip, s: share of the clip on the ground
 const CAT_GAITS = {
-  walk: { stride: 1.12, duty: .64, off: [.22, .72, 0, .5], c: [.583, .083, .458, .958], s: [.667, .667, .56, .56] },
-  trot: { stride: 1.78, duty: .42, off: [.5, 0, 0, .5], c: [.4375, .9375, .02, .52], s: [.5, .5, .4, .4] },
-  run: { stride: 5.3, nat: 15, duty: .20, off: [.66, .55, 0, .13], c: [.77, .675, .104, .25], s: [.26, .26, .28, .31] },
+  walk: { stride: 1.62, nat: 1.9, calm: 1, duty: .63, off: [.22, .72, 0, .5], c: [.583, .083, .458, .958], s: [.667, .667, .56, .56] },
+  trot: { stride: 2.45, nat: 4.6, calm: 1, duty: .46, off: [.52, .02, 0, .5], c: [.583, .083, .458, .958], s: [.667, .667, .56, .56] },
+  run: { stride: 6.3, nat: 15, duty: .18, off: [.66, .55, 0, .13], c: [.77, .675, .104, .25], s: [.26, .26, .28, .31] },
 };
 let CAT_BK = null;
 // <species>_body.json: the body of one species on the shared topology: box, joints, whisker roots, positions, normals, fur direction
@@ -98,11 +98,11 @@ export class Cat {
     mesh.material = this.mats.skin; mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true; this.mesh = mesh; this.shell = addShells(mesh, this.mats.shell, LAYERS); this.shells(1);
     this.neck = B.Neck; this.head = B.Head; this.jaw = B.Bone01; this.tail = ['Tail', 'Tail1', 'Tail2', 'Tail3'].map(k => B[k]); this.tailTo = this.tail.slice(1); this.lids = [B.Bone02, B['Bone02mirrored']].filter(Boolean); this.spine = [B.Spine1, B.Spine2];
     const get = n => this.gltf.animations.find(c => c.name === n), pre = B.LThigh.name.replace('LThigh', '');
-    CAT_BK ||= bake(this.gltf.scene, { idle: { clip: get('Howl'), still: 1 }, walk: { clip: get('Walk'), n: 48, stride: 1 }, trot: { clip: get('Walk Fast'), n: 48, stride: 1 }, run: { clip: get('Run'), n: 48, stride: 1 }, attack: { clip: get('Attack'), n: 119 }, eat: { clip: get('Eat'), n: 199 }, roar: { clip: get('Howl'), n: 79 } }, [leg4(pre, 1, 'L'), leg4(pre, 1, 'R'), leg4(pre, 0, 'L'), leg4(pre, 0, 'R')]);
+    CAT_BK ||= bake(this.gltf.scene, { idle: { clip: get('Howl'), still: 1 }, walk: { clip: get('Walk'), n: 48, stride: 1 }, trot: { clip: get('Walk'), n: 48, stride: 1 }, run: { clip: get('Run'), n: 48, stride: 1 }, attack: { clip: get('Attack'), n: 119 }, eat: { clip: get('Eat'), n: 199 }, roar: { clip: get('Howl'), n: 79 } }, [leg4(pre, 1, 'L'), leg4(pre, 1, 'R'), leg4(pre, 0, 'L'), leg4(pre, 0, 'R')]);
     this.group.position.set(0, 0, 0); this.group.rotation.set(0, 0, 0); this.pitch.position.set(0, 0, 0); this.pitch.rotation.set(0, 0, 0); m.position.y = 0;
     this.rig = new Rig(CAT_BK, m, this.pitch, CAT_GAITS, S.size, 'idle', sh); this.legs = this.rig.legs; this.w = this.rig.w;
     this.crouch = 0; this.jawOpen = 0; this.lookYaw = 0; this.lookPitch = 0; this.tgtLook = null; this.blink = 0; this.nextBlink = 2; this.t = 0; this.over = null; this.lean = 0; this.sp = 0; this.sink = 0; this.nP = 0; this.nR = 0; this.dip = 0; this.dipV = 0; this.osp = 0; this.acc = 0; this.oyaw = this.yaw; this.yr = 0; this.rear = 0; this.wasAir = false; this.airT = 0; this.tph = 0;
-    this.rig.compose(); this.group.updateMatrixWorld(true); this.soles(mesh);
+    this.rig.compose(); this.group.updateMatrixWorld(true); this.soles(mesh); this.rig.measure(['walk', 'trot']);
     this.group.updateMatrixWorld(true); this.whiskers(sh);
     const w = this.tail.map(b => b.getWorldPosition(V())), l = [0, 1, 2].map(i => w[i].distanceTo(w[i + 1])); this.tailL = [...l, sh.tipL * l[2] / this.tailTo[2].position.length()]; this.group.position.copy(this.pos);
   }
@@ -168,6 +168,12 @@ export class Cat {
       const ax = _c.copy(i < 3 ? this.tailTo[i].position : this.tip).normalize(); b.getWorldQuaternion(_q); ax.applyQuaternion(_q); const h = this.yaw + Math.PI + sw; _e.set(Math.sin(h) * Math.cos(p), Math.sin(p), Math.cos(h) * Math.cos(p)); aimW(b, ax, _e);
     });
     if ((this.nextBlink -= dt) < 0) { this.blink = 1; this.nextBlink = 1.5 + Math.random() * 4; } this.blink = Math.max(0, this.blink - dt * 7); if (this.blink > 0) for (const b of this.lids) rotW(b, lat, Math.sin(this.blink * Math.PI) * .55);
+    // the hips and the shoulders swing against each other, and every shoulder blade rises over its standing paw
+    const q = on * (W.walk + W.trot * .7) * (a || air || swim ? 0 : 1), fwd = _c2.set(sy, 0, cy); this.sway = damp(this.sway || 0, q, 6, dt); if (this.sway > .02) {
+      const k = this.sway, u = R.M * 6.28319, B = this.B, tw = Math.sin(u + 1.1), rl = Math.sin(u + .3); rotW(B.Pelvis, up, tw * .055 * k); rotW(B.Pelvis, fwd, rl * .035 * k); rotW(this.spine[0], up, -tw * .075 * k); rotW(this.spine[0], fwd, -rl * .035 * k); rotW(this.neck, up, tw * .03 * k); this.group.updateMatrixWorld(true);
+      for (const l of this.legs) if (l.front) { const r = l.u < R.duty ? Math.sin(Math.PI * l.u / R.duty) : -.35 * Math.sin(Math.PI * (l.u - R.duty) / (1 - R.duty)), t = l.b[0].parent, w = t.getWorldPosition(_a); w.y += r * .030 * z * k; t.parent.worldToLocal(w); t.position.copy(w); t.updateWorldMatrix(false, true); }
+    }
+    R.swing(lat, fwd);
     R.feet(dt, ter, { air: air || swim, loose: a ? .15 : .10 });
     this.mats.uSway.value = v * .12;
   }
@@ -179,28 +185,28 @@ export class Cat {
 // ---------- prey ----------
 // each cat hunts what really lives beside it. small: no herd leader's weight, no foot locking; hop: moves in leaps; chief: may be the last hunt
 export const PREY = {
-  ibex: { file: 'ibex', name: 'יעל סיבירי', size: .76, food: 55, run: 12.0, walk: 1.0, big: .52, herd: [3, 6], sense: 1.1, r: .42, fur: 1.1, shells: 10, pts: 95, voice: .9 },
-  sika: { file: 'sika', name: 'אייל סיקה', size: .72, food: 48, run: 13.2, walk: 1.1, big: .45, herd: [3, 5], sense: 1.1, r: .42, fur: .9, shells: 10, pts: 85, voice: 1.3 },
-  roe: { file: 'roe', name: 'אייל הכרמל', size: .56, food: 40, run: 12.6, walk: 1.0, big: .32, herd: [2, 3], sense: 1.05, r: .34, fur: .9, shells: 10, pts: 80, voice: 1.4 },
-  gazelle: { file: 'gazelle', name: 'צבי מדבר', size: .50, food: 40, run: 13.4, walk: 1.0, big: .31, herd: [3, 6], sense: 1.1, r: .32, fur: .7, shells: 9, pts: 85, voice: 1.5 },
-  jird: { file: 'jird', name: 'פסמון', size: .135, food: 16, run: 5.6, walk: .55, big: 0, small: 1, herd: [3, 5], sense: .8, r: .1, fur: 1.5, shells: 10, pts: 30, voice: 5 },
-  woolly: { file: 'hare', map: 'hare_wool', name: 'ארנבת צמרית', size: .24, food: 22, run: 12.6, walk: 1.0, big: 0, small: 1, hop: 1, herd: [1, 2], sense: 1.0, r: .2, fur: 1.6, shells: 12, pts: 40, voice: 2.4 },
-  sandhare: { file: 'hare', map: 'hare_sand', name: 'ארנבת מדבר', size: .215, food: 26, run: 11.0, walk: 1.0, big: 0, small: 1, hop: 1, chief: 1, herd: [1, 2], sense: .95, r: .18, fur: 1.1, shells: 12, pts: 45, voice: 2.6 },
-  elk: { file: 'elk', name: 'אייל קורא', tint: [.96, 1.22, 1.44], size: 1.02, food: 75, run: 12.2, walk: 1.2, big: 1.0, herd: [2, 4], sense: 1.0, r: .55, fur: 1.0, shells: 10, pts: 120, voice: .7 },
-  doe: { file: 'doe', name: 'אייל פרד', tint: [1.14, 1.40, 1.66], size: .78, food: 50, run: 13.4, walk: 1.1, big: .35, herd: [3, 5], sense: 1.15, r: .42, fur: .8, shells: 10, pts: 80, voice: 1.2 },
-  bighorn: { file: 'bighorn', name: 'כבש גדול־קרניים', tint: [1.18, 1.32, 1.42], size: .74, food: 55, run: 12.0, walk: 1.0, big: .55, herd: [3, 6], sense: 1.1, r: .42, fur: 1.15, shells: 10, pts: 90, voice: .95 },
-  hare: { file: 'hare', name: 'ארנבת שלג', size: .24, food: 22, run: 13.0, walk: 1.0, big: 0, small: 1, hop: 1, mott: 1, herd: [1, 2], sense: 1.0, r: .2, fur: 1.5, shells: 12, pts: 40, voice: 2.4 },
+  ibex: { file: 'ibex', name: 'יעל סיבירי', size: .76, food: 55, run: 10.6, walk: 1.0, big: .52, herd: [3, 6], sense: 1.1, r: .42, fur: 1.1, shells: 10, pts: 95, voice: .9 },
+  sika: { file: 'sika', name: 'אייל סיקה', size: .72, food: 48, run: 11.6, walk: 1.1, big: .45, herd: [3, 5], sense: 1.1, r: .42, fur: .9, shells: 10, pts: 85, voice: 1.3 },
+  roe: { file: 'roe', name: 'אייל הכרמל', size: .56, food: 40, run: 11.1, walk: 1.0, big: .32, herd: [2, 3], sense: 1.05, r: .34, fur: .9, shells: 10, pts: 80, voice: 1.4 },
+  gazelle: { file: 'gazelle', name: 'צבי מדבר', size: .50, food: 40, run: 11.8, walk: 1.0, big: .31, herd: [3, 6], sense: 1.1, r: .32, fur: .7, shells: 9, pts: 85, voice: 1.5 },
+  jird: { file: 'jird', name: 'פסמון', size: .135, food: 16, run: 4.9, walk: .55, big: 0, small: 1, herd: [3, 5], sense: .8, r: .1, fur: 1.5, shells: 10, pts: 30, voice: 5 },
+  woolly: { file: 'hare', map: 'hare_wool', name: 'ארנבת צמרית', size: .24, food: 22, run: 11.1, walk: 1.0, big: 0, small: 1, hop: 1, herd: [1, 2], sense: 1.0, r: .2, fur: 1.6, shells: 12, pts: 40, voice: 2.4 },
+  sandhare: { file: 'hare', map: 'hare_sand', name: 'ארנבת מדבר', size: .215, food: 26, run: 9.7, walk: 1.0, big: 0, small: 1, hop: 1, chief: 1, herd: [1, 2], sense: .95, r: .18, fur: 1.1, shells: 12, pts: 45, voice: 2.6 },
+  elk: { file: 'elk', name: 'אייל קורא', tint: [.96, 1.22, 1.44], size: 1.02, food: 75, run: 10.7, walk: 1.2, big: 1.0, herd: [2, 4], sense: 1.0, r: .55, fur: 1.0, shells: 10, pts: 120, voice: .7 },
+  doe: { file: 'doe', name: 'אייל פרד', tint: [1.14, 1.40, 1.66], size: .78, food: 50, run: 11.8, walk: 1.1, big: .35, herd: [3, 5], sense: 1.15, r: .42, fur: .8, shells: 10, pts: 80, voice: 1.2 },
+  bighorn: { file: 'bighorn', name: 'כבש גדול־קרניים', tint: [1.18, 1.32, 1.42], size: .74, food: 55, run: 10.6, walk: 1.0, big: .55, herd: [3, 6], sense: 1.1, r: .42, fur: 1.15, shells: 10, pts: 90, voice: .95 },
+  hare: { file: 'hare', name: 'ארנבת שלג', size: .24, food: 22, run: 11.4, walk: 1.0, big: 0, small: 1, hop: 1, mott: 1, herd: [1, 2], sense: 1.0, r: .2, fur: 1.5, shells: 12, pts: 40, voice: 2.4 },
   // more of the desert
-  nubian: { file: 'nubian', name: 'יעל נובי', size: .66, food: 50, run: 12.0, walk: 1.0, big: .46, herd: [3, 6], sense: 1.1, r: .38, fur: .8, shells: 9, pts: 95, voice: 1.0 },
-  dama: { file: 'dama', name: 'צבי דמה', size: .72, food: 50, run: 14.6, walk: 1.1, big: .42, herd: [3, 5], sense: 1.15, r: .40, fur: .7, shells: 9, pts: 95, voice: 1.25 },
-  hyrax: { file: 'hyrax', name: 'שפן סלע', size: .20, food: 20, run: 6.6, walk: .6, big: 0, small: 1, herd: [3, 5], sense: .95, r: .16, fur: 1.1, shells: 10, pts: 40, voice: 3.4 },
+  nubian: { file: 'nubian', name: 'יעל נובי', size: .66, food: 50, run: 10.6, walk: 1.0, big: .46, herd: [3, 6], sense: 1.1, r: .38, fur: .8, shells: 9, pts: 95, voice: 1.0 },
+  dama: { file: 'dama', name: 'צבי דמה', size: .72, food: 50, run: 12.8, walk: 1.1, big: .42, herd: [3, 5], sense: 1.15, r: .40, fur: .7, shells: 9, pts: 95, voice: 1.25 },
+  hyrax: { file: 'hyrax', name: 'שפן סלע', size: .20, food: 20, run: 5.8, walk: .6, big: 0, small: 1, herd: [3, 5], sense: .95, r: .16, fur: 1.1, shells: 10, pts: 40, voice: 3.4 },
   // the rain forest
-  capybara: { file: 'capybara', name: 'קפיברה', size: .47, food: 48, run: 9.4, walk: .8, big: .55, herd: [3, 5], sense: .95, r: .36, fur: .9, shells: 9, pts: 90, voice: 1.7 },
-  peccary: { file: 'peccary', name: 'פקארי', size: .43, food: 40, run: 10.4, walk: .9, big: .42, herd: [3, 6], sense: 1.0, r: .30, fur: 1.2, shells: 10, pts: 85, voice: .8 },
-  agouti: { file: 'agouti', name: 'אגוטי', size: .235, food: 28, run: 9.2, walk: .7, big: 0, small: 1, chief: 1, herd: [2, 3], sense: 1.0, r: .17, fur: .9, shells: 10, pts: 45, voice: 3.0 },
-  spinyrat: { file: 'jird', map: 'spiny', name: 'חולדה קוצנית', size: .155, food: 17, run: 6.0, walk: .55, big: 0, small: 1, herd: [2, 4], sense: .85, r: .1, fur: 1.1, shells: 10, pts: 30, voice: 5 },
-  muntjac: { file: 'muntjac', name: 'מונטיאק', size: .46, food: 38, run: 10.4, walk: .9, big: .34, herd: [2, 3], sense: 1.05, r: .30, fur: .7, shells: 9, pts: 85, voice: .9 },
-  mousedeer: { file: 'mousedeer', name: 'קנצ׳יל', size: .27, food: 24, run: 9.0, walk: .7, big: .14, herd: [1, 3], sense: 1.1, r: .20, fur: .6, shells: 9, pts: 55, voice: 2.8, sc: { RigNeck1: .80, RigHead: 1.18 } },
+  capybara: { file: 'capybara', name: 'קפיברה', size: .47, food: 48, run: 8.3, walk: .8, big: .55, herd: [3, 5], sense: .95, r: .36, fur: .9, shells: 9, pts: 90, voice: 1.7 },
+  peccary: { file: 'peccary', name: 'פקארי', size: .43, food: 40, run: 9.2, walk: .9, big: .42, herd: [3, 6], sense: 1.0, r: .30, fur: 1.2, shells: 10, pts: 85, voice: .8 },
+  agouti: { file: 'agouti', name: 'אגוטי', size: .235, food: 28, run: 8.1, walk: .7, big: 0, small: 1, chief: 1, herd: [2, 3], sense: 1.0, r: .17, fur: .9, shells: 10, pts: 45, voice: 3.0 },
+  spinyrat: { file: 'jird', map: 'spiny', name: 'חולדה קוצנית', size: .155, food: 17, run: 5.3, walk: .55, big: 0, small: 1, herd: [2, 4], sense: .85, r: .1, fur: 1.1, shells: 10, pts: 30, voice: 5 },
+  muntjac: { file: 'muntjac', name: 'מונטיאק', size: .46, food: 38, run: 9.2, walk: .9, big: .34, herd: [2, 3], sense: 1.05, r: .30, fur: .7, shells: 9, pts: 85, voice: .9 },
+  mousedeer: { file: 'mousedeer', name: 'קנצ׳יל', size: .27, food: 24, run: 7.9, walk: .7, big: .14, herd: [1, 3], sense: 1.1, r: .20, fur: .6, shells: 9, pts: 55, voice: 2.8, sc: { RigNeck1: .80, RigHead: 1.18 } },
 };
 export class PreyFactory {
   constructor(gltfs, strand, q) { this.g = gltfs; this.strand = strand; this.q = q; this.m = {}; this.pool = {}; }

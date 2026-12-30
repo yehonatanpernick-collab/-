@@ -4,7 +4,7 @@ import * as T from 'three';
 
 // [picture, metres it covers, steepness of its bumps, mean colour of the picture, colour it gets here]
 export const GROUND = {
-  cold: [['powder', 2.4, .29, [.736, .862, .976], [.800, .822, .850]], ['crust', 5.2, .71, [.575, .582, .586], [.760, .790, .830]], ['scree', 2.7, 2.24, [.299, .224, .151], [.200, .184, .166]], ['slate', 5.8, 1.63, [.189, .179, .136], [.215, .205, .196]], ['straw', 2.3, 1.69, [.425, .304, .202], [.270, .208, .122]]],
+  cold: [['powder', 2.4, .29, [.736, .862, .976], [.800, .822, .850]], ['crust', 5.2, .71, [.575, .582, .586], [.760, .790, .830]], ['scree', 2.7, 2.24, [.299, .224, .151], [.200, .184, .166]], ['crag', 9.0, 3.11, [.437, .295, .200], [.158, .155, .155]], ['straw', 2.3, 1.69, [.425, .304, .202], [.270, .208, .122]]],
   dry: [['ripple', 1.75, .64, [.541, .356, .186], [1, 1, 1]], ['gravel', 2.5, .91, [.312, .182, .084], [.74, .70, .68]], ['scree', 2.8, 2.24, [.299, .224, .151], [.62, .62, .64]], ['strata', 7.5, 1.14, [.210, .091, .034], [.80, .72, .64]], ['playa', 3.1, 2.43, [.634, .403, .226], [1.0, 1.02, 1.06]]],
   jungle: [['leaves', 1.9, 2.22, [.071, .047, .019], [.165, .112, .058]], ['moss', 2.4, 1.11, [.169, .111, .028], [.080, .112, .026]], ['mud', 2.8, 2.69, [.093, .073, .048], [.105, .078, .048]], ['mossrock', 6.5, 1.97, [.172, .122, .051], [.130, .125, .080]], ['creeper', 2.3, 2.27, [.139, .099, .038], [.092, .088, .034]]],
 };
@@ -66,14 +66,14 @@ void face(vec3 p,vec3 a,vec3 b,vec3 w,float s,out vec4 c,out vec4 n){p/=s;a/=s;b
  g+=dg*mix(.25,1.,nf);gRo=.9;gAO=1.;gSp=gTr=gIce=gWr=gWt=0.;
  // ---- where rock breaks through; the higher up, the more snow clings to it
  ${W === 0 ? 'float hi=smoothstep(90.,400.,vWP.y);' : 'const float hi=0.;'}
- gRock=smoothstep(.62,.98,slope+(n1-.5)*.75+(n2-.5)*.42+(n3-.5)*.5-G.b*.22-hi*.26${W === 2 ? '-.42' : ''}+max(cvf,0.)*.25);
+ gRock=smoothstep(.62,.98,slope+(n1-.5)*.75+(n2-.5)*.42+(n3-.5)*.5-G.b*.22-hi*.26${W === 2 ? '-.42' : ''}+max(cvf,0.)*.25${W === 0 ? '+max(cvx,0.)*.55*smoothstep(.10,.35,slope)' : ''});
 ${W === 1 ? ' float erg=max(uSand-1.,0.);gRock*=1.-erg;' : ' const float erg=0.;'}
  vec3 N0=normalize(vec3(-g.x,1.,-g.y)),w=pow(abs(N0),vec3(6.));w/=w.x+w.y+w.z;vec3 rN=N0,rc=vec3(0.);float rO=1.;
  if(gRock>0.||slope>.85&&erg<.5){vec4 c1=vec4(LT[3]/LC[3],.5),c2,c3,b1=vec4(0.,0.,0.,1.),b2,b3;float fa=1.-smoothstep(50.,340.,dist);if(fa>0.)face(vWP,gX,gY,w,LS[3],c1,b1);face(vWP.zyx,gX.zyx,gY.zyx,w.zyx,37.,c2,b2);${light ? 'c3=c2;b3=vec4(0.)' : 'face(vWP,gX,gY,w,173.,c3,b3)'};b2.xyz=b2.zyx;
-  rN=normalize(N0+b1.xyz*.80*fa+b2.xyz*.85+b3.xyz*.62);
+  rN=normalize(N0+${W === 0 ? 'b1.xyz*.42*fa+b2.xyz*.42+b3.xyz*.30' : 'b1.xyz*.80*fa+b2.xyz*.85+b3.xyz*.62'});
   rc=mix(c1.rgb,c2.rgb,mix(.66,.36,fa))*LC[3]*mix(1.,lum(c3.rgb)*${f(1 / sum(L[3][3]))},.60);float l=lum(rc),cav=c2.a*.5+c3.a*.5;
 #if W==0
-  float bed=texture2D(tNoise,vec2(P.x+P.y,vWP.y*5.)/520.).r;rc=mix(vec3(l),rc,.55)*mix(vec3(.84,.93,1.05),vec3(1.20,1.03,.84),smoothstep(.35,.7,bed*.6+n3*.4))*(.72+.72*n1);
+  float bed=texture2D(tNoise,vec2(P.x+P.y,vWP.y*5.)/520.).r;rc=mix(vec3(l),rc,.42)*mix(vec3(.80,.87,.98),vec3(1.10,1.0,.88),smoothstep(.35,.7,bed*.35+n3*.65))*(.66+.72*n1);
 #elif W==1
   float st=texture2D(tNoise,vec2((P.x-P.y)/900.,vWP.y/21.+n3*.3)).g,s2=texture2D(tNoise,vec2((P.x+P.y)/1500.,vWP.y/83.+.4)).r;rc=mix(vec3(l),rc,.62)*uSandC*mix(vec3(1.02,.84,.70),vec3(1.62,1.52,1.44),smoothstep(.30,.68,st*.6+s2*.4))*(.80+.42*n1);
 #else
@@ -81,7 +81,7 @@ ${W === 1 ? ' float erg=max(uSand-1.,0.);gRock*=1.-erg;' : ' const float erg=0.;
 #endif
   rc*=mix(.40,1.22,smoothstep(.22,.74,cav));rO=mix(1.,b1.w,fa)*mix(.55,1.,smoothstep(.15,.6,cav));
   // whatever is loose settles on every ledge the rock offers
-  float ledge=smoothstep(.60,.80,rN.y+hi*.17+(n2-.5)*.22+(cav-.5)*.20+(n3-.5)*.18)*(1.-smoothstep(1.7+hi*.5,3.2+hi*.6,slope));
+  float ledge=smoothstep(.60,.80,rN.y+hi*${W === 0 ? '.27' : '.17'}+(n2-.5)*.22+(cav-.5)*${W === 0 ? '-.12' : '.20'}+(n3-.5)*.18)*(1.-smoothstep(1.7+hi*.8,3.2+hi*.9,slope));
   gRock=clamp(max(gRock,smoothstep(${W === 2 ? '1.2,1.7' : '.85,1.2'},slope))*(1.-ledge*.96),0.,1.);gRock=smoothstep(.25,.75,gRock+(c1.a-.5)*.45*fa*step(.02,gRock));}
  // ---- paw tracks
  vec2 tu=fract(P/64.),tg=vec2(0.);float inR=1.-smoothstep(26.,30.,max(abs(P.x-uTrail.x),abs(P.y-uTrail.y)));
@@ -99,7 +99,7 @@ ${W === 1 ? ' float erg=max(uSand-1.,0.);gRock*=1.-erg;' : ' const float erg=0.;
  float nk=1.-smoothstep(3.,15.,dist);if(nk>0.){vec2 m1=texture2D(tNoise,P*1.9).rg-.5,m2=texture2D(tNoise,P.yx*5.3+.4).rg-.5;sg+=(m1*.55+m2*.65)*nk*.6;snow*=1.+(m1.x+m2.y)*.13*nk;}
  float so=mix(1.,mix(a.o,b.o,hard),.5*near);float cov=1.;bump=sg;col=snow;gAO=so;gRo=mix(.86,.60,hard);
  if(deep<1.06&&gRock<.98){Mat s=lay(2,P,dx,dy,kt);float gs=smoothstep(.42,.62,n2*.45+(1.-n1)*.35+n3*.25-slope*.5+uLand.y);if(gs>.01)s=over(s,lay(4,P,dx,dy,kt),gs);
-  float far=1.-near,d=deep-s.h*.92;cov=smoothstep(-.05-.30*far,.09+.34*far,d);s.c*=mix(.62,1.,smoothstep(0.,.40,-d))*(.82+.4*n1);
+  float far=1.-near,rb=texture2D(tNoise,P/5.3).g*.6+texture2D(tNoise,P.yx/23.).r*.4,d=deep-s.h*.92+(rb-.5)*.95*far;s.c*=mix(1.,.45+1.0*rb,far);cov=smoothstep(-.05-.30*far,.09+.34*far,d);s.c*=mix(.62,1.,smoothstep(0.,.40,-d))*(.82+.4*n1);
   col=mix(s.c,snow,cov);bump=mix(s.g*.85*near,sg,cov)-normalize(s.g+1e-4)*0.;gAO=mix(s.o,so,cov);gRo=mix(.92,gRo,cov);}
  gWr=cov*(1.-gRock)*(1.-gIce);
  col=mix(col,col*vec3(.70,.79,.94),clamp(gTr*.9+length(tg)*1.2,0.,.85)*cov*(1.-gIce));

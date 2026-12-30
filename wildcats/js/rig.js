@@ -33,16 +33,31 @@ export class Rig {
     this.off = bk.names.map((n, j) => body?.off[n] && !n.endsWith('Nub') ? body.off[n].map((v, a) => v - bk.rest[j][a]) : [0, 0, 0]); // where this body's joints differ from the clips' skeleton
    
     this.bk = bk; this.frame = frame; this.gaits = gaits; this.size = size; const by = {}; root.traverse(o => { if (o.isBone) by[o.name] = o; }); this.by = by; this.bones = bk.names.map(n => by[n]);
-    this.w = {}; this.tm = {}; for (const k in bk.T) { this.w[k] = 0; this.tm[k] = 0; } this.w[base] = 1; this.M = 0; this.f = 0; this.duty = .6; this.moving = false; this.reach = 0; this.rise = this.tip = 0; this.fr = new Float32Array(5);
+    this.w = {}; this.tm = {}; for (const k in bk.T) { this.w[k] = 0; this.tm[k] = 0; } this.w[base] = 1; this.M = 0; this.f = 0; this.duty = .6; this.moving = false; this.calm = 0; this.reach = 0; this.rise = this.tip = 0; this.fr = new Float32Array(5);
     this.legs = bk.legs.map(l => ({ b: l.b.map(n => by[n]), front: l.front, u: 0, st: FREE, lock: V(), cur: V(), o: V(), n: V(), from: V(), w: V(), t: 0, s0: 0, k: 0, ov: 0, dur: .24, h0: 0, sy: 0, step: false }));
     this.compose(); frame.updateWorldMatrix(true, true); for (const l of this.legs) l.h0 = frame.worldToLocal(l.b[3].getWorldPosition(_a)).y;
   }
   reset() { for (const l of this.legs) { l.st = FREE; l.t = 9; l.k = 1; l.sy = 0; } this.rise = this.tip = 0; this.moving = false; this.reach = 0; }
+  // how far this body's own paws travel in a clip, measured once: { gait: [per leg: middle, travel] } in metres along z of the frame
+  measure(names) {
+    this.go = {}; const w0 = { ...this.w }, d0 = this.duty; for (const k in this.w) this.w[k] = 0; this.duty = .6;
+    for (const k of names) { this.w[k] = 1; const lo = [9, 9, 9, 9], hi = [-9, -9, -9, -9]; for (let s = 0; s <= 12; s++) { for (const l of this.legs) l.u = s / 12 * .6; this.compose(); this.frame.updateWorldMatrix(true, true); this.legs.forEach((l, i) => { const z = this.frame.worldToLocal(l.b[3].getWorldPosition(_a)).z - this.frame.worldToLocal(l.b[0].getWorldPosition(_b)).z; lo[i] = Math.min(lo[i], z); hi[i] = Math.max(hi[i], z); }); } this.go[k] = lo.map((a, i) => [(a + hi[i]) / 2, hi[i] - a]); this.w[k] = 0; }
+    Object.assign(this.w, w0); this.duty = d0; for (const l of this.legs) l.u = 0; this.compose(); this.frame.updateWorldMatrix(true, true);
+  }
+  // long, calm strides: the whole leg swings further from the shoulder and the hip than it does in the clip, until the paws travel as far as the body does
+  swing(lat, fwd) {
+    this.calm = 0; if (!this.go || !this.moving) return; let W = 0; for (const k in this.go) W += this.w[k]; this.calm = Math.min(W, 1); if (W < .02) return; const want = this.duty * this.st;
+    this.legs.forEach((l, i) => {
+      let m = 0, tr = 0; for (const k in this.go) { const g = this.go[k][i], w = this.w[k] / W; m += g[0] * w; tr += g[1] * w; }
+      const a = l.b[0].getWorldPosition(_a), n = l.b[3].getWorldPosition(_b), h = Math.max(a.y - n.y, .4 * this.size), x = _c.copy(n).sub(a).dot(fwd), amp = clamp(want / Math.max(tr, .05), .5, 2.1), c = l.front ? clamp(m, 0, .07 * this.size) : clamp(m, -.02 * this.size, .05 * this.size), d = (Math.atan((c + (x - m) * amp) / h) - Math.atan(x / h)) * W; if (Math.abs(d) < 1e-4) return;
+      if (l.front) { const t = l.b[0].parent; rotW(t, lat, -d * .3); t.updateWorldMatrix(false, true); } rotW(l.b[0], lat, -d * (l.front ? .7 : 1)); l.b[0].updateWorldMatrix(false, true); rotW(l.b[2], lat, d * .62); l.b[2].updateWorldMatrix(false, true);
+    });
+  }
   // ground speed v (m/s) -> stride frequency and the phase of each leg
   gait(dt, v, long = 1) {
-    let sum = 0, st = 0, du = 0; for (const k in this.gaits) { const w = this.w[k], g = this.gaits[k], e = g.nat ? Math.sqrt(clamp(v / this.size / g.nat, .2, 2.6)) : 1; sum += w; st += w * g.stride * e; du += w * Math.min(.6, g.duty / e); }
+    let sum = 0, st = 0, du = 0; for (const k in this.gaits) { const w = this.w[k], g = this.gaits[k], e = g.nat ? Math.sqrt(clamp(v / this.size / g.nat, .12, 3.2)) : 1; sum += w; st += w * g.stride * e; du += w * (g.calm ? g.duty : Math.min(.6, g.duty / e)); }
     const go = v > .12 && sum > .01; if (!go) { this.moving = false; this.f = 0; return; }
-    const f = this.f = v / this.size / (st / sum * long); this.duty = du / sum; this.M = frac(this.M + f * dt); const start = !this.moving; if (start) this.M = this.duty; this.moving = true;
+    const f = this.f = v / this.size / (st / sum * long); this.st = st / sum * long * this.size; this.duty = du / sum; this.M = frac(this.M + f * dt); const start = !this.moving; if (start) this.M = this.duty; this.moving = true;
     this.legs.forEach((l, i) => { let x = 0, y = 0; for (const k in this.gaits) { const a = this.gaits[k].off[i] * 6.28319, w = this.w[k]; x += Math.cos(a) * w; y += Math.sin(a) * w; } const t = frac(this.M - Math.atan2(y, x) / 6.28319); l.pu = l.u; if (start) l.u = l.pu = t; else l.u = frac(l.u + f * dt * (1 + clamp(wrap(t - l.u) * 7, -.7, 1.4))); });
   }
   compose() {
@@ -79,7 +94,7 @@ export class Rig {
       }
       const c = l.cur;
       if (l.st === PLANT) { c.copy(l.lock); l.sy = damp(l.sy, st(c.x, c.z), 26, dt); c.y = ter.height(c.x, c.z) + l.sy + l.h0; }
-      else if (l.st === SWING) { const q = clamp((s - l.s0) / (.9 - l.s0), 0, 1), r = 1 - smooth(0, 1, q); c.set(n.x + l.o.x * r, 0, n.z + l.o.z * r); l.sy = damp(l.sy, Math.max(st(c.x, c.z), st(n.x, n.z)), 20, dt); c.y = ter.height(c.x, c.z) + l.sy + l.h0 + (Math.max(0, fh - l.h0) + .035 * S * Math.sin(Math.PI * s)) * Math.min(1, l.t / .07) * (1 - smooth(.78, 1, s)); }
+      else if (l.st === SWING) { const q = clamp((s - l.s0) / (.9 - l.s0), 0, 1), r = 1 - smooth(0, 1, q); c.set(n.x + l.o.x * r, 0, n.z + l.o.z * r); l.sy = damp(l.sy, Math.max(st(c.x, c.z), st(n.x, n.z)), 20, dt); c.y = ter.height(c.x, c.z) + l.sy + l.h0 + (Math.min(Math.max(0, fh - l.h0), S * lerp(2, l.front ? .17 : .11, this.calm)) + .035 * S * Math.sin(Math.PI * s)) * Math.min(1, l.t / .07) * (1 - smooth(.78, 1, s)); }
       else if (l.st === STEP) { const q = clamp(l.t / l.dur, 0, 1), e = smooth(0, 1, q); c.set(lerp(l.from.x, n.x, e), 0, lerp(l.from.z, n.z, e)); l.sy = damp(l.sy, Math.max(st(c.x, c.z), st(n.x, n.z)), 20, dt); c.y = ter.height(c.x, c.z) + l.sy + l.h0 + Math.sin(Math.PI * q) * .07 * S; if (q >= 1) { l.st = PLANT; l.lock.copy(c); l.step = true; } }
       if (l.hold) { c.lerp(l.hold, l.hk); }
       _y.copy(c).sub(n).multiplyScalar(l.hold ? 1 : l.k); l.w.copy(c); const e = l.ov = this.ik(l, _y); if (l.st === PLANT && !l.hold) ex = Math.max(ex, e);

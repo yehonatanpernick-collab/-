@@ -2,6 +2,7 @@
 // The shapes are photo scans made light by tools/bake: every world loads one pack of trees and one of small plants.
 import * as T from 'three';
 import { U, patch, rng, clamp, smooth, lerp } from './world.js';
+import { fir, firWide, sapling } from './fir.js';
 
 const TL = new T.TextureLoader();
 const bytes = s => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const t = atob(s), a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; };
@@ -21,34 +22,17 @@ function sprays(g) {
   let len = 0, rim = 0, c = 0; for (let i = 0; i < n; i++) { const r = top(i) * 5, k = S[r + 3], x = S[r] / k, y = S[r + 1] / k, z = S[r + 2] / k, h = Math.hypot(P.getX(i), P.getZ(i)); X.array.set([q(y / 1.1), q(x / 2 + .5), q(z / 2 + .5)], i * 4 + 1); len += Math.hypot(P.getX(i) - x, P.getY(i) - y, P.getZ(i) - z); if (h < .03) S[r + 4] = 1; }
   for (let i = 0; i < n; i++) if (up[i] === i) { c++; rim += S[i * 5 + 4]; } g.spray = [rim / c > .5 ? 1 : 0, len / n * 1.25]; X.needsUpdate = true;
 }
-// a young fir, one metre high: rings of branches around a thin stem, every branch made of two sprays that lie across each other (pictures of tr_fir, the outer part of a branch)
 // the fallen trunk: its underside is made level, so that it lies on the ground over its whole length, and its rough skin gets one soft, rounded shade
 function lay(g) {
   const P = g.attributes.position, N = g.attributes.normal, n = P.count, X = [], out = []; for (let i = 0; i < n; i++) { P.setY(i, Math.max(P.getY(i) - .088 * (P.getX(i) + .2), -.03)); X.push([P.getX(i), P.getY(i), P.getZ(i), N.getX(i), N.getY(i), N.getZ(i)]); }
   for (const a of X) { let x = 0, y = 0, z = 0; for (const b of X) { const d = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2; if (d < .0049 && a[3] * b[3] + a[4] * b[4] + a[5] * b[5] > -.2) { const w = 1 - d / .0049; x += b[3] * w; y += b[4] * w; z += b[5] * w; } } const l = Math.hypot(x, y, z) || 1; x = x / l * .8 + a[3] * .2; y = y / l * .8 + a[4] * .2; z = z / l * .8 + a[5] * .2; const m = Math.hypot(x, y, z) || 1; out.push([x / m, y / m, z / m]); }
   out.forEach((v, i) => N.setXYZ(i, ...v)); P.needsUpdate = N.needsUpdate = true;
 }
-function sapling(seed, fine) {
-  const r = rng(seed * 7919), P = [], N = [], V = [], X = [], I = [], put = (x, y, z, u, v, nx, ny, nz, a) => { const l = Math.hypot(nx, ny, nz) || 1; P.push(x, y, z); N.push(127 * nx / l, 127 * ny / l, 127 * nz / l, 0); V.push(u * 65535, v * 65535); X.push(255 * clamp(a, 0, 1), 0, 0, 0); };
-  const net = (cols, rows, at) => { const o = P.length / 3; for (let i = 0; i <= rows; i++) for (let j = 0; j <= cols; j++) at(i / rows, j / cols); for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const a = o + i * (cols + 1) + j, b = a + cols + 1; I.push(a, b, a + 1, a + 1, b, b + 1); } };
-  // len: how far it reaches, up: how steep it starts, sag: how far the tip hangs, wide: half its width, roll: how far it lies on its side
-  const spray = (h, az, len, up, sag, wide, roll) => {
-    const s = Math.sin(az), c = Math.cos(az), p = r() < .5 ? .474 : .970, m = r() < .5 ? 1 : -1, C = Math.cos(up), S = Math.sin(up), cr = Math.cos(roll), sr = Math.sin(roll);
-    net(2, fine ? 3 : 1, (t, j) => { const w = (j - .5) * 2, d = len * C * t + .004, y = h + len * S * t - sag * len * t * t, k = w * len * wide, q = k * cr, e = k * sr * C - Math.abs(k) * .16; put(s * (d - k * sr * S) + c * q, y + e, c * (d - k * sr * S) - s * q, p - .275 * (1 - t), .225 + w * m * .222, s * .75 + c * w * .25, .75, c * .75 - s * w * .25, .20 + .80 * smooth(.0, .8, t) * (.7 + .3 * h)); });
-  };
-  const rings = fine ? 11 : 9; let az = r() * 6; for (let i = 0; i < rings; i++) {
-    const q = i / rings, h = .055 + .86 * q ** .95, n = fine ? i > 7 ? 4 : 5 : i > 5 ? 3 : 4; az += 1.1; for (let b = 0; b < n; b++) { if (r() < .06) continue; const l = (.36 * (1 - q) ** .9 + (fine ? .05 : .07)) * (.74 + r() * .44), a = az + (b + (r() - .5) * .55) / n * 6.283, u = lerp(.02, .85, q) + (r() - .5) * .22, g = .30 * (1 - q), o = .25 + r() * .35, y = h + (r() - .5) * .05; spray(y, a, l, u, g, fine ? .40 : .46, fine ? o : o * (b & 1 ? 1 : -1)); if (fine) spray(y + .008, a + (r() - .5) * .3, l * .86, u + .12, g, .40, -o); }
-  }
-  for (const k of fine ? [0, 1, 2] : [0, 1]) spray(.86, az + k * 2.1, .16, 1.5, 0, .20, 0); // the shoot at the top
-  if (fine) net(5, 1, (t, j) => { const a = j * 6.283, d = lerp(.0135, .002, t); put(Math.sin(a) * d, t * .95, Math.cos(a) * d, .012 + .05 * t, .2475 + .002 * Math.sin(a), Math.sin(a), .1, Math.cos(a), .35 + .3 * t); });
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(N), 4, true)); g.setAttribute('uv', new T.BufferAttribute(new Uint16Array(V), 2, true)); g.setAttribute('aX', new T.BufferAttribute(new Uint8Array(X), 4, true)); g.setIndex(new T.BufferAttribute(new Uint16Array(I), 1)); return g;
-}
-
 // ---------- what stands in every world ----------
 // kits: tree kinds. px: metres one bark picture covers, leaf: colour of the foliage and how dark it is deep inside, glow: light through the leaves
 const KITS = {
-  fir: { pack: 'tr_fir', id: 'fir', bark: 'bk_fir', px: 1.1, leaf: [.72, .80, .92, .26], glow: .35, wood: [1.25, 1.15, 1.1], crown: [.48, .50] },
-  fir2: { pack: 'tr_fir', id: 'fir2', bark: 'bk_fir', px: 1.1, leaf: [.78, .88, .92, .26], glow: .4, wood: [1.25, 1.15, 1.1], crown: [.46, .50] },
+  fir: { fir: 1, bark: 'bk_fir', px: 1.1, leaf: [.54, .48, .66, .16], full: .10, glow: .12, wood: [1.25, 1.15, 1.1], crown: [.48, .50] },
+  fir2: { fir: 1, bark: 'bk_fir', px: 1.1, leaf: [.60, .53, .66, .16], full: .10, glow: .14, wood: [1.25, 1.15, 1.1], crown: [.46, .50] },
   canopy: { pack: 'tr_canopy', id: 'canopy', bark: 'bk_canopy', px: 1.7, leaf: [.74, 1.04, .62, .18], glow: 1, wood: [1.75, 2.0, 1.95] },
   broad: { pack: 'tr_broad', id: 'broad', bark: 'bk_broad', px: 1.5, leaf: [1.0, 1.14, .72, .18], glow: 1, wood: [1.0, 1.0, .92] },
   karoo: { pack: 'tr_broad', id: 'broad', bark: 'bk_broad', px: .7, leaf: [1.35, 1.02, .82, .30], glow: .8, wood: [1.7, 1.6, 1.5] },
@@ -104,8 +88,11 @@ const KMAX = 13, SINK = .17, LAID = .115; // how deep a boulder stands and a fal
 const LEAFY = 'float leafy(vec3 c){return smoothstep(.12,.45,1.-min(c.r,min(c.g,c.b))/max(max(c.r,c.g),.001));}';
 const TONE = 'vec3 tone(vec2 p){float h=fract(sin(dot(floor(p*8.),vec2(12.9898,78.233)))*43758.5453),k=fract(h*7.31);return mix(vec3(.74,.84,.80),vec3(1.20,1.10,.92),h)*(.88+.24*k);}';
 // a spray of leaves: darker deep in the crown and between the needles, snow where it is dense and seen from above
-const SPRAY = /* glsl */`uniform vec4 uLeaf;uniform float uSnowy,uFull;
-vec4 spray(sampler2D m,vec2 uv,float ao,vec3 p,float up){float l=max(0.,qlod(m,uv)),nr=uSnowy>0.?1.-smoothstep(1.2,3.,l):0.;vec4 c=texture2D(m,uv,-.7*nr);float g=c.a,b=dot(c.rgb,vec3(.33));c.a*=1.+l*uFull;c.rgb*=mix(uLeaf.w,1.12,ao)*uLeaf.rgb*mix(1.,mix(.30,1.25,smoothstep(.30,.95,g))*mix(.6,1.5,smoothstep(.02,.14,b)),nr);
+const SPRAY = /* glsl */`uniform vec4 uLeaf;uniform float uSnowy,uFull,uPads;
+vec4 spray(sampler2D m,vec2 uv,float ao,vec3 p,float up){
+ // sprays with snow lying on them: seen from below they are green
+ if(uPads>.5){float l=max(0.,qlod(m,uv));float nb=.5+.5*sin(p.x*1.7+p.z*2.3+p.y*3.1);if(uv.x>.5&&up<-.02-.85*nb*nb)uv.x-=.5;vec4 c=texture2D(m,uv,-.5);c.a*=1.+l*uFull;float w=smoothstep(.20,.50,min(c.r,c.b));c.rgb=mix(c.rgb*uLeaf.rgb*1.25*mix(uLeaf.w,1.15,ao),c.rgb*mix(.50,1.,ao),w);return c;}
+ float l=max(0.,qlod(m,uv)),nr=uSnowy>0.?1.-smoothstep(1.2,3.,l):0.;vec4 c=texture2D(m,uv,-.7*nr);float g=c.a,b=dot(c.rgb,vec3(.33));c.a*=1.+l*uFull;c.rgb*=mix(uLeaf.w,1.12,ao)*uLeaf.rgb*mix(1.,mix(.30,1.25,smoothstep(.30,.95,g))*mix(.6,1.5,smoothstep(.02,.14,b)),nr);
  if(uSnowy>0.){float den=textureLod(m,uv,l+3.6).a,n=texture2D(tNoise,p.xz/5.3+p.y/3.7).r*.6+texture2D(tNoise,p.zx/1.3+p.y*.41).g*.4,f=texture2D(tNoise,p.xz/.9+p.yy*.7).g;float w=smoothstep(.06,.42,up),s=den*.42+up*.34+(n-.5)*1.05+uSnowy*(.35+.4*ao)-(1.-w)*.5+(f-.5)*.34*nr+(g-.7)*.30*nr;s=smoothstep(mix(.44,.50,nr),mix(.66,.62,nr),s);c.rgb=mix(c.rgb,vec3(.80,.84,.90)*mix(.62,1.,ao)*mix(1.,.80+.36*f,nr),s*.94);}
  return c;}`;
 const FACEUP = 'vec3 fN=normalize(cross(dFdx(vWP),dFdy(vWP)));fN*=sign(dot(fN,cameraPosition-vWP));';
@@ -138,6 +125,7 @@ export class Flora {
   async load(world, track, old) {
     const names = STAND[world], [rk, pl, ...ts] = await Promise.all([this.pack('rocks', track, 1), this.pack('pl_' + world, track), ...names.map(async n => {
       const k = KITS[n]; if (this.kits[n]) return; if (k.old) { const o = (await old(k.old)).trees[k.old]; for (const g of [o.leaves, o.trunk]) if (!g.attributes.aX) dress(g, (x, y, z) => .25 + .75 * smooth(0, .22, Math.hypot(x, z)) * smooth(.3, .9, y)); this.kits[n] = { ...k, lod: [o, o], map: o.map, barkMap: o.bark, wide: o.wide }; return; }
+      if (k.fir) { const [map, b] = await Promise.all([this.packs.firs ||= track(TL.loadAsync('assets/fir.webp')).then(t => { t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; }), this.bark(k.bark, track)]); this.kits[n] = { ...k, lod: [fir(n, 1), fir(n, 0)], map, barkMap: b, tri: 1, wide: firWide(n) }; return; }
       const [p, b] = await Promise.all([this.pack(k.pack, track), k.bark ? this.bark(k.bark, track) : null]); if (k.plant) { const g = p.g[k.plant]; g[0].computeBoundingBox(); const h = g[0].boundingBox.max.y, one = g.map(g => g.clone().scale(1 / h, 1 / h, 1 / h)); this.kits[n] = { ...k, lod: one.map(leaves => ({ leaves })), map: p.map, wide: g[0].boundingBox.max.x / h * 1.05 }; return; }
       this.kits[n] = { ...k, lod: [0, 1].map(i => ({ leaves: p.g[k.id + '.leaves'][i], trunk: p.g[k.id + '.trunk'][i] })), map: p.map, barkMap: b, tri: 1, wide: p.info[k.id].wide };
     })]); for (const n of names) for (const l of this.kits[n].lod) sprays(l.leaves);
@@ -150,15 +138,15 @@ export class Flora {
   // ---------- materials ----------
   leafM(k, near) {
     return patch(new T.MeshStandardMaterial({ map: k.map, side: T.DoubleSide, alphaTest: .42, alphaToCoverage: true, roughness: .8 }), {
-      key: 'crown', noMap: true, uniforms: { uLeaf: { value: new T.Vector4(...k.leaf) }, uSnowy: this.uSnowy ||= { value: 0 }, uBand: near ? this.uB0 ||= { value: new T.Vector4(-2, -1, 20, 26) } : this.uB1 ||= { value: new T.Vector4(20, 26, 60, 68) }, uGlowL: { value: k.glow }, uFull: { value: k.full || .32 }, uSpray: { value: new T.Vector2(...k.lod[near ? 0 : 1].leaves.spray) } },
-      vPars: `attribute vec4 aX;varying vec3 vWN,vLoc,vTone;varying float vAO,vFade;uniform vec4 uBand;uniform vec2 uSpray;${TONE}`,
-      vBegin: `vAO=aX.x;vec4 ip=instanceMatrix[3];float sz=length(instanceMatrix[1].xyz);vLoc=position*sz;vTone=tone(ip.xz);{float dd=distance(ip.xz,uCenter.xz);vFade=smoothstep(uBand.x,uBand.y,dd)*(1.-smoothstep(uBand.z,uBand.w,dd));}
+      key: 'crown', noMap: true, uniforms: { uLeaf: { value: new T.Vector4(...k.leaf) }, uSnowy: this.uSnowy ||= { value: 0 }, uBand: near ? this.uB0 ||= { value: new T.Vector4(-2, -1, 20, 26) } : this.uB1 ||= { value: new T.Vector4(20, 26, 60, 68) }, uGlowL: { value: k.glow }, uFull: { value: k.full || .32 }, uPads: { value: k.fir || 0 }, uSpray: { value: new T.Vector2(...k.lod[near ? 0 : 1].leaves.spray) } },
+      vPars: `attribute vec4 aX;varying vec3 vWN,vLoc,vTone;varying float vAO,vFade;uniform vec4 uBand;uniform vec2 uSpray;uniform float uPads,uSnowy;${TONE}`,
+      vBegin: `vAO=aX.x;vec4 ip=instanceMatrix[3];float sz=length(instanceMatrix[1].xyz);vLoc=position*sz;vTone=tone(ip.xz);if(uPads>.5){float hs=fract(sin(dot(aX.yzw,vec3(127.1,311.7,74.7))+floor(ip.x))*43758.5453);if(hs<uSnowy*1.6)vMapUv.x+=.5;}{float dd=distance(ip.xz,uCenter.xz);vFade=smoothstep(uBand.x,uBand.y,dd)*(1.-smoothstep(uBand.z,uBand.w,dd));}
  {float sw=position.y*position.y,ph=ip.x*.3+ip.z*.2;transformed.xz+=(uWind*(.012+.010*uStorm)*(.6+sin(uTime*.9+ph))+vec2(sin(uTime*2.3+vLoc.x*1.1+ph),cos(uTime*2.+vLoc.z*1.1+ph))*(.05+.05*uStorm)/max(sz,3.))*sw;transformed.y+=sin(uTime*2.7+vLoc.x*1.3+vLoc.z*.9)*(.03+.05*uStorm)/max(sz,3.)*sw;}
  // a branch between the eye and the cat, or right before the eye, draws back to the trunk as a whole; loose sprays shrink where they are
  {vec3 an=vec3(aX.z*2.-1.,aX.y*1.1,aX.w*2.-1.),A=uCenter+vec3(0.,.35,0.),D=cameraPosition-A,w=(instanceMatrix*vec4(an,1.)).xyz;float L=dot(D,D);
  if(L<400.){float t=clamp(dot(w-A,D)/max(L,.01),0.,1.),k=smoothstep(.75,1.2,distance(w,A+D*t)/(mix(uSpray.y,length(an.xz),uSpray.x)*sz*(1.+1.2*t*t)+mix(.12,.8,t*t)));an.xz*=1.-uSpray.x;transformed=an+(transformed-an)*k;${YOUNG}}if(vFade<=0.)transformed*=0.;}`,
       vEnd: vWNe + nudge('length(instanceMatrix[1].xyz)*.030/259.'), fPars: 'varying vec3 vWN,vLoc,vTone;varying float vAO,vFade;uniform float uGlowL;' + LEAFY + SPRAY,
-      fColor: `${FACEUP}vec4 sp=spray(map,vMapUv,vAO,vLoc,fN.y);diffuseColor=vec4(sp.rgb*vTone,sp.a*mix(.30,1.,vFade));`, fNormal: 'normal=normalize((viewMatrix*vec4(normalize(vWN),0.)).xyz);', fRough: 'roughnessFactor=mix(.95,.62,vAO);',
+      fColor: `${FACEUP}vec4 sp=spray(map,vMapUv,vAO,vLoc,fN.y);sp.a*=smoothstep(.04,.24,abs(dot(fN,normalize(cameraPosition-vWP))));diffuseColor=vec4(sp.rgb*mix(vec3(1.),vTone,leafy(sp.rgb)),sp.a*mix(.30,1.,vFade));`, fNormal: 'normal=normalize((viewMatrix*vec4(normalize(vWN),0.)).xyz);', fRough: 'roughnessFactor=mix(.95,.62,vAO);',
       fLit: `reflectedLight.directSpecular*=.22;reflectedLight.indirectDiffuse*=mix(.40,1.,vAO);reflectedLight.indirectSpecular*=vAO*.5;{float bk=max(dot(normalize(vWP-cameraPosition),uSun),0.);reflectedLight.directDiffuse+=gSunL*diffuseColor.rgb*vec3(1.05,1.15,.50)*RECIPROCAL_PI*uGlowL*leafy(diffuseColor.rgb)*mix(.35,1.,vAO)*(.22+.78*bk*bk*bk);}`,
     });
   }
@@ -241,8 +229,8 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
     const r = this.renderer, w = k.wide * 1.03, big = k.wide > .40, tw = big ? 512 : 256, V = 8, sc = new T.Scene(), rt = () => new T.WebGLRenderTarget(tw * 4, 1024, { depthBuffer: false, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, anisotropy: 4 }), col = rt(), nor = rt(), ms = this.ms ||= new T.WebGLRenderTarget(2048, 1024, { samples: 4 }); ms.viewport.set(0, 0, tw * 4, 1024);
     // everything is drawn with smooth edges on one big working surface and then copied. The surface goes when the loading is over: some drivers lose the next drawing if it is deleted at once
     clearTimeout(this.msT); this.msT = setTimeout(() => { this.ms.dispose(); this.ms = null; }, 5000);
-    const VS = 'attribute vec4 aX;varying vec2 u;varying vec3 p,n,vWP;varying float a,x;varying vec3 q;uniform float S;void main(){u=uv;a=aX.x;p=position*S;n=normal;vec4 w=modelMatrix*vec4(position,1.);x=(mat3(modelMatrix)*position).x;vWP=position;q=(viewMatrix*w).xyz;gl_Position=projectionMatrix*viewMatrix*w;}', FS = b => `uniform sampler2D m,tNoise;uniform float mode,W;uniform vec3 wood;varying vec2 u;varying vec3 p,n,vWP;varying float a,x;varying vec3 q;float qlod(sampler2D s,vec2 uv){vec2 z=vec2(textureSize(s,0)),a=dFdx(uv)*z,b=dFdy(uv)*z;return .5*log2(max(max(dot(a,a),dot(b,b)),1e-6));}${SPRAY}void main(){if(abs(x)>W)discard;${b ? 'vec4 c=vec4(wood*mix(.45,1.05,a),1.);' : 'vec3 fN=normalize(cross(dFdx(q),dFdy(q)));fN*=sign(fN.z);vec4 c=spray(m,u,a,p,fN.y);if(c.a<.40)discard;'}gl_FragColor=mode<.5?vec4(sqrt(max(c.rgb,0.)),1.):vec4(normalize(n)*.5+.5,1.);}`;
-    const u = { m: { value: k.map }, tNoise: U.tNoise, mode: { value: 0 }, W: { value: w }, S: { value: k.old === 'palm' ? 8 : 12 }, uLeaf: { value: new T.Vector4(...k.leaf) }, uSnowy: this.uSnowy, uFull: { value: k.full || .32 }, wood: { value: new T.Vector3(...MEAN[k.bark || k.old || 'bk_fir'].map((c, i) => c * (k.wood || [1, 1, 1])[i] * (this.built === 'jungle' ? [.58, .64, .80][i] : .9))) } }, ml = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: u, vertexShader: VS, fragmentShader: FS(0) }), mw = new T.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: FS(1) }), o = k.lod[0];
+    const VS = 'attribute vec4 aX;varying vec2 u;varying vec3 p,n,vWP;varying float a,x;varying vec3 q;uniform float S,uPads,uSnowy;void main(){u=uv;if(uPads>.5){float hs=fract(sin(dot(aX.yzw,vec3(127.1,311.7,74.7)))*43758.5453);if(hs<uSnowy*1.6)u.x+=.5;}a=aX.x;p=position*S;n=normal;vec4 w=modelMatrix*vec4(position,1.);x=(mat3(modelMatrix)*position).x;vWP=position;q=(viewMatrix*w).xyz;gl_Position=projectionMatrix*viewMatrix*w;}', FS = b => `uniform sampler2D m,tNoise;uniform float mode,W;uniform vec3 wood;varying vec2 u;varying vec3 p,n,vWP;varying float a,x;varying vec3 q;float qlod(sampler2D s,vec2 uv){vec2 z=vec2(textureSize(s,0)),a=dFdx(uv)*z,b=dFdy(uv)*z;return .5*log2(max(max(dot(a,a),dot(b,b)),1e-6));}${SPRAY}void main(){if(abs(x)>W)discard;${b ? 'vec4 c=vec4(wood*mix(.45,1.05,a),1.);' : 'vec3 fN=normalize(cross(dFdx(q),dFdy(q)));fN*=sign(fN.z);vec4 c=spray(m,u,a,p,fN.y);if(c.a<.40)discard;'}gl_FragColor=mode<.5?vec4(sqrt(max(c.rgb,0.)),1.):vec4(normalize(n)*.5+.5,1.);}`;
+    const u = { m: { value: k.map }, tNoise: U.tNoise, mode: { value: 0 }, W: { value: w }, S: { value: k.old === 'palm' ? 8 : 12 }, uLeaf: { value: new T.Vector4(...k.leaf) }, uSnowy: this.uSnowy, uFull: { value: k.full || .32 }, uPads: { value: k.fir || 0 }, wood: { value: new T.Vector3(...MEAN[k.bark || k.old || 'bk_fir'].map((c, i) => c * (k.wood || [1, 1, 1])[i] * (this.built === 'jungle' ? [.58, .64, .80][i] : .9))) } }, ml = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: u, vertexShader: VS, fragmentShader: FS(0) }), mw = new T.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: FS(1) }), o = k.lod[0];
     for (let v = 0; v < V; v++) for (const [g, m] of [[o.leaves, ml], [o.trunk, mw]]) if (g) { const e = new T.Mesh(g, m); e.position.set((v % 4) * 2 * w + w, (v / 4 | 0) * 1.04 + .02, 0); e.rotation.y = -v / V * 2 * Math.PI; e.frustumCulled = false; sc.add(e); }
     const cam = new T.OrthographicCamera(0, 8 * w, 2.08, 0, .1, 20); cam.position.z = 8; const cc = new T.Color(); r.getClearColor(cc); const ca = r.getClearAlpha(), sh = r.shadowMap.autoUpdate, ac = r.autoClear; r.shadowMap.autoUpdate = false; r.setClearColor(0, 0); r.autoClear = false;
     const cp = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: ms.texture }, k: { value: tw / 512 } }, vertexShader: 'uniform float k;varying vec2 v;void main(){v=vec2(uv.x*k,uv.y);gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 v;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,v);}' }), qd = new T.Mesh(new T.PlaneGeometry(2, 2), cp), s2 = new T.Scene(); qd.frustumCulled = false; s2.add(qd);
