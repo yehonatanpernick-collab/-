@@ -17,13 +17,19 @@ float getShadow(sampler2D m,vec2 ms,float si,float sb,float upm,vec4 sc){const f
  // leaves, grass and people: four reads are enough where the surface itself is this busy
  float tx=1./(ms.x*upm),w=max(tx*1.5,.06),ph=6.2832*shNoise(),s=0.;for(int i=0;i<4;i++){float f=float(i),a=f*2.39996+ph;s+=step(q.z+sb-3.3e-5,unpackRGBAToDepth(textureLod(m,q.xy+vec2(cos(a),sin(a))*sqrt((f+.5)*.25)*w*upm,0.)));}return mix(1.,s*.25,si);
 #else
- float tx=1./(ms.x*upm),ph=6.2832*shNoise(),z0=q.z+sb-(abs(shG.x)+abs(shG.y))*.62*tx,b=0.,n=0.,R=min(.85,tx*44.);
+ float tx=1./(ms.x*upm),ph=6.2832*shNoise(),z0=q.z+sb-(abs(shG.x)+abs(shG.y))*.62*tx;
+#ifdef SH_CAB
+ // in the cabin all that shades is close by: one width, and every read goes into a clean edge
+ float w=max(tx*1.3,.030),s=0.;for(int i=0;i<14;i++){float f=float(i),a=f*2.39996+ph;vec2 o=vec2(cos(a),sin(a))*sqrt((f+.5)/14.)*w;s+=step(z0+dot(o,shG),unpackRGBAToDepth(textureLod(m,q.xy+o*upm,0.)));}return mix(1.,s/14.,si);
+#else
+ float b=0.,n=0.,R=min(.85,tx*44.);
  // the search is densest in the middle, so a small part close by (a mirror, a wing post) is always found
  for(int i=0;i<uShN.x;i++){float f=float(i),a=f*2.39996+ph;vec2 o=vec2(cos(a),sin(a))*(f+.25)/float(uShN.x)*R;float d=z0+dot(o,shG)-unpackRGBAToDepth(textureLod(m,q.xy+o*upm,0.));if(d>0.){b+=d;n+=1.;}}
  if(n<.5)return 1.;float w=clamp(b/n*ZM*.030,tx*.9,R),s=0.;for(int i=0;i<uShN.y;i++){float f=float(i),a=f*2.39996-ph;vec2 o=vec2(cos(a),sin(a))*sqrt((f+.5)/float(uShN.y))*w;s+=step(z0+dot(o,shG),unpackRGBAToDepth(textureLod(m,q.xy+o*upm,0.)));}
 
  // where the filter is as wide as the search, the search reads count too
  float N=float(uShN.x),M=float(uShN.y),k=smoothstep(.6,1.,w/R);s=mix(s/M,(s+N-n)/(M+N),k);return mix(1.,mix(s,s*s*(3.-2.*s),.7),si);
+#endif
 #endif
 }
 #else

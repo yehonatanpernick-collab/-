@@ -31,13 +31,15 @@ export class Particles{
           {float a=(1.-vQ.x*vQ.x)*(1.-vQ.y*vQ.y)*vB.w,m=max(dot(normalize(vFogV),uSun),0.);gl_FragColor=vec4((uFogCol*1.7+uSunCol*vSh*(.10+2.2*pow(m,8.))+vLm*.35)*a,a*.5);return;}
         }
         // six-sided light: each texel knows how much of the light from every side reaches it through the puff
-        vec4 A=texture2D(tA,vU),B=texture2D(tB,vU);float er=.06+vAge*.34,fog=step(.25,K)*step(K,.75),a=smoothstep(er,er+.62,A.a)*smoothstep(1.,.86,r)*vB.w*1.05;a=mix(a,(.35+.65*A.a)*pow(max(1.-r*r,0.),2.)*vB.w*1.2,fog);vec3 q=vL*vL;
+        vec4 A=texture2D(tA,vU),B=texture2D(tB,vU);float er=.06+vAge*.34,fog=step(.25,K)*step(K,.75),a=vB.w*1.05;vec3 q=vL*vL;
         float s=q.x*(vL.x>0.?A.r:A.g)+q.y*(vL.y>0.?A.b:B.r)+q.z*(vL.z>0.?B.g:B.b),up=A.b*.55+(A.r+A.g+B.g)*.15,m=pow(max(dot(normalize(vFogV),uSun),0.),6.);
         vec3 c=mix(vec3(.80,.81,.84),vec3(.42,.33,.22),vB.x*(1.-fog)),sc=mix(vec3(dot(uSunCol,vec3(.3,.6,.1))),uSunCol,.55);
         c*=(sc*vSh*(1.75*s+2.6*m*(1.-.55*A.a))+uFogCol*(.35+1.05*up)+mix(vec3(dot(vLm,vec3(.3,.6,.1))),vLm,.62)*(.05+.21*up))*k;c=aerial(c);
         a*=smoothstep(0.,.30+.35*vS,bh)*smoothstep(.0,.20+.22*vS,vFogV.y+uCam.y-vB.y)*(1.-.45*uRain);{// sight line: a corridor from the camera past the car stays clear, smoke only shows beside it
         vec2 q=vFogV.xz;float al=dot(q,uLook.xy),lat=abs(q.x*uLook.y-q.y*uLook.x);float w=2.1+max(al-uLook.w,0.)*.05;float side=smoothstep(w*.8,w+2.6,lat);float far=smoothstep(uLook.w+5.,uLook.w+30.,al),by=smoothstep(uLook.w-3.4,uLook.w-1.,al)*smoothstep(uLook.w+3.5,uLook.w+1.,al)*smoothstep(1.15,.30,vFogV.y+uCam.y-vB.y);// low smoke right at the wheels hides nothing, so it stays
-        float own=step(uLook.z,0.);a*=mix(.03+.40*far+1.7*by,mix(.52,1.,own),max(side,own))*mix(smoothstep(2.5,6.5,length(vFogV)),1.,by);}a=clamp(a,0.,1.);gl_FragColor=vec4(c*a,a);}`});
+        float own=step(uLook.z,0.);a*=mix(.03+.40*far+1.7*by,mix(.52,1.,own),max(side,own))*mix(smoothstep(2.5,6.5,length(vFogV)),1.,by);}a=clamp(a,0.,1.);
+        // thin smoke is less of it, not a paler picture of it: its ragged rim goes first, so no round discs show
+        a=mix(1.-pow(1.-.985*smoothstep(er,er+.62,A.a)*smoothstep(1.,.62-.50*vAge,r),a/(3.-2.*a)),a*(.35+.65*A.a)*pow(max(1.-r*r,0.),2.)*1.143,fog);gl_FragColor=vec4(c*a,a);}`});
     this.mesh=new THREE.Mesh(g,this.mat);this.mesh.frustumCulled=false;this.mesh.renderOrder=5;G.late.add(this.mesh)}
   // eight small clouds, ray-marched once at load. Light is measured from six sides and kept in two pictures
   bake(n3,size=160){const m=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{n3:{value:n3},w:{value:0}},vertexShader:QV,fragmentShader:`precision highp sampler3D;varying vec2 vUv;uniform sampler3D n3;uniform float w;
@@ -45,7 +47,7 @@ export class Particles{
       float lt(vec3 p,vec3 d,vec3 o){float s=0.,t=.04;for(int i=0;i<4;i++){float ds=.08*exp2(float(i)*.85);s+=den(p+d*(t+ds*.5),o)*ds;t+=ds;}return s;}
       void main(){vec2 g=vUv*vec2(${CW}.,${CH}.),c=floor(g);vec2 q=(fract(g)*2.-1.)/.97;vec3 o=vec3(c*.37+.11,c.x*.23+c.y*.61);float T=1.;vec3 L=vec3(0.);const int N=22;float ds=2./float(N);
         for(int i=0;i<N;i++){vec3 p=vec3(q,1.-(float(i)+.5)*ds);float d=den(p,o);if(d<=0.)continue;vec3 s=w<.5?vec3(lt(p,vec3(1.,0.,0.),o),lt(p,vec3(-1.,0.,0.),o),lt(p,vec3(0.,1.,0.),o)):vec3(lt(p,vec3(0.,-1.,0.),o),lt(p,vec3(0.,0.,1.),o),lt(p,vec3(0.,0.,-1.),o));
-          s=max(exp(-s*7.),exp(-s*1.5)*.58);float e=exp(-d*ds*4.2);L+=T*(1.-e)*s;T*=e;if(T<.01)break;}
+          s=max(exp(-s*7.),exp(-s*1.5)*.58);float e=exp(-d*ds*2.7);L+=T*(1.-e)*s;T*=e;if(T<.01)break;}
         float a=1.-T;gl_FragColor=vec4((L+.03)/(a+.03),a);}`});
     for(const[k,w]of[['tA',0],['tB',1]]){const t=new THREE.WebGLRenderTarget(size*CW,size*CH,{depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});m.uniforms.w.value=w;blit(m,t);this.mat.uniforms[k].value=t.texture}m.dispose()}
   // g: ground height under the particle, used for fading and bouncing. at: where on the lap it was made; smoke on the road ahead of the player is drawn thin, so the next corner stays readable
