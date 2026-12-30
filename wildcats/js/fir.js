@@ -37,7 +37,7 @@ function crown(g, r, k, count, full, fat = 1) {
       spray(at(.46), az, el(.72), L * .60 * fat, f(-.2, .2), 0, 2, 2);
       for (const t of [.26, .62]) spray(at(t), az + f(-.35, .35), el(t) - f(.35, .75), L * f(.32, .44) * fat, (r() < .5 ? -1 : 1) * f(.9, 1.35), f(.1, .3), 2, 1, .8);
     } else {
-      spray(at(.02), az, el(.55), L * 1.04, f(-.3, .3), .02, 2, 1, .92); for (const d of [-1, 1]) spray(at(.30), az + d * f(.5, .8), el(.4) - .12, L * .66, d * f(.1, .5), .2, 2, 1);
+      spray(at(.02), az, el(.55), L * 1.06, f(-.3, .3), .02, 2, 1, 1.2); for (const d of [-1, 1]) spray(at(.30), az + d * f(.5, .8), el(.4) - .12, L * .72, d * f(.1, .5), .2, 2, 1, 1.2);
       spray(at(.2), az + f(-.2, .2), el(.4) - .35, L * .72, (r() < .5 ? -1 : 1) * f(.95, 1.3), .1, 1, 1, .7);
     }
   }
@@ -45,8 +45,8 @@ function crown(g, r, k, count, full, fat = 1) {
 }
 
 export function fir(name, near) {
-  const k = LOOK[name], g = pen(), t = pen(), S = near ? 11 : 6, R = near ? 12 : 5; crown(g, rng(k.seed * 131 + 7), k, near ? 190 : 100, near ? 2 : 1);
-  const r = rng(k.seed * 17), w = [r() * 6, r() * 6]; t.net(S, R, (i, j) => { const h = i * i * .92 + i * .08, a = j * 6.28319, d = (.0118 * Math.pow(1 - h, .85) + .0008) * (1 + .75 * Math.exp(-h * 60) * (1 + .35 * Math.sin(a * 5 + w[0]))), b = .004 * Math.sin(h * 7 + w[1]) * h; t.put([Math.sin(a) * d + b, h * .985, Math.cos(a) * d], [Math.sin(a), .05, Math.cos(a)], j, h, lerp(.95, .30, smooth(.0, k.low + .10, h))); });
+  const k = LOOK[name], g = pen(), t = pen(), S = near ? 11 : 6, R = near ? 12 : 5; crown(g, rng(k.seed * 131 + 7), k, near ? 190 : 136, near ? 2 : 1);
+  const r = rng(k.seed * 17), w = [r() * 6, r() * 6]; t.net(S, R, (i, j) => { const h = i * i * .92 + i * .08, a = j * 6.28319, d = (.0118 * Math.pow(1 - h, .85) + .0008) * (1 + .75 * Math.exp(-h * 60) * (1 + .35 * Math.sin(a * 5 + w[0]))), b = .004 * Math.sin(h * 7 + w[1]) * h; t.put([Math.sin(a) * d + b, h * .985, Math.cos(a) * d], [Math.sin(a), .05, Math.cos(a)], j, h, lerp(.95, .12, smooth(.0, k.low + .10, h))); });
   return { leaves: g.done(), trunk: t.done() };
 }
 

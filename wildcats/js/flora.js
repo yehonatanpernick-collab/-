@@ -31,8 +31,8 @@ function lay(g) {
 // ---------- what stands in every world ----------
 // kits: tree kinds. px: metres one bark picture covers, leaf: colour of the foliage and how dark it is deep inside, glow: light through the leaves
 const KITS = {
-  fir: { fir: 1, bark: 'bk_fir', px: 1.1, leaf: [.54, .48, .66, .16], full: .10, glow: .12, wood: [1.25, 1.15, 1.1], crown: [.48, .50] },
-  fir2: { fir: 1, bark: 'bk_fir', px: 1.1, leaf: [.60, .53, .66, .16], full: .10, glow: .14, wood: [1.25, 1.15, 1.1], crown: [.46, .50] },
+  fir: { fir: 1, bark: 'bk_fir', px: 1.1, leaf: [.54, .48, .66, .16], full: .18, glow: .12, wood: [1.25, 1.15, 1.1], crown: [.48, .50] },
+  fir2: { fir: 1, bark: 'bk_fir', px: 1.1, leaf: [.60, .53, .66, .16], full: .18, glow: .14, wood: [1.25, 1.15, 1.1], crown: [.46, .50] },
   canopy: { pack: 'tr_canopy', id: 'canopy', bark: 'bk_canopy', px: 1.7, leaf: [.74, 1.04, .62, .18], glow: 1, wood: [1.75, 2.0, 1.95] },
   broad: { pack: 'tr_broad', id: 'broad', bark: 'bk_broad', px: 1.5, leaf: [1.0, 1.14, .72, .18], glow: 1, wood: [1.0, 1.0, .92] },
   karoo: { pack: 'tr_broad', id: 'broad', bark: 'bk_broad', px: .7, leaf: [1.35, 1.02, .82, .30], glow: .8, wood: [1.7, 1.6, 1.5] },
@@ -219,7 +219,7 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
   impM(s) {
     return patch(new T.MeshStandardMaterial({ map: s.col, alphaTest: .38, alphaToCoverage: true, roughness: .9 }), {
       key: 'far', noMap: true, uniforms: { tN: { value: s.nor }, uNear: this.uNear, uGlowL: { value: s.glow } }, vPars: `attribute float aYaw;uniform float uNear;varying vec3 vI,vTone;varying vec2 vRot;varying float vFade,vY;${TONE}`,
-      vBegin: `vec4 ip=instanceMatrix*vec4(0.,0.,0.,1.);vec2 tc=normalize(cameraPosition.xz-ip.xz);float yw=atan(tc.x,tc.y),c_=cos(yw),s_=sin(yw);transformed.xz=vec2(position.x*c_,-position.x*s_);float dd=distance(uCenter.xz,ip.xz);vFade=smoothstep(uNear-8.,uNear,dd);if(vFade<=0.)transformed*=0.;
+      vBegin: `vec4 ip=instanceMatrix*vec4(0.,0.,0.,1.);vec2 tc=normalize(cameraPosition.xz-ip.xz);float yw=atan(tc.x,tc.y),c_=cos(yw),s_=sin(yw);transformed.xz=vec2(position.x*c_,-position.x*s_);float dd=distance(uCenter.xz,ip.xz);vFade=smoothstep(uNear-13.,uNear-7.,dd);if(vFade<=0.)transformed*=0.;
  float f=mod((yw-aYaw)/6.2831853*8.+16.,8.),i=floor(f);vI=vec3(i,mod(i+1.,8.),f-i);vRot=vec2(cos(aYaw),sin(aYaw));vTone=tone(ip.xz);vY=position.y;`,
       fPars: 'uniform sampler2D tN;uniform float uGlowL;varying vec3 vI,vTone;varying vec2 vRot;varying float vFade,vY;vec2 cell(float i,vec2 uv){i=floor(i+.5);return (vec2(mod(i,4.),floor(i/4.+.01))+uv)/vec2(4.,2.);}vec4 gFN;' + LEAFY,
       fColor: `vec2 ua=cell(vI.x,vMapUv),ub=cell(vI.y,vMapUv);float mx=smoothstep(.30,.70,vI.z);vec4 im=mix(texture2D(map,ua),texture2D(map,ub),mx);gFN=mix(texture2D(tN,ua),texture2D(tN,ub),mx);im.rgb/=max(im.a,.03);gFN.rgb/=max(gFN.a,.03);diffuseColor=vec4(im.rgb*im.rgb*vTone,im.a*(1.+max(0.,qlod(map,vMapUv/vec2(4.,2.)))*.30)*mix(.32,1.,vFade));`,
@@ -337,7 +337,7 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
   put(k, L) { const i = this.im[k]; if (!i) return; const a = i.instanceMatrix.array, n = Math.min(L.length, i.instanceMatrix.count); for (let j = 0; j < n; j++) a.set(L[j].m.elements, j * 16); i.count = n; i.instanceMatrix.clearUpdateRanges(); i.instanceMatrix.addUpdateRange(0, Math.max(n, 1) * 16); i.instanceMatrix.needsUpdate = true; }
   setTrees(p) {
     const D = this.q.treeDist, L = []; for (const o of this.trees) { const d = (o.x - p.x) ** 2 + (o.z - p.z) ** 2; if (d < D * D) { o.d = d; L.push(o); } } L.sort((a, b) => a.d - b.d); const F = L.length > this.q.trees ? Math.sqrt(L[this.q.trees].d) : D; L.length = Math.min(L.length, this.q.trees);
-    const n = Math.min(this.q.fine, L.length), E = Math.min(L.length > n ? Math.sqrt(L[n].d) : D, F * .7); this.uNear.value = F; this.uB0.value.set(-2, -1, E - 6, E); this.uB1.value.set(E - 7, E - 2, F - 7, F + 1);
+    const n = Math.min(this.q.fine, L.length), E = Math.min(L.length > n ? Math.sqrt(L[n].d) : D, F * .7); this.uNear.value = F; this.uB0.value.set(-2, -1, E - 5, E); this.uB1.value.set(E - 10, E - 5, F - 7, F); // the next picture is there before the last one goes
     this.slots.forEach((_, i) => { const A = [], B = [], A1 = [], B1 = []; for (const o of L) if (o.k === i) { const d = Math.sqrt(o.d); if (d < E + 5) A.push(o); if (d > E - 12) B.push(o); (d < E ? A1 : B1).push(o); } this.put('leaf' + i, A); this.put('leafB' + i, B); this.put('trunk' + i, A1); this.put('trunkB' + i, B1); });
   }
   setRocks(p) {
