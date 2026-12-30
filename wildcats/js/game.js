@@ -110,12 +110,17 @@ function vista(x, z, a) {
   return { shade: dark / (lit + dark + .01), top };
 }
 const land = () => B.jungle ? 'jungle' : B.desert ? 'dry' : 'cold';
+// coats and animals of other cats leave the graphics memory
+function tidy(k) {
+  flora.rest(); for (const n in coats) if (n !== k) coats[n].dispose?.();
+  const keep = new Set(), all = [], pics = (n, f) => { const g = preyG[n]; if (g.map) f(g.map); g.scene.traverse(o => { for (const m of [o.material].flat()) if (m) for (const x of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) if (m[x]) f(m[x]); }); }; for (const n in preyG) pics(n, t => (SPECIES[k].prey.includes(n) ? keep.add(t) : all.push(t))); for (const t of all) if (!keep.has(t)) t.dispose();
+}
 let tuned = false;
 async function setCat(k) {
   if (busy) return; busy = true; $('go').disabled = true; $('load').classList.remove('hide'); $('lT').textContent = `בדרך אל ${CATS[k].name}…`; man.need = man.got = 0; prog(); await new Promise(r => setTimeout(r, 60));
   try {
     kind = k; store.set('cat', k); B = BIOMES[k]; await Promise.all([loadCoat(k), loadShape(k), ...SPECIES[k].prey.map(loadPrey), flora.load(land(), track, old), ground.load(land(), q.tex, track, q.aniso), track(terrain.load(k, B, TX))]); store.set('last_' + worldOf(k), k);
-    const trees = flora.populate(terrain, B), az = await daylight(trees);
+    const trees = flora.populate(terrain, B), az = await daylight(trees); tidy(k);
     // a sunny, open, fairly level place to begin, looking at the high ridges
     let bs = -1e9; const r = rng(B.seed), dunes = []; for (let i = 0; i < 900; i++) { const a = r() * 6.28, d = r() * 330, x = Math.cos(a) * d, z = Math.sin(a) * d, p = { x, z }; if (terrain.base(x, z) < (B.lake ?? -1e9) + 1) continue; const s = terrain.sunAt(x, z) * 3 - terrain.slope(x, z) * 5 - flora.cover(p, 5) * 4 - d * .002; if (B.desert === 2 && s > 2.1) dunes.push([x, z]); if (s > bs) { bs = s; spawn.set(x, terrain.height(x, z), z); } }
     let bv = -9; for (let i = 0; i < 48; i++) { const a = i / 48 * 6.283, rel = Math.abs(angDiff(a, az)); let sc = -Math.abs(rel - 1.35) * .45, m = 0; for (let d = 100; d < 1800; d += 40) { const x = spawn.x + Math.sin(a) * d, z = spawn.z + Math.cos(a) * d, e = Math.atan2(terrain.base(x, z) - spawn.y, d); if (e > m) { m = e; } } sc += Math.min(m, .42) * 1.6; if (sc > bv) { bv = sc; view = a; } }

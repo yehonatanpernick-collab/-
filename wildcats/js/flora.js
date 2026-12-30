@@ -107,6 +107,8 @@ export class Flora {
     })]);
     if (world === 'jungle' && !pl.g.banana) { const o = (await old('jungle')).plants; for (const n of ['banana', 'monstera', 'taro']) { const g = dress(o[n], (x, y, z) => .15 + .85 * smooth(0, .6, y + Math.hypot(x, z) * .3), [.5, 0, .5, .5]); pl.g[n] = [g, g]; } }
     this.next = { world, rk, pl };
+    // pictures that only another world shows leave the graphics memory; they return by themselves when they are needed again
+    const on = new Set([rk.map, rk.nor, pl.map]); for (const n of names) on.add(this.kits[n].map).add(this.kits[n].barkMap); this.rest = () => { for (const k of Object.values(this.kits)) for (const t of [k.map, k.barkMap]) if (t && !on.has(t)) t.dispose(); for (const t of this.plantPics ||= []) if (!on.has(t)) t.dispose(); }; (this.plantPics ||= []).includes(pl.map) || this.plantPics.push(pl.map);
   }
   // ---------- materials ----------
   leafM(k, near) {

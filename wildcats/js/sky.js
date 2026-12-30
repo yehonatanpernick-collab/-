@@ -48,12 +48,12 @@ export class Sky {
   constructor(renderer) {
     this.u = { ...U, uDisc: { value: 1 }, uPhoto: REF.uPhoto, uSkyK: REF.uSkyK, tSky: REF.tSky, uGnd: { value: c(0, 0, 0) } }; this.pics = new Map(); this.pm = new T.PMREMGenerator(renderer);
     this.mesh = new T.Mesh(new T.SphereGeometry(1, 48, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: this.u, vertexShader: 'varying vec3 vDir;void main(){vDir=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;gl_Position.z*=.999999;}', fragmentShader: FRAG }));
-    this.mesh.frustumCulled = false; this.mesh.renderOrder = 5;
+    this.mesh.frustumCulled = false; this.mesh.renderOrder = 5; this.keep = matchMedia('(pointer:coarse)').matches ? 1 : 3;
   }
   // photographs are fetched when first needed; only the last few stay in memory
   async load(name) {
     if (!name) return; let p = this.pics.get(name); this.pics.delete(name); p ||= new T.TextureLoader().loadAsync(`assets/sky_${name}.jpg`).then(t => { t.wrapS = T.RepeatWrapping; t.generateMipmaps = false; t.minFilter = T.LinearFilter; return t; }).catch(e => { this.pics.delete(name); throw e; });
-    this.pics.set(name, p); for (const [k, q] of this.pics) { if (this.pics.size <= 3) break; if (k !== name && k !== this.name) { this.pics.delete(k); q.then(t => t.dispose(), () => { }); } } return p;
+    this.pics.set(name, p); for (const [k, q] of this.pics) { if (this.pics.size <= this.keep) break; if (k !== name && k !== this.name) { this.pics.delete(k); q.then(t => t.dispose(), () => { }); } } return p;
   }
   // show a sky; el: the height of the sun over this land, which gently bends the photograph to fit
   async set(name, el) { const s = SKIES[name]; if (s) { this.u.tSky.value = await this.load(name); this.u.uSkyK.value = .5 * Math.log(s.el / 90) / Math.log(el * 57.2958 / 90); } this.u.uPhoto.value = s ? 1 : 0; this.name = name; }
