@@ -42,7 +42,7 @@ async function setQuality(n){if(S.busy||n===S.qn)return;const a=G.q,b=quality(n)
     if(diff('tex')){bakeTextures();await tickFrame()}
     if(diff('shadow','cascades','shadowFar'))retuneCSM(b);
     if(diff('terr','terrChunk')){world.terrain(H,true);await tickFrame()}
-    if(diff('trees','cover')){const old=forest;forest=new Forest(track,H);old.dispose();await tickFrame()}
+    if(diff('trees','cover')){const old=forest;forest=new Forest(track,H,world.tex);old.dispose();await tickFrame()}
     if(diff('grass','grassFar')){grass.dispose();grass=new Grass(track);await tickFrame()}
     world.setCrowd();makeProbe();makeMirror();if(diff('sky'))await setTime(opt.time,tickFrame);
     post.dispose();post=new Post();S.scale=1;S.up=0;S.lod=0;TR.n=0;fast=0;
