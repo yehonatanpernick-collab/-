@@ -7,6 +7,10 @@ const cr=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return .5*((2*b)+(-a+c)*t+(2*a-5*b+4
 
 // street lamps: [sample, lateral offset, has a post]
 export function lampSpots(t){const o=[];for(let i=0;i<t.n-7;i+=14){const s=(i/14)%2?1:-1,st=t.w(i)>t.start-70&&t.w(i)<t.start+60;o.push([i,((s>0?t.wL:t.wR)[i]+1.6)*s,!st,s])}return o}
+// floodlight towers on the outside of the big corners: [sample, lateral offset, side]
+export function towerSpots(t){const o=[];let last=-99;for(let i=0;i<t.n;i++){const l=t.runL[i]>.95,r=t.runR[i]>.95;if((!l&&!r)||i-last<55||t.straight[i]>.1)continue;last=i;const s=l?1:-1;o.push([i,((l?t.wL:t.wR)[i]+6)*s,s])}return o}
+// gates over the circuit
+export function gateSpots(t){const o=[];let last=-999;for(let i=0;i<t.n;i++){if(t.straight[i]>.05||i-last<170)continue;let c=0;for(let j=-12;j<=12;j++)c=Math.max(c,Math.abs(t.curv[t.w(i+j)]));if(c<.0045){last=i;o.push(i)}}return o}
 
 export class Track{
   constructor(){

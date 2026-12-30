@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import {G,U,setup,inject,dropMaterial} from './gfx.js';
 import {rng,clamp,lerp,sstep,vnoise} from './util.js';
-import {makeTree,KINDS} from './trees.js';
-import {lampSpots} from './track.js';
+import {makeTree,KINDS,SMALL} from './trees.js';
+import {lampSpots,towerSpots} from './track.js';
 
 export class Forest{
   constructor(track,H,tex){this.list=[];const R=rng(77),q=G.q;const W=[-1250,-1450,2500,2600];
@@ -12,8 +12,12 @@ export class Forest{
       this.list.push({x,y:y-.1,z,k,v:R()*2|0,s:(.72+R()*.6)*(k===3?1.25:1)*(near?1:1.12),r:R()*6.283,t:.82+R()*.36,h:R()})};
     for(let i=0;i<track.n;i+=2)for(const s of[-1,1]){const d=(s>0?track.wL[i]:track.wR[i])+6+R()*R()*46;if(R()<(q.trees>.6?.8:.5)){const g=vnoise(i*.03+s*9,2.2);if(g>.24)add(track.px[i]+track.nx[i]*d*s,track.pz[i]+track.nz[i]*d*s,1)}}
     const n=q.trees*9000|0;for(let i=0;i<n;i++){const x=W[0]+R()*W[2],z=W[1]+R()*W[3];const d=vnoise(x*.006+5,z*.006)*.7+vnoise(x*.021,z*.021)*.3;if(d>.44+R()*.14)add(x,z,0)}
+    // ground cover along the circuit: bushes behind the barrier, flower patches, boulders on the slopes
+    const small=(i,s,d,k,sc)=>{const f=R()*track.ds,x=track.px[i]+track.nx[i]*d*s+track.tx[i]*f,z=track.pz[i]+track.nz[i]*d*s+track.tz[i]*f,n=track.nearest(x,z),bar=n.d>0?track.wL[n.i]:track.wR[n.i];if(n.dist<bar+1.5)return;const st=track.straight[n.i];if(st>.1&&n.dist<62&&track.w(n.i)<330)return;const y=H(x,z);if(y<3)return;this.list.push({x,y:y-.05,z,k,v:R()*2|0,s:sc*(.7+R()*.7),r:R()*6.283,t:.8+R()*.4,h:R()})};
+    for(let i=0;i<track.n;i++)for(const s of[-1,1]){const w=s>0?track.wL[i]:track.wR[i],g=vnoise(i*.05+s*31,7.7);if(R()<q.cover*(.25+1.3*g))small(i,s,w+1.8+R()*R()*16,6,1.05);if(g>.5&&R()<q.cover*1.5)small(i,s,w+1.7+R()*7,7,1.15);if(R()<q.cover*.16)small(i,s,w+3+R()*22,8,.5+R()*R()*2.2)}
     // density map (ground darkening + water depth)
-    const N=1024,f=new Float32Array(N*N),lp=new Float32Array(N*N);for(const [i,d,,s] of lampSpots(track)){const q=d-s*2.3,x=(track.px[i]+track.nx[i]*q+1300)/2600*N,z=(track.pz[i]+track.nz[i]*q+1500)/2600*N,r=36/2600*N;for(let j=Math.floor(z-r);j<=z+r;j++)for(let k=Math.floor(x-r);k<=x+r;k++)if(k>=0&&j>=0&&k<N&&j<N){const e=Math.hypot(k-x,j-z)/r;if(e<1){const h=e*36/8.5;lp[j*N+k]+=Math.pow(1+h*h,-1.5)*(1-e*e)}}}for(const t of this.list){const r=3.6*t.s,px=(t.x+1300)/2600*N,pz=(t.z+1500)/2600*N,rr=r/2600*N*1.7;for(let j=Math.floor(pz-rr);j<=pz+rr;j++)for(let i=Math.floor(px-rr);i<=px+rr;i++)if(i>=0&&j>=0&&i<N&&j<N){const d=Math.hypot(i-px,j-pz)/rr;if(d<1)f[j*N+i]=Math.min(1,f[j*N+i]+(1-d*d)*.62)}}
+    const N=1024,f=new Float32Array(N*N),lp=new Float32Array(N*N);for(const [i,d,,s] of lampSpots(track)){const q=d-s*2.3,x=(track.px[i]+track.nx[i]*q+1300)/2600*N,z=(track.pz[i]+track.nz[i]*q+1500)/2600*N,r=36/2600*N;for(let j=Math.floor(z-r);j<=z+r;j++)for(let k=Math.floor(x-r);k<=x+r;k++)if(k>=0&&j>=0&&k<N&&j<N){const e=Math.hypot(k-x,j-z)/r;if(e<1){const h=e*36/8.5;lp[j*N+k]+=Math.pow(1+h*h,-1.5)*(1-e*e)}}}
+    for(const [i,d,s] of towerSpots(track)){const q=d-s*16,x=(track.px[i]+track.nx[i]*q+1300)/2600*N,z=(track.pz[i]+track.nz[i]*q+1500)/2600*N,r=62/2600*N;for(let j=Math.floor(z-r);j<=z+r;j++)for(let k=Math.floor(x-r);k<=x+r;k++)if(k>=0&&j>=0&&k<N&&j<N){const e=Math.hypot(k-x,j-z)/r;if(e<1)lp[j*N+k]+=.16*(1-e*e)**2}}for(const t of this.list){const r=(t.k===6?.9:t.k>6?.3:3.6)*t.s,px=(t.x+1300)/2600*N,pz=(t.z+1500)/2600*N,rr=r/2600*N*1.7;for(let j=Math.floor(pz-rr);j<=pz+rr;j++)for(let i=Math.floor(px-rr);i<=px+rr;i++)if(i>=0&&j>=0&&i<N&&j<N){const d=Math.hypot(i-px,j-pz)/rr;if(d<1)f[j*N+i]=Math.min(1,f[j*N+i]+(1-d*d)*.62)}}
     const u=new Uint8Array(N*N*4);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const o=(j*N+i)*4;u[o]=f[j*N+i]*255;const z=(j+.5)/N*2600-1500;u[o+1]=z>180?clamp(-H((i+.5)/N*2600-1300,z)/14,0,1)*255:255;u[o+2]=clamp(lp[j*N+i]*.8,0,1)*255;u[o+3]=255}
     U.uForest.value?.dispose();const t=new THREE.DataTexture(u,N,N);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;U.uForest.value=t;
     // materials
@@ -32,8 +36,8 @@ export class Forest{
     const m=new THREE.Matrix4(),e=new THREE.Euler(),Q=new THREE.Quaternion();for(const t of this.list){m.compose(new THREE.Vector3(t.x,t.y,t.z),Q.setFromEuler(e.set((t.h-.5)*.09,t.r,(t.t-1)*.12)),new THREE.Vector3(t.s,t.s*(.92+t.h*.18),t.s));t.m=Float32Array.from(m.elements);t.T=t.k*2+t.v}
     this.fr=new THREE.Frustum();this.pv=new THREE.Matrix4();this.sp=new THREE.Sphere()}
   dispose(){for(const T of this.types)for(const M of T){G.scene.remove(M);M.geometry.dispose();M.dispose()}for(const m of[this.leafMat,this.trunkMat])dropMaterial(m);}
-  update(cam,force){const c=cam.position;this.pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);this.fr.setFromProjectionMatrix(this.pv);for(const T of this.types)for(const M of T)M.count=0;const nd=G.q.treeNear,nd2=nd*nd,hd2=G.q.treeHi**2;
-    for(const t of this.list){const dx=t.x-c.x,dz=t.z-c.z,d=dx*dx+dz*dz;let near=d<nd2;if(d>4900){this.sp.center.set(t.x,t.y+7*t.s,t.z);this.sp.radius=9*t.s;if(!this.fr.intersectsSphere(this.sp))continue}
+  update(cam,force){const c=cam.position;this.pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);this.fr.setFromProjectionMatrix(this.pv);for(const T of this.types)for(const M of T)M.count=0;const nd=G.q.treeNear,nd2=nd*nd,hd2=G.q.treeHi**2,cv2=(nd*1.6+30)**2;
+    for(const t of this.list){const dx=t.x-c.x,dz=t.z-c.z,d=dx*dx+dz*dz;let near=d<nd2;if(t.k>=SMALL){if(d>cv2)continue;near=d<nd2*.35}if(d>4900){this.sp.center.set(t.x,t.y+7*t.s,t.z);this.sp.radius=9*t.s;if(!this.fr.intersectsSphere(this.sp))continue}
       const M=this.types[t.T][d<hd2?0:near?2:4],i=M.count++;M.instanceMatrix.array.set(t.m,i*16);const a=M.instanceColor.array;a[i*3]=t.t*(1+.12*(t.h-.5));a[i*3+1]=t.t;a[i*3+2]=t.t*.9}
     for(const T of this.types)for(const j of[0,2,4]){const M=T[j];T[j+1].count=M.count;M.visible=T[j+1].visible=M.count>0;if(M.count){M.instanceMatrix.clearUpdateRanges();M.instanceMatrix.addUpdateRange(0,M.count*16);M.instanceMatrix.needsUpdate=true;M.instanceColor.clearUpdateRanges();M.instanceColor.addUpdateRange(0,M.count*3);M.instanceColor.needsUpdate=true}}}
 }

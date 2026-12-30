@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {CSM} from '../vendor/CSM.js';
 import {clamp,lerp,rng} from './util.js';
 
-export const U={uTime:{value:0},uSun:{value:new THREE.Vector3(0,1,0)},uFogCol:{value:new THREE.Color()},uFogSun:{value:new THREE.Color()},uFogDen:{value:.0003},uNoise:{value:null},uForest:{value:null},uCam:{value:new THREE.Vector3()},uSunCol:{value:new THREE.Color()},uLampK:{value:new THREE.Color(0,0,0)}};
+export const U={uTime:{value:0},uSun:{value:new THREE.Vector3(0,1,0)},uFogCol:{value:new THREE.Color()},uFogSun:{value:new THREE.Color()},uFogDen:{value:.0003},uNoise:{value:null},uForest:{value:null},uCam:{value:new THREE.Vector3()},uSunCol:{value:new THREE.Color()},uLampK:{value:new THREE.Color(0,0,0)},uWet:{value:.3}};
 export const G={renderer:null,csm:null,scene:null,camera:null,q:null};
 
 const FOG_PV='varying vec3 vFogV;\n';
@@ -13,12 +13,14 @@ float ig=abs(x)<.001?fd:(1.-exp(-clamp(x,-6.,60.)))/k;float f=1.-exp(-uFogDen*ex
 float g=max(dot(rd,uSun),0.);vec3 fc=mix(uFogCol,uFogSun,.75*pow(g,7.)+.25*pow(g,2.));return mix(c,fc,clamp(f,0.,1.));}\n`;
 let serial=0;
 // every lit material goes through here
+// one broken pixel in the reflection probe would be blurred over the whole car, so none may leave a material
+const BAD='{float q=dot(gl_FragColor.rgb,vec3(1.));if(!(q>=0.&&q<3e3))gl_FragColor.rgb=q>=3e3&&q<6e4?gl_FragColor.rgb*(3e3/q):vec3(0.);}';
 export function setup(mat,key,patch,lit=true){
   let base=null;if(lit&&G.csm){G.csm.setupMaterial(mat);base=mat.onBeforeCompile}
   mat.onBeforeCompile=(sh,r)=>{if(base)base.call(mat,sh,r);
     for(const k of ['uSun','uFogCol','uFogSun','uFogDen','uCam','uTime'])sh.uniforms[k]=U[k];
     sh.vertexShader=FOG_PV+sh.vertexShader.replace('#include <fog_vertex>','vFogV=transpose(mat3(viewMatrix))*mvPosition.xyz;');
-    sh.fragmentShader=FOG_F+'uniform float uTime;\n'+sh.fragmentShader.replace('#include <fog_fragment>',mat.blending===THREE.AdditiveBlending?'':'gl_FragColor.rgb=aerial(gl_FragColor.rgb);');
+    sh.fragmentShader=FOG_F+'uniform float uTime;\n'+sh.fragmentShader.replace('#include <fog_fragment>',(mat.blending===THREE.AdditiveBlending?'':'gl_FragColor.rgb=aerial(gl_FragColor.rgb);')+BAD);
     if(patch)patch(sh);
     // street-lamp pools: irradiance painted into the blue channel of the ground map, added to every lit surface
     if(lit&&!/ShaderMaterial/.test(mat.type)){const own=!/sampler2D[^;]*uForest/.test(sh.fragmentShader);sh.uniforms.uForest=U.uForest;sh.uniforms.uLampK=U.uLampK;sh.fragmentShader=(own?'uniform sampler2D uForest;':'')+'uniform vec3 uLampK;\n'+sh.fragmentShader.replace('#include <opaque_fragment>','if(uLampK.r>0.){vec3 lw=vFogV+uCam;float lm=texture2D(uForest,(lw.xz+vec2(1300.,1500.))/2600.).b;lm*=lm*1.6+.25;vec3 ln=transpose(mat3(viewMatrix))*normal;outgoingLight+=diffuseColor.rgb*uLampK*lm*(.32+.68*clamp(ln.y,0.,1.));}\n#include <opaque_fragment>')}
@@ -82,10 +84,10 @@ function noise3D(N=64){const d=new Uint8Array(N*N*N*2),R=rng(5);
   const t=new THREE.Data3DTexture(d,N,N,N);t.format=THREE.RGFormat;t.minFilter=t.magFilter=THREE.LinearFilter;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.unpackAlignment=1;t.needsUpdate=true;return t}
 
 export const TIMES={
-  day:{name:'צהריים',el:38,az:222,cov:.44,fog:.00009,exp:.92,sun:13,env:1.35,head:0,mie:.8,lamp:0,warm:1.15},
-  golden:{name:'שעת הזהב',el:11,az:238,cov:.45,fog:.00017,exp:1.12,sun:17,env:1.75,head:0,mie:1.2,lamp:0,warm:1.55},
-  dusk:{name:'שקיעה',el:5,az:250,cov:.48,fog:.00022,exp:1.55,sun:17,env:2.2,head:1,mie:1.2,lamp:2.2,warm:1.1},
-  night:{name:'לילה',el:33,az:228,cov:.42,fog:.00022,exp:1.5,sun:2.6,env:2.6,head:1,mie:.8,lamp:17,warm:1,gain:[.020,.034,.066]},
+  day:{name:'צהריים',el:38,az:222,cov:.40,fog:.00008,exp:1.06,sun:19,env:1.7,wet:.30,head:0,mie:.8,lamp:0,warm:1.15},
+  golden:{name:'שעת הזהב',el:11,az:238,cov:.42,fog:.00014,exp:1.42,sun:28,env:2.8,wet:.45,head:0,mie:1.2,lamp:0,warm:1.55},
+  dusk:{name:'שקיעה',el:5,az:250,cov:.45,fog:.00018,exp:1.80,sun:26,env:3.0,wet:.65,head:1,mie:1.2,lamp:7,warm:1.1},
+  night:{name:'לילה',el:33,az:228,cov:.42,fog:.00022,exp:1.75,sun:5,env:4.2,wet:1,head:1,mie:.8,lamp:25,warm:1,gain:[.020,.034,.066]},
 };
 const ATM=`
 const float RE=6371e3,RA=6471e3;const vec3 BR=vec3(5.5e-6,13.0e-6,22.4e-6);uniform float uMie;
@@ -139,12 +141,12 @@ void main(){vec3 d=normalize(vD);vec3 rd=d;rd.y=max(rd.y,.004);rd=normalize(rd);
     // probe horizon for fog colours
     const pr=new THREE.WebGLRenderTarget(4,1,{type:THREE.FloatType,depthBuffer:false});const s=U.uSun.value,h=new THREE.Vector3(s.x,0,s.z).normalize();
     const pm=new THREE.ShaderMaterial({vertexShader:QV,uniforms:{uSun:U.uSun,uMie:m.uMie,h:{value:h}},fragmentShader:`varying vec2 vUv;uniform vec3 uSun,h;${ATM}void main(){int i=int(gl_FragCoord.x);vec3 d=i==0?vec3(h.z,.05,-h.x):i==1?vec3(h.x,.06,h.z):i==2?vec3(-h.x,.06,-h.z):vec3(0.,1.,0.);gl_FragColor=vec4(atmo(normalize(d),uSun),1.);}`});blit(pm,pr);const b=new Float32Array(16);r.readRenderTargetPixels(pr,0,0,4,1,b);pr.dispose();r.setRenderTarget(null);
-    const dim=.86;U.uFogCol.value.setRGB((b[0]*.5+b[8]*.5)*dim,(b[1]*.5+b[9]*.5)*dim,(b[2]*.5+b[10]*.5)*dim);U.uFogSun.value.setRGB(Math.min(b[4],2.4)*.52,Math.min(b[5],1.9)*.46,Math.min(b[6],1.5)*.40);U.uFogDen.value=t.fog;for(const c of[U.uFogCol.value,U.uFogSun.value]){c.r*=gn[0];c.g*=gn[1];c.b*=gn[2]}
+    const dim=.86;U.uFogCol.value.setRGB((b[0]*.5+b[8]*.5)*dim,(b[1]*.5+b[9]*.5)*dim,(b[2]*.5+b[10]*.5)*dim);U.uFogSun.value.setRGB(Math.min(b[4],2.4)*.52,Math.min(b[5],1.9)*.46,Math.min(b[6],1.5)*.40);U.uFogDen.value=t.fog;U.uWet.value=t.wet;for(const c of[U.uFogCol.value,U.uFogSun.value]){c.r*=gn[0];c.g*=gn[1];c.b*=gn[2]}
     const wm=tr.map((x,i)=>x*[1,.94,.80][i]**((t.warm-1)*2.2));U.uSunCol.value.setRGB(...wm.map((x,i)=>x*(t.gain?gn[i]*3:1)));U.uLampK.value.setRGB(1,.66,.34).multiplyScalar(t.lamp);
     // lighting environment: clouds + sky, sun disc excluded (it is the directional light)
     const es=new THREE.Scene();const d2=this.dome.material.uniforms.disc.value;this.dome.material.uniforms.disc.value=0;es.add(this.dome);if(this.env)this.env.dispose();this.env=this.pm.fromScene(es,0,.1,200);
     // cars reflect asphalt and verge below the horizon, not more sky
-    const lum=.10*(.35*Math.min(1,e*2)+.25)*(t.gain?.12:1),gr=new THREE.Mesh(new THREE.CylinderGeometry(60,60,.1,48),new THREE.MeshBasicMaterial({color:new THREE.Color(lum*1.05,lum,lum*.9)})),hd=new THREE.Mesh(new THREE.CylinderGeometry(59,59,5,48,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color(lum*.7,lum*.9,lum*.4),side:THREE.BackSide}));gr.position.y=-1.2;hd.position.y=.6;es.add(gr,hd);if(this.carEnv)this.carEnv.dispose();this.carEnv=this.pm.fromScene(es,0,.1,200);this.carK=t.env*.82;for(const m of[gr,hd]){m.geometry.dispose();m.material.dispose()}
+    const lum=.10*(.35*Math.min(1,e*2)+.25)*(t.gain?.12:1),gr=new THREE.Mesh(new THREE.CylinderGeometry(60,60,.1,48),new THREE.MeshBasicMaterial({color:new THREE.Color(lum*1.05,lum,lum*.9)})),hd=new THREE.Mesh(new THREE.CylinderGeometry(59,59,5,48,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color(lum*.7,lum*.9,lum*.4),side:THREE.BackSide}));gr.position.y=-1.2;hd.position.y=.6;es.add(gr,hd);if(this.carEnv)this.carEnv.dispose();this.carEnv=this.pm.fromScene(es,0,.1,200);this.carK=t.env*1.15;for(const m of[gr,hd]){m.geometry.dispose();m.material.dispose()}
     this.dome.material.uniforms.disc.value=1;G.scene.add(this.dome);G.scene.environment=this.env.texture;G.scene.environmentIntensity=t.env;
     for(const l of G.csm.lights){l.color.setRGB(...(t.gain?[.55,.75,1]:wm.map(x=>x/Math.max(...wm))));l.intensity=t.sun*Math.max(...tr)**.8}
     G.csm.lightDirection.copy(U.uSun.value).negate();return t}
