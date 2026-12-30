@@ -11,7 +11,7 @@ const A=1.40,B=1.38,G=9.81,HS=1/240;
 export class Vehicle{
   constructor(track,spec){this.track=track;this.spec=spec;this.drift=true;this.loc={};this.reset(0,0)}
   reset(i,d,v=0){const t=this.track;i=t.w(((i%t.n)+t.n)%t.n);this.x=t.px[i]+t.nx[i]*d;this.z=t.pz[i]+t.nz[i]*d;this.yaw=t.yaw[i];this.vx=v;this.vy=0;this.r=0;this.steer=0;
-    this.gear=1;this.rpm=IDLE;this.shift=0;this.thr=0;this.brk=0;this.ax=0;this.ay=0;this.pitch=0;this.roll=0;this.pv=0;this.rv=0;this.heave=0;this.spin=[0,0,0,0];this.wheelV=v;this.slipR=0;this.slipF=0;this.hit=0;this.hitImp=0;this.acc=0;this.rumble=0;this.auto=true;this.spinup=0;this.sl=0;this.beta=0;this.draft=0;
+    this.gear=1;this.rpm=IDLE;this.shift=0;this.thr=0;this.brk=0;this.ax=0;this.ay=0;this.pitch=0;this.roll=0;this.pv=0;this.rv=0;this.heave=0;this.spin=[0,0,0,0];this.wheelV=v;this.slipR=0;this.slipF=0;this.hit=0;this.hitImp=0;this.acc=0;this.rumble=0;this.auto=true;this.spinup=0;this.sl=0;this.beta=0;this.draft=0;this.held=0;this.flow=0;
     t.locate(this.x,this.z,i,this.loc);this.px=this.x;this.pz=this.z;this.pyaw=this.yaw;this.y=this.loc.y;this.tick=0}
   get speed(){return Math.hypot(this.vx,this.vy)}
   setGear(g){g=clamp(g,-1,7);if(g===this.gear)return false;this.gear=g;this.shift=.09;return true}
@@ -27,6 +27,8 @@ export class Vehicle{
     // sl: 0 gripping, 1 sliding; hysteresis comes from the slip angle itself
     const sl=this.sl=dm?clamp((Math.abs(this.beta)-.10)/.14,0,1)*clamp((vt-5)/4,0,1):0,dir=this.beta<0?1:-1,into=inp.steer*dir;
     let tgt=inp.steer*maxS+(inp.assist??1)*clamp(beta*.75,-.35,.35);if(sl>0){const cs=clamp(this.beta*1.02+inp.steer*.26,-.92,.92);tgt=lerp(tgt,cs,sl*clamp(as,0,1))}tgt=clamp(tgt,-.92,.92);
+    // power-over needs a held wheel, so a quick correction never throws the tail out; right after a slide it comes easily, for linking
+    this.held=Math.abs(inp.steer)>.55?this.held+dt:0;this.flow=sl>.5?.55:Math.max(0,this.flow-dt);
     this.steer=damp(this.steer,tgt,inp.rate??13,dt);
     this.thr=damp(this.thr,inp.throttle,16,dt);this.brk=damp(this.brk,inp.brake,20,dt);
     // gearbox
@@ -43,7 +45,7 @@ export class Vehicle{
     const rn=clamp(wr/REDLINE,.12,1.05),tq=clamp(.72+1.1*rn-.85*rn*rn,.3,1.02);
     let drive=0;if(this.shift<=0&&wr<REDLINE*1.02){const P=sp.power*thr*Math.min(1,rn*1.35)*tq;drive=Math.min(P/Math.max(v,4),13500*GEARS[Math.max(1,Math.abs(this.gear))]/3.3*1.25*thr)}
     if(this.gear<0)drive=-Math.min(drive,5200)*(v<9?1:0);
-    const Df=mu*Ff,kick=dm&&!sl&&this.thr>.8&&Math.abs(inp.steer)>.55&&vt>7&&vt<42?.80-.08*sp.kick:1,Dr=mu*Fr*(inp.hand?(dm?.42:.62):lerp(kick,sp.rg,sl));
+    const Df=mu*Ff,kick=dm&&!sl&&this.thr>.8&&this.held>(this.flow>0?.04:.42)&&vt>9&&vt<46?.80-.08*sp.kick:1,Dr=mu*Fr*(inp.hand?(dm?.42:.62):lerp(kick,sp.rg,sl));
     // traction control: leave the rear tyres the grip they already spend on cornering
     const q=Math.sin(1.45*Math.atan(11.5*Math.abs(Math.atan2(this.vy-B*this.r,Math.max(v,3))))),tcap=Dr*.93*((inp.tc??1)>0&&!inp.hand&&v>8&&!sl&&kick===1?Math.sqrt(1-.85*q*q):1);
     const dem=Math.abs(drive);let spin=0;if(dem>tcap){spin=clamp(dem/Dr-.93,0,1.2);if((inp.tc??1)>0){drive=Math.sign(drive)*tcap;spin*=.25}else drive=Math.sign(drive)*Dr}
@@ -65,10 +67,18 @@ export class Vehicle{
     this.vx+=(ax+this.vy*this.r)*dt;this.vy+=(ay-this.vx*this.r)*dt;
     this.r+=(A*Fyf*Math.cos(this.steer)-B*Fyr)/(m*1.75)*dt;this.r*=1-(.9+as*1.4)*(1-sl)*dt;
     if(dm){const w=vt>1?(ay*this.vx-ax*this.vy)/(vt*vt):0;// turn rate of the velocity vector
-      if(sl>0){// hold the angle the driver asks for: steer in for more, counter-steer to straighten, lift to come back
-        const a=clamp(sp.ang*(.72+.28*this.thr)*(into>0?1+.45*into:1+1.15*into)+(inp.hand?.18:0)-(this.thr<.2&&!inp.hand?.22:0),-.25,1.02),want=w+3.1*(this.beta+dir*a);
-        this.r=damp(this.r,clamp(want,-2.6,2.6),(1.6+4.6*as)*sl,dt)}
-      if((inp.hand||kick<1)&&Math.abs(inp.steer)>.2&&sl<.9)this.r+=inp.steer*(inp.hand?5.4:2.6)*sp.kick*clamp(vt/14,0,1)*(1-sl*.8)*dt}
+      if(sl>0){const T=this.track,ah=T.curv?T.curv[T.w(L.i+Math.round(vt*.30/T.ds))]:0,bend=clamp(ah*dir/.0085,0,1);
+        // Angle: the wheel sets it. In a bend the throttle alone keeps a medium angle; on a straight a free wheel brings the car back in line.
+        const keep=Math.max(into,0,bend*.62*this.thr),a=clamp(into<-.05?sp.ang*(.45*bend+.35+1.35*into):sp.ang*(keep<.02?-.12:.34+.80*keep)*(.80+.20*this.thr)+(inp.hand?.20:0),-.5,1.05);
+        // Path: the wheel also sets how tight the arc is, and the driving aid leans it toward the line of the road and away from the wall.
+        let ay2=(into>0?lerp(5.2,13.2,into):lerp(5.2,-5,-into))*Math.min(1,surfMu*1.05)*(sp.mu/1.42)*(keep<.02?.25:1),wd=dir*ay2/Math.max(vt,6);
+        if(T.curv){const chi=wrapPi(this.yaw+this.beta-L.yaw),sh=clamp(as*.42*(1-.45*Math.abs(into)),0,.7);let wt=ah*vt-chi*1.5-clamp(L.d*.035,-.16,.16);wd=lerp(wd,wt,sh);
+          const vl=vt*Math.sin(chi),gap=vl>0?L.wL-L.d:L.wR+L.d,soon=gap-1.9-Math.abs(vl)*.55;if(soon<0)wd-=Math.sign(vl)*Math.min(.55,-soon*.16)*clamp(as,0,1.2)}
+        wd=clamp(wd,-15.5*surfMu/Math.max(vt,6),15.5*surfMu/Math.max(vt,6));
+        const f=sl*.92,dth=(wd-w)*f*dt,c0=Math.cos(dth),s0=Math.sin(dth),x0=this.vx;this.vx=x0*c0-this.vy*s0;this.vy=x0*s0+this.vy*c0;
+        const want=w+(wd-w)*f+(into<-.05?4.3:3.4)*(this.beta+dir*a);
+        this.r=damp(this.r,clamp(want,-3.1,3.1),(3+6*as)*sl,dt)}
+      if((inp.hand||kick<1)&&Math.abs(inp.steer)>.2&&sl<.9)this.r+=inp.steer*(inp.hand?8.5:3.2)*sp.kick*clamp(vt/14,0,1)*(1-sl*.8)*dt}
     if(low<1){const kr=this.vx*Math.tan(this.steer)/(A+B);this.r=lerp(kr,this.r,low);this.vy=lerp(kr*B,this.vy,Math.max(low,1-20*dt))}
     if(brk>.1&&Math.abs(this.vx)<.25&&Math.abs(drive)<500){this.vx=0;this.vy*=.9}
     this.ax=damp(this.ax,ax,14,dt);this.ay=damp(this.ay,ay+0,14,dt);

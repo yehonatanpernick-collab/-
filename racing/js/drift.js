@@ -10,14 +10,14 @@ export class DriftScore{
   reset(){this.total=0;this.chain=0;this.mult=1;this.t=0;this.gap=0;this.best=0;this.off=0;this.ang=0;this.z=-1;this.on=false;this.near=false}
   bank(){const p=Math.round(this.chain*this.mult);this.total+=p;this.best=Math.max(this.best,p);this.chain=0;this.mult=1;this.t=0;return p}
   // returns null or [event, points]
-  update(dt,v,zones,others){const L=v.loc,a=this.ang=v.vx>2?Math.abs(v.beta)*DEG:0;const lost=this.chain>40&&(v.hit>.2&&v.hitImp>2.2||Math.abs(v.vx)<2&&Math.abs(v.vy)>3||this.off>.9);
+  update(dt,v,zones,others){const L=v.loc,a=this.ang=v.vx>2?Math.abs(v.beta)*DEG:0;const lost=this.chain>40&&(v.hit>.2&&v.hitImp>3.6||Math.abs(v.vx)<2&&Math.abs(v.vy)>3||this.off>1.4);
     this.off=L.surf>=2?this.off+dt:0;if(lost){const p=Math.round(this.chain*this.mult);this.chain=0;this.mult=1;this.t=0;this.on=false;return['lost',p]}
     this.on=a>11&&v.speed>7.5&&L.surf<2;let ev=null;
     if(this.on){this.gap=0;this.t+=dt;const wall=Math.min(L.wL-L.d,L.wR+L.d)<3.1?1.35:1;this.near=false;for(const o of others)if(o!==v&&(o.x-v.x)**2+(o.z-v.z)**2<64&&Math.abs(o.beta)>.15){this.near=true;break}
       this.chain+=v.speed*Math.min(a,62)*.26*wall*(this.near?1.5:1)*this.k*dt;this.mult=Math.max(this.mult,Math.min(4,1+Math.floor(this.t/1.5)*.25+(this.zb||0)));
       const z=zones.findIndex(z=>L.i>=z.i0&&L.i<=z.i1&&Math.abs(L.d-z.d)<2.1);if(z>=0&&z!==this.z){this.z=z;const p=Math.round((zones[z].in?300:220)*this.k);this.chain+=p;this.zb=(this.zb||0)+.25;ev=['zone',p]}
       if(this.t>14){this.zb=0;ev=['bank',this.bank()]}}// a perfect chain pays out and starts again
-    else if(this.chain>0){this.gap+=dt;if(this.gap>1.1){this.zb=0;const c=this.chain;if(c<40){this.chain=0;this.mult=1;this.t=0}else ev=['bank',this.bank()]}}
+    else if(this.chain>0){this.gap+=dt;if(this.gap>1.7){this.zb=0;const c=this.chain;if(c<40){this.chain=0;this.mult=1;this.t=0}else ev=['bank',this.bank()]}}
     if(!this.chain)this.zb=0;return ev}
 }
 // chevrons painted on the asphalt, glowing when a car slides through them
