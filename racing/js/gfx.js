@@ -49,7 +49,7 @@ const TEX={
 asphalt:{s:1.7,body:`vec4 a=wo(p*150.,150.),b=wo(p*88.+3.,88.),c=wo(p*260.,260.);
  float st=smoothstep(.52,.2,a.x),s2=smoothstep(.48,.16,b.x)*step(.45,b.z),s3=smoothstep(.5,.2,c.x);
  h=.25+.38*st*(.5+.5*a.w)+.4*s2+.12*s3;float bit=fb(p*9.,9.,4);
- vec3 bi=vec3(.030,.031,.033);vec3 sa=mix(vec3(.075,.074,.072),vec3(.20,.195,.185),a.z*a.z);vec3 sb=mix(vec3(.09,.088,.085),vec3(.25,.24,.225),b.w*b.w);
+ vec3 bi=vec3(.030,.031,.033);vec3 sa=mix(vec3(.070,.069,.067),vec3(.15,.147,.14),a.z*a.z);vec3 sb=mix(vec3(.09,.088,.085),vec3(.19,.185,.175),b.w*b.w);
  col=mix(bi,sa,st*.85);col=mix(col,sb,s2*.8);col=mix(col,vec3(.06),s3*.2);col*=.8+.4*bit;ro=.82+.12*bit-.12*s2;`},
 grass:{s:5.,body:`h=.08;col=mix(vec3(.030,.026,.014),vec3(.045,.042,.018),fb(p*14.,14.,4));ro=.95;
  for(int l=0;l<7;l++){float N=26.+float(l)*7.;vec2 q=p*N+float(l)*5.3;vec2 i=floor(q),f=q-i;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y);vec2 id=mod(i+g,N);vec2 r=h2(id+float(l)*91.),r2=h2(id+float(l)*91.+400.);
@@ -85,10 +85,10 @@ function noise3D(N=64){const d=new Uint8Array(N*N*N*2),R=rng(5);
   const t=new THREE.Data3DTexture(d,N,N,N);t.format=THREE.RGFormat;t.minFilter=t.magFilter=THREE.LinearFilter;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.unpackAlignment=1;t.needsUpdate=true;return t}
 
 export const TIMES={
-  day:{name:'צהריים',el:38,az:222,cov:.42,fog:.00060,exp:1.06,gr:[[-.010,.002,.016],[.026,.010,-.022],1.14],sun:19,env:1.7,wet:.30,head:0,mie:.8,lamp:0,warm:1.15},
-  golden:{name:'שעת הזהב',el:11,az:238,cov:.46,fog:.00080,exp:1.38,gr:[[-.004,.000,.020],[.040,.012,-.034],1.16],sun:28,env:2.8,wet:.45,head:0,mie:1.2,lamp:0,warm:1.55},
-  dusk:{name:'שקיעה',el:4.2,az:250,cov:.50,fog:.00090,exp:1.55,sun:33,env:2.2,dk:1,gr:[[-.004,-.002,.030],[.030,.008,-.024],1.08],wet:.65,head:1,mie:1.2,lamp:7,warm:1.1},
-  night:{name:'לילה',el:33,az:228,cov:.42,fog:.00085,exp:1.75,gr:[[-.010,.002,.026],[.030,.010,-.024],1.12],sun:5,env:4.2,wet:1,head:1,mie:.8,lamp:25,warm:1,gain:[.020,.034,.066]},
+  day:{name:'צהריים',el:38,az:222,cov:.42,fog:.00060,exp:1.06,gr:[[-.010,.002,.016],[.026,.010,-.022],1.14],sun:19,env:1.7,vol:.0011,wet:.30,head:0,mie:.8,lamp:0,warm:1.15},
+  golden:{name:'שעת הזהב',el:11,az:238,cov:.46,fog:.00080,exp:1.38,gr:[[-.004,.000,.020],[.040,.012,-.034],1.16],sun:28,env:2.8,vol:.0013,wet:.45,head:0,mie:1.2,lamp:0,warm:1.55},
+  dusk:{name:'שקיעה',el:4.2,az:250,cov:.50,fog:.00090,exp:1.55,sun:33,env:2.2,vol:.0042,dk:1,gr:[[.004,-.003,.020],[.034,.010,-.026],1.08],wet:.65,head:1,mie:1.2,lamp:7,warm:1.1},
+  night:{name:'לילה',el:33,az:228,cov:.42,fog:.00085,exp:1.75,gr:[[-.010,.002,.026],[.030,.010,-.024],1.12],sun:5,env:4.2,vol:.010,wet:1,head:1,mie:.8,lamp:25,warm:1,gain:[.020,.034,.066]},
 };
 const ATM=`
 const float RE=6371e3,RA=6471e3;const vec3 BR=vec3(5.5e-6,13.0e-6,22.4e-6);uniform float uMie;
@@ -115,7 +115,7 @@ float hg(float m,float g){return .0796*(1.-g*g)/pow(1.+g*g-2.*g*m,1.5);}
 void main(){vec3 d=normalize(vD);vec3 rd=d;rd.y=max(rd.y,.004);rd=normalize(rd);vec3 c=atmo(rd,uSun);
  float mu=dot(rd,uSun);
  // sunset: orange at the sun, red and magenta around it, violet overhead
- if(dk>0.){float az=dot(normalize(rd.xz),normalize(uSun.xz))*.5+.5,y=rd.y;vec3 g=mix(mix(vec3(.50,.25,.42),vec3(2.7,.80,.10),pow(az,2.2)),mix(vec3(.24,.16,.42),vec3(1.45,.30,.20),pow(az,1.7)),smoothstep(.0,.17,y));g=mix(g,mix(vec3(.085,.085,.30),vec3(.34,.13,.42),az),smoothstep(.10,.50,y));g=mix(g,vec3(.07,.06,.24),smoothstep(.45,1.,y));g+=vec3(3.2,.95,.16)*pow(max(mu,0.),26.)+vec3(1.1,.26,.10)*pow(max(mu,0.),5.)*.6;c=mix(c,g*.85,dk);}
+ if(dk>0.){float az=dot(normalize(rd.xz),normalize(uSun.xz))*.5+.5,y=rd.y;vec3 g=mix(mix(vec3(.98,.40,.36),vec3(2.7,.80,.10),pow(az,2.2)),mix(vec3(.66,.25,.31),vec3(1.45,.30,.20),pow(az,1.7)),smoothstep(.0,.17,y));g=mix(g,mix(vec3(.17,.09,.32),vec3(.34,.13,.42),az),smoothstep(.10,.50,y));g=mix(g,vec3(.07,.06,.24),smoothstep(.45,1.,y));g+=vec3(3.2,.95,.16)*pow(max(mu,0.),26.)+vec3(1.1,.26,.10)*pow(max(mu,0.),5.)*.6;c=mix(c,g*.85,dk);}
  if(ov>0.){float l=dot(c,vec3(.3,.5,.2));c=mix(c,mix(vec3(l),c,.35)*vec3(.86,.94,1.05)*.8,ov);}
  // cirrus
  if(rd.y>.02){vec2 q=rd.xz/rd.y*7.;float a=texture(uNoise,q*vec2(.012,.03)+.3).r,b=texture(uNoise,q*vec2(.035,.10)+a*.15).b;float ci=smoothstep(.45,.85,a)*smoothstep(.25,.8,b)*.55*smoothstep(.03,.2,rd.y);c=mix(c,sunC*(.16+.55*hg(mu,.7))+amb*.9,ci*.6);}
@@ -134,10 +134,10 @@ void main(){vec3 d=normalize(vD);vec3 rd=d;rd.y=max(rd.y,.004);rd=normalize(rd);
       fragmentShader:`varying vec3 vD;uniform samplerCube sky;uniform vec3 uSun,sunC,uFogCol,uFogSun;uniform float disc,star,uFogDen;float sh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}void main(){vec3 d=normalize(vD);vec3 c=textureCube(sky,d).rgb;if(star>0.){vec3 g=d*190.,i=floor(g);float q=sh(i);float s=step(.985,q)*smoothstep(.42,.0,length(fract(g)-.5))*fract(q*913.);c+=vec3(.8,.9,1.1)*s*1.6*smoothstep(.05,.3,d.y)*smoothstep(.055,.02,c.g);}float m=dot(d,uSun);float occ=smoothstep(3.5,.6,dot(c,vec3(.33)))*0.+1.;
         c+=sunC*disc*mix(1.,.05,star)*(smoothstep(.99990,.99996,m)*55.+pow(max(m,0.),1800.)*1.8+pow(max(m,0.),220.)*.12)*occ;vec3 f=mix(uFogCol,uFogSun,.75*pow(max(m,0.),7.)+.25*pow(max(m,0.),2.));c=mix(c,f,max(smoothstep(.05,-.01,d.y)*.9,1.-exp(-uFogDen*83./max(d.y,.004))));gl_FragColor=vec4(c,1.);}`}));
     this.dome.frustumCulled=false;this.dome.renderOrder=-10}
-  async set(id,tick,wx='clear'){const t=this.t={...TIMES[id]},r=G.renderer,D=Math.PI/180;const low=t.dk||t.warm>1.5;if(wx==='rain')Object.assign(t,{cov:low?.60:.74,sun:t.sun*(low?.55:.30),fog:.0019,env:t.env*(low?1.1:1.25),exp:t.exp*1.05,head:1,lamp:Math.max(t.lamp,5)});if(wx==='fog')Object.assign(t,{cov:.42,sun:t.sun*.95,fog:.0115,env:t.env*.95,exp:t.exp*.94,head:1,lamp:Math.max(t.lamp,6)});
+  async set(id,tick,wx='clear'){const t=this.t={...TIMES[id]},r=G.renderer,D=Math.PI/180;const low=t.dk||t.warm>1.5;if(wx==='rain')Object.assign(t,{cov:low?.60:.74,sun:t.sun*(low?.55:.30),fog:.0019,vol:(t.vol||0)*.8,env:t.env*(low?1.1:1.25),exp:t.exp*1.05,head:1,lamp:Math.max(t.lamp,5)});if(wx==='fog')Object.assign(t,{cov:.42,sun:t.sun*.95,fog:.0115,vol:(t.vol||0)*2.2,env:t.env*.95,exp:t.exp*.94,head:1,lamp:Math.max(t.lamp,6)});
     U.uRain.value=wx==='rain'?1:0;U.uFogDen.value=t.fog;const el=t.el*D,az=t.az*D;U.uSun.value.set(Math.cos(el)*Math.sin(az),Math.sin(el),-Math.cos(el)*Math.cos(az)).normalize();
     const tr=sunTransmit(U.uSun.value,t.mie),m=this.mat.uniforms,gn=t.gain||[1,1,1];m.gain.value.set(...gn);this.dome.material.uniforms.star.value=t.gain?1:0;m.uMie.value=t.mie;m.dk.value=t.dk||0;m.ov.value=low||t.gain?0:wx==='rain'?.8:wx==='fog'?.5:0;m.cov.value=t.cov;m.sunC.value.set(tr[0],tr[1],tr[2]).multiplyScalar(5);if(t.dk)m.sunC.value.set(4.4,1.45,.42);
-    const e=Math.sin(el);m.amb.value.set(.20,.30,.48).multiplyScalar(.25+1.1*Math.min(1,e*1.6)).add(new THREE.Vector3(tr[0],tr[1],tr[2]).multiplyScalar(.10));if(t.dk)m.amb.value.set(.19,.13,.34);
+    const e=Math.sin(el);m.amb.value.set(.20,.30,.48).multiplyScalar(.25+1.1*Math.min(1,e*1.6)).add(new THREE.Vector3(tr[0],tr[1],tr[2]).multiplyScalar(.10));if(t.dk)m.amb.value.set(.25,.14,.27);
     const S=G.q.sky;if(this.rt&&this.rt.width!==S){this.rt.dispose();this.rt=null}if(!this.rt){this.rt=new THREE.WebGLCubeRenderTarget(S,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});}
     const cc=new THREE.CubeCamera(.1,10,this.rt);cc.coordinateSystem=r.coordinateSystem;cc.updateCoordinateSystem();cc.updateMatrixWorld(true);const ac=r.autoClear;r.autoClear=false;
     this.rt.scissorTest=true;const Q=S>300?2:1;const gm=this.rt.texture.generateMipmaps;
@@ -146,7 +146,7 @@ void main(){vec3 d=normalize(vD);vec3 rd=d;rd.y=max(rd.y,.004);rd=normalize(rd);
     // probe horizon for fog colours
     const pr=new THREE.WebGLRenderTarget(4,1,{type:THREE.FloatType,depthBuffer:false});const s=U.uSun.value,h=new THREE.Vector3(s.x,0,s.z).normalize();
     const pm=new THREE.ShaderMaterial({vertexShader:QV,uniforms:{uSun:U.uSun,uMie:m.uMie,h:{value:h}},fragmentShader:`varying vec2 vUv;uniform vec3 uSun,h;${ATM}void main(){int i=int(gl_FragCoord.x);vec3 d=i==0?vec3(h.z,.05,-h.x):i==1?vec3(h.x,.06,h.z):i==2?vec3(-h.x,.06,-h.z):vec3(0.,1.,0.);gl_FragColor=vec4(atmo(normalize(d),uSun),1.);}`});blit(pm,pr);const b=new Float32Array(16);r.readRenderTargetPixels(pr,0,0,4,1,b);pr.dispose();r.setRenderTarget(null);
-    const dim=.86;U.uFogCol.value.setRGB((b[0]*.5+b[8]*.5)*dim,(b[1]*.5+b[9]*.5)*dim,(b[2]*.5+b[10]*.5)*dim);U.uFogSun.value.setRGB(Math.min(b[4],2.4)*.52,Math.min(b[5],1.9)*.46,Math.min(b[6],1.5)*.40);if(t.dk){U.uFogCol.value.setRGB(.30,.19,.36);U.uFogSun.value.setRGB(1.95,.60,.14)}else if(t.gain&&wx!=='clear'){const k=wx==='fog'?3.2:1.3;U.uFogCol.value.setRGB(.026*k,.031*k,.046*k);U.uFogSun.value.setRGB(.034*k,.041*k,.058*k)}else if(!t.gain&&wx!=='clear'){for(const c of[U.uFogCol.value,U.uFogSun.value]){const l=c.r*.3+c.g*.5+c.b*.2;const k=low?.25:wx==='fog'?.40:.7;c.lerp(new THREE.Color(l*.93,l*.98,l*1.05),k)}}U.uWet.value=wx==='rain'?1:t.wet;if(wx==='clear'||!t.gain)for(const c of[U.uFogCol.value,U.uFogSun.value]){c.r*=gn[0];c.g*=gn[1];c.b*=gn[2]}
+    const dim=.86;U.uFogCol.value.setRGB((b[0]*.5+b[8]*.5)*dim,(b[1]*.5+b[9]*.5)*dim,(b[2]*.5+b[10]*.5)*dim);U.uFogSun.value.setRGB(Math.min(b[4],2.4)*.52,Math.min(b[5],1.9)*.46,Math.min(b[6],1.5)*.40);if(t.dk){U.uFogCol.value.setRGB(.44,.215,.30);U.uFogSun.value.setRGB(1.95,.60,.14)}else if(t.gain&&wx!=='clear'){const k=wx==='fog'?3.2:1.3;U.uFogCol.value.setRGB(.026*k,.031*k,.046*k);U.uFogSun.value.setRGB(.034*k,.041*k,.058*k)}else if(!t.gain&&wx!=='clear'){for(const c of[U.uFogCol.value,U.uFogSun.value]){const l=c.r*.3+c.g*.5+c.b*.2;const k=low?.25:wx==='fog'?.40:.7;c.lerp(new THREE.Color(l*.93,l*.98,l*1.05),k)}}U.uWet.value=wx==='rain'?1:t.wet;if(wx==='clear'||!t.gain)for(const c of[U.uFogCol.value,U.uFogSun.value]){c.r*=gn[0];c.g*=gn[1];c.b*=gn[2]}
     const wm=t.dk?[.95,.42,.15]:tr.map((x,i)=>x*[1,.94,.80][i]**((t.warm-1)*2.2));U.uSunCol.value.setRGB(...wm.map((x,i)=>x*(t.gain?gn[i]*3:1)));U.uLampK.value.setRGB(1,.66,.34).multiplyScalar(t.lamp);
     // lighting environment: clouds + sky, sun disc excluded (it is the directional light)
     const es=new THREE.Scene();const d2=this.dome.material.uniforms.disc.value;this.dome.material.uniforms.disc.value=0;es.add(this.dome);if(this.env)this.env.dispose();this.env=this.pm.fromScene(es,0,.1,200);

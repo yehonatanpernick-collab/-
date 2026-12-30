@@ -14,7 +14,10 @@ export function gateSpots(t){const o=[];let last=-999;for(let i=0;i<t.n;i++){if(
 // grandstands on the outside of the corners: [first sample, last sample, side, rows]
 const STANDS=[[298,352,-1,9],[398,446,-1,8],[584,624,1,8],[684,722,-1,9],[748,802,-1,8],[914,952,-1,9],[1036,1088,1,9],[1194,1246,-1,9],[1376,1414,1,8],[1492,1534,-1,8]];
 export function standSpots(t){return STANDS.map(([a,b,s,rows])=>{let D=0;for(let i=a;i<=b;i++)D=Math.max(D,(s>0?t.wL:t.wR)[i]);return{a,b,s,rows,D:D+7.5}})}
-export function inStand(t,i,d){for(const q of t.stands??=standSpots(t))if(i>=q.a-5&&i<=q.b+5&&d*q.s>q.D-5&&d*q.s<q.D+q.rows*.86+7)return true;return false}
+export function inStand(t,i,d){for(const q of t.stands??=standSpots(t))if(i>=q.a-5&&i<=q.b+5&&d*q.s>q.D-5&&d*q.s<q.D+q.rows*.86+7)return true;for(const [a,b,s] of t.screens??=screenSpots(t))if(i>a-42&&i<a+6&&d*s>5&&d*s<b*s+10)return true;return false}
+
+// big screens that show the race, turned towards the oncoming cars
+export function screenSpots(t){return[0,1,4,7,9].map(k=>standSpots(t)[k]).map(q=>[t.w(q.b+11),(q.D+1.5)*q.s,q.s])}
 
 export class Track{
   constructor(){

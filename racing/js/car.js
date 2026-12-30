@@ -50,6 +50,7 @@ export class CarView{
     {const m=new THREE.Mesh(driver(),s.misc);m.position.set(.37,-.03,-.20);this.driver=m;this.body.add(m)}
     this.blob=new THREE.Mesh(blobG,s.blob);this.blob.position.set(0,.03,.24);this.blob.renderOrder=1;this.root.add(this.blob);G.scene.add(this.root);
     if(!o.hero){const m=new THREE.Mesh(poolG,poolMat());m.position.y=.04;m.renderOrder=1;this.root.add(m)}
+    {const m=this.red=new THREE.Mesh(redG,redMat());m.position.y=.045;m.renderOrder=1;m.visible=false;this.root.add(m);for(const g of beamG){const b=new THREE.Mesh(g,beamMat());b.renderOrder=4;this.body.add(b)}}
     this.M=new THREE.Matrix4();this.prev=new THREE.Matrix4();this.pos=new THREE.Vector3()}
   build(l){const S=src[l],b=new THREE.Group(),w=[];this.body.add(b);const add=(set,par,cast)=>{for(const k in set){const m=new THREE.Mesh(set[k],this.mats[k]);m.castShadow=cast&&k!=='headlight'&&k!=='brakelight';m.receiveShadow=true;if(k==='glass')m.renderOrder=3;par.add(m)}};add(S.body,b,true);if(S.int){const m=new THREE.Mesh(S.int.misc,sharedMats().cabin);m.receiveShadow=true;b.add(m)}
     const wg=new THREE.Group();this.root.add(wg);for(const k of['FrontL','FrontR','RearL','RearR']){const g=new THREE.Group(),sp=new THREE.Group();g.position.set(...HUB[k]);add(S['wheel_'+k],sp,true);if(S['cal_'+k])add(S['cal_'+k],g,false);g.add(sp);const d=new THREE.Mesh(discG,sharedMats().disc);d.position.x=k.endsWith('L')?.15:-.15;d.visible=false;g.add(d);wg.add(g);w.push([g,sp,d])}
@@ -61,11 +62,18 @@ export class CarView{
     const T=U.uTime.value,rb=v.rumble*(Math.sin(T*83+x)*.006+Math.sin(T*131)*.004);this.body.rotation.set(v.pitch,0,v.roll);this.body.position.y=rb+Math.sin(T*70)*.0006;
     const dist=cam?cam.position.distanceTo(this.pos):0;let c=0;if(this.lods.length>1)c=dist<(G.q.carNear||38)?0:1;this.lods.forEach((q,k)=>{q.b.visible=q.wg.visible=k===c});const q=this.lods[c];
     q.w.forEach(([g,sp,d],k)=>{g.rotation.y=k<2?v.steer:0;g.position.y=.368+rb*.5;sp.rotation.x=v.spin[k];d.visible=v.speed>9});sharedMats().disc.opacity=.78;
-    const br=v.brk>.05&&v.gear>=0;this.tail.emissiveIntensity=(br?22:0)+(this.night?7:1.6);this.driver.visible=dist<60}
+    const br=v.brk>.05&&v.gear>=0;this.tail.emissiveIntensity=(br?30:0)+(this.night?8:1.8);this.red.visible=br;this.driver.visible=dist<60}
 }
 const _n=new THREE.Vector3(),_f=new THREE.Vector3(),_x=new THREE.Vector3();
 // light the headlights throw on the road (the player's car has a real spotlight)
 let poolM=null;const poolG=new THREE.PlaneGeometry(7,20).rotateX(-Math.PI/2).translate(0,0,12.2);
 const poolMat=()=>poolM??=setup(new THREE.MeshBasicMaterial({color:0xcfe0ff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5}),'pool',sh=>{inject(sh,'vertexShader',[['#include <common>','#include <common>\nvarying vec2 vPU;'],['#include <begin_vertex>','#include <begin_vertex>\nvPU=vec2(position.x,position.z-2.2);']]);inject(sh,'fragmentShader',[['#include <common>','#include <common>\nvarying vec2 vPU;'],['#include <map_fragment>','{float w=.7+vPU.y*.16;float a=exp(-pow(abs(vPU.x)/w,2.)*1.6)*smoothstep(0.,2.5,vPU.y)*(1.-smoothstep(8.,20.,vPU.y));diffuseColor.a*=a;}']])},false);
+// red light on the road behind a braking car, and headlight beams in wet or misty air
+const redG=new THREE.PlaneGeometry(4.6,5).rotateX(-Math.PI/2).translate(0,0,-4.3);let redM=null,beamM=null;
+const redMat=()=>redM??=setup(new THREE.MeshBasicMaterial({color:0xff1606,transparent:true,opacity:.42,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5}),'redpool',sh=>{inject(sh,'vertexShader',[['#include <common>','#include <common>\nvarying vec2 vPU;'],['#include <begin_vertex>','#include <begin_vertex>\nvPU=vec2(position.x,-position.z-1.8);']]);inject(sh,'fragmentShader',[['#include <common>','#include <common>\nvarying vec2 vPU;'],['#include <map_fragment>','{float a=exp(-vPU.x*vPU.x*.9)*smoothstep(0.,.5,vPU.y)*exp(-vPU.y*.75);diffuseColor.a*=a;}']])},false);
+const beamG=(()=>{const L=13,a=new THREE.CylinderGeometry(.09,1.5,L,20,1,true).translate(0,-L/2,0).rotateX(-Math.PI/2+.035);return[-1,1].map(s=>a.clone().translate(s*.68,.62,2.05))})();
+const beamMat=()=>beamM??=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,uniforms:{k:{value:0},uCam:U.uCam},vertexShader:'varying vec3 vN,vW;varying float vZ;void main(){vZ=(position.z-2.05)/13.;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:'varying vec3 vN,vW;varying float vZ;uniform vec3 uCam;uniform float k;void main(){vec3 v=uCam-vW;float f=pow(abs(dot(normalize(vN),normalize(v))),2.2);float a=f*pow(max(1.-vZ,0.),2.2)*smoothstep(0.,.02,vZ)*smoothstep(1.5,5.,length(v));gl_FragColor=vec4(vec3(.80,.90,1.15)*a*k,0.);}'});
+export const setBeams=k=>{const m=beamMat();m.uniforms.k.value=k;m.visible=k>0};
 export const setPools=k=>{const m=poolMat();m.opacity=.20*k;m.visible=k>0};
 export const headMat=()=>sharedMats().head;export const setEnv=(mats,tex,k=1)=>{for(const m of mats){m.envMap=tex;m.envMapIntensity=k}};export const carMats=()=>{const s=sharedMats();return[s.carbon,s.glass,s.misc,s.grille,s.tire]};
