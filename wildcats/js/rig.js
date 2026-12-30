@@ -33,11 +33,11 @@ export class Rig {
     this.off = bk.names.map((n, j) => body?.off[n] && !n.endsWith('Nub') ? body.off[n].map((v, a) => v - bk.rest[j][a]) : [0, 0, 0]); // where this body's joints differ from the clips' skeleton
    
     this.bk = bk; this.frame = frame; this.gaits = gaits; this.size = size; const by = {}; root.traverse(o => { if (o.isBone) by[o.name] = o; }); this.by = by; this.bones = bk.names.map(n => by[n]);
-    this.w = {}; this.tm = {}; for (const k in bk.T) { this.w[k] = 0; this.tm[k] = 0; } this.w[base] = 1; this.M = 0; this.f = 0; this.duty = .6; this.moving = false; this.reach = 0; this.fr = new Float32Array(5);
-    this.legs = bk.legs.map(l => ({ b: l.b.map(n => by[n]), front: l.front, u: 0, st: FREE, lock: V(), cur: V(), o: V(), n: V(), from: V(), w: V(), t: 0, s0: 0, k: 0, ov: 0, dur: .24, h0: 0, step: false }));
+    this.w = {}; this.tm = {}; for (const k in bk.T) { this.w[k] = 0; this.tm[k] = 0; } this.w[base] = 1; this.M = 0; this.f = 0; this.duty = .6; this.moving = false; this.reach = 0; this.rise = this.tip = 0; this.fr = new Float32Array(5);
+    this.legs = bk.legs.map(l => ({ b: l.b.map(n => by[n]), front: l.front, u: 0, st: FREE, lock: V(), cur: V(), o: V(), n: V(), from: V(), w: V(), t: 0, s0: 0, k: 0, ov: 0, dur: .24, h0: 0, sy: 0, step: false }));
     this.compose(); frame.updateWorldMatrix(true, true); for (const l of this.legs) l.h0 = frame.worldToLocal(l.b[3].getWorldPosition(_a)).y;
   }
-  reset() { for (const l of this.legs) { l.st = FREE; l.t = 9; l.k = 1; } this.moving = false; this.reach = 0; }
+  reset() { for (const l of this.legs) { l.st = FREE; l.t = 9; l.k = 1; l.sy = 0; } this.rise = this.tip = 0; this.moving = false; this.reach = 0; }
   // ground speed v (m/s) -> stride frequency and the phase of each leg
   gait(dt, v, long = 1) {
     let sum = 0, st = 0, du = 0; for (const k in this.gaits) { const w = this.w[k], g = this.gaits[k], e = g.nat ? Math.sqrt(clamp(v / this.size / g.nat, .2, 2.6)) : 1; sum += w; st += w * g.stride * e; du += w * Math.min(.6, g.duty / e); }
@@ -58,15 +58,15 @@ export class Rig {
   }
   // Feet: planted feet stay where they landed; a swinging foot carries its offset home; standing animals take small corrective steps.
   feet(dt, ter, o) {
-    const S = this.size, air = o.air, thr = (o.loose || .10) * S; let busy = 0, ex = 0; for (const l of this.legs) if (l.st === STEP) busy++;
+    const S = this.size, air = o.air, thr = (o.loose || .10) * S, lim = .5 * S, st = (x, z) => { const h = ter.step ? ter.step(x, z) : 0; return h < lim ? h : Math.max(0, lim * 3 - h * 2); }; let busy = 0, ex = 0; // st: a stone under the paw for (const l of this.legs) if (l.st === STEP) busy++;
     this.frame.updateWorldMatrix(true, true);
     this.legs.forEach((l, i) => {
       if (!isFinite(l.cur.x + l.cur.y + l.lock.x)) { l.st = FREE; l.t = 9; l.k = 1; l.cur.set(0, 0, 0); l.lock.set(0, 0, 0); } const n = l.b[3].getWorldPosition(l.n), fh = this.frame.worldToLocal(_a.copy(n)).y; l.step = false; l.t += dt; const du = this.duty, sw = l.u >= du, s = sw ? (l.u - du) / (1 - du) : 0;
-      if (air) { l.st = FREE; l.t = 0; l.k = damp(l.k, 0, 18, dt); l.cur.copy(n); l.w.copy(n); if (l.k < .02) return; }
+      if (air) { l.st = FREE; l.t = 0; l.sy = 0; l.k = damp(l.k, 0, 18, dt); l.cur.copy(n); l.w.copy(n); if (l.k < .02) return; }
       const plant = p => { l.st = PLANT; l.t = 0; l.lock.copy(p); l.step = true; };
       if (!air) {
         l.k = damp(l.k, 1, 20, dt); const err = Math.hypot(l.lock.x - n.x, l.lock.z - n.z);
-        if (l.st === FREE) { if (n.y - ter.height(n.x, n.z) < l.h0 + .10 * S || l.t > (l.front ? .05 : .13)) { plant(n); if (!l.front && o.landed) l.step = true; } }
+        if (l.st === FREE) { const e = st(n.x, n.z); if (n.y - ter.height(n.x, n.z) - e < l.h0 + .10 * S || l.t > (l.front ? .05 : .13)) { l.sy = e; plant(n); if (!l.front && o.landed) l.step = true; } }
         else if (Math.hypot(l.cur.x - n.x, l.cur.z - n.z) > 2 * S) { l.lock.copy(n); l.cur.copy(n); l.st = PLANT; }
         else if (this.moving) {
           if (l.st === PLANT && (sw && (l.pu < du || s < .4) || err > .62 * S || l.ov > .07 * S)) { if (!sw) { l.u = du; } l.st = SWING; l.t = 0; l.s0 = sw ? s : 0; l.o.copy(l.cur).sub(n); l.o.y = 0; }
@@ -75,12 +75,14 @@ export class Rig {
         } else if (l.st === SWING || l.st === PLANT && (l.ov > .05 * S || err > thr && busy < (err > .4 * S ? 3 : err > thr * 2 ? 2 : 1))) { l.st = STEP; l.t = 0; l.from.copy(l.cur); l.dur = err > .35 * S ? .17 : .24; busy++; }
       }
       const c = l.cur;
-      if (l.st === PLANT) { c.copy(l.lock); c.y = ter.height(c.x, c.z) + l.h0; }
-      else if (l.st === SWING) { const q = clamp((s - l.s0) / (.9 - l.s0), 0, 1), r = 1 - smooth(0, 1, q); c.set(n.x + l.o.x * r, 0, n.z + l.o.z * r); c.y = ter.height(c.x, c.z) + l.h0 + (Math.max(0, fh - l.h0) + .035 * S * Math.sin(Math.PI * s)) * Math.min(1, l.t / .07) * (1 - smooth(.78, 1, s)); }
-      else if (l.st === STEP) { const q = clamp(l.t / l.dur, 0, 1), e = smooth(0, 1, q); c.set(lerp(l.from.x, n.x, e), 0, lerp(l.from.z, n.z, e)); c.y = ter.height(c.x, c.z) + l.h0 + Math.sin(Math.PI * q) * .07 * S; if (q >= 1) { l.st = PLANT; l.lock.copy(c); l.step = true; } }
+      if (l.st === PLANT) { c.copy(l.lock); l.sy = damp(l.sy, st(c.x, c.z), 26, dt); c.y = ter.height(c.x, c.z) + l.sy + l.h0; }
+      else if (l.st === SWING) { const q = clamp((s - l.s0) / (.9 - l.s0), 0, 1), r = 1 - smooth(0, 1, q); c.set(n.x + l.o.x * r, 0, n.z + l.o.z * r); l.sy = damp(l.sy, Math.max(st(c.x, c.z), st(n.x, n.z)), 20, dt); c.y = ter.height(c.x, c.z) + l.sy + l.h0 + (Math.max(0, fh - l.h0) + .035 * S * Math.sin(Math.PI * s)) * Math.min(1, l.t / .07) * (1 - smooth(.78, 1, s)); }
+      else if (l.st === STEP) { const q = clamp(l.t / l.dur, 0, 1), e = smooth(0, 1, q); c.set(lerp(l.from.x, n.x, e), 0, lerp(l.from.z, n.z, e)); l.sy = damp(l.sy, Math.max(st(c.x, c.z), st(n.x, n.z)), 20, dt); c.y = ter.height(c.x, c.z) + l.sy + l.h0 + Math.sin(Math.PI * q) * .07 * S; if (q >= 1) { l.st = PLANT; l.lock.copy(c); l.step = true; } }
       if (l.hold) { c.lerp(l.hold, l.hk); }
       _y.copy(c).sub(n).multiplyScalar(l.hold ? 1 : l.k); l.w.copy(c); const e = l.ov = this.ik(l, _y); if (l.st === PLANT && !l.hold) ex = Math.max(ex, e);
     });
+    // the body rises with the paws that stand on stones
+    let f = 0, b = 0; for (const l of this.legs) if (l.front) f += l.sy / 2; else b += l.sy / 2; this.rise = damp(this.rise, (f + b) / 2, 7, dt); this.tip = damp(this.tip, f - b, 7, dt);
     if (ex > .004 * S) this.reach = Math.min(this.reach + ex * .5, .11 * S); else this.reach = damp(this.reach, 0, 3, dt);
   }
   // two-bone solve that moves the third joint by d and keeps the paw's own orientation; returns how far out of reach it was

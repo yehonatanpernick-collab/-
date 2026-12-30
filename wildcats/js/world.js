@@ -260,14 +260,17 @@ void main(){vec2 P=vW.xz;float dep=uHP.x-texture2D(tG,(P/4.+512.5)/1024.).a;if(d
   }
   sunAt(x, z) { const i = clamp(Math.round(z / CELL + 512), 0, N - 1) * N + clamp(Math.round(x / CELL + 512), 0, N - 1); return this.LM[i * 4] / 255; }
 
-  rebuild() { for (const m of this.levels) { this.group.remove(m); m.material.dispose(); } this.levels[0].geometry.dispose(); this.build(); }
+  rebuild() { for (const m of [...this.levels, this.rim]) { this.group.remove(m); m.material.dispose(); } this.levels[0].geometry.dispose(); this.rim.geometry.dispose(); this.build(); }
   build() {
-    const lt = this.q.tex < 1024, look = paint(this.world, lt), M = this.q.grid, c0 = .25, L = 8, geo = new T.BufferGeometry(), p = [], ix = [];
-    for (let y = 0; y <= M; y++)for (let x = 0; x <= M; x++)p.push(x - M / 2, 0, y - M / 2);
-    for (let y = 0; y < M; y++)for (let x = 0; x < M; x++) { const a = y * (M + 1) + x, b = a + 1, c = a + M + 1, d = c + 1; if ((x + y) & 1) ix.push(a, c, b, b, c, d); else ix.push(a, c, d, a, d, b); }
-    geo.setAttribute('position', new T.Float32BufferAttribute(p, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(new Float32Array(p.length).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); geo.setIndex(ix); this.levels = [];
-    for (let k = 0; k < L; k++) {
-      const u = { uL: { value: new T.Vector4() }, uHole: { value: new T.Vector4(1, 1, -1, -1) }, uM: { value: M / 2 }, uFar: { value: k > 3 ? 1 : k === 3 ? .5 : 0 } };
+    const lt = this.q.tex < 1024, look = paint(this.world, lt), c0 = .25, L = 8; this.levels = [];
+    const grid = M => {
+      const geo = new T.BufferGeometry(), p = [], ix = []; for (let y = 0; y <= M; y++)for (let x = 0; x <= M; x++)p.push(x - M / 2, 0, y - M / 2);
+      for (let y = 0; y < M; y++)for (let x = 0; x < M; x++) { const a = y * (M + 1) + x, b = a + 1, c = a + M + 1, d = c + 1; if ((x + y) & 1) ix.push(a, c, b, b, c, d); else ix.push(a, c, d, a, d, b); }
+      geo.setAttribute('position', new T.Float32BufferAttribute(p, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(new Float32Array(p.length).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); geo.setIndex(ix); return geo;
+    }, geo = grid(this.q.grid);
+    // squares around the cat, each twice as coarse as the one inside it, and last the rim: all the mountains out to the end of the map, always in place
+    for (let k = 0; k <= L; k++) {
+      const rim = k === L, M = rim ? 1e9 : this.q.grid, u = { uL: { value: new T.Vector4(0, 0, 32, 0) }, uHole: { value: new T.Vector4(1, 1, -1, -1) }, uM: { value: M / 2 }, uFar: { value: k > 3 ? 1 : k === 3 ? .5 : 0 } };
       const mat = patch(new T.MeshStandardMaterial({ roughness: .9, metalness: 0 }), {
         key: 'terrain_' + this.world + (lt ? '_l' : ''), uniforms: { ...this.u, ...u },
         vPars: HGLSL + 'uniform vec4 uL;uniform float uM;uniform float uFar;varying float vH;',
@@ -276,13 +279,14 @@ void main(){vec2 P=vW.xz;float dep=uHP.x-texture2D(tG,(P/4.+512.5)/1024.).a;if(d
         fPars: look.pars, noMap: true, fColor: look.color, fRough: 'roughnessFactor=gRo;', fNormal: 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);', fLit: look.lit,
       });
       mat.defines = { ...mat.defines, uTR: '4096.0' };
-      const m = new T.Mesh(geo, mat); m.frustumCulled = false; m.receiveShadow = true; m.userData = { u, c: c0 * 2 ** k }; m.renderOrder = 10 + k; this.group.add(m); // the land comes last: whatever stands in front of it need not be painted
-      this.levels.push(m);
+      const m = new T.Mesh(rim ? grid(128) : geo, mat); m.frustumCulled = false; m.receiveShadow = true; m.userData = { u, c: c0 * 2 ** k }; m.renderOrder = 10 + k; this.group.add(m); // the land comes last: whatever stands in front of it need not be painted
+      if (rim) this.rim = m; else this.levels.push(m);
     }
   }
   update(p) {
     let prev = null; const M = this.q.grid;
     for (const m of this.levels) { const c = m.userData.c, s = 2 * c, x = Math.floor(p.x / s + .5) * s, z = Math.floor(p.z / s + .5) * s; m.userData.u.uL.value.set(x, z, c, 0); if (prev) m.userData.u.uHole.value.set(...prev); const h = M / 2 * c; const i = h - s; prev = [x - i, z - i, x + i, z + i]; }
+    this.rim.userData.u.uHole.value.set(...prev);
   }
 }
 

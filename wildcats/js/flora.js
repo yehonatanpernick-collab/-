@@ -32,8 +32,8 @@ const four = n => [0, 1, 2, 3].map(i => `${n}_${i}`), STONES = [0, 1, 2, 3, 4].m
 // tint: colour (rgb) and how much of the picture's own colour stays, flex/glow: wind and light through leaves, tilt: follows the slope, p: how likely (m: the ground there)
 const COVER = {
   cold: [
-    { v: four('tuft'), w: [.16, .24, .30, .30], g: .58, R: 30, s: [1.0, 2.0], near: 8, tint: [3.5, 2.65, 1.55, .20], flex: 1, glow: .9, frost: .5, tilt: .5, p: (m, b) => b.grass * (smooth(1.02, .55, m.deep) * smooth(.22, .60, m.grass) * m.clump * 1.1 + .16 * smooth(.56, .70, m.n1) * m.clump * smooth(.5, .2, m.slope)) },
-    { v: ['bunch_0', 'bunch_1', 'bunch_2'], g: 1.5, R: 52, s: [.9, 1.9], near: 12, tint: [1.05, .84, .52, .25], flex: .8, glow: .9, frost: .5, tilt: .3, hide: .9, p: (m, b) => b.grass * (.05 + .62 * smooth(1.10, .62, m.deep) * smooth(.30, .62, m.grass) * smooth(.35, .62, m.n1) + .22 * smooth(.55, .70, m.n1) * m.clump) },
+    { v: four('tuft'), w: [.16, .24, .30, .30], g: .58, R: 30, s: [1.0, 2.0], near: 8, tint: [3.15, 2.58, 1.80, .20], flex: 1, glow: .45, frost: .5, tilt: .5, p: (m, b) => b.grass * (smooth(1.02, .55, m.deep) * smooth(.22, .60, m.grass) * m.clump * 1.1 + .16 * smooth(.56, .70, m.n1) * m.clump * smooth(.5, .2, m.slope)) },
+    { v: ['bunch_0', 'bunch_1', 'bunch_2'], g: 1.5, R: 52, s: [.9, 1.9], near: 12, tint: [.98, .83, .61, .25], flex: .8, glow: .45, frost: .5, tilt: .3, hide: .9, p: (m, b) => b.grass * (.05 + .62 * smooth(1.10, .62, m.deep) * smooth(.30, .62, m.grass) * smooth(.35, .62, m.n1) + .22 * smooth(.55, .70, m.n1) * m.clump) },
     { v: ['heath_0', 'heath_1', 'heath_2'], g: 2.1, R: 56, s: [.55, 1.25], near: 13, tint: [1.0, .92, .85, .7], flex: .25, glow: .4, frost: .8, tilt: .4, p: (m, b) => .55 * smooth(1.05, .62, m.deep) * smooth(.45, .70, m.n2) * (1 - smooth(.7, 1, m.slope)) },
     { v: four('twig'), g: 5.4, R: 92, s: [.55, 1.35], near: 20, tint: [.90, .88, .90, .75], flex: .12, glow: .2, frost: .9, cast: 1, hide: .6, p: (m, b) => (.10 + .40 * smooth(.42, .68, m.n1)) * (1 - smooth(.5, .85, m.slope)) * (b.lake === null ? .6 : 1) },
     { v: ['firling'], g: 6.6, R: 96, s: [.5, 1.7], near: 22, tint: [.95, 1.0, .95, 1], flex: .10, glow: .4, frost: .9, cast: 1, hide: .5, p: (m, b) => (.06 + .6 * smooth(.02, .30, m.wood)) * (1 - smooth(.6, .9, m.slope)) * Math.min(1, b.trees * 2) },
@@ -42,8 +42,8 @@ const COVER = {
     { v: ['stick_0', 'stick_1', 'stick_2'], g: 3.4, R: 40, s: [.7, 1.4], near: 10, tint: [1.1, 1.05, 1, 1], flex: 0, glow: 0, frost: .7, tilt: 1, sink: -.05, p: (m, b) => .6 * smooth(.10, .45, m.wood) },
   ],
   dry: [
-    { v: four('tuft'), w: [.22, .30, .24, .24], g: .66, R: 34, s: [1.1, 2.2], near: 8, tint: [4.1, 2.95, 1.45, .25], flex: 1, glow: 1, tilt: .5, p: (m, b) => b.grass * (b.desert === 2 ? .10 * smooth(.45, .7, m.n1) : (.22 + .90 * smooth(.28, .58, m.n1 * .6 + m.flow * .7)) * (1 - smooth(.45, .75, m.slope)) * m.clump) },
-    { v: ['bunch_0', 'bunch_1', 'bunch_2'], g: 1.7, R: 74, s: [1.0, 2.3], near: 13, tint: [1.45, 1.10, .60, .30], flex: .8, glow: 1, tilt: .3, hide: 1, p: (m, b) => b.grass * (b.desert === 2 ? .10 * smooth(.50, .7, m.n1) : (.16 + .80 * smooth(.30, .60, m.n1 * .5 + m.flow * .8)) * (1 - smooth(.5, .8, m.slope))) },
+    { v: four('tuft'), w: [.22, .30, .24, .24], g: .66, R: 34, s: [1.1, 2.2], near: 8, tint: [3.70, 2.95, 1.95, .25], flex: 1, glow: .45, tilt: .5, p: (m, b) => b.grass * (b.desert === 2 ? .10 * smooth(.45, .7, m.n1) : (.22 + .90 * smooth(.28, .58, m.n1 * .6 + m.flow * .7)) * (1 - smooth(.45, .75, m.slope)) * m.clump) },
+    { v: ['bunch_0', 'bunch_1', 'bunch_2'], g: 1.7, R: 74, s: [1.0, 2.3], near: 13, tint: [1.30, 1.06, .74, .30], flex: .8, glow: .45, tilt: .3, hide: 1, p: (m, b) => b.grass * (b.desert === 2 ? .10 * smooth(.50, .7, m.n1) : (.16 + .80 * smooth(.30, .60, m.n1 * .5 + m.flow * .8)) * (1 - smooth(.5, .8, m.slope))) },
     { v: ['heath_0', 'heath_1', 'heath_2'], g: 2.6, R: 64, s: [.6, 1.5], near: 13, tint: [1.9, 1.75, 1.5, .8], flex: .2, glow: .4, tilt: .4, p: (m, b) => (b.desert === 2 ? .02 : .42) * smooth(.34, .60, m.n2 * .6 + m.flow * .6) * (1 - smooth(.6, .95, m.slope)) },
     { v: ['otho_0', 'otho_1', 'otho_2'], g: 4.6, R: 84, s: [.5, 1.05], near: 18, tint: [1.05, 1.08, 1.0, 1], flex: .10, glow: .4, cast: 1, hide: .5, p: (m, b) => (b.desert === 2 ? .03 : .30) * smooth(.42, .7, m.n1) * (1 - smooth(.6, .95, m.slope)) },
     { v: ['bush'], g: 4.6, R: 100, s: [.45, 1.0], flat: .52, sink: .10, near: 22, tint: [1.15, 1.15, 1.1, .85], flex: .12, glow: .8, cast: 1, hide: .7, p: (m, b) => (b.desert === 2 ? 0 : .42) * smooth(.42, .66, m.flow * .8 + m.n2 * .4) * (1 - smooth(.5, .8, m.slope)) },
@@ -303,6 +303,34 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
       }
       if (o.t === 1 && o.s < .8 || o.soft) continue; if (skipLow && o.t === 1 && o.top < p.y + skipLow) continue; const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), R = o.r + rad; if (d < R && d > 1e-4) { p.x = o.x + dx / d * R; p.z = o.z + dz / d * R; hit = o; }
     } return hit;
+  }
+  // a stone seen from above: the height of its top over a small square grid
+  relief(g) {
+    if (g.relief) return g.relief; g.computeBoundingBox(); const { min, max } = g.boundingBox, n = 22, H = new Float32Array(n * n), P = g.attributes.position, I = g.index.array, sx = (n - 1) / (max.x - min.x), sz = (n - 1) / (max.z - min.z);
+    for (let t = 0; t < I.length; t += 3) {
+      const [a, b, c] = [I[t], I[t + 1], I[t + 2]].map(i => [(P.getX(i) - min.x) * sx, P.getY(i), (P.getZ(i) - min.z) * sz]), D = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]); if (Math.abs(D) < 1e-9) continue;
+      for (let j = Math.max(0, Math.ceil(Math.min(a[2], b[2], c[2]))); j <= Math.min(n - 1, Math.max(a[2], b[2], c[2])); j++) for (let i = Math.max(0, Math.ceil(Math.min(a[0], b[0], c[0]))); i <= Math.min(n - 1, Math.max(a[0], b[0], c[0])); i++) {
+        const u = ((b[2] - c[2]) * (i - c[0]) + (c[0] - b[0]) * (j - c[2])) / D, v = ((c[2] - a[2]) * (i - c[0]) + (a[0] - c[0]) * (j - c[2])) / D, w = 1 - u - v; if (u > -.001 && v > -.001 && w > -.001) H[j * n + i] = Math.max(H[j * n + i], u * a[1] + v * b[1] + w * c[1]);
+      }
+    } return g.relief = { n, H, x: min.x, z: min.z, sx, sz };
+  }
+  // height of the stones above the ground at one point, for paws that step on them
+  step(x, z) {
+    let top = 0; const on = (g, e, deep) => {
+      const R = this.relief(g), dx = x - e[12], dz = z - e[14], u = ((dx * e[0] + dz * e[2]) / (e[0] * e[0] + e[1] * e[1] + e[2] * e[2]) - R.x) * R.sx, v = ((dx * e[8] + dz * e[10]) / (e[8] * e[8] + e[9] * e[9] + e[10] * e[10]) - R.z) * R.sz, n = R.n; if (!(u >= 0 && v >= 0 && u < n - 1 && v < n - 1)) return;
+      const i = u | 0, j = v | 0, f = u - i, q = v - j, H = R.H, k = j * n + i, h = lerp(lerp(H[k], H[k + 1], f), lerp(H[k + n], H[k + n + 1], f), q); if (h <= deep) return; top = Math.max(top, e[13] + (u / R.sx + R.x) * e[1] + h * e[5] + (v / R.sz + R.z) * e[9] - this.ter.height(x, z));
+    };
+    for (const K of this.kinds || []) { if (!K.rock) continue; const r = K.s[1] * (K.cast ? .5 : .075), a = Math.floor((x - r) / K.g), b = Math.floor((x + r) / K.g), c = Math.floor((z - r) / K.g), d = Math.floor((z + r) / K.g), w = this.q.dense ?? 1; for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) { const o = this.cell(K, i, j); if (o && o.u <= w) on(K.meshes[o.v][0].geometry, o.m, K.sink); } }
+    for (const o of this.grid.get(this.key(x, z)) || []) if (o.t === 1 && Math.abs(o.x - x) < o.s && Math.abs(o.z - z) < o.s) on(this.im['rock' + o.k].geometry, o.m.elements, SINK);
+    return top;
+  }
+  // a walking animal goes around a stone that is too high to step on: a gentle push to the side, never a stop. half: half the body length, low: what it steps over
+  skirt(p, yaw, half, rad, low, k) {
+    const s = Math.sin(yaw), c = Math.cos(yaw); let push = 0; for (const K of this.kinds || []) { if (!K.rock || !K.cast) continue; const r = half + K.s[1] * .5 + rad, w = this.q.dense ?? 1, b = Math.floor((p.x + r) / K.g), d = Math.floor((p.z + r) / K.g); for (let i = Math.floor((p.x - r) / K.g); i <= b; i++) for (let j = Math.floor((p.z - r) / K.g); j <= d; j++) {
+      const o = this.cell(K, i, j); if (!o || o.u > w) continue; const g = this.relief(K.meshes[o.v][0].geometry); if (((g.top ||= Math.max(...g.H)) - K.sink) * o.s < low) continue;
+      const dx = o.x - p.x, dz = o.z - p.z, R = o.s * .38 + rad, f = dx * s + dz * c, l = dx * c - dz * s; if (Math.abs(f) > half + R || Math.abs(l) >= R) continue; const e = (l > 0 ? -1 : 1) * (R - Math.abs(l)); if (Math.abs(e) > Math.abs(push)) push = e;
+    } }
+    if (push) { push = clamp(push * k, -.03, .03); p.x += c * push; p.z -= s * push; }
   }
   cover(p, d = 2.2) { let c = 0; for (let i = -1; i < 2; i++)for (let j = -1; j < 2; j++)for (const o of this.grid.get(this.key(p.x + i * 16, p.z + j * 16)) || []) { const q = Math.hypot(p.x - o.x, p.z - o.z) - o.r; if (q < d) c = Math.max(c, 1 - q / d); } return c; }
   // leaves and tall grass to hide in

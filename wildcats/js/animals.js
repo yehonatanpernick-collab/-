@@ -143,11 +143,11 @@ export class Cat {
     const g = this.group, sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), L = this.half * z, x0 = this.pos.x, z0 = this.pos.z, hf = fl(x0 + sy * L, z0 + cy * L), hb = fl(x0 - sy * L, z0 - cy * L), hr = fl(x0 + cy * .16, z0 - sy * .16), hl = fl(x0 - cy * .16, z0 + sy * .16);
     g.position.copy(this.pos); g.rotation.set(0, this.yaw, 0); const c2 = (p, n) => Math.cos(6.28319 * n * (R.M - p)), on = R.moving ? 1 : 0;
     const bob = on * -(W.walk * .008 * c2(.1, 2) + W.trot * .020 * c2(.21, 2) + W.run * .036 * c2(.17, 2)) * z, rock = on * -(W.run * .062 * c2(.17, 1) + W.walk * .008 * c2(.3, 2)), roll = on * W.walk * .022 * c2(.3, 1);
-    const tp = air ? clamp(-(o.vy || 0) * .045, -.22, .30) : clamp(-Math.atan2(hf - hb, 2 * L), -.8, .8) - clamp(this.acc * .007, -.09, .07), tr = air ? 0 : clamp(Math.atan2(hr - hl, .32) * .45, -.3, .3); this.nP = damp(this.nP, tp, air ? 9 : 12, dt); this.nR = damp(this.nR, tr, 8, dt); this.pitch.rotation.set(this.nP + rock - this.rear, 0, this.nR - this.lean + roll);
+    const tp = air ? clamp(-(o.vy || 0) * .045, -.22, .30) : clamp(-Math.atan2(hf - hb + R.tip * .7, 2 * L), -.8, .8) - clamp(this.acc * .007, -.09, .07), tr = air ? 0 : clamp(Math.atan2(hr - hl, .32) * .45, -.3, .3); this.nP = damp(this.nP, tp, air ? 9 : 12, dt); this.nR = damp(this.nR, tr, 8, dt); this.pitch.rotation.set(this.nP + rock - this.rear, 0, this.nR - this.lean + roll);
     // a soft spring takes the weight on landing
     if (this.wasAir && !air) this.dipV -= clamp(-(o.vy || 0) * .32 + .5, .4, 1.6) * z; this.wasAir = air; const h = Math.min(dt, .03); this.dipV += (-190 * this.dip - 21 * this.dipV) * h; this.dip = clamp(this.dip + this.dipV * h, -.2 * z, .05 * z);
     this.sink = damp(this.sink, air ? 0 : clamp((hf + hb) / 2 - this.pos.y, -.12, .06) * .8, 10, dt); const br = Math.sin(this.t * (1.7 + v * .25)) * .0035 * z;
-    this.pitch.position.set(!on && !a ? Math.sin(this.t * .43) * .010 * z : 0, -this.crouch * .185 * z + this.sink + br + bob + this.dip - R.reach - W.run * .05 * z + this.rear * .30 * z, this.rear * -.12 * z); g.updateMatrixWorld(true);
+    this.pitch.position.set(!on && !a ? Math.sin(this.t * .43) * .010 * z : 0, -this.crouch * .185 * z + this.sink + R.rise * .8 + br + bob + this.dip - R.reach - W.run * .05 * z + this.rear * .30 * z, this.rear * -.12 * z); g.updateMatrixWorld(true);
     const lat = _d.set(cy, 0, -sy).clone(), up = V(0, 1, 0);
     // look, spine, jaw
     let ty = 0, tpz = 0; if (this.tgtLook && !(a && a.k !== 'roar')) { this.head.getWorldPosition(_a); _b.copy(this.tgtLook).sub(_a); const d = angDiff(Math.atan2(_b.x, _b.z), this.yaw); if (Math.abs(d) < 2.2) { ty = clamp(d, -.8, .8); tpz = clamp(-Math.atan2(_b.y, Math.hypot(_b.x, _b.z)), -.5, .5); } } else if (!a && v < .1) ty = Math.sin(this.t * .35) * Math.sin(this.t * .13 + 1) * .5; else if (!a) ty = clamp(this.yr * .22, -.4, .4);
@@ -268,7 +268,7 @@ export class Prey {
   update(dt, ter, flora, cam) {
     if (dt <= 0) return; const P = this.P, R = this.rig, W = this.w, hare = this.soft, d = Math.hypot(this.pos.x - cam.x, this.pos.z - cam.z); this.camD = d; const near = d < 260; this.group.visible = near && this.vis; this.t += dt; for (const s of this.shells) s.visible = d < 38 && s.userData.k > 0;
     if (!this.dead) {
-      if (this.sp > .01) { const v = this.sp * this.pace() * dt; this.pos.x += Math.sin(this.yaw) * v; this.pos.z += Math.cos(this.yaw) * v; if (near) flora.collide(this.pos, P.r); ter.ford(this.pos, P.size * .45); }
+      if (this.sp > .01) { const v = this.sp * this.pace() * dt; this.pos.x += Math.sin(this.yaw) * v; this.pos.z += Math.cos(this.yaw) * v; if (near) { if (d < 90 && this.sp < 3) flora.skirt(this.pos, this.yaw, P.size * .55, P.size * .12, P.size * .34, dt * 5); flora.collide(this.pos, P.r); } ter.ford(this.pos, P.size * .45); }
       this.pos.y = ter.float(this.pos.x, this.pos.z, P.size * .6);
     } else { this.deadT += dt; if (hare) this.roll = damp(this.roll, 1.5, 7, dt); }
     this.yr = damp(this.yr, clamp(angDiff(this.yaw, this.oyaw) / dt, -4, 4), 8, dt); this.oyaw = this.yaw; if (!near) { R.reset(); return; }
@@ -280,7 +280,7 @@ export class Prey {
     R.gait(dt, this.dead || held ? 0 : v); R.compose(); const g = this.group; g.position.copy(this.pos);
     const L = .55 * z, sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), fd = P.size * .6, hf = ter.float(this.pos.x + sy * L, this.pos.z + cy * L, fd), hb = ter.float(this.pos.x - sy * L, this.pos.z - cy * L, fd), swim = this.pos.y > ter.height(this.pos.x, this.pos.z) + .03; this.nP = damp(this.nP, clamp(-Math.atan2(hf - hb, 2 * L), -.6, .6), 9, dt); let lie = 0; if (this.dead && !hare) { const F = P.fall || 1, w = 1.3 * z, X = this.pos.x + cy * w * F, Z = this.pos.z - sy * w * F; lie = F * Math.atan2(ter.height(X, Z) - this.pos.y, w) * smooth(0, 1, this.deadT); }
     this.lean = damp(this.lean || 0, this.dead ? 0 : clamp(-this.yr * v * .012, -.22, .22), 6, dt);
-    g.rotation.set(this.nP, this.yaw, this.roll + lie + this.lean, 'YXZ'); g.position.y += clamp((hf + hb) / 2 - this.pos.y, -.3, .1) * .7 + (this.roll ? .29 * z * this.roll : 0) - (this.dead ? .02 : R.reach) + (P.hop && !this.dead ? W.run * .05 * Math.max(0, Math.sin((R.M - .45) * 6.283)) : 0); if (this.dead && this.gone > 0) g.position.y -= this.gone * .8;
+    g.rotation.set(this.nP, this.yaw, this.roll + lie + this.lean, 'YXZ'); g.position.y += clamp((hf + hb) / 2 - this.pos.y, -.3, .1) * .7 + (this.roll ? .29 * z * this.roll : 0) - (this.dead ? .02 : R.reach - R.rise * .8) + (P.hop && !this.dead ? W.run * .05 * Math.max(0, Math.sin((R.M - .45) * 6.283)) : 0); if (this.dead && this.gone > 0) g.position.y -= this.gone * .8;
     if (d > 90 || hare) { if (!hare) R.reset(); this.turnHead(dt); return; } g.updateMatrixWorld(true); this.turnHead(dt); if (!this.dead) R.feet(dt, ter, { air: swim, loose: held ? .2 : .13 }); else for (const l of R.legs) l.st = 0;
   }
   // an alert animal turns its head to the sound, not its whole body
