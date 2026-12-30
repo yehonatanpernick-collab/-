@@ -31,7 +31,9 @@
 | רווח או לחיצה שמאלית | זינוק ואחיזה |
 | E / Q / R | אכילה / חושים / שאגה |
 
-אפשר לקבוע איכות וחתול בכתובת: `?q=low|mid|high|ultra&cat=snow|tiger|lynx|puma|caracal|sand|leopard|cheetah|jaguar|ocelot|clouded`.
+אפשר לקבוע איכות, חתול ושעה בכתובת: `?q=low|mid|high|ultra&cat=snow|tiger|lynx|puma|caracal|sand|leopard|cheetah|jaguar|ocelot|clouded&hour=dawn|noon|dusk|night`.
+
+ארבע שעות ביום: זריחה, צהריים, שקיעה ולילה. בכל מקום האור, השמיים, הערפל וצבע הצללים שונים.
 
 ## החתולים
 
@@ -51,7 +53,7 @@
 | נמר ענן | 45 | 85 | 75 |
 | חתול חולות | 27 | 46 | 28 |
 
-`assets/<מין>_body.json` הוא צורת הגוף, מפרקי השלד ושורשי השפם; `assets/<מין>.webp` הוא הפרווה.
+`assets/<מין>_body.json` הוא צורת הגוף, מפרקי השלד ושורשי השפם; `assets/<מין>.webp` הוא הפרווה. `assets/faces.webp` הוא תמונות הפנים שבתפריט, צילומים מתוך המשחק עצמו.
 
 ## מבנה
 
@@ -59,11 +61,13 @@
 - `js/ground.js`: פני הקרקע: שכבות של שלג, חול, עלים, אזוב וסלע מתוך סריקות
 - `js/flora.js`: עצים בשלוש רמות פירוט, צמחים, אבנים, והתנגשויות איתם
 - `js/sky.js`: שמיים מצולמים, זוהר צפוני, והאור שהם נותנים לעולם
+- `js/birds.js`: ציפורים בשמיים: עיטים מעל ההרים, נשרים מעל המדבר, שורת אנפות מעל היער
 - `js/rig.js`: מנוע ההליכה: כל רגל נדרכת וננעלת לקרקע בנפרד, לחתולים ולטרף
 - `js/animals.js`: פרווה, שלד ותנועת החתולים, הטרף
 - `js/post.js`: תאורה סופית ועומק שדה; `js/audio.js`: צליל מסונתז
 - `js/game.js`: חוקי המשחק, מצלמה, קלט וממשק
 - `tools/sky.py`, `tools/ground.py`, `tools/bake/`: הופכים צילומי שמיים, חומרי קרקע, עצים וצמחים סרוקים (לפעמים מיליוני משולשים) לקבצים קטנים שדפדפן מצייר מהר
+- `tools/skyfix.py`: מנקה את קו האופק של שמיים מוכנים ומכוון את הגוון שלהם; `tools/croup.py`: מעגל את קו הגב והאגן של החתולים
 - `tools/pack.py`: אורז מודלים (`.glb`) ל־`assets/*.json` ולתמונות. קובצי `.glb` לא נשלחים למבקרים בקישור ציבורי
 
 ## קרדיטים
@@ -74,5 +78,7 @@ Tiger rebuilt (kenchoo), [Eurasian Lynx - Standing 3D Model](https://sketchfab.c
 שמיים, עצים, צמחים, אבנים וחומרי קרקע הם סריקות של העולם האמיתי ברישיון CC0 (נחלת הכלל):
 - [Poly Haven](https://polyhaven.com): צילומי השמיים; `fir_tree_01`, `jacaranda_tree`, `tree_small_02`, `fir_sapling`, `searsia_burchellii`, `searsia_lucida`; `fern_02`, `calathea_orbifolia_01`, `anthurium_botany_01`, `pachira_aquatica_01`, `weed_plant_02`, `shrub_sorrel_01`, `shrub_02`, `shrub_03`, `grass_medium_01`, `grass_medium_02`, `wild_rooibos_bush`, `othonna_cerarioides`, `dry_branches_medium_01`; `namaqualand_boulder_02` עד `06`, `namaqualand_rocks_01`, `namaqualand_stones_01`, `boulder_01`, `rock_09`, `dead_tree_trunk_02`; ורוב חומרי הקרקע.
 - [ambientCG](https://ambientcg.com): שלג וסלע.
+
+גופנים: Frank Ruhl Libre ו־Assistant, רישיון SIL OFL (`assets/fonts-OFL.txt`).
 
 מנוע: three.js, רישיון MIT (`lib/LICENSE`).

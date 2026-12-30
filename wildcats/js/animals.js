@@ -13,9 +13,9 @@ export const angDiff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math
 // size: metres per model unit. Every shape stands 1.235 units at the shoulder, so the cats have the shoulder height of the real animal:
 // snow 60, tiger 100, lynx 65, puma 68, caracal 45, sand 27, leopard 55, cheetah 78, jaguar 70, ocelot 45, clouded 45 cm
 export const SPECIES = {
-  snow: { size: 0.486, fur: 1.2, ruff: .15, tuft: 0, iris: [.62, .70, .50], shut: 0.08, walk: 1.35, trot: 3.4, run: 13.2, accel: 10, stamina: 1.0, stealth: 1.35, leap: 1.45, power: .8, prey: ['ibex', 'woolly'], coat: 'snow', tint: [.665, .655, .64] },
+  snow: { size: 0.486, fur: 1.38, ruff: .15, tuft: 0, iris: [.62, .70, .50], shut: 0.08, walk: 1.35, trot: 3.4, run: 13.2, accel: 10, stamina: 1.0, stealth: 1.35, leap: 1.45, power: .8, prey: ['ibex', 'woolly'], coat: 'snow', tint: [.665, .655, .64] },
   tiger: { size: 0.810, fur: 1.0, ruff: .45, tuft: 0, iris: [1.0, .72, .26], shut: 0.1, walk: 1.7, trot: 4.0, run: 14.0, accel: 8.5, stamina: .85, stealth: .95, leap: 1.15, power: 1.5, prey: ['elk', 'sika'], coat: 'tiger', tint: [1.0, 1.08, 1.2] },
-  lynx: { size: 0.526, fur: 1.1, ruff: .55, tuft: 1, iris: [1.0, .74, .30], shut: 0.07, walk: 1.25, trot: 3.2, run: 13.0, accel: 12, stamina: .95, stealth: 1.3, leap: 1.25, power: .6, prey: ['hare', 'roe'], coat: 'lynx' },
+  lynx: { size: 0.526, fur: 1.22, ruff: .55, tuft: 1, iris: [1.0, .74, .30], shut: 0.07, walk: 1.25, trot: 3.2, run: 13.0, accel: 12, stamina: .95, stealth: 1.3, leap: 1.25, power: .6, prey: ['hare', 'roe'], coat: 'lynx' },
   puma: { size: 0.551, fur: 0.6, ruff: 0, tuft: 0, iris: [.92, .78, .40], walk: 1.45, trot: 3.6, run: 15.2, accel: 11, stamina: 1.1, stealth: 1.1, leap: 1.4, power: 1.0, prey: ['doe', 'bighorn'], coat: 'puma', deep: 1.2, tint: [.98, .92, .84] },
   caracal: { size: 0.364, fur: 0.5, ruff: 0, tuft: .9, iris: [.80, .84, .46], walk: 1.25, trot: 3.2, run: 13.6, accel: 13, stamina: .9, stealth: 1.25, leap: 1.6, power: .58, prey: ['gazelle', 'sandhare'], coat: 'caracal', deep: 1.36, tint: [.93, .88, .82] },
   sand: { size: 0.219, fur: 0.9, ruff: .35, tuft: 0, iris: [.86, .92, .42], walk: .95, trot: 2.5, run: 11.2, accel: 13, stamina: 1.05, stealth: 1.5, leap: 1.2, power: .4, prey: ['jird', 'sandhare'], coat: 'sand', deep: 1.25, tint: [.86, .83, .78] },
@@ -61,7 +61,7 @@ export function furMaterials(map, strand, o) {
  float w=max(fwidth(st.r),.03);float a=smoothstep(hh-w,hh+w,st.r*1.06);a=mix(a,smoothstep(.88,.2,hh)*.85,smoothstep(1.6,3.6,lod));a*=1.-smoothstep(28.,38.,distance(cameraPosition,vWP));if(a<.12)discard;diffuseColor.a=a;
  diffuseColor.rgb*=mix(.34,1.12,pow(vH,.75))*(.86+.28*st.g);`,
     fNormal: 'vec3 fnv=normalize((viewMatrix*vec4(normalize(cameraPosition-vWP),0.)).xyz);normal=normalize(normal+fnv*.12);',
-    fLit: BOUNCE + `{vec3 Vv=normalize(cameraPosition-vWP);float nv=clamp(dot(normal,fnv),0.,1.);float rim=pow(1.-nv,2.6);float bk=pow(max(dot(-Vv,uSun),0.),1.6);reflectedLight.directDiffuse+=(diffuseColor.rgb*.75+.10)*uSunCol*gLM.r*rim*(bk*.95+.06)*vH;reflectedLight.indirectDiffuse+=diffuseColor.rgb*uHor*rim*.22*vH;reflectedLight.directSpecular*=.25;}`,
+    fLit: BOUNCE + `{vec3 Vv=normalize(cameraPosition-vWP);float nv=clamp(dot(normal,fnv),0.,1.);float rim=pow(1.-nv,2.6);float bk=pow(max(dot(-Vv,uSun),0.),1.6);reflectedLight.directDiffuse+=(diffuseColor.rgb*.75+.10)*uSunCol*gLM.r*rim*(bk*1.9+.07)*vH;reflectedLight.indirectDiffuse+=diffuseColor.rgb*uHor*rim*.24*vH;reflectedLight.directSpecular*=.25;}`,
   });
   if (o.tint) { skin.color.setRGB(...o.tint); shell.color.setRGB(...o.tint); }
   skin.defines = { ...skin.defines, SHELLS: o.shells.toFixed(1) }; shell.defines = { ...shell.defines, SHELL: 1, SHELLS: o.shells.toFixed(1) };
@@ -103,7 +103,8 @@ export class Cat {
     this.rig = new Rig(CAT_BK, m, this.pitch, CAT_GAITS, S.size, 'idle', sh); this.legs = this.rig.legs; this.w = this.rig.w;
     this.crouch = 0; this.jawOpen = 0; this.lookYaw = 0; this.lookPitch = 0; this.tgtLook = null; this.blink = 0; this.nextBlink = 2; this.t = 0; this.over = null; this.lean = 0; this.sp = 0; this.sink = 0; this.nP = 0; this.nR = 0; this.dip = 0; this.dipV = 0; this.osp = 0; this.acc = 0; this.oyaw = this.yaw; this.yr = 0; this.rear = 0; this.wasAir = false; this.airT = 0; this.tph = 0;
     this.rig.compose(); this.group.updateMatrixWorld(true); this.soles(mesh);
-    this.group.updateMatrixWorld(true); this.whiskers(sh); this.group.position.copy(this.pos);
+    this.group.updateMatrixWorld(true); this.whiskers(sh);
+    const w = this.tail.map(b => b.getWorldPosition(V())), l = [0, 1, 2].map(i => w[i].distanceTo(w[i + 1])); this.tailL = [...l, sh.tipL * l[2] / this.tailTo[2].position.length()]; this.group.position.copy(this.pos);
   }
   // puts the species' own body on the skeleton: joints at the places they have in this animal, every bone keeping the direction it has in the clips
   shape(kind, mesh, m) {
@@ -112,7 +113,7 @@ export class Cat {
       S.inv = S.inv.map(w => w.invert()); const x = n => J[B.findIndex(b => b.name.endsWith(n)) * 3]; const f = x('LFinger0'), h = x('LToe0'); S.mid = (f + h) / 2; S.half = (h - f) / 2;
       // the way the end of the tail points, measured on the skin: the last bone has no true end of its own
       const e = B.findIndex(b => b.name.endsWith('Tail3')), P = S.geo.attributes.position, I = S.geo.attributes.skinIndex, W = S.geo.attributes.skinWeight, far = []; for (let i = 0; i < P.count; i++) { let w = 0; for (let k = 0; k < 4; k++) if (I.getComponent(i, k) === e) w += W.getComponent(i, k); if (w > .5) { _a.fromBufferAttribute(P, i).applyMatrix4(S.inv[e]); far.push([_a.lengthSq(), _a.clone()]); } }
-      S.tip = V(); far.sort((a, b) => b[0] - a[0]).slice(0, 20).forEach(v => S.tip.add(v[1])); S.tip.normalize(); }
+      S.tip = V(); far.sort((a, b) => b[0] - a[0]).slice(0, 20).forEach(v => S.tip.add(v[1])); S.tipL = S.tip.length() / 20; S.tip.normalize(); }
     mesh.geometry = S.geo; sk.boneInverses = S.inv.map(i => i.clone()); mesh.bind(sk, new T.Matrix4()); this.half = S.half; this.tip = S.tip; return S;
   }
   // height of every paw joint above its own sole, measured on the skin itself
@@ -161,7 +162,9 @@ export class Cat {
     // tail: follows the body with a delay, balances turns
     const quick = smooth(S.trot, S.run * .6, v), ts = lerp(1.25, 3.2, quick), tw = lerp(.20, .08, quick), hunt = smooth(.4, .9, this.crouch), rn = smooth(S.walk, S.run * .7, v), eat = W.eat, base = S.coat === 'lynx' ? [-.75, -.7, -.6, -.5] : [-1.12, -.92, -.42, .22], fast = [-.30, -.16, .02, .16]; this.airT = damp(this.airT, air ? .8 : 0, 8, dt); this.tph += dt * ts;
     this.tail.forEach((b, i) => {
-      b.parent.updateMatrixWorld(true); const sw = Math.sin(this.tph - i * .8) * tw * (.3 + i * .5) - this.yr * (.05 + .04 * i) + hunt * (i > 1 ? Math.sin(this.t * 6.5) * .3 * smooth(.2, .9, Math.sin(this.t * .8)) : 0), p = lerp(base[i], fast[i], clamp(rn + this.airT, 0, 1)) - this.nP * .8 + on * W.run * .10 * c2(.35 + i * .09, 1) + Math.sin(this.tph * .8 - i) * .05 + hunt * .12 * (3 - i) + eat * .15;
+      b.parent.updateMatrixWorld(true); const sw = Math.sin(this.tph - i * .8) * tw * (.3 + i * .5) - this.yr * (.05 + .04 * i) + hunt * (i > 1 ? Math.sin(this.t * 6.5) * .3 * smooth(.2, .9, Math.sin(this.t * .8)) : 0), q = lerp(base[i], fast[i], clamp(rn + this.airT, 0, 1)) - this.nP * .8 + on * W.run * .10 * c2(.35 + i * .09, 1) + Math.sin(this.tph * .8 - i) * .05 + hunt * .12 * (3 - i) + eat * .15;
+      // and lies on the ground instead of going through it
+      const l = this.tailL[i], hd = this.yaw + Math.PI + sw, o1 = b.getWorldPosition(_a), lo = (ter.height(o1.x + Math.sin(hd) * l * Math.cos(q), o1.z + Math.cos(hd) * l * Math.cos(q)) + (.055 + .02 * S.fur) * z - o1.y) / l, p = Math.max(q, Math.asin(clamp(lo, -1, .8)));
       const ax = _c.copy(i < 3 ? this.tailTo[i].position : this.tip).normalize(); b.getWorldQuaternion(_q); ax.applyQuaternion(_q); const h = this.yaw + Math.PI + sw; _e.set(Math.sin(h) * Math.cos(p), Math.sin(p), Math.cos(h) * Math.cos(p)); aimW(b, ax, _e);
     });
     if ((this.nextBlink -= dt) < 0) { this.blink = 1; this.nextBlink = 1.5 + Math.random() * 4; } this.blink = Math.max(0, this.blink - dt * 7); if (this.blink > 0) for (const b of this.lids) rotW(b, lat, Math.sin(this.blink * Math.PI) * .55);

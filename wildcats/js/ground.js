@@ -105,7 +105,7 @@ ${W === 1 ? ' float erg=max(uSand-1.,0.);gRock*=1.-erg;' : ' const float erg=0.;
  col=mix(col,col*vec3(.70,.79,.94),clamp(gTr*.9+length(tg)*1.2,0.,.85)*cov*(1.-gIce));
  if(gIce>0.){float ck=texture2D(tNoise,P/7.).b,ck2=texture2D(tNoise,mat2(.7,.7,-.7,.7)*P/23.).b,crack=max(smoothstep(.93,.985,ck),smoothstep(.95,.99,ck2)),dust=smoothstep(.42,.66,n1*.6+n2*.4+(b.h-.5)*.35);vec3 ice=mix(vec3(.070,.165,.225),vec3(.17,.315,.38),n2);ice=mix(ice,vec3(.72,.82,.88),crack*.55);ice=mix(ice,snow,dust*.94);col=mix(col,ice,gIce);bump*=mix(1.,mix(.10,.9,dust),gIce);gRo=mix(gRo,mix(.10,.8,dust),gIce);}
  // glittering crystals
- if(dist<26.){vec2 sp=P*38.,id=floor(sp);float r=h21(id);vec3 rnd=normalize(vec3(h21(id+3.1)-.5,.55,h21(id+7.7)-.5));gSp=step(.965,r)*smoothstep(.42,.12,length(fract(sp)-.5))*pow(max(dot(rnd,normalize(normalize(cameraPosition-vWP)+uSun)),0.),90.)*(1.-smoothstep(5.,26.,dist))*(1.-gRock)*cov*(1.-gIce*.8);}
+ if(dist<80.){float lv=max(0.,ceil(log2(dist/7.))),ps=38.*exp2(-lv);vec2 sp=P*ps,id=floor(sp)+lv*61.;float r=h21(id),rd=clamp(length(dx)*ps*1.3,.10,.42);vec3 rnd=normalize(vec3(h21(id+3.1)-.5,.55,h21(id+7.7)-.5));gSp=step(.945,r)*smoothstep(rd,rd*.3,length(fract(sp)-.5))*pow(max(dot(rnd,normalize(normalize(cameraPosition-vWP)+uSun)),0.),70.)*(1.-smoothstep(30.,80.,dist))*(1.-gRock)*cov*(1.-gIce*.8);}
 #elif W==1
  // ---- sand: sheets and ripples in the open, stones and dark pavement where the wind sweeps it away
  float warp=(texture2D(tNoise,P/37.).r-.5)*2.4;const mat2 M=mat2(.80,.60,-.60,.80);vec2 q=M*P+vec2(0.,warp);Mat a=lay(0,q,M*dx,M*dy,kt);a.g=a.g*M;
@@ -137,6 +137,6 @@ ${W === 1 ? ' float erg=max(uSand-1.,0.);gRock*=1.-erg;' : ' const float erg=0.;
   // light that spreads inside snow and thin sand, glitter, and shade between the stones
   const lit = `reflectedLight.directSpecular*=${[.8, .45, .30][W]};{float fs=mix(1.,texture2D(uTS,vWP.xz/4096.+.5).r,smoothstep(uSR*.95,uSR*1.5,distance(vWP.xz,uCenter.xz)));reflectedLight.directDiffuse*=fs;reflectedLight.directSpecular*=fs;gSunL*=fs;}
 {reflectedLight.indirectDiffuse*=gAO${W === 2 ? '*vec3(1.05,1.04,.80)' : ''};reflectedLight.indirectSpecular*=gAO${W === 2 ? '*mix(vec3(.16,.20,.12),vec3(1.),max(max(gWt,uStorm*.6),uNight*.75))' : ''};reflectedLight.directDiffuse*=mix(1.,gAO,.35);float nl=dot(normalize((vec4(normal,0.)*viewMatrix).xyz),uSun);
-reflectedLight.directDiffuse+=gSunL*diffuseColor.rgb*RECIPROCAL_PI*max(0.,(nl+.32)/1.32-max(nl,0.))*.55*gWr;${W === 0 ? 'reflectedLight.directSpecular+=gSunL*gSp*2.2;' : ''}}`;
+reflectedLight.directDiffuse+=gSunL*diffuseColor.rgb*RECIPROCAL_PI*max(0.,(nl+.32)/1.32-max(nl,0.))*.55*gWr;${W === 0 ? 'reflectedLight.directSpecular+=gSunL*gSp*5.;' : ''}}`;
   return { pars, color, lit };
 }
