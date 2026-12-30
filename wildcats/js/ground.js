@@ -95,6 +95,8 @@ ${W === 1 ? ' float erg=max(uSand-1.,0.);gRock*=1.-erg;' : ' const float erg=0.;
  const mat2 M=mat2(.86,.51,-.51,.86);Mat a=lay(0,P,dx,dy,kt),b=${light ? 'a' : 'lay(1,M*P,M*dx,M*dy,kt);b.g=b.g*M'};
  float fw=1.-smoothstep(60.,130.,dist);vec2 sg=a.g*mix(1.35,.75,hard)*near+b.g*mix(.42,1.25,hard)*fw;
  vec3 snow=mix(a.c,b.c,hard)*(.955+.06*n1);snow*=mix(vec3(1.),vec3(.88,.925,.975),(1.-smoothstep(.30,.62,b.h))*hard*.55*near);
+ // grains and crumbs right before the eye
+ float nk=1.-smoothstep(3.,15.,dist);if(nk>0.){vec2 m1=texture2D(tNoise,P*1.9).rg-.5,m2=texture2D(tNoise,P.yx*5.3+.4).rg-.5;sg+=(m1*.55+m2*.65)*nk*.6;snow*=1.+(m1.x+m2.y)*.13*nk;}
  float so=mix(1.,mix(a.o,b.o,hard),.5*near);float cov=1.;bump=sg;col=snow;gAO=so;gRo=mix(.86,.60,hard);
  if(deep<1.06&&gRock<.98){Mat s=lay(2,P,dx,dy,kt);float gs=smoothstep(.42,.62,n2*.45+(1.-n1)*.35+n3*.25-slope*.5+uLand.y);if(gs>.01)s=over(s,lay(4,P,dx,dy,kt),gs);
   float far=1.-near,d=deep-s.h*.92;cov=smoothstep(-.05-.30*far,.09+.34*far,d);s.c*=mix(.62,1.,smoothstep(0.,.40,-d))*(.82+.4*n1);

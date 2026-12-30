@@ -20,18 +20,21 @@ export class Post {
  float g=0.;if(sun.z>0.){vec2 d=(sun.xy-v);float L=length(d*vec2(1.,sc));d*=min(1.,.75/max(L,.001));float w=1.;for(int i=0;i<RAYS;i++){vec2 u=v+d*(float(i)+n0)/float(RAYS);float s=step(.99999,texture2D(tD,clamp(u,0.001,.999)).r);g+=s*w;w*=.965;}g/=float(RAYS)*.68;g*=smoothstep(1.15,.0,L)*sun.z;}
  gl_FragColor=vec4(ao,g,0.,1.);}`, { tD: { value: null }, iP: { value: new T.Matrix4() }, px: { value: new T.Vector2() }, sun: { value: new T.Vector3() }, nf: { value: .1 }, fr: { value: 100 }, sc: { value: 1 }, seed: { value: 0 } });
     this.aux.defines = { AO: q.ao, RAYS: q.rays };
-    this.fin = M(`varying vec2 v;uniform sampler2D t,b,tD,tA;uniform vec2 px,apx;uniform float time,exposure,sense,hurt,foc,dof,fade,nf,fr,asp,kill;uniform vec3 uGlow;
+    this.fin = M(`varying vec2 v;uniform sampler2D t,b,tD,tA;uniform vec2 px,apx;uniform float time,exposure,night,sense,hurt,foc,dof,fade,nf,fr,asp,punch;uniform vec3 uGlow;
  float lin(float d){float z=d*2.-1.;return 2.*nf*fr/(fr+nf-z*(fr-nf));}
  float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
- vec3 aces(vec3 c){const mat3 a=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=a*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);return clamp(b*c,0.,1.);}
+ // the film: soft in the highlights, open in the shadows (AgX), with a print that brings back depth and colour
+ vec3 film(vec3 c){const mat3 A=mat3(.6274,.0691,.0164,.3293,.9195,.0880,.0433,.0113,.8956),B=mat3(1.6605,-.1246,-.0182,-.5876,1.1329,-.1006,-.0728,-.0083,1.1187),I=mat3(.856627,.137319,.111898,.095121,.761242,.076799,.048252,.101439,.811302),O=mat3(1.127101,-.141330,-.141330,-.110607,1.157824,-.110607,-.016494,-.016494,1.251936);
+ c=I*(A*c);c=clamp((log2(max(c,1e-10))+12.47393)/16.500009,0.,1.);vec3 x=c*c,y=x*x;c=15.5*y*x-40.14*y*c+31.96*y-6.868*x*c+.4298*x+.1191*c-.00232;c=pow(max(c,0.),vec3(punch));float l=dot(c,vec3(.2126,.7152,.0722));c=max(vec3(l)+(c-l)*1.24,0.);return clamp(B*pow(max(O*c,0.),vec3(2.2)),0.,1.);}
  void main(){vec2 c0=v-.5;float r2=dot(c0,c0);float z=lin(texture2D(tD,v).r);vec3 c=texture2D(t,v).rgb;
  float coc=dof*clamp(abs(z-foc)/z-.05,0.,1.)*(z<foc?.6:1.)*.0085;
  if(coc>.0006){vec3 s=c;float w=1.;float a0=h(gl_FragCoord.xy)*6.28;for(int i=0;i<DOF;i++){float f=sqrt((float(i)+.5)/float(DOF)),an=float(i)*2.39996+a0;vec2 u=v+vec2(cos(an),sin(an)*asp)*f*coc;float zz=lin(texture2D(tD,u).r);float k=(zz<foc*1.25&&z>foc*1.3)?.02:1.;s+=min(texture2D(t,u).rgb,vec3(14.))*k;w+=k;}c=s/w;}
   vec2 A=vec2(0.);float wA=0.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++){vec2 u=v+vec2(x,y)*apx;float zz=lin(texture2D(tD,u).r);float k=1./(1.+abs(zz-z)*4./(1.+z*.1));A+=texture2D(tA,u).rg*k;wA+=k;}A/=wA;
  c*=mix(vec3(.10,.13,.2),vec3(1.),mix(1.,A.x,.85));c+=uGlow*A.y*.30;c+=texture2D(b,v).rgb*.075;
  c*=exposure;if(sense>0.){float l=dot(c,vec3(.3,.6,.1));c=mix(c,l*vec3(.62,.80,1.0),sense*.72);c*=mix(1.,smoothstep(.62,.1,r2)*.9+.25,sense);}
- c=aces(c);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.10);c=mix(c,c*c*(3.-2.*c),.18);c+=vec3(-.006,.0,.012)*(1.-l)*(1.-l);c*=1.-r2*.55;c=mix(c,vec3(l*.6,.0,.0),hurt*smoothstep(.08,.5,r2)*.8);
- c=mix(12.92*c,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));c*=fade;gl_FragColor=vec4(c,dot(c,vec3(.299,.587,.114)));}`, { t: { value: null }, b: { value: null }, tD: { value: null }, tA: { value: null }, px: { value: new T.Vector2() }, apx: { value: new T.Vector2() }, time: U.uTime, exposure: { value: 1.32 }, sense: U.uSense, hurt: { value: 0 }, foc: { value: 5 }, dof: { value: 0 }, fade: { value: 1 }, nf: { value: .1 }, fr: { value: 100 }, asp: { value: 1 }, kill: { value: 0 }, uGlow: U.uGlow });
+ // by moonlight the eye loses colour and sees blue
+ if(night>0.)c=mix(c,dot(c,vec3(.18,.62,.20))*vec3(.66,.90,1.34),.42*night);c=film(c);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.10);c=mix(c,c*c*(3.-2.*c),.18);c+=vec3(-.006,.0,.012)*(1.-l)*(1.-l);c*=1.-r2*.55;c=mix(c,vec3(l*.6,.0,.0),hurt*smoothstep(.08,.5,r2)*.8);
+ c=mix(12.92*c,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));c*=fade;gl_FragColor=vec4(c,dot(c,vec3(.299,.587,.114)));}`, { t: { value: null }, b: { value: null }, tD: { value: null }, tA: { value: null }, px: { value: new T.Vector2() }, apx: { value: new T.Vector2() }, time: U.uTime, night: U.uNight, exposure: { value: 2.9 }, sense: U.uSense, hurt: { value: 0 }, foc: { value: 5 }, dof: { value: 0 }, fade: { value: 1 }, nf: { value: .1 }, fr: { value: 100 }, asp: { value: 1 }, punch: { value: 1.7 }, uGlow: U.uGlow });
     this.fin.defines = { DOF: q.dof };
     // the picture water mirrors in the next frame: colour, and how far away everything is
     this.keep = M(`varying vec2 v;uniform sampler2D t,tD;uniform float nf,fr;void main(){float z=texture2D(tD,v).r*2.-1.;gl_FragColor=vec4(min(texture2D(t,v).rgb,vec3(20.)),2.*nf*fr/(fr+nf-z*(fr-nf)));}`, { t: { value: null }, tD: { value: null }, nf: { value: .1 }, fr: { value: 100 } });

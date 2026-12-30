@@ -57,6 +57,8 @@ export class Sky {
   }
   // show a sky; el: the height of the sun over this land, which gently bends the photograph to fit
   async set(name, el) { const s = SKIES[name]; if (s) { this.u.tSky.value = await this.load(name); this.u.uSkyK.value = .5 * Math.log(s.el / 90) / Math.log(el * 57.2958 / 90); } this.u.uPhoto.value = s ? 1 : 0; this.name = name; }
+  // did the light really arrive? (a driver under load can lose a drawing, and the land would stay without light from the sky)
+  lit(rt) { try { const b = new Uint16Array(4); this.pm._renderer.readRenderTargetPixels(rt, rt.width >> 1, rt.height >> 1, 1, 1, b, 2); return b[0] + b[1] + b[2] > 0; } catch { return true; } }
   // light from the whole sky and from the ground, for every surface
-  light(scene, ground) { this.u.uGnd.value.copy(ground); this.u.uDisc.value = 0; const es = new T.Scene(), p = this.mesh.parent; es.add(this.mesh); const rt = this.pm.fromScene(es, 0, .1, 100); this.rt?.dispose(); this.rt = rt; scene.environment = rt.texture; p?.add(this.mesh); this.u.uDisc.value = 1; }
+  light(scene, ground) { this.u.uGnd.value.copy(ground); this.u.uDisc.value = 0; const es = new T.Scene(), p = this.mesh.parent; es.add(this.mesh); let rt; for (let i = 0; i < 3; i++) { rt?.dispose(); rt = this.pm.fromScene(es, 0, .1, 100); if (this.lit(rt)) break; } this.rt?.dispose(); this.rt = rt; scene.environment = rt.texture; p?.add(this.mesh); this.u.uDisc.value = 1; }
 }

@@ -96,7 +96,7 @@ async function daylight(trees) {
     const hz = a => { let m = 0; for (let d = 60; d < 1900; d += 24) m = Math.max(m, Math.atan2(terrain.base(Math.sin(a) * d, Math.cos(a) * d) - terrain.base(0, 0), d)); return m; };
     let best = 9, az = 0; for (let i = 0; i < 72; i++) { const a = i / 72 * 6.283, s = hz(a) + Math.abs(angDiff(a, B.sunAz)) * (B.desert === 2 ? .3 : .02); if (s < best) { best = s; az = a; } } const el = t.el ? Math.max(t.el, hz(az) + .12) : clamp(hz(az) + .10, B.sunEl, .62);
     await sky.set(B.sky[hour], el); const S = U.uSun.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); U.uZen.value.copy(t.zenith); U.uCloud.value = t.cloud ?? .3; U.uNight.value = t.night ?? 0; U.uAmbS.value = t.night ? 1 : B.desert ? .8 : B.jungle ? .7 : .62;
-    U.uFog.value.set(B.fog, B.fall, terrain.base(0, 0), 0); sun.color.copy(t.sun); post.fin.uniforms.exposure.value = 1.32 * (B.jungle ? t.night ? 1.9 : 1.50 : 1) * (t.expo ?? 1); weather = 0; mood();
+    U.uFog.value.set(B.fog, B.fall, terrain.base(0, 0), 0); sun.color.copy(t.sun); post.fin.uniforms.exposure.value = 2.9 * (B.jungle ? t.night ? 1.9 : 1.50 : 1) * (t.expo ?? 1); post.fin.uniforms.punch.value = (B.jungle ? 1.56 : 1.7) - (t.night ? .25 : 0); weather = 0; mood();
     terrain.light(S, trees);
     // the ground throws its own colour back up: white snow, warm sand, dark forest floor
     const up = _hc.copy(t.sun).multiplyScalar(t.sunI * Math.sin(el) * .26).add(_gc.copy(t.zenith).lerp(t.horizon, .4)); sky.light(scene, up.multiply(B.jungle ? _gc.setRGB(.07, .085, .035) : B.desert ? _gc.copy(B.sand).multiplyScalar(.8) : _gc.setRGB(.70, .73, .78)));
@@ -142,7 +142,7 @@ const qualUI = () => { $('qual').innerHTML = [['auto', 'אוטומטית'], ...O
 // switch quality on the spot: the hunt, the animals and the camera stay exactly where they are
 function setQuality(k) {
   chosen = k !== 'auto'; store.set('q', chosen ? k : ''); qName = chosen ? k : autoQ(); Object.assign(q, QUAL[qName]); resScale = 1; steady = false; was = flat = wait = 0; fr.length = 0;
-  const f = post.fin.uniforms, n = new Post(renderer, q); for (const u of ['foc', 'dof', 'fade', 'hurt', 'exposure']) n.fin.uniforms[u].value = f[u].value; post.dispose(); post = n;
+  const f = post.fin.uniforms, n = new Post(renderer, q); for (const u of ['foc', 'dof', 'fade', 'hurt', 'exposure', 'punch']) n.fin.uniforms[u].value = f[u].value; post.dispose(); post = n;
   shadowArea(); sun.shadow.mapSize.set(q.shadow, q.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; terrain.rebuild(); terrain.update(cam.position); flora.last = null; flora.update(cat.pos); mood(); setLod(0); factory.quality(prey); ground.load(land(), q.tex, undefined, q.aniso).catch(e => console.error(e)); renderer.shadowMap.needsUpdate = true; qualUI(); draw();
 }
 $('qual').onclick = e => { const k = e.target.dataset?.q; if (k && terrain && !busy) setQuality(k); };

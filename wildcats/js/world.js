@@ -30,12 +30,12 @@ export const BIOMES = {
 // The same land at another hour. The night has no photograph: its sky is painted from these colours.
 export const TIMES = {
   dawn: { name: 'זריחה', sight: 1 },
-  noon: { name: 'צהריים', sight: 1.05, el: .78, expo: .90 },
-  night: { name: 'לילה', sight: .72, el: .52, sun: C(.62, .78, 1.0), sunI: 1.25, lum: .24, zenith: C(.0085, .019, .050), horizon: C(.030, .055, .105), glow: C(.045, .062, .095), cloud: .3, night: 1, expo: 2.6 },
+  noon: { name: 'צהריים', sight: 1.05, el: .78, expo: .63 },
+  night: { name: 'לילה', sight: .72, el: .52, sun: C(.62, .78, 1.0), sunI: 1.25, lum: .24, zenith: C(.0085, .019, .050), horizon: C(.030, .055, .105), glow: C(.045, .062, .095), cloud: .3, night: 1, expo: 1.55 },
 };
 // what differs in the dry air of the desert and the damp air of the forest
 export const DESERT = { night: { horizon: C(.044, .054, .082), cloud: .08 } };
-export const JUNGLE = { noon: { el: .86 }, night: { horizon: C(.029, .052, .072), sunI: 1.4 } };
+export const JUNGLE = { noon: { el: .86, expo: .86 }, night: { horizon: C(.029, .052, .072), sunI: 1.4 } };
 // ---------- uniforms shared by every material ----------
 export const U = {
   uTime: { value: 0 }, uSun: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: C(1, 1, 1) }, uZen: { value: C(0, 0, 0) }, uHor: { value: C(1, 1, 1) }, uGlow: { value: C(1, 1, 1) },
