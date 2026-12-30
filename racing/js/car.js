@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from '../vendor/GLTFLoader.js';
 import {G,U,setup,inject} from './gfx.js';
 import {kitMaterial} from './world.js';
-import {driverGeo,NECK,SEAT,WHEEL,LEAN,reach,takeWheel} from './driver.js';
+import {driverGeo,NECK,SEAT,WHEEL,LEAN,reach,takeWheel,takeOut} from './driver.js';
 import {dash} from './dash.js';
 import {clamp,wrapPi} from './util.js';
 
@@ -31,6 +31,8 @@ export async function loadCar(){const A=await import('../assets/car.js'),s=atob(
     if(q.color){const n=q.color.count,C=new Float32Array(n*3),M=new Float32Array(n*3);for(let i=0;i<n;i++){C[i*3]=q.color.getX(i)**2;C[i*3+1]=q.color.getY(i)**2;C[i*3+2]=q.color.getZ(i)**2;M[i*3]=q.color.getW(i);M[i*3+1]=q.color_1.getX(i)}if(/wheel_/.test(m[2])){const P=q.position;for(let i=0;i<n;i++)if(C[i*3]<.008&&M[i*3]<.2&&M[i*3+1]<.5){const r=Math.hypot(P.getY(i),P.getZ(i)),lip=r>.236;C[i*3]=lip?.42:.135;C[i*3+1]=lip?.42:.138;C[i*3+2]=lip?.43:.146;M[i*3]=lip?.20:.34;M[i*3+1]=.95}}g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setAttribute('aM',new THREE.BufferAttribute(M,3))}
     g.setIndex(new THREE.BufferAttribute(new Uint32Array(o.geometry.index.array),1));g.applyMatrix4(o.matrixWorld);if(o.material.name==='paint')polish(g);g.computeBoundingSphere();((src[m[1]]??={})[m[2]]??={})[o.material.name]=g});
   src[0].turn=takeWheel(src[0].int.misc);
+  // the dark band along the top of the windscreen: seen from the seat it would hide half the sky, so there it is left out
+  {const g=src[0].body.misc,r=g.attributes.aM.array;src[0].band=takeOut(g,(v,i)=>Math.abs(v.x)<.58&&v.y>.978&&v.y<1.096&&v.z>.288&&v.z<.617&&Math.abs(r[i*3]-.25)<.06,undefined,true)}
   for(const l of ['0','1','2'])for(const k of['Front','Rear'])for(const t of['wheel_','cal_']){const S=src[l][t+k+'L'];if(S)src[l][t+k+'R']=Object.fromEntries(Object.entries(S).map(([n,g])=>[n,mirror(g)]))}}
 
 const OBJ=[['#include <common>','#include <common>\nvarying vec3 vO,vON;'],['#include <begin_vertex>','#include <begin_vertex>\nvO=transformed;vON=objectNormal;']];
@@ -67,7 +69,7 @@ export class CarView{
     this.lods=[];const need=o.hero?[0]:[1,2];for(const l of need)this.lods.push(this.build(l));this.cur=0;
     {const g=driverGeo(o.color,o.c2,!!o.hero),mk=(q,par,mat=s.misc)=>{const e=new THREE.Mesh(q,mat);e.receiveShadow=true;par.add(e);return e},m=this.driver=mk(g.body,this.body);m.position.set(...SEAT);this.head=mk(g.head,m);this.head.position.set(...NECK);this.look=0;
       // the player's own steering wheel turns, hands and arms go with it
-      if(o.hero){const t=this.turn=new THREE.Group(),b=this.lods[0].b;t.position.set(...WHEEL);t.rotation.x=LEAN;b.add(t,dash());mk(src[0].turn,t,s.cabin);this.hands=mk(g.hands,t);this.arm=[0,1].map(()=>[mk(g.up,m),mk(g.fo,m)])}}
+      if(o.hero){const t=this.turn=new THREE.Group(),b=this.lods[0].b;t.position.set(...WHEEL);t.rotation.x=LEAN;b.add(t,dash());this.band=mk(src[0].band,b);this.band.castShadow=true;mk(src[0].turn,t,s.cabin);this.hands=mk(g.hands,t);this.arm=[0,1].map(()=>[mk(g.up,m),mk(g.fo,m)])}}
     this.blob=new THREE.Mesh(blobG,s.blob);this.blob.position.set(0,.03,.24);this.blob.renderOrder=1;this.root.add(this.blob);G.scene.add(this.root);
     if(!o.hero){const m=new THREE.Mesh(poolG,poolMat());m.position.y=.04;m.renderOrder=1;this.root.add(m)}
     {const m=this.red=new THREE.Mesh(redG,redMat());m.position.y=.045;m.renderOrder=1;m.visible=false;this.root.add(m);for(const g of beamG){const b=new THREE.Mesh(g,beamMat());b.renderOrder=4;this.body.add(b)}}

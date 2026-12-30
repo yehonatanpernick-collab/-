@@ -60,13 +60,17 @@ function body(q,ac,dk,arms){const k=new Kit(),n=x=>Math.max(4,Math.round(x*q)),s
   // the other cars' drivers keep still: their arms belong to the body
   if(arms){const p=parts(k,q,ac),u=new THREE.Object3D(),f=new THREE.Object3D();for(const s of[-1,1]){reach(s,0,u,f);u.updateMatrix();f.updateMatrix();k.M.copy(u.matrix);p.up();k.M.copy(f.matrix);p.fo();k.M.copy(sitz);p.hand(s)}}
   return k}
-// The steering wheel comes out of the cabin's mesh and into its own frame (x left, y up in its plane, z away from the driver), so that it can turn.
-export function takeWheel(g){const M=new THREE.Matrix4().makeRotationX(LEAN).setPosition(...WHEEL).invert(),P=g.attributes.position,I=g.index.array,n=P.count,q=new Float32Array(n*3),own=new Uint8Array(n),rest=[],idx=[],to=new Map(),v=V();
-  for(let i=0;i<n;i++){v.fromBufferAttribute(P,i).applyMatrix4(M);v.toArray(q,i*3);own[i]=Math.abs(v.x)<.166&&Math.abs(v.y)<.118&&v.z>-.056&&v.z<.043?1:0}
+// Takes the triangles whose corners all pass the test out of a mesh, into a mesh of their own (in the frame of M).
+// whole: only parts that lie inside with every triangle, nothing is cut off a larger one.
+export function takeOut(g,test,M=new THREE.Matrix4(),whole=false){const P=g.attributes.position,I=g.index.array,n=P.count,q=new Float32Array(n*3),own=new Uint8Array(n),rest=[],idx=[],to=new Map(),v=V();
+  for(let i=0;i<n;i++){v.fromBufferAttribute(P,i).applyMatrix4(M);v.toArray(q,i*3);own[i]=test(v,i)?1:0}
+  if(whole){const id=i=>Math.round(q[i*3]*5e3)+'_'+Math.round(q[i*3+1]*5e3)+'_'+Math.round(q[i*3+2]*5e3),out=new Set(),T=[];for(let i=0;i<I.length;i+=3){const t=[I[i],I[i+1],I[i+2]],k=t.filter(j=>own[j]);if(k.length===3)T.push([t,t.map(id)]);else for(const j of k)out.add(id(j))}
+    for(let more=true;more;){more=false;for(const[t,k]of T)if(own[t[0]]&&k.some(x=>out.has(x))){for(const x of k)out.add(x);for(const j of t)own[j]=0;more=true}}for(let i=0;i<n;i++)if(own[i]&&out.has(id(i)))own[i]=0}
   for(let i=0;i<I.length;i+=3){const a=I[i],b=I[i+1],c=I[i+2];if(own[a]&&own[b]&&own[c])for(const j of[a,b,c]){if(!to.has(j))to.set(j,to.size);idx.push(to.get(j))}else rest.push(a,b,c)}
-  const w=new THREE.BufferGeometry(),src=[...to.keys()];for(const k of['normal','color','aM']){const a=g.attributes[k].array;w.setAttribute(k,new THREE.BufferAttribute(new Float32Array(src.flatMap(i=>[a[i*3],a[i*3+1],a[i*3+2]])),3))}w.setAttribute('position',new THREE.BufferAttribute(new Float32Array(src.flatMap(i=>[q[i*3],q[i*3+1],q[i*3+2]])),3));
-  const N=w.attributes.normal,R=new THREE.Matrix3().setFromMatrix4(M);for(let i=0;i<N.count;i++){v.fromBufferAttribute(N,i).applyMatrix3(R).normalize();N.setXYZ(i,v.x,v.y,v.z)}
-  w.setIndex(idx);w.computeBoundingSphere();g.setIndex(new THREE.BufferAttribute(new Uint32Array(rest),1));return w}
+  const w=new THREE.BufferGeometry(),src=[...to.keys()],put=(k,a)=>w.setAttribute(k,new THREE.BufferAttribute(new Float32Array(src.flatMap(i=>[a[i*3],a[i*3+1],a[i*3+2]])),3));put('position',q);for(const k of['normal','color','aM'])put(k,g.attributes[k].array);
+  w.attributes.normal.applyNormalMatrix(new THREE.Matrix3().setFromMatrix4(M));w.setIndex(idx);w.computeBoundingSphere();g.setIndex(new THREE.BufferAttribute(new Uint32Array(rest),1));return w}
+// The steering wheel leaves the cabin's mesh for its own frame (x left, y up in its plane, z away from the driver), so that it can turn.
+export const takeWheel=g=>takeOut(g,v=>Math.abs(v.x)<.166&&Math.abs(v.y)<.118&&v.z>-.056&&v.z<.043,new THREE.Matrix4().makeRotationX(LEAN).setPosition(...WHEEL).invert());
 const cache=new Map();
 export function driverGeo(color,second,hero){const key=[color,second,hero].join();if(cache.has(key))return cache.get(key);
   // whichever of the car's two colours is the stronger one goes on helmet and suit
