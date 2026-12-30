@@ -43,7 +43,7 @@ export class CarView{
        diffuseColor.rgb=mix(diffuseColor.rgb,uC2,clamp(liv,0.,1.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.014),cb*(1.-nmk));float md=length(vFogV);float dust=smoothstep(.36,.06,vO.y)*.22;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.085,.065),dust);diffuseColor.rgb*=mix(1.,smoothstep(.0,.9,mk.g),.8);`],
       ['#include <roughnessmap_fragment>','float roughnessFactor=roughness+dust*.5;'],['#include <metalnessmap_fragment>','float metalnessFactor=metalness*(1.-max(max(nmk,liv),cb)*.8);'],
       ['#include <normal_fragment_maps>','{vec3 fc=floor(vO*420.);float ff=1.-smoothstep(1.5,7.,md);if(ff>0.)normal=normalize(normal+(vec3(fh(fc),fh(fc+7.),fh(fc+13.))-.5)*.2*ff*(1.-max(nmk,liv)));}'],
-      ['#include <clearcoat_normal_fragment_maps>','clearcoatNormal=normalize(vNormal)*(gl_FrontFacing?1.:-1.);']])});
+      ['#include <clearcoat_normal_fragment_maps>','clearcoatNormal=normalize(vNormal)*(gl_FrontFacing?1.:-1.);if(uRain>0.&&md<14.){vec3 q=vO*62.,ic=floor(q),o=fract(q)-.5;float hh=fh(ic);o-=(vec3(fh(ic+3.),fh(ic+9.),fh(ic+15.))-.5)*.5;float r=length(o);float dr=smoothstep(.30*hh+.05,.0,r)*step(.45,hh);clearcoatNormal=normalize(clearcoatNormal+mat3(viewMatrix)*(o/(r+.05))*dr*.75*(1.-smoothstep(7.,14.,md)));}']])});
     this.tail=setup(new THREE.MeshStandardMaterial({color:0x2a0204,roughness:.15,emissive:0xff1408,emissiveIntensity:1}),'emis');
     this.mats={paint:this.paint,carbon:s.carbon,misc:s.misc,glass:s.glass,headlight:s.head,brakelight:this.tail,tire:s.tire,grille:s.grille};
     this.lods=[];const need=o.hero?[0]:[1,2];for(const l of need)this.lods.push(this.build(l));this.cur=0;

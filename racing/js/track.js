@@ -1,6 +1,6 @@
 // Circuit geometry and terrain height. Pure maths, no rendering (also runs in Node for tests).
 // Frame: +x east, +z south (sea), y up. "left" normal n=(tz,-tx); lateral d>0 is left of travel; curvature>0 turns left.
-import {clamp,lerp,sstep,vnoise,fbm,ridged,wrapPi} from './util.js';
+import {clamp,lerp,sstep,vnoise,fbm,wrapPi} from './util.js';
 export const HALF=6.5, FLAT=22;
 const CP=[[-300,212,7],[-100,216,7],[110,212,8],[290,192,11],[402,122,16],[415,15,22],[345,-65,28],[240,-85,33],[165,-140,38],[172,-235,45],[262,-300,51],[292,-395,55],[210,-468,56],[70,-450,53],[-30,-372,47],[-62,-262,40],[-140,-185,34],[-250,-190,31],[-330,-262,32],[-430,-315,32],[-535,-268,28],[-572,-155,21],[-510,-50,16],[-520,62,11],[-545,150,8],[-480,206,7]];
 const cr=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3)};
@@ -11,6 +11,10 @@ export function lampSpots(t){const o=[];for(let i=0;i<t.n-7;i+=14){const s=(i/14
 export function towerSpots(t){const o=[];let last=-99;for(let i=0;i<t.n;i++){const l=t.runL[i]>.95,r=t.runR[i]>.95;if((!l&&!r)||i-last<55||t.straight[i]>.1)continue;last=i;const s=l?1:-1;o.push([i,((l?t.wL:t.wR)[i]+6)*s,s])}return o}
 // gates over the circuit
 export function gateSpots(t){const o=[];let last=-999;for(let i=0;i<t.n;i++){if(t.straight[i]>.05||i-last<170)continue;let c=0;for(let j=-12;j<=12;j++)c=Math.max(c,Math.abs(t.curv[t.w(i+j)]));if(c<.0045){last=i;o.push(i)}}return o}
+// grandstands on the outside of the corners: [first sample, last sample, side, rows]
+const STANDS=[[298,352,-1,9],[398,446,-1,8],[584,624,1,8],[684,722,-1,9],[748,802,-1,8],[914,952,-1,9],[1036,1088,1,9],[1194,1246,-1,9],[1376,1414,1,8],[1492,1534,-1,8]];
+export function standSpots(t){return STANDS.map(([a,b,s,rows])=>{let D=0;for(let i=a;i<=b;i++)D=Math.max(D,(s>0?t.wL:t.wR)[i]);return{a,b,s,rows,D:D+7.5}})}
+export function inStand(t,i,d){for(const q of t.stands??=standSpots(t))if(i>=q.a-5&&i<=q.b+5&&d*q.s>q.D-5&&d*q.s<q.D+q.rows*.86+7)return true;return false}
 
 export class Track{
   constructor(){
@@ -81,8 +85,8 @@ export class Track{
     let h=sy/sw;const st=this.straight[q.i];
     h+=sstep(26,170,nd)*(fbm(x*.011+7,z*.011,5)-.42)*34;
     const north=sstep(-120,-1300,z),far=sstep(620,1900,Math.hypot(x+60,(z+100)*1.05))*sstep(500,-300,z);
-    const m=Math.max(north,far);h+=m*(ridged(x*.00135+3.1,z*.00135+1.7,7)*620+40)*sstep(60,420,nd);
-    h+=sstep(60,300,nd)*sstep(150,-150,z)*ridged(x*.0042,z*.0042+9,5)*34;
+    const m=Math.max(north,far);h+=m*(fbm(x*.0021+3.1,z*.0021+1.7,4)-.40)*44*sstep(60,420,nd);// low rolling land: the horizon belongs to the sky
+    h+=sstep(60,300,nd)*sstep(150,-150,z)*fbm(x*.0042,z*.0042+9,4)*15;
     const t=z-this.coastZ(x);const cl=sstep(-26,34,t);
     h=lerp(h,-3-Math.max(0,t)*.16-6*fbm(x*.03,z*.03,3),cl);if(t>-60&&t<40)h+=(vnoise(x*.09,z*.09)-.5)*5*sstep(-60,-20,t)*(1-sstep(5,40,t));
     const w1=FLAT+st*26,w2=w1+44;const k=sstep(w1,w2,nd);
