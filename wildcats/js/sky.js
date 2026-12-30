@@ -17,7 +17,7 @@ export const SKIES = {
   clear: { el: 42.9, hor: c(.34, .43, .56), glow: c(1.2, 1.12, 1.0), zen: c(.20, .27, .40), sun: c(1, .95, .87), I: 7.4, shade: .1 },
   // the coloured hours: a sky on fire, a violet morning, the sun on the horizon under a flock of clouds, a pearl grey one with gold at its foot
   fire: { el: 3.2, hor: c(.385, .29, .345), glow: c(1.24, .55, .10), zen: c(.25, .24, .40), sun: c(1, .56, .29), I: 7.6, shade: .30 },
-  rose: { el: 4.2, hor: c(.41, .335, .54), glow: c(1.30, 1.10, .82), zen: c(.18, .20, .48), sun: c(1, .69, .50), I: 6.8, shade: .30 },
+  rose: { el: 4.2, hor: c(.385, .345, .455), glow: c(1.30, 1.10, .82), zen: c(.18, .21, .42), sun: c(1, .69, .50), I: 6.8, shade: .30 },
   shore: { el: 2, hor: c(.21, .27, .34), glow: c(.95, .42, .12), zen: c(.20, .30, .48), sun: c(1, .60, .33), I: 7.2, shade: .35 },
   pearl: { el: 2.5, hor: c(.31, .285, .32), glow: c(1.35, 1.12, .78), zen: c(.25, .27, .42), sun: c(1, .73, .50), I: 7.0, shade: .35 },
   tropic: { el: 43, hor: c(.31, .36, .36), glow: c(1.0, .90, .66), zen: c(.225, .255, .275), sun: c(1, .93, .80), I: 7.0, shade: .5 },

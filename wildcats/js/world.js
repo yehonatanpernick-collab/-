@@ -12,7 +12,7 @@ const C = (r, g, b) => new T.Color(r, g, b);
 // Every land has its own height map, light, sky and plants. land: how the ground materials mix (js/ground.js):
 // cold [bare ground, dry grass], desert [sand, dry lake beds, dark stone pavement]. sky: the photograph for each hour (js/sky.js)
 export const BIOMES = {
-  snow:  { land: [.26, .10, 0], high: [60, 200, 4, .80, .80], min: -61.7219, max: 1272.4508, lake: null, trees: .10, treeline: 60, rocks: 1.0, grass: .35, sunAz: 2.35, sunEl: .30, sky: { dawn: 'pearl', noon: 'cumulus', dusk: 'fire' }, fog: .00018, fall: .006, snowfall: .35, detail: 1.2, seed: 11 },
+  snow:  { land: [.13, .10, 0], high: [60, 200, 4, .80, .80], min: -61.7219, max: 1272.4508, lake: null, trees: .24, treeline: 120, rocks: 1.0, grass: .35, sunAz: 2.35, sunEl: .30, sky: { dawn: 'pearl', noon: 'cumulus', dusk: 'fire' }, fog: .00018, fall: .006, snowfall: .35, detail: 1.2, seed: 11 },
   tiger: { land: [.10, .16, 0], high: [25, 110, 4, .80, .90], min: -8.686, max: 571.74, lake: -8.686, trees: 1.0, treeline: 210, rocks: .3, grass: .8, sunAz: .75, sunEl: .20, sky: { dawn: 'gold', noon: 'cumulus', dusk: 'shore' }, fog: .00046, fall: .02, snowfall: .55, detail: .8, seed: 22 },
   lynx:  { land: [.02, .10, 0], high: [25, 110, 4, .80, .90], min: -.4718, max: 680.79, lake: -.4718, trees: .72, treeline: 230, rocks: .5, grass: .6, sunAz: 4.2, sunEl: .36, sky: { dawn: 'flock', noon: 'cumulus', dusk: 'fire' }, fog: .00048, fall: .016, snowfall: 1.0, detail: .9, seed: 33 },
   puma:  { land: [.30, .22, 0], high: [35, 150, 4, .80, .80], min: -7.398, max: 1105.3, lake: -7.398, trees: .32, treeline: 130, rocks: .75, grass: 1.0, sunAz: 5.35, sunEl: .24, sky: { dawn: 'rose', noon: 'cumulus', dusk: 'fire' }, fog: .00026, fall: .009, snowfall: .18, detail: 1.0, seed: 44 },
@@ -36,7 +36,9 @@ export const TIMES = {
   dusk: { name: 'שקיעה', sight: .92, low: 1, mist: [.0016, .10], lite: C(1.06, .99, .90), shad: C(.97, .95, 1.09), amb: 1, env: .82, expo: .90, veil: .34 },
   night: { name: 'לילה', sight: .72, el: .52, sun: C(.62, .78, 1.0), sunI: 1.25, lum: .24, zenith: C(.0085, .019, .050), horizon: C(.030, .055, .105), glow: C(.045, .062, .095), cloud: .3, night: 1, expo: 1.55, mist: [.0022, .11], lite: C(1, 1, 1), shad: C(1, 1, 1), amb: 1, veil: .3 },
 };
-// what differs in the dry air of the desert and the damp air of the forest
+// what differs over snow, which stays white where the sun strikes it and blue where it does not (white: how far the sun is from its own
+// colour), in the dry air of the desert and in the damp air of the forest
+export const COLD = { dawn: { amb: .60, white: .38, mist: [.0026, .115] }, dusk: { amb: .66, white: .24 } };
 export const DESERT = { dawn: { mist: [.0007, .06] }, dusk: { mist: [.0007, .05] }, night: { horizon: C(.044, .054, .082), cloud: .08, mist: [0, .1] } };
 export const JUNGLE = { dawn: { mist: [.0036, .10], env: 1, expo: .95 }, noon: { el: .86, expo: .86, mist: [.0006, .09] }, dusk: { mist: [.0030, .09], env: 1.05, expo: 1 }, night: { horizon: C(.029, .052, .072), sunI: 1.4, mist: [.0040, .10] } };
 // ---------- uniforms shared by every material ----------

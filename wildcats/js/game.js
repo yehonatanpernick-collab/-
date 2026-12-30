@@ -1,7 +1,7 @@
 // טורפי הפסגות: game loop, controls, hunting rules, camera, interface.
 import * as T from 'three';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
-import { U, BIOMES, TIMES, DESERT, JUNGLE, Terrain, Trail, Snow, noiseTexture, clamp, lerp, smooth, rng } from './world.js';
+import { U, BIOMES, TIMES, COLD, DESERT, JUNGLE, Terrain, Trail, Snow, noiseTexture, clamp, lerp, smooth, rng } from './world.js';
 import { Cat, PreyFactory, PREY, SPECIES, strandTexture, angDiff, damp } from './animals.js';
 import { Ground } from './ground.js';
 import { Flora } from './flora.js';
@@ -90,7 +90,7 @@ let kind = store.get('cat', 'snow'); if (!CATS[kind]) kind = 'snow'; if (CATS[qs
 let B, hour = store.get('hour', 'dawn'); if (!TIMES[hour]) hour = 'dawn'; if (TIMES[qs.get('hour')]) hour = qs.get('hour'); let prey = [], herds = [], view = 0, mview = 0, busy = false; const spawn = V();
 
 // where the light comes from and what it looks like
-const time = () => { const s = SKIES[B.sky[hour]], t = { ...TIMES[hour], ...(B.desert ? DESERT[hour] : B.jungle ? JUNGLE[hour] : 0) }; return s ? { ...t, horizon: s.hor, zenith: s.zen, glow: s.glow, sun: s.sun, sunI: s.I, shade: s.shade } : t; };
+const _white = new T.Color(1, .965, .91), time = () => { const s = SKIES[B.sky[hour]], t = { ...TIMES[hour], ...(B.desert ? DESERT[hour] : B.jungle ? JUNGLE[hour] : COLD[hour]) }; return s ? { ...t, horizon: s.hor, zenith: s.zen, glow: s.glow, sun: t.white ? s.sun.clone().lerp(_white, t.white) : s.sun, sunI: s.I, shade: s.shade } : t; };
 async function daylight(trees, at) {
     const t = time(); U.uSand.value = B.jungle ? 1 : B.desert || 0; U.uJun.value = B.jungle ? 1 : 0; if (B.sand) U.uSandC.value.copy(B.sand);
     // the sun comes through the lowest gap in the ridge line; over the dunes it shines across the crests
@@ -117,22 +117,22 @@ function tidy(k) {
 }
 let tuned = false, face = 1;
 async function setCat(k) {
-  if (busy) return; busy = true; $('go').disabled = true; $('load').classList.remove('hide'); $('lT').textContent = `בדרך אל ${CATS[k].name}…`; man.need = man.got = 0; prog(); await new Promise(r => setTimeout(r, 60));
+  if (busy) return; busy = true; $('go').disabled = true; $('load').dataset.w = worldOf(k); $('load').classList.remove('hide'); $('lT').textContent = `בדרך אל ${CATS[k].name}…`; man.need = man.got = 0; prog(); await new Promise(r => setTimeout(r, 60));
   try {
     kind = k; store.set('cat', k); B = BIOMES[k]; await Promise.all([loadCoat(k), loadShape(k), ...SPECIES[k].prey.map(loadPrey), flora.load(land(), track, old), ground.load(land(), q.tex, track, q.aniso), track(terrain.load(k, B, TX))]); store.set('last_' + worldOf(k), k);
     const trees = flora.populate(terrain, B), az = await daylight(trees); tidy(k);
     // a sunny, open, fairly level place to begin, looking at the high ridges
-    let bs = -1e9; const r = rng(B.seed), dunes = []; for (let i = 0; i < 900; i++) { const a = r() * 6.28, d = r() * 330, x = Math.cos(a) * d, z = Math.sin(a) * d, p = { x, z }; if (terrain.base(x, z) < (B.lake ?? -1e9) + 1) continue; const s = terrain.sunAt(x, z) * 3 - terrain.slope(x, z) * 5 - flora.cover(p, 5) * 4 - d * .002; if (B.desert === 2 && s > 2.1) dunes.push([x, z]); if (s > bs) { bs = s; spawn.set(x, terrain.height(x, z), z); } }
-    // where to look: peaks with sky above them. The hunt begins with the sun to one side ahead, the portrait has it behind the photographer's shoulder
-    const ridge = Array.from({ length: 72 }, (_, i) => { const a = i / 72 * 6.283; let m = 0; for (let d = 70; d < 1800; d += 34) m = Math.max(m, Math.atan2(terrain.base(spawn.x + Math.sin(a) * d, spawn.z + Math.cos(a) * d) - spawn.y - 1, d)); return m; });
-    const scene_ = (turn, w) => { let b = -99, v = 0; for (let i = 0; i < 72; i++) { const a = i / 72 * 6.283; let m = 0, q = 0, top = 0; for (let j = -7; j < 8; j++) { const r = ridge[(i + j + 72) % 72]; m += r / 15; q += r * r / 15; top = Math.max(top, r); } const sc = -Math.abs(Math.abs(angDiff(a, az)) - turn) * w - Math.abs(m - .15) * 2.6 - Math.max(0, top - .30) * 2 + Math.sqrt(Math.max(0, q - m * m)) * 2.2; if (sc > b) { b = sc; v = a; } } return v; };
-    view = scene_(1.05, .5); mview = scene_(1, .6); let bv;
+    const r = rng(B.seed), dunes = []; let open = []; for (let i = 0; i < 900; i++) { const a = r() * 6.28, d = r() * 330, x = Math.cos(a) * d, z = Math.sin(a) * d, p = { x, z }; if (terrain.base(x, z) < (B.lake ?? -1e9) + 1) continue; const s = terrain.sunAt(x, z) * 3 - terrain.slope(x, z) * 5 - flora.cover(p, 5) * 4 - d * .002; if (B.desert === 2 && s > 2.1) dunes.push([x, z]); open.push([s, x, z]); }
+    // where to look: peaks with sky above them. The hunt begins with the sun to one side ahead, the portrait has it on the right, where the cat looks
+    const outlook = (x, z) => { const y = terrain.base(x, z) + 1, ridge = Array.from({ length: 72 }, (_, i) => { const a = i / 72 * 6.283; let m = 0; for (let d = 70; d < 1800; d += 34) m = Math.max(m, Math.atan2(terrain.base(x + Math.sin(a) * d, z + Math.cos(a) * d) - y, d)); return m; });
+      return (turn, w, side = 0) => { let b = -99, v = 0; for (let i = 0; i < 72; i++) { const a = i / 72 * 6.283; let m = 0, q = 0, top = 0; for (let j = -7; j < 8; j++) { const r = ridge[(i + j + 72) % 72]; m += r / 15; q += r * r / 15; top = Math.max(top, r); } const sc = -Math.abs(Math.abs(angDiff(a, az)) - turn) * w - Math.abs(m - .13) * 2.6 - Math.max(0, top - .25) * 3.5 + Math.sqrt(Math.max(0, q - m * m)) * 2.2 - (angDiff(az, a) > 0 ? side : 0); if (sc > b) { b = sc; v = a; } } return [v, b]; }; };
+    open.sort((a, b) => b[0] - a[0]); let bs = -1e9, bv; for (const [s, x, z] of open.slice(0, B.jungle ? 1 : 26)) { const o = outlook(x, z), p = o(1.05, .5), m = o(1, .6, .5), sc = s * .35 + p[1] + m[1] * .5; if (sc > bs) { bs = sc; view = p[0]; mview = m[0]; spawn.set(x, terrain.height(x, z), z); } }
     // among the dunes: where lit crests stand against slopes in shade
     if (dunes.length) { bv = -9; for (const [x, z] of dunes.slice(0, 120)) for (const rel of [-2.1, -1.7, -1.3, -.95, .95, 1.3, 1.7, 2.1]) { const v = vista(x, z, az + rel), sc = -Math.abs(v.shade - .42) * 2 + Math.min(v.top, .16) * 3; if (sc > bv) { bv = sc; view = mview = az + rel; spawn.set(x, terrain.height(x, z), z); } } }
     // a step aside when a bush or a trunk stands in the picture, between the eye and the cat or right before its nose
-    { let bb = 1e9, bx = spawn.x, bz = spawn.z; for (let i = 0; i < 40; i++) { const R = i ? 1.5 + i * .22 : 0, a = i * 2.4, x = spawn.x + Math.cos(a) * R, z = spawn.z + Math.sin(a) * R; let s = R * .012 + terrain.slope(x, z) * .5 + (terrain.sunAt(x, z) < .5 ? .5 : 0) + flora.cover({ x, z }, 2.5); for (const v of [view, mview]) for (const [t, k] of [[0, .9], [.1, .35], [-.1, .35], [.24, .12], [-.24, .12]]) if (flora.blocked({ x, z }, { x: x + Math.sin(v + t) * 17, z: z + Math.cos(v + t) * 17 })) s += k; for (const [v, D] of [[view, [-3.2, -2.2, -1.5, -.9, -.3, .5, 1.2, 2, 3]], [mview, [-4, -3, -2.1, -1.3, -.6, .8, 1.8]]]) for (const d of D) { const q = { x: x + Math.sin(v) * d, z: z + Math.cos(v) * d }; s += Math.max(flora.thicket(q), Math.min(1, flora.step(q.x, q.z) * 5)); } if (s < bb - .02) { bb = s; bx = x; bz = z; } } spawn.set(bx, terrain.height(bx, bz), bz); }
+    { let bb = 1e9, bx = spawn.x, bz = spawn.z; for (let i = 0; i < 40; i++) { const R = i ? 1.5 + i * .22 : 0, a = i * 2.4, x = spawn.x + Math.cos(a) * R, z = spawn.z + Math.sin(a) * R; let s = R * .012 + terrain.slope(x, z) * .5 + (terrain.sunAt(x, z) < .5 ? .5 : 0) + flora.cover({ x, z }, 2.5); for (const v of [view, mview]) for (const [t, k] of [[0, .9], [.1, .35], [-.1, .35], [.24, .12], [-.24, .12]]) if (flora.blocked({ x, z }, { x: x + Math.sin(v + t) * 17, z: z + Math.cos(v + t) * 17 })) s += k; const Z = SPECIES[k].size, by = mview + Math.PI + (angDiff(az, mview) > 0 ? -.85 : .85); for (const [v, D] of [[view, [-3.2, -2.2, -1.5, -.9, -.3, .5, 1.2, 2, 3]], [mview, [-6 * Z, -4.5 * Z, -3 * Z, -2.1 * Z, -1.2 * Z, .8, 1.8]], [by, [-1.6 * Z, -.9 * Z, .5 * Z, 1 * Z, 1.5 * Z]]]) for (const d of D) { const q = { x: x + Math.sin(v) * d, z: z + Math.cos(v) * d }; s += Math.max(flora.thicket(q), Math.min(1, flora.step(q.x, q.z) * 5)); } if (s < bb - .02) { bb = s; bx = x; bz = z; } } spawn.set(bx, terrain.height(bx, bz), bz); }
     cat.set(k); if (lod) setLod(lod); cat.pos.copy(spawn); face = angDiff(az, mview) > 0 ? 1 : -1; cat.yaw = mview + Math.PI - .85 * face; cat.sp = 0; cat.vel.set(0, 0, 0); cat.stop(); cat.settle(); trail.clearAll(); clearPrey(); flora.last = null; menuUI();
-    world(.016); for (let i = 0; i < 20; i++) cat.update(.05, terrain); state = 'menu'; setCam(1, true); warm(); if (!tuned) { tuned = true; await tune(); } post.fin.uniforms.fade.value = 0;
+    world(.016); for (let i = 0; i < 20; i++) cat.update(.05, terrain); measure(); state = 'menu'; setCam(1, true); warm(); if (!tuned) { tuned = true; await tune(); } post.fin.uniforms.fade.value = 0;
   } catch (e) { console.error(e); $('lT').textContent = 'הטעינה נכשלה. בדוק את החיבור ורענן את הדף.'; busy = false; return; }
   busy = false; $('go').disabled = false; $('load').classList.add('hide'); $('menu').classList.remove('hide');
 }
@@ -140,10 +140,13 @@ const drop = p => { scene.remove(p.group); factory.free(p); };
 function clearPrey() { for (const p of prey) drop(p); prey = []; herds = []; }
 
 // ---------- interface ----------
+const icon = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`, FACES = Object.keys(CATS);
 function menuUI() {
-  $('cats').innerHTML = W_().cats.map(k => `<button data-k="${k}" aria-pressed="${k === kind}">${CATS[k].name}</button>`).join(''); $('worlds').innerHTML = Object.entries(WORLDS).map(([w, o]) => `<button data-w="${w}" aria-pressed="${o === W_()}">${o.name}</button>`).join(''); $('desc').innerHTML = `<b>${CATS[kind].at}</b>. ${CATS[kind].d} <span>הטרף כאן: ${SPECIES[kind].prey.map(p => PREY[p].name).join(', ')}.</span>`; $('motto').textContent = W_().motto;
-  $('hours').innerHTML = Object.entries(TIMES).map(([k, t]) => `<button data-h="${k}" aria-pressed="${k === hour}">${t.name}</button>`).join('');
-  $('stats').innerHTML = Object.entries(CATS[kind].s).map(([n, v]) => `<b>${n}</b><span><i style="width:${v * 100}%"></i></span>`).join('');
+  const c = CATS[kind], cats = W_().cats; $('cats').innerHTML = cats.map(k => `<button data-k="${k}" aria-pressed="${k === kind}"><i style="background-position-x:${FACES.indexOf(k) * 10}%"></i>${CATS[k].name}</button>`).join('');
+  $('worlds').innerHTML = Object.entries(WORLDS).map(([w, o]) => `<button data-w="${w}" aria-pressed="${o === W_()}">${icon(w)}${o.name}</button>`).join(''); $('motto').textContent = W_().motto;
+  $('cA').textContent = c.at; $('cN').textContent = c.name; $('desc').innerHTML = `${c.d}<span>הטרף כאן: ${SPECIES[kind].prey.map(p => PREY[p].name).join(', ')}.</span>`;
+  $('hours').innerHTML = Object.entries(TIMES).map(([k, t]) => `<button data-h="${k}" aria-pressed="${k === hour}">${icon(k)}${t.name}</button>`).join('');
+  $('stats').innerHTML = Object.entries(c.s).map(([n, v]) => `<b>${n}</b><span><i style="width:${v * 100}%"></i></span>`).join('');
 }
 $('cats').onclick = e => { const k = e.target.dataset?.k; if (k && k !== kind) { snd.start(); setCat(k); } };
 $('worlds').onclick = e => { const w = e.target.dataset?.w; if (!w || busy || w === worldOf(kind)) return; const c = store.get('last_' + w); snd.start(); setCat(WORLDS[w].cats.includes(c) ? c : WORLDS[w].cats[0]); };
@@ -189,7 +192,7 @@ let msgT = 0; const say = (t, s = 4) => { $('msg').textContent = t; $('msg').sty
 let actS = ''; const act = (k, t) => { const s = t ? (TOUCH ? t : `<kbd>${k}</kbd>${t}`) : ''; if (s === actS) return; actS = s; if (s) $('act').innerHTML = s; $('act').style.opacity = s ? 1 : 0; };
 
 // ---------- input ----------
-const keys = new Set(), inp = { x: 0, y: 0, run: false, crouch: false, sense: false, eat: false, pounce: false }; let cy = 0, cp = .16, zoom = 1, drag = null;
+const keys = new Set(), inp = { x: 0, y: 0, run: false, crouch: false, sense: false, eat: false, pounce: false }; let cy = 0, cp = .11, zoom = 1, drag = null;
 let freed = 0; const lock = () => { if (!TOUCH) try { $('c').requestPointerLock?.()?.catch?.(() => { }); } catch { } };
 addEventListener('keydown', e => {
   if (e.repeat) { if (['Space', 'Tab'].includes(e.code)) e.preventDefault(); return; } keys.add(e.code); if (state !== 'play' && state !== 'over') return; if (['Space', 'ArrowUp', 'ArrowDown', 'KeyE', 'KeyQ', 'KeyR'].includes(e.code) && !paused) e.preventDefault();
@@ -217,12 +220,12 @@ if (TOUCH) {
 let state = 'load', G = {}; const wind = { a: 1, s: 2.2 };
 function begin() {
   snd.start(); clearPrey(); $('menu').classList.add('hide'); $('hud').classList.remove('hide'); $('pause').classList.add('hide'); paused = false; $('back').hidden = false;
-  cat.pos.copy(spawn); cat.sp = 0; cat.vel.set(0, 0, 0); cat.stop(); cat.crouch = 0; cat.jawOpen = 0; cat.yaw = view; cat.yv = 0; cat.rear = 0; cat.settle(); camOff.set(0, 0, 0); cy = view; cp = .16; Object.assign(inp, { x: 0, y: 0, run: false, crouch: false, sense: false, eat: false, pounce: false }); document.querySelectorAll('.tb').forEach(b => b.classList.remove('on'));
+  cat.pos.copy(spawn); cat.sp = 0; cat.vel.set(0, 0, 0); cat.stop(); cat.crouch = 0; cat.jawOpen = 0; cat.yaw = view; cat.yv = 0; cat.rear = 0; cat.settle(); camOff.set(0, 0, 0); cy = view; cp = .11; Object.assign(inp, { x: 0, y: 0, run: false, crouch: false, sense: false, eat: false, pounce: false }); document.querySelectorAll('.tb').forEach(b => b.classList.remove('on'));
   weather = 0; mood(); G = { hp: 100, food: 62, st: 1, kills: 0, pts: 0, t: 0, air: false, cd: 0, grab: null, slow: 1, slowT: 0, eatT: 0, tip: 0, seen: 0, noise: 0, heart: 0, tried: 0, miss: 0, won: false, kc: null, hurt: 0, breath: 1, edge: 0 }; wind.a = view + 2.6; state = 'play';
   for (let i = 0; i < 3; i++) herd(i === 0 ? 62 : 0); goalUI(); big(CATS[kind].name, W_().goal, 3.6); lock(); $('c').focus({ preventScroll: true });
 }
 $('go').onclick = () => { if (!busy) begin(); };
-const goalUI = () => { $('gN').textContent = G.won ? `${G.kills} צידים` : `ציד ${Math.min(G.kills + 1, GOAL)} מתוך ${GOAL}`; $('gS').textContent = `${G.pts} נקודות, שיא ${Math.max(+store.get('best_' + kind, 0), G.pts)}`; };
+const goalUI = () => { $('gN').innerHTML = G.won ? icon('paw') + G.kills : Array.from({ length: GOAL }, (_, i) => icon('paw')).join(''); [...$('gN').children].forEach((e, i) => e.classList.toggle('on', G.won || i < G.kills)); $('gN').setAttribute('aria-label', G.won ? `${G.kills} צידים` : `${G.kills} מתוך ${GOAL} צידים`); $('gS').textContent = `${G.pts} נקודות, שיא ${Math.max(+store.get('best_' + kind, 0), G.pts)}`; };
 function over(win) { state = 'over'; const b = Math.max(+store.get('best_' + kind, 0), G.pts); store.set('best_' + kind, b); held = false; document.exitPointerLock?.(); $('pT').textContent = W_().lost; $('keys').style.display = 'none'; $('pD').textContent = `${CATS[kind].name} צד ${G.kills} פעמים וצבר ${G.pts} נקודות. שיא: ${b}.`; $('res').textContent = 'נסה שוב'; $('back').hidden = false; setTimeout(() => { if (state === 'over') $('pause').classList.remove('hide'); }, 2600); }
 function roar() { if (G.roarCd > 0 || G.air || G.grab || cat.over) return; G.roarCd = 5; cat.play('roar', 0, 2.55, 1); snd.roar(kind); for (const h of herds) for (const p of h.m) if (!p.dead && p.pos.distanceTo(cat.pos) < 130) scare(h); }
 
@@ -375,13 +378,17 @@ function breath(k) { if (B.desert || B.jungle) return; // no steam in warm air
   cat.mouth(_m); const s = cat.S.size, f = { x: Math.sin(cat.yaw), z: Math.cos(cat.yaw) }; _m.x += f.x * .22 * s; _m.z += f.z * .22 * s; snow.burst(_m, 5, .10 * k, .06 * s, .5, { x: f.x * .55 * k + f.x * cat.sp, z: f.z * .55 * k + f.z * cat.sp }, 1, 1.3); }
 
 // ---------- camera ----------
-const cPos = V(), cTgt = V(), camOff = V(); let fov = 46, shake = 0; const KC = 2.4;
+const cPos = V(), cTgt = V(), camOff = V(), pose = { l: -1, r: 1, t: 1 }; let fov = 46, shake = 0; const KC = 2.4;
+// how far the standing cat reaches to the left, to the right and upwards in its portrait
+function measure() { const a = mview + Math.PI, c = Math.cos(a), n = -Math.sin(a), put = v => { v.sub(cat.pos); const x = v.x * c + v.z * n; pose.l = Math.min(pose.l, x); pose.r = Math.max(pose.r, x); pose.t = Math.max(pose.t, v.y); }; pose.l = pose.r = pose.t = 0; cat.group.updateMatrixWorld(true); for (const k in cat.B) put(cat.B[k].getWorldPosition(_m)); cat.mouth(_m); put(_m); }
 function setCam(dt, snap) {
   const S = cat.S, s = S.size; let want, tgt, F = 48, dof = 0, foc = 4;
   if (state === 'menu') {
-    const port = innerHeight > innerWidth, a = mview + Math.PI + Math.sin(U.uTime.value * .07) * .16, sd = port ? 0 : .42 * s, b = $(port ? 'worlds' : 'stats').getBoundingClientRect();
-    // the whole cat stands above the buttons: `low` is where they begin, `feet` where its paws go (parts of the picture's height)
-    const low = b.height ? b.top / innerHeight : port ? .46 : .9, room = low - .09, D = port ? clamp(1.84 / room, 5.4, 10) * s + .1 : 4.8 * s + .15, feet = port ? low - .03 - Math.max(0, room - 1.51 * s / D) * .35 : Math.min(.67, low - .02), up = .55 * s + .04, tilt = Math.atan((1 - 2 * feet) * Math.tan((port ? 27.5 : 21) * Math.PI / 180)) + Math.atan(up / D);
+    const W = innerWidth, H = innerHeight, port = H > W, a = mview + Math.PI + Math.sin(U.uTime.value * .07) * .16, bx = i => $(i).getBoundingClientRect(), top = bx('worlds').bottom / H, tan = Math.tan((port ? 27.5 : 21) * Math.PI / 180), w = pose.r - pose.l + .30 * s, h = pose.t + .30 * s;
+    // feet: where the paws stand, at: where the middle of the cat stands (parts of the picture)
+    let D, feet, at = .5; if (port) { const low = bx('pick').top / H, room = Math.max(.2, low - top - .02); D = Math.max(h / (2 * tan * room), w / (2 * tan * W / H * .96)); feet = low - .012 - Math.max(0, room - h / (2 * tan * D)) * .35; }
+    else { const l = bx('set').right / W, r = ($('cats').lastElementChild || $('cats')).getBoundingClientRect().left / W; at = clamp((l + r) / 2, .4, .6); feet = .70; D = Math.max(h / (2 * tan * .57), w / (2 * tan * W / H * clamp((r - l) * 1.4, .3, .56))); }
+    const up = .55 * s + .04, sd = (pose.l + pose.r) / 2 - (at - .5) * 2 * tan * D * W / H, tilt = Math.atan((1 - 2 * feet) * tan) + Math.atan(up / D);
     tgt = V(cat.pos.x + Math.cos(a) * sd, cat.pos.y + up - Math.tan(tilt) * D, cat.pos.z - Math.sin(a) * sd); want = V(tgt.x + Math.sin(a) * D, cat.pos.y + up, tgt.z + Math.cos(a) * D); F = port ? 44 : 42; dof = .35; foc = D - .1;
   } else if (G.kc && G.kc.t < KC) {
     const k = G.kc; k.t += dt; if (k.t > 1.5 && (inp.x || inp.y || ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyE'].some(c => keys.has(c)))) k.t = KC; const p = body(k.p, _b), a = k.a + k.t * .16, D = 2.6 + k.p.P.size * 1.7; tgt = V((p.x + cat.pos.x) / 2, (p.y + cat.pos.y) / 2 + .5, (p.z + cat.pos.z) / 2); want = V(tgt.x + Math.sin(a) * D, tgt.y + .45, tgt.z + Math.cos(a) * D); F = 40; dof = .9; foc = D; if (!k.go) { k.go = 1; snap = true; } if (k.t >= KC) cy = Math.atan2(tgt.x - want.x, tgt.z - want.z);

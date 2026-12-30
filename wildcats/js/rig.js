@@ -58,7 +58,9 @@ export class Rig {
   }
   // Feet: planted feet stay where they landed; a swinging foot carries its offset home; standing animals take small corrective steps.
   feet(dt, ter, o) {
-    const S = this.size, air = o.air, thr = (o.loose || .10) * S, lim = .5 * S, st = (x, z) => { const h = ter.step ? ter.step(x, z) : 0; return h < lim ? h : Math.max(0, lim * 3 - h * 2); }; let busy = 0, ex = 0; // st: a stone under the paw for (const l of this.legs) if (l.st === STEP) busy++;
+    const S = this.size, air = o.air, thr = (o.loose || .10) * S, lim = .5 * S, st = (x, z) => { const h = ter.step ? ter.step(x, z) : 0; return h < lim ? h : Math.max(0, lim * 3 - h * 2); }; let busy = 0, ex = 0; // st: a stone under the paw
+    // busy: paws in the air. low: a paw about to touch the ground
+    const low = l => l.cur.y - ter.height(l.cur.x, l.cur.z) - l.sy - l.h0 < .035 * S; for (const l of this.legs) if (l.st === STEP || !this.moving && l.st === SWING && !low(l)) busy++;
     this.frame.updateWorldMatrix(true, true);
     this.legs.forEach((l, i) => {
       if (!isFinite(l.cur.x + l.cur.y + l.lock.x)) { l.st = FREE; l.t = 9; l.k = 1; l.cur.set(0, 0, 0); l.lock.set(0, 0, 0); } const n = l.b[3].getWorldPosition(l.n), fh = this.frame.worldToLocal(_a.copy(n)).y; l.step = false; l.t += dt; const du = this.duty, sw = l.u >= du, s = sw ? (l.u - du) / (1 - du) : 0;
@@ -72,7 +74,8 @@ export class Rig {
           if (l.st === PLANT && (sw && (l.pu < du || s < .4) || err > .62 * S || l.ov > .07 * S)) { if (!sw) { l.u = du; } l.st = SWING; l.t = 0; l.s0 = sw ? s : 0; l.o.copy(l.cur).sub(n); l.o.y = 0; }
           else if (l.st === SWING && !sw) plant(l.cur);
           else if (l.st === STEP) { if (sw) { l.st = SWING; l.s0 = s; l.o.copy(l.cur).sub(n); } else plant(l.cur); }
-        } else if (l.st === SWING || l.st === PLANT && (l.ov > .05 * S || err > thr && busy < (err > .4 * S ? 3 : err > thr * 2 ? 2 : 1))) { l.st = STEP; l.t = 0; l.from.copy(l.cur); l.dur = err > .35 * S ? .17 : .24; busy++; }
+        } else if (l.st === SWING && low(l)) plant(l.cur); // the cat stands still: a paw close to the ground comes down where it is
+        else if (l.st === SWING || l.st === PLANT && busy < 2 && (l.ov > .05 * S || err > thr * 2 || err > thr && !busy)) { if (l.st === PLANT) busy++; l.st = STEP; l.t = 0; l.from.copy(l.cur); l.dur = err > .35 * S ? .17 : .24; } // a standing cat keeps at least two paws on the ground
       }
       const c = l.cur;
       if (l.st === PLANT) { c.copy(l.lock); l.sy = damp(l.sy, st(c.x, c.z), 26, dt); c.y = ter.height(c.x, c.z) + l.sy + l.h0; }
