@@ -104,6 +104,8 @@ vec4 spray(sampler2D m,vec2 uv,float ao,vec3 p,float up){float l=max(0.,qlod(m,u
  return c;}`;
 const FACEUP = 'vec3 fN=normalize(cross(dFdx(vWP),dFdy(vWP)));fN*=sign(dot(fN,cameraPosition-vWP));';
 const vWNe = 'vWN=normalize(mat3(instanceMatrix)*objectNormal);';
+// the side that is turned away from the sun gets none of it, whatever the grain of the surface says
+const AWAY = '{float f=smoothstep(-.02,.18,dot(normalize(vWN),uSun));reflectedLight.directDiffuse*=f;reflectedLight.directSpecular*=f;}';
 // a card never throws a shadow on itself: move it a little towards the sun
 const nudge = k => `
 #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
@@ -172,7 +174,7 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
  gH=dot(bk,vec3(.33));vec3 wn=normalize(vWN);float n1=texture2D(tNoise,vec2(vWP.x+vWP.z,vWP.y*.45)/3.1).r,n2=texture2D(tNoise,vec2(vWP.x-vWP.z,vWP.y)/.9).g;bk*=uWood.rgb*mix(.45,1.05,vAO)*(.75+.5*n1);
  if(uJun>0.){float m=smoothstep(.52,.72,n1*.55+n2*.30+max(wn.y,0.)*.35+(1.-smoothstep(0.,3.5,vOP.y))*.28);bk=mix(bk*.80,vec3(.052,.080,.020)*(.55+n2),m*.85);float li=smoothstep(.66,.74,n2*.6+(1.-n1)*.4);bk=mix(bk,vec3(.27,.29,.24)*(.6+.6*n1),li*.5);}
  else if(uSnowy>0.){float w=dot(wn.xz,normalize(uWind+1e-3));float s=smoothstep(.60,.80,n2*.45+n1*.25+w*.18+max(wn.y,0.)*.9);bk=mix(bk,vec3(.82,.86,.91),s*.92);}
- bk*=mix(.55,1.,smoothstep(-.1,.7,vOP.y));diffuseColor.rgb=bk;`, fNormal: 'normal=bumped(normal,gH,.05);', fLit: 'reflectedLight.indirectDiffuse*=mix(.35,1.,vAO);reflectedLight.indirectSpecular*=vAO*.5;',
+ bk*=mix(.55,1.,smoothstep(-.1,.7,vOP.y));diffuseColor.rgb=bk;`, fNormal: 'normal=bumped(normal,gH,.05);', fLit: AWAY + 'reflectedLight.indirectDiffuse*=mix(.35,1.,vAO);reflectedLight.indirectSpecular*=vAO*.5;',
     });
   }
   rockM(rk) {
@@ -192,7 +194,7 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
  else{c=mix(vec3(L),c,.34)*vec3(1.30,1.29,1.31)*(.78+.44*n1);top=vec3(.855,.878,.905);ty=smoothstep(.40,.56,wn.y*.62+(n1-.5)*.42+(n2-.5)*.16+(d1.a-.5)*.20+uSnowy*.35-(1.-vSn)*.40);ty*=smoothstep(.05,.22,vHt+.12);}
  // the ground creeps up around it
  float ft=1.-smoothstep(-.02,.03+.26*n1*n1+.10*n2,vHt);gSt=max(ty,ft*(uJun>0.?.75:uSand>0.?.8:.9*vSn)*smoothstep(-.2,.5,wn.y+.35));c=mix(c,top,gSt);diffuseColor.rgb=c;`,
-      fNormal: 'vec3 wm=normalize((vec4(normal,0.)*viewMatrix).xyz+gDn*1.1*gDt);wm=normalize(mix(wm,normalize(vWN)+vec3(0.,.35,0.)+gCn*(uJun>0.?1.15:.40),gSt*.85));normal=normalize((viewMatrix*vec4(wm,0.)).xyz);', fRough: 'roughnessFactor=mix(mix(.86,.55,uStorm*uJun),.92,gSt);', fLit: `reflectedLight.indirectDiffuse*=mix(.42,1.,vAO);reflectedLight.indirectSpecular*=vAO*mix(.7,min(.7,.18+.5*uStorm+.4*uNight),uJun);
+      fNormal: 'vec3 wm=normalize((vec4(normal,0.)*viewMatrix).xyz+gDn*1.1*gDt);wm=normalize(mix(wm,normalize(vWN)+vec3(0.,.35,0.)+gCn*(uJun>0.?1.15:.40),gSt*.85));normal=normalize((viewMatrix*vec4(wm,0.)).xyz);', fRough: 'roughnessFactor=mix(mix(.86,.55,uStorm*uJun),.92,gSt);', fLit: AWAY + `reflectedLight.indirectDiffuse*=mix(.42,1.,vAO);reflectedLight.indirectSpecular*=vAO*mix(.7,min(.7,.18+.5*uStorm+.4*uNight),uJun);
  // the bright ground around it lights its shaded sides
  if(uJun<.5){vec3 wb=normalize((vec4(normal,0.)*viewMatrix).xyz);reflectedLight.indirectDiffuse+=diffuseColor.rgb*uSunCol*gLM.r*mix(vec3(.24+.56*vSn),uSandC,min(uSand,1.))*(.30-.18*wb.y)*mix(.5,1.,vAO);}`,
     });
