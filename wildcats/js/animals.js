@@ -96,7 +96,7 @@ export class Cat {
     this.head = B.Head; const sh = this.shape(kind, mesh, m); m.position.x = -sh.mid;
     this.mats = furMaterials(this.coats[S.coat], this.strand, { cat: 1, len: S.fur, ruff: S.ruff, tuft: S.tuft, iris: S.iris, tint: S.tint, deep: S.deep, rep: 7.5, shells: LAYERS });
     mesh.material = this.mats.skin; mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true; this.mesh = mesh; this.shell = addShells(mesh, this.mats.shell, LAYERS); this.shells(1);
-    this.neck = B.Neck; this.head = B.Head; this.jaw = B.Bone01; this.tail = ['Tail', 'Tail1', 'Tail2', 'Tail3'].map(k => B[k]); this.tailTo = [this.tail[1], this.tail[2], this.tail[3], B.TailNub]; this.lids = [B.Bone02, B['Bone02mirrored']].filter(Boolean); this.spine = [B.Spine1, B.Spine2];
+    this.neck = B.Neck; this.head = B.Head; this.jaw = B.Bone01; this.tail = ['Tail', 'Tail1', 'Tail2', 'Tail3'].map(k => B[k]); this.tailTo = this.tail.slice(1); this.lids = [B.Bone02, B['Bone02mirrored']].filter(Boolean); this.spine = [B.Spine1, B.Spine2];
     const get = n => this.gltf.animations.find(c => c.name === n), pre = B.LThigh.name.replace('LThigh', '');
     CAT_BK ||= bake(this.gltf.scene, { idle: { clip: get('Howl'), still: 1 }, walk: { clip: get('Walk'), n: 48, stride: 1 }, trot: { clip: get('Walk Fast'), n: 48, stride: 1 }, run: { clip: get('Run'), n: 48, stride: 1 }, attack: { clip: get('Attack'), n: 119 }, eat: { clip: get('Eat'), n: 199 }, roar: { clip: get('Howl'), n: 79 } }, [leg4(pre, 1, 'L'), leg4(pre, 1, 'R'), leg4(pre, 0, 'L'), leg4(pre, 0, 'R')]);
     this.group.position.set(0, 0, 0); this.group.rotation.set(0, 0, 0); this.pitch.position.set(0, 0, 0); this.pitch.rotation.set(0, 0, 0); m.position.y = 0;
@@ -109,8 +109,11 @@ export class Cat {
   shape(kind, mesh, m) {
     const c = this.made ||= {}, sk = mesh.skeleton, B = sk.bones, S = c[kind] ||= readShape(this.shapes[kind], mesh.geometry), J = S.joints, M = new T.Matrix4(), R0 = this.rest ||= (m.updateMatrixWorld(true), M.copy(m.matrixWorld).invert(), this.top = M.clone().multiply(B[0].parent.matrixWorld), B.map(b => M.clone().multiply(b.matrixWorld)));
     S.inv ||= R0.map((w, j) => w.clone().setPosition(J[j * 3], J[j * 3 + 1], J[j * 3 + 2])); if (!S.off) { S.off = {}; B.forEach((b, j) => { const p = B.indexOf(b.parent); S.off[b.name] = _a.fromArray(J, j * 3).applyMatrix4(M.copy(p < 0 ? this.top : S.inv[p]).invert()).toArray(); });
-      S.inv = S.inv.map(w => w.invert()); const x = n => J[B.findIndex(b => b.name.endsWith(n)) * 3]; const f = x('LFinger0'), h = x('LToe0'); S.mid = (f + h) / 2; S.half = (h - f) / 2; }
-    mesh.geometry = S.geo; sk.boneInverses = S.inv.map(i => i.clone()); mesh.bind(sk, new T.Matrix4()); this.half = S.half; return S;
+      S.inv = S.inv.map(w => w.invert()); const x = n => J[B.findIndex(b => b.name.endsWith(n)) * 3]; const f = x('LFinger0'), h = x('LToe0'); S.mid = (f + h) / 2; S.half = (h - f) / 2;
+      // the way the end of the tail points, measured on the skin: the last bone has no true end of its own
+      const e = B.findIndex(b => b.name.endsWith('Tail3')), P = S.geo.attributes.position, I = S.geo.attributes.skinIndex, W = S.geo.attributes.skinWeight, far = []; for (let i = 0; i < P.count; i++) { let w = 0; for (let k = 0; k < 4; k++) if (I.getComponent(i, k) === e) w += W.getComponent(i, k); if (w > .5) { _a.fromBufferAttribute(P, i).applyMatrix4(S.inv[e]); far.push([_a.lengthSq(), _a.clone()]); } }
+      S.tip = V(); far.sort((a, b) => b[0] - a[0]).slice(0, 20).forEach(v => S.tip.add(v[1])); S.tip.normalize(); }
+    mesh.geometry = S.geo; sk.boneInverses = S.inv.map(i => i.clone()); mesh.bind(sk, new T.Matrix4()); this.half = S.half; this.tip = S.tip; return S;
   }
   // height of every paw joint above its own sole, measured on the skin itself
   soles(mesh) {
@@ -159,7 +162,7 @@ export class Cat {
     const quick = smooth(S.trot, S.run * .6, v), ts = lerp(1.25, 3.2, quick), tw = lerp(.20, .08, quick), hunt = smooth(.4, .9, this.crouch), rn = smooth(S.walk, S.run * .7, v), eat = W.eat, base = S.coat === 'lynx' ? [-.75, -.7, -.6, -.5] : [-1.12, -.92, -.42, .22], fast = [-.30, -.16, .02, .16]; this.airT = damp(this.airT, air ? .8 : 0, 8, dt); this.tph += dt * ts;
     this.tail.forEach((b, i) => {
       b.parent.updateMatrixWorld(true); const sw = Math.sin(this.tph - i * .8) * tw * (.3 + i * .5) - this.yr * (.05 + .04 * i) + hunt * (i > 1 ? Math.sin(this.t * 6.5) * .3 * smooth(.2, .9, Math.sin(this.t * .8)) : 0), p = lerp(base[i], fast[i], clamp(rn + this.airT, 0, 1)) - this.nP * .8 + on * W.run * .10 * c2(.35 + i * .09, 1) + Math.sin(this.tph * .8 - i) * .05 + hunt * .12 * (3 - i) + eat * .15;
-      const ax = _c.copy(this.tailTo[i].position).normalize(); b.getWorldQuaternion(_q); ax.applyQuaternion(_q); const h = this.yaw + Math.PI + sw; _e.set(Math.sin(h) * Math.cos(p), Math.sin(p), Math.cos(h) * Math.cos(p)); aimW(b, ax, _e);
+      const ax = _c.copy(i < 3 ? this.tailTo[i].position : this.tip).normalize(); b.getWorldQuaternion(_q); ax.applyQuaternion(_q); const h = this.yaw + Math.PI + sw; _e.set(Math.sin(h) * Math.cos(p), Math.sin(p), Math.cos(h) * Math.cos(p)); aimW(b, ax, _e);
     });
     if ((this.nextBlink -= dt) < 0) { this.blink = 1; this.nextBlink = 1.5 + Math.random() * 4; } this.blink = Math.max(0, this.blink - dt * 7); if (this.blink > 0) for (const b of this.lids) rotW(b, lat, Math.sin(this.blink * Math.PI) * .55);
     R.feet(dt, ter, { air: air || swim, loose: a ? .15 : .10 });
@@ -208,7 +211,7 @@ export class PreyFactory {
     for (const x of list) {
       x.castShadow = x.receiveShadow = true; x.frustumCulled = false; const key = x.material.name;
       if (x.geometry.attributes._fur) { const f = M[key] ||= furMaterials(g.map || x.material.map, this.strand, { mott: P.mott, tint: P.tint, len: P.fur * P.size ** .3, rep: P.small ? 5 : 9, shells: n, normal: x.material.normalMap }); x.material = f.skin; const s = addShells(x, f.shell, n); layers(s, Math.round(P.shells * this.q.preyShells)); shells.push(s); }
-      else { if (!M[key]) { M[key] = patch(x.material.clone(), { key: 'prey' }); if (P.file === 'hare') { M[key].color.setRGB(.07, .032, .014); M[key].roughness = .1; } } x.material = M[key]; }
+      else { if (!M[key]) { M[key] = patch(x.material.clone(), { key: 'prey' }); } x.material = M[key]; }
     }
     return new Prey(kind, P, o, root, g, shells);
   }

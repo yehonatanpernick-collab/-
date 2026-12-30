@@ -167,7 +167,7 @@ vec3 bumped(vec3 N,float h,float s){vec3 x=dFdx(vViewPosition),y=dFdy(vViewPosit
       vEnd: vWNe, fPars: 'uniform float uSnowy;varying vec3 vWN;varying vec4 vTi;varying float vAO,vGl,vFr;',
       fColor: `diffuseColor.a*=1.+max(0.,qlod(map,vMapUv))*.34;{vec3 c=diffuseColor.rgb;float L=dot(c,vec3(.2126,.7152,.0722)),n=texture2D(tNoise,vWP.xz/9.).r,n2=texture2D(tNoise,vWP.zx/1.1+vWP.y*.7).g;c=mix(vec3(L),c,vTi.a)*vTi.rgb*mix(.34,1.10,vAO)*mix(vec3(.80,.86,.84),vec3(1.16,1.08,.92),n);
  if(uSnowy>0.&&vFr>0.){${FACEUP}float s=smoothstep(.62,.80,n2*.55+n*.20+fN.y*.22+uSnowy*.30);c=mix(c,vec3(.82,.86,.91),s*vFr);}diffuseColor.rgb=c;}`,
-      fNormal: 'normal=normalize(mix(normal,(viewMatrix*vec4(normalize(vWN*vec3(1.,.4,1.)+vec3(0.,1.1,0.)),0.)).xyz,.45));', fLit: `reflectedLight.directSpecular*=.45;reflectedLight.indirectDiffuse*=mix(.45,1.,vAO);reflectedLight.indirectSpecular*=vAO*.6;{float bk=max(dot(normalize(vWP-cameraPosition),uSun),0.);reflectedLight.directDiffuse+=gSunL*diffuseColor.rgb*vec3(1.08,1.12,.60)*RECIPROCAL_PI*vGl*mix(.4,1.,vAO)*(.30+1.3*bk*bk);}`,
+      fNormal: 'normal=normalize(mix(normal,(viewMatrix*vec4(normalize(vWN*vec3(1.,.4,1.)+vec3(0.,1.1,0.)),0.)).xyz,.45));', fLit: `reflectedLight.directSpecular*=.45;reflectedLight.indirectDiffuse*=mix(.45,1.,vAO);reflectedLight.indirectSpecular*=vAO*mix(vec3(.38),diffuseColor.rgb/max(dot(diffuseColor.rgb,vec3(.33)),.02)*.34,uJun*.6);{float bk=max(dot(normalize(vWP-cameraPosition),uSun),0.);reflectedLight.directDiffuse+=gSunL*diffuseColor.rgb*vec3(1.08,1.12,.60)*RECIPROCAL_PI*vGl*mix(.4,1.,vAO)*(.30+1.3*bk*bk);}`,
     });
   }
   impM(s) {
