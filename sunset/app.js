@@ -187,7 +187,7 @@ function draw() {
   $('listTitle').hidden = false; $('listTitle').textContent = red.length ? 'איפה לצפות ב' + name : name;
   $('list').innerHTML = (full ? red : red.slice(0, 6)).map(item).join('') || `<li class="none">${all.length ? 'לא צפויה שקיעה אדומה באף נקודה ביום הזה.' : 'אין תחזית ליום הזה.'}</li>`;
   $('more').hidden = red.length <= 6; $('more').textContent = full ? 'הצגת פחות' : `עוד ${red.length - 6} מקומות`;
-  drawField(); drawDetail(); drawPins();
+  drawField(); drawDetail(); drawPins(); drawReport();
 }
 function pick(id, scroll) {
   sel = id; draw();
@@ -207,6 +207,67 @@ $('finder').onsubmit = e => {
 };
 $('more').onclick = () => { full = !full; draw(); };
 $('list').onclick = $('mine').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.id, true); };
+
+/* ---------- Reports: was it really red? ---------- */
+// One document per person, place and evening, with the forecast that evening had, so the index can be tuned against it.
+let recent = {}, reports = new Map(), rep = { db: null, uid: null, state: 'wait' }, saving = null, failed = '';
+$('where').innerHTML = [['נקודות תצפית', VIEWS], ['יישובים', SITES.filter(s => s.kind === 'יישוב')]].map(([n, l]) => `<optgroup label="${n}">${[...l].sort((a, b) => a.name.localeCompare(b.name, 'he')).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</optgroup>`).join('');
+$('where').onchange = e => pick(e.target.value);
+function evenings() {                                   // evenings that can be reported at the chosen place, newest first
+  const out = new Map(), rec = data.sites.find(s => s.id === sel);
+  for (const [date, r] of Object.entries(recent)) if (r.sites[sel]) out.set(date, { date, made: r.made, d: r.sites[sel] });
+  for (const d of rec.days) if (d.score != null && !out.has(d.date)) out.set(d.date, { date: d.date, made: data.made, d });
+  return [...out.values()].filter(e => e.d.redMid < Date.now()).sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 3);
+}
+const keyOf = date => date + '_' + sel;
+function drawReport() {
+  if (!data) return;
+  const list = evenings(), today = M.localDate(Date.now()), yest = M.localDate(Date.now() - 864e5), on = rep.state === 'on';
+  const t = data.sites.find(s => s.id === sel).days.find(d => d.date === today);
+  $('report').hidden = rep.state === 'off'; $('where').value = sel;
+  $('repPlace').hidden = !list.length;
+  $('repHint').textContent = list.length ? 'הדיווח עוזר לכוון את התחזית.' : t ? `הערב, החל מ־${hm(t.redMid)}, אפשר יהיה לדווח כאן אם השמיים באמת האדימו.` : 'אחרי השקיעה אפשר יהיה לדווח כאן אם השמיים באמת האדימו.';
+  const html = list.map(({ date, d }) => {
+    const r = reports.get(keyOf(date)), name = date === today ? 'הערב' : date === yest ? 'אתמול' : wd(noon(date)), busy = !on || saving;
+    const b = (red, text) => `<button type="button" data-date="${date}" data-red="${red}" aria-pressed="${!!r && +r.red === red}"${busy ? ' disabled' : ''}>${text}</button>`;
+    return `<li><b>${esc(name)}, ${dm(noon(date))}</b><div role="group" aria-label="${esc(name)}">${b(1, 'היה אדום')}${b(0, 'לא היה אדום')}</div>${r && saving !== keyOf(date) ? `<small>נשמר. המדד שחזינו: ${Math.round(d.score)}. לחיצה נוספת מבטלת.</small>` : ''}</li>`;
+  }).join('');
+  const had = document.activeElement, k = $('evenings').contains(had) && `[data-date="${had.dataset.date}"][data-red="${had.dataset.red}"]`;
+  if ($('evenings')._html !== html) { $('evenings').innerHTML = $('evenings')._html = html; if (k) $('evenings').querySelector(k)?.focus({ preventScroll: true }); }
+  $('repMsg').className = failed || rep.state === 'lost' ? 'warn' : '';
+  $('repMsg').textContent = failed || (saving ? 'שומר…' : rep.state === 'lost' ? 'אי אפשר לשמור דיווחים כרגע. נסו לפתוח את הדף מחדש.' : list.length && !on ? 'מתחבר…' : reports.size ? reports.size === 1 ? 'דיווח אחד שלך נשמר עד עכשיו.' : `${reports.size} דיווחים שלך נשמרו עד עכשיו.` : '');
+}
+$('evenings').onclick = async e => {
+  const b = e.target.closest('button'); if (!b || saving || rep.state !== 'on') return;
+  const ev = evenings().find(x => x.date === b.dataset.date); if (!ev) return;
+  const key = keyOf(ev.date), red = b.dataset.red === '1', was = reports.get(key), undo = was && was.red === red, site = sel, date = ev.date;
+  const focus = `[data-date="${date}"][data-red="${b.dataset.red}"]`, { score, conf, aod, models } = ev.d;
+  const body = { date, site, red, by: rep.uid, at: Date.now(), forecast: { made: ev.made, score, conf, aod: aod ?? null, models: models.map(({ id, score, light, low, mid, high, rain }) => ({ id, score, light, low, mid, high, rain: rain ?? null })) } };
+  saving = key; failed = ''; undo ? reports.delete(key) : reports.set(key, body); drawReport();
+  try { const ref = rep.db.doc(`reports/${key}_${rep.uid}`); await (undo ? ref.delete() : ref.set(body)); }
+  catch (err) {
+    was ? reports.set(key, was) : reports.delete(key);
+    failed = err && err.code === 'invalid_argument' ? 'אין לך הרשאה לשמור דיווחים בדף הזה.' : 'הדיווח לא נשמר. נסו שוב.';
+  }
+  saving = null; drawReport(); if (sel === site) $('evenings').querySelector(focus)?.focus({ preventScroll: true });
+};
+async function connect() {
+  try {
+    const use = n => window.claude && window.claude.use ? window.claude.use(n) : null, [db, user] = await Promise.all([use('db'), use('user')]);
+    const uid = db && user && await user.id(); if (!uid || await user.can('data.write') === false) throw 0;
+    rep = { db, uid, state: 'wait' };
+    db.collection('reports').where('by', '==', uid).onSnapshot(s => {
+      if (saving) return;                               // the save itself redraws; a later snapshot confirms it
+      reports = new Map(s.docs.map(x => x.data()).filter(r => r && byId.has(r.site) && typeof r.red === 'boolean').map(r => [r.date + '_' + r.site, r]));
+      if (!s.metadata.fromCache && rep.state !== 'on') { rep.state = 'on'; failed = ''; }
+      drawReport();
+    }, () => { rep.state = 'lost'; drawReport(); });
+    setTimeout(() => { if (rep.state === 'wait') { failed = 'החיבור איטי מהרגיל. הכפתורים ייפתחו כשיתחבר.'; drawReport(); } }, 10e3);
+  } catch { rep.state = 'off'; drawReport(); }
+}
+fetch('recent.json').then(r => r.ok ? r.json() : {}).then(r => { recent = r; drawReport(); }).catch(() => {});
+connect();
+setInterval(() => { if (!document.hidden) drawReport(); }, 60e3);   // the buttons open by themselves after sunset
 
 /* ---------- Loading ---------- */
 function show(res, note, warn) {

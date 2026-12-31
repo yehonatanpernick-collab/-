@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>שקיעות אדומות בישראל</title>
-<meta name="claude:search" content="Hebrew map of Israel that glows red where the sky is expected to turn red after sunset on each of the next seven days. Opens on a painted view of the evening sky at the chosen place, with a time slider that shows the clouds lighting up and fading. Search a town or viewpoint, save places, compare weather models. Dark dusk colours. Red sky forecast, sunset colour predictor.">
+<meta name="claude:search" content="Hebrew map of Israel that glows red where the sky is expected to turn red after sunset on each of the next seven days. Opens on a painted view of the evening sky at the chosen place, with a time slider that shows the clouds lighting up and fading. After sunset, buttons to report whether the sky really turned red. Search a town or viewpoint, save places, compare weather models. Dark dusk colours. Red sky forecast, sunset colour predictor.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23f0452e%27/%3E%3Ccircle cx=%2716%27 cy=%2719%27 r=%278%27 fill=%27%23ffd9a0%27/%3E%3Cpath d=%27M0 20h32v12H0z%27 fill=%27%231a1114%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Suez+One&display=swap">
@@ -23,6 +23,13 @@
     <output id="clock" for="time"></output>
   </div>
   <nav id="days" aria-label="בחירת יום"></nav>
+  <section id="report" aria-labelledby="repTitle" hidden>
+    <h2 id="repTitle">היה אדום?</h2>
+    <p id="repHint"></p>
+    <label id="repPlace">איפה היית? <select id="where"></select></label>
+    <ul id="evenings"></ul>
+    <p id="repMsg" role="status"></p>
+  </section>
   <section id="mapwrap" aria-label="מפה">
     <div id="map" dir="ltr"></div>
     <div id="layers" role="group" aria-label="שכבת המפה: אדום או עננים לפי גובה"></div>
@@ -46,6 +53,7 @@
       <p>תמונת השמיים היא הדמיה: כמות העננים, השעה, כיוון השמש והאופק נלקחים מהתחזית וממפת הגבהים, וצורת העננים מומצאת.</p>
       <ul id="sources"></ul>
       <p>המדד הוא הערכה פיזיקלית מ־0 עד 100. הוא לא כויל מול שקיעות שצולמו, ולכן 60 אינו "60 אחוז סיכוי".</p>
+      <p>הדיווחים שלכם על שקיעות נשמרים יחד עם מה שכל מודל חזה לאותו ערב. כשיצטברו כמה עשרות, אפשר יהיה לכוון לפיהם את המדד. מי שהדף משותף איתו יכול לראות אותם.</p>
       <p>לפני שיוצאים: בדקו שעות סגירה של גנים לאומיים ומצב ביטחוני באזור.</p>
     </details>
   </footer>
