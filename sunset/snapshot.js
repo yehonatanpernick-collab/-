@@ -31,6 +31,6 @@ if (process.argv[2] === '--keep') { keepToday(JSON.parse(fs.readFileSync(path.jo
   r.days.forEach((date, i) => {
     const all = r.sites.filter(s => s.days[i].kinds), views = all.filter(s => !/^t\d/.test(s.id)), top = f => views.reduce((a, s) => f(s.days[i]) > f(a.days[i]) ? s : a);
     console.log(date, 'leading:', names.map(n => [n, all.filter(s => lead(s.days[i]) === n).length]).filter(x => x[1]).map(x => x.join(' ')).join(', '),
-      '| best:', names.slice(0, 5).map(n => { const s = top(d => odds(d, n)); return `${n} ${odds(s.days[i], n).toFixed(0)}% ${s.id}`; }).join(', '), '| vivid', (s => `${s.days[i].vivid.toFixed(0)}% ${s.id}`)(top(d => d.vivid)));
+      '| best:', names.slice(0, 5).map(n => { const s = top(d => odds(d, n)); return `${n} ${odds(s.days[i], n).toFixed(0)}% ${s.id}`; }).join(', '), '| most vivid', (s => { const d = s.days[i], n = lead(d), hm = t => new Date(t).toLocaleTimeString('en-GB', { timeZone: M.TZ, hour: '2-digit', minute: '2-digit' }); return `${d.vivid.toFixed(0)}% ${s.id}: ${n} ${odds(d, n).toFixed(0)}%, ${M.glow(S.find(x => x.id === s.id), date, n).map(hm).join(' to ')}`; })(top(d => d.vivid)));
   });
 })().catch(e => { console.error('failed:', e.message, e.cause || ''); process.exit(1); });
