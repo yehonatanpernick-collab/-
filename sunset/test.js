@@ -12,20 +12,25 @@ const site = id => S.find(s => s.id === id);
 const gap = id => { const r = M.sunsetOf(site(id), '2026-12-31'); return (r.seen - r.official) / 60000; };
 console.log('minutes vs official: meron', gap('meron').toFixed(1), 'jaffa', gap('jaffa').toFixed(1), 'masada', gap('masada').toFixed(1));
 assert(gap('meron') > 3 && gap('meron') < 8); assert(Math.abs(gap('jaffa')) < 2.5); assert(gap('masada') < -10);
-const layer = ([low, mid, high]) => ({ low, mid, high }), odds = (c, aod) => M.odds({ here: layer(c[0]), path: c.slice(1).map(layer), aod, horizon: 0 }).z;
+const layer = ([low, mid, high]) => ({ low, mid, high }), odds = (c, aod) => M.odds({ here: layer(c[0]), path: c.slice(1).map(layer), aod });
 // Real evenings scored by tools/calibrate.py: both sides of the formula must agree.
 for (const [c, aod, z] of [
-  [[[.18, .03, .02], [.23, 0, .03], [.14, 0, .06], [.44, 0, .09]], .04, -2.904], [[[.17, .35, .92], [.39, .24, .99], [.15, .11, .98], [.13, .02, .4]], .04, .183],
-  [[[.32, .67, .99], [.28, .54, .98], [.22, .42, .98], [.37, .47, 1]], .16, -2.869], [[[.07, .09, .82], [.03, .06, .45], [.04, .07, .06], [0, 0, 0]], .14, .874],
-]) assert(Math.abs(odds(c, aod) - z) < .01, 'formula drifted from the fit: ' + odds(c, aod) + ' / ' + z);
-const sky = (here, path, aod = .1) => M.percent(odds([here, path, path, path], aod)), none0 = [0, 0, 0];
-const v = { clear: sky(none0, none0), cirrus: sky([0, 0, .6], none0), alto: sky([0, .5, 0], none0), blocked: sky([0, 0, .6], [0, .8, .5]), overcast: sky([1, .5, 0], [1, .5, 0]), dust: sky([0, 0, .6], none0, 1.2) };
-console.log(v);
-assert(v.clear < 3);                         // a clean sky is pretty but almost never red
-assert(v.cirrus > 45 && v.alto > 25 && v.blocked < 5 && v.overcast < 5 && v.dust < v.cirrus - 12);
-const j = M.sunsetOf(site('jaffa'), '2026-12-31'), mins = k => (j[k] - j.official) / 60000;
-console.log('red window, minutes after sunset:', mins('redFrom').toFixed(1), mins('redMid').toFixed(1), mins('redHigh').toFixed(1));
-assert(mins('redFrom') > 1 && mins('redHigh') > 9 && mins('redHigh') < 16);
+  [[[.01,.2,.0],[.0,.52,.0],[.0,.74,.02],[.01,.76,.0]], 0.08, [-2.893, 0.322, 1.856, 0.518, -0.482, 1.817, 1.983]],
+  [[[.87,.02,.0],[.68,.04,.0],[.49,.06,.0],[.53,.0,.0]], 0.03, [-4.134, -1.762, -1.7, -1.809, -1.692, -1.583, -1.758]],
+  [[[.29,.02,.54],[.27,.05,.42],[.21,.11,.37],[.23,.35,.58]], 0.09, [-2.414, -0.48, -0.041, -0.745, -1.037, -0.046, -0.516]],
+  [[[.0,.0,.0],[.01,.0,.01],[.0,.0,.0],[.0,.0,.0]], 0.06, [-1.629, 1.442, 1.701, 0.953, -0.485, 0.961, 4.777]],
+]) odds(c, aod).forEach((v, k) => assert(Math.abs(v - z[k]) < .01, `formula drifted from the fit: ${M.KINDS[k]} ${v} / ${z[k]}`));
+const sum = a => a.reduce((x, y) => x + y, 0), name = (k, n) => sum(M.NAMES[n].map(i => k[i])), colour = k => sum(k.slice(0, 6));
+const sky = (here, path, aod = .1) => M.share(odds([here, path, path, path], aod)), none0 = [0, 0, 0];
+const v = { clear: sky(none0, none0), cirrus: M.share(odds([[0, 0, .6], [0, 0, .4], none0, none0], .1)), full: M.share(odds([[0, 0, 1], [0, 0, 1], none0, none0], .1)), alto: M.share(odds([[0, .5, 0], [0, .3, 0], none0, none0], .1)), blocked: sky([0, 0, .6], [0, .8, .5]), overcast: sky([1, .5, 0], [1, .5, 0]) };
+console.log('chance of ' + M.KINDS.join(', ')); for (const k in v) console.log(k.padEnd(9), v[k].map(x => x.toFixed(0).padStart(4)).join(''), ' vivid', M.vivid(v[k]).toFixed(0));
+for (const k in v) assert(Math.abs(sum(v[k]) - 100) < 1e-6);
+assert(v.clear[6] > 75 && v.clear[0] < 1 && v.overcast[7] > 60 && M.vivid(v.blocked) < M.vivid(v.cirrus) / 3);
+assert(colour(v.cirrus) > 55 && colour(v.alto) > 55 && v.full[0] > 25);                 // red needs a lot of high cloud and an open way for the light
+assert(M.vivid(v.cirrus) > M.vivid(v.clear) + 20 && M.vivid(v.full) > M.vivid(v.cirrus) && M.vivid(v.overcast) < 8);
+const j = M.sunsetOf(site('jaffa'), '2026-12-31'), mins = n => M.glow(site('jaffa'), '2026-12-31', n).map(t => (t - j.official) / 60000);
+for (const n of ['red', 'orange', 'pink', 'gold', 'clear']) console.log(n, 'minutes from sunset:', mins(n).map(x => x.toFixed(1)).join(' to '));
+assert(mins('red')[0] > 1 && mins('red')[1] > 11 && mins('red')[1] < 18 && mins('gold')[0] < -11 && mins('gold')[0] > -18);
 // Synthetic payloads in the shape the APIs document, to exercise build() and missing data.
 const now = Date.parse('2026-12-31T08:00:00Z'), pl = M.plan(S, now);
 const time = Array.from({ length: 168 }, (_, i) => Date.parse(pl.days[0] + 'T00:00:00Z') / 1000 + i * 3600);
@@ -34,21 +39,24 @@ for (const m of M.MODELS) for (const k of ['cloud_cover_low', 'cloud_cover_mid',
   hourly[k + '_' + m.id] = time.map((_, i) => m.id === 'meteofrance_seamless' && i > 90 ? null : k === 'cloud_cover_high' ? 40 : 0);
 const r = M.build(S, { plan: pl, forecast: pl.points.map(() => ({ hourly })), air: null, met: null }, now);
 assert.equal(r.sites.length, S.length); assert.equal(r.sites[0].days[0].models.length, M.MODELS.length); assert.equal(r.sites[0].days[6].models.length, M.MODELS.length - 1);
-const usual = 100 / (1 + Math.exp(1.54)), days = r.sites[0].days.map(d => d.score);           // an ordinary January evening
-console.log('same sky, 0 to 6 days ahead', days.map(x => x.toFixed(1)).join(' '));
-assert(days[0] > 20 && days[0] < 40);
-assert(Math.abs(days[6] - usual) < Math.abs(days[1] - usual) * .6);          // a far day says less
+require('./climate.js');
+const jan = window.CLIMATE[S[0].id][0].slice(0, 8), usual = jan.map(x => 100 * x / 31), far = k => sum(k.map((x, i) => Math.abs(x - usual[i]))), days = r.sites[0].days.map(d => d.kinds);
+const bareSky = { time, ...Object.fromEntries(Object.keys(hourly).filter(k => k !== 'time').map(k => [k, time.map(() => 0)])) };
+const blue = M.build(S, { plan: pl, forecast: pl.points.map(() => ({ hourly: bareSky })), air: null, met: null }, now).sites[0].days.map(d => d.kinds);
+console.log('no clouds in the forecast, 1, 3, 5, 7 days ahead, and an ordinary January'); for (const k of [...[0, 2, 4, 6].map(i => blue[i]), usual]) console.log(k.map(x => x.toFixed(0).padStart(4)).join(''));
+assert([...days, ...blue].every(k => k.length === 8 && Math.abs(sum(k) - 100) < .5));
+assert(blue[0][6] > 75 && blue[6][6] < 72 && far(blue[6]) < far(blue[0]) * .8);   // a far day says less
 const only = id => ({ plan: pl, forecast: pl.points.map(() => ({ hourly: Object.fromEntries(Object.entries(hourly).filter(([k]) => k === 'time' || k.endsWith(id))) })), air: null, met: null });
-const one = M.build(S, only('gfs_seamless'), now).sites[0].days[1].score;
-assert(Math.abs(one - usual) < Math.abs(days[1] - usual));                   // and so does a single model
+const one = M.build(S, only('gfs_seamless'), now).sites[0].days[1].kinds;
+assert(far(one) < far(days[1]));                   // and so does a single model
 // Asked for one model only, Open-Meteo leaves its name out of the answer.
 const bare = { ...only('gfs_seamless'), asked: ['meteofrance_seamless'], forecast: pl.points.map(() => ({ hourly: { time, cloud_cover_low: hourly.cloud_cover_low_gfs_seamless, cloud_cover_mid: hourly.cloud_cover_mid_gfs_seamless, cloud_cover_high: hourly.cloud_cover_high_gfs_seamless, precipitation: hourly.precipitation_gfs_seamless } })) };
 assert.deepEqual(M.build(S, bare, now).sources.models, ['meteofrance_seamless']);
 const dh = M.hoursOf(S, pl.days), dir = { run: 'x', rows: Object.fromEntries(dh.map(t => [t, { low: pl.points.map(() => 0), mid: pl.points.map(() => 0), high: pl.points.map(() => 40) }])) };
 const dr = M.build(S, { plan: pl, forecast: null, air: null, met: null, direct: { icon_seamless: dir, ukmo_seamless: dir, ecmwf_aifs: dir, ecmwf_ifs025: dir } }, now);
-assert(dr.sites.every(s => s.days.every(d => d.models.length === 4 && d.score > 10 && d.path.length === 3)));   // models read directly, no Open-Meteo
+assert(dr.sites.every(s => s.days.every(d => d.models.length === 4 && d.vivid > 10 && d.models[0].kinds.length === 8 && d.path.length === 3)));   // models read directly, no Open-Meteo
 const none = M.build(S, { plan: pl, forecast: pl.points.map(() => ({})), air: null, met: null }, now);
-assert.equal(none.sites[0].days[0].score, null);
-require('./climate.js');
-assert(S.every(s => window.CLIMATE[s.id] && window.CLIMATE[s.id].length === 12));
+assert.equal(none.sites[0].days[0].kinds, null);
+const length = [31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+assert(S.every(s => window.CLIMATE[s.id] && window.CLIMATE[s.id].length === 12 && window.CLIMATE[s.id].every((m, i) => m.length === 9 && Math.abs(sum(m.slice(0, 8)) - length[i]) < .5)));
 console.log('ok,', pl.points.length, 'forecast points');

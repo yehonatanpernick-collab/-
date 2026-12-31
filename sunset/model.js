@@ -1,4 +1,4 @@
-// Data fetching, astronomy and the chance of a red sky. Runs unchanged in the browser and in Node.
+// Data fetching, astronomy and the chance of every kind of sunset. Runs unchanged in the browser and in Node.
 (function (g) {
 'use strict';
 const TZ = 'Asia/Jerusalem', DAYS = 7, RAD = Math.PI / 180;
@@ -41,13 +41,15 @@ function sunsetOf(site, date) {
   // Upper limb disappears behind the real terrain or sea horizon at this spot.
   const seen = bisect(t => { const s = sun(t, site.lat, site.lon); return apparent(Math.max(s.alt, -3)) + 0.267 - horizonAt(site, s.az); }, noon, late);
   const az = sun(seen, site.lat, site.lon).az;
-  // Clouds turn red once the sun is under the horizon and lights them from below. Overhead cloud at height h
-  // stays lit until the sun is acos(R/(R+h)) down: about 2 deg for 4 km cloud, 3 deg for 9 km cloud.
-  const down = deg => bisect(t => sun(t, site.lat, site.lon).alt + deg, noon, late);
-  const red = down(2), redFrom = down(1.4), redMid = down(2.2), redHigh = down(3.1);
+  // The clouds are read when the sun is 2 deg under the horizon and lights them from below.
   const i = Math.max(0, Math.min(site.sea.length - 1, Math.round((az - 236) / 2)));
-  return { official, seen, red, redFrom, redMid, redHigh, az, horizon: horizonAt(site, az), sea: site.sea[i] === '1' };
+  return { official, seen, dusk: down(site, date, 2), az, horizon: horizonAt(site, az), sea: site.sea[i] === '1' };
 }
+const down = (site, date, deg) => { const noon = Date.parse(date + 'T10:00:00Z'); return bisect(t => sun(t, site.lat, site.lon).alt + deg, noon, noon + 9 * 3600e3); };
+// When each colour is at its best, in degrees of the sun under the horizon (minus = still up): where 24,959 of the photographs showed
+// clearly more of it than the same camera shows on a grey evening. Overhead cloud 9 km up stays lit until about 3 deg.
+const GLOW = { red: [1.4, 3.7], orange: [0, 2.9], pink: [.9, 3.3], gold: [-2, 2], clear: [-2, 3] };
+const glow = (site, date, name) => (GLOW[name] || [0, 0]).map(deg => down(site, date, deg));
 
 /* ---------- Sources ---------- */
 // Weights: the first three were checked against photographs, the best of them counts three times. The rest have no
@@ -124,10 +126,10 @@ const metAll = async pts => {
 };
 const metAt = p => getJSON(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${p[0].toFixed(3)}&lon=${p[1].toFixed(3)}`);
 
-// Hours that bracket the red minutes at every place: all a daily update needs to download.
+// Hours that bracket the colours at every place: all a daily update needs to download.
 function hoursOf(sites, days) {
   const h = new Set();
-  for (const d of days) for (const s of sites) { const t = Math.floor(sunsetOf(s, d).red / 3600e3) * 3600; h.add(t); h.add(t + 3600); }
+  for (const d of days) for (const s of sites) { const t = Math.floor(sunsetOf(s, d).dusk / 3600e3) * 3600; h.add(t); h.add(t + 3600); }
   return [...h].sort((a, b) => a - b);
 }
 // direct = output of tools/models.py: models read from the weather services themselves.
@@ -150,7 +152,7 @@ async function fetchAll(sites, now, onStep = () => {}, direct = null) {
   return { plan: pl, asked, forecast, air, met, metPath, direct };
 }
 
-/* ---------- The chance of red ---------- */
+/* ---------- The chance of every kind ---------- */
 const curve = (x, pts) => {
   if (x <= pts[0][0]) return pts[0][1];
   for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [a, b] = pts[i - 1], [c, d] = pts[i]; return b + (d - b) * (x - a) / (c - a); }
@@ -166,30 +168,54 @@ function at(times, vals, sec, maxGap = Infinity) {
   return a + (b - a) * (sec - times[i]) / (times[i + 1] - times[i]);
 }
 /* Fitted by tools/calibrate.py on 15,017 evenings photographed by 38 cameras (USA, 2025-03 to 2026-12), each compared
-   with the clouds three models had forecast a day earlier. It returns log-odds that the sky turns clearly red.
-   here/path are cloud fractions 0..1: {low, mid, high}; path = 120, 250 and 500 km toward the sun. */
-const KNOTS = [0, .1, .25, .5, .75, 1], knots = v => KNOTS.map((k, i) => [k, v[i]]);
-const FIT = {
-  base: -1.076, high: knots([0, .737, 1.039, 1.575, 2.12, 3.146]), mid: knots([0, .494, .601, .87, .87, 1.962]),
-  clear: -3.071, low: -1.535, haze: -.392,                       // no cloud to light, low cloud in front, dusty air
-  path: [[0, -2.342, 0], [-.028, -1.308, -1.196], [-.114, -1.107, -1.68]],
-};
+   with the clouds three models had forecast a day earlier. An evening is exactly one of the eight kinds.
+   FIT: one row of log-odds against a grey evening for each kind but the last. here/path are cloud fractions 0..1:
+   {low, mid, high}; path = 120, 250 and 500 km toward the sun. */
+const KINDS = ['red', 'orange-pink', 'orange-gold', 'pink-gold', 'pink', 'gold', 'clear', 'grey'];
+const NAMES = { red: [0], orange: [1, 2], pink: [1, 3, 4], gold: [2, 3, 5], clear: [6], grey: [7] };     // every kind whose name has the word
+const KNOTS = [0, .1, .25, .5, .75, 1];
+const FIT = [
+  { base: 0.047, high: [0, 0.682, 1.137, 1.75, 2.128, 2.803], mid: [0, 0.921, 0.5, 0.696, 0.542, 1.193], low: [0, -0.99, -2.006, -2.467, -4.337, -5.38],
+    path: [[0.385, -2.294, 0], [-0.48, -2.148, -1.462], [-0.293, -1.237, -2.327]], bare: [-0.547, -1.891], haze: [-0.678, -0.509] },
+  { base: 2.272, high: [0, 0.323, 0.437, 0.684, 0.667, 0.013], mid: [0, 0.291, -0.077, -0.556, -1.123, -0.685], low: [0, -0.795, -2.038, -2.349, -3.814, -5.656],
+    path: [[0.06, -1.441, 0], [-0.357, -1.191, -1.395], [0.023, -0.321, -1.364]], bare: [0.059, -1.407], haze: [-0.495, -0.272] },
+  { base: 2.757, high: [0, -0.314, -0.431, -0.391, -0.557, -1.88], mid: [0, 0.222, -0.057, -0.807, -1.395, -1.464], low: [0, -0.641, -1.739, -2.119, -3.657, -5.981],
+    path: [[-0.05, -0.825, 0], [-0.416, -0.374, -0.91], [0.017, 0.067, -0.554]], bare: [0.113, -1.472], haze: [-0.29, -0.555] },
+  { base: 1.304, high: [0, -0.018, -0.071, -0.064, -0.155, -1.202], mid: [0, 0.038, -0.15, -0.718, -1.203, -1.296], low: [0, -0.535, -1.432, -1.672, -2.741, -4.587],
+    path: [[-0.012, -0.69, 0], [-0.255, -0.385, -0.831], [0.086, 0.097, -0.526]], bare: [0.161, -0.842], haze: [-0.336, -0.243] },
+  { base: 0.287, high: [0, -0.054, -0.058, 0.088, 0.017, -0.311], mid: [0, 0.197, 0.039, -0.232, -0.474, -0.159], low: [0, -0.286, -0.829, -0.96, -1.632, -2.365],
+    path: [[-0.007, -0.611, 0], [-0.223, -0.404, -0.607], [0.002, -0.107, -0.462]], bare: [-0.017, -0.857], haze: [-0.076, -0.193] },
+  { base: 1.698, high: [0, -0.497, -0.639, -0.762, -0.814, -2.181], mid: [0, 0.12, 0.096, -0.527, -0.87, -1.593], low: [0, -0.43, -1.041, -1.368, -2.639, -4.83],
+    path: [[-0.001, -0.389, 0], [-0.322, 0.22, -0.318], [0.01, 0.238, 0.062]], bare: [0.161, -1.159], haze: [-0.268, -0.544] },
+  { base: 3.431, high: [0, 0.072, -0.119, -0.566, -1.282, -3.411], mid: [0, -0.57, -1.529, -2.718, -3.989, -3.566], low: [0, -0.947, -2.729, -3.042, -4.355, -7.303],
+    path: [[-0.551, 0.098, 0], [0.033, -0.32, -0.897], [0.195, 0.564, -0.719]], bare: [0.401, 0.563], haze: [-0.472, -0.336] },
+];
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const loss = (p, i) => FIT.path[i].reduce((a, k, j) => a + k * p[j], 0);
-// Share of the light left after the clouds at 120, 250 and 500 km. Only for pictures and words; the chance uses the sum itself.
-const through = path => path.map((p, i) => Math.exp(.6 * loss(p, i)));
-function odds({ here, path, aod, horizon }) {
-  // The clouds you watch are partly overhead and partly toward the sun.
-  const high = .6 * here.high + .4 * path[0].high, mid = .6 * here.mid + .4 * path[0].mid;
-  const h = curve(high, FIT.high), m = curve(mid, FIT.mid), block = path.reduce((a, p, i) => a + loss([p.low, p.mid, p.high], i), 0);
-  const z = FIT.base + h + m + FIT.clear * Math.exp(-Math.max(high, mid) / .06) + FIT.low * here.low + block + FIT.haze * Math.log(clamp(aod ?? .2, .03, 1.5) / .15)
-    + curve(horizon, [[2, 0], [5, -.15], [10, -.3]]);             // hills hide the lowest, reddest strip (small guess, not fitted)
-  return { z, light: Math.exp(.6 * block), highShare: h + m > 0 ? h / (h + m) : 0 };
+const step = (v, x) => curve(x, KNOTS.map((k, i) => [k, v[i]]));
+// What cloud on the way costs in vivid colour, and the share of light left after 120, 250 and 500 km. Only for pictures and words.
+const PATH = [[0, -1.59, 0], [-0.201, -1.231, -1.021], [-0.015, -0.681, -1.243]];
+const through = path => path.map((p, i) => Math.exp(PATH[i].reduce((a, k, j) => a + k * p[j], 0)));
+// The clouds you watch are partly overhead and partly toward the sun.
+const aloft = (here, near) => ({ high: .6 * here.high + .4 * near.high, mid: .6 * here.mid + .4 * near.mid });
+function odds({ here, path, aod }) {
+  const { high, mid } = aloft(here, path[0]), h = Math.log(clamp(aod ?? .2, .03, 1.5) / .15);
+  const bare = [Math.exp(-Math.max(high, mid) / .06), Math.exp(-Math.max(high, mid, here.low) / .1)];      // no cloud to light
+  return FIT.map(f => f.base + step(f.high, high) + step(f.mid, mid) + step(f.low, here.low) + f.bare[0] * bare[0] + f.bare[1] * bare[1]
+    + f.haze[0] * h + f.haze[1] * Math.max(h, 0) ** 2 + path.reduce((a, p, i) => a + f.path[i][0] * p.low + f.path[i][1] * p.mid + f.path[i][2] * p.high, 0));
 }
+const share = z => { const e = [...z, 0], t = Math.max(...e), x = e.map(v => Math.exp(v - t)), s = x.reduce((a, b) => a + b); return x.map(v => 100 * v / s); };   // log-odds to %
+// Vivid colour of any hue: how much of it there was inside each kind, then matched to how often it really came.
+const VIVID = [.95, .55, .24, .23, .25];
+const vivid = kinds => { const s = clamp(VIVID.reduce((a, v, i) => a + v * kinds[i] / 100, 0), 1e-4, .999); return 100 / (1 + Math.exp(-.99 - 1.53 * Math.log(s / (1 - s)))); };
 // A forecast fades with time: how much of its signal was left in the photographs, by hours ahead. What is missing is
-// filled with the usual chance in Israel that month (two years of forecasts at the 68 places).
-const FADE = [[24, 1], [72, .8], [120, .55], [168, .38]], USUAL = [-1.54, -2.07, -1.85, -2.01, -1.73, -3.09, -3.95, -3.11, -2.99, -1.55, -1.38, -1.58];
-const percent = z => 100 / (1 + Math.exp(-z));
+// filled with what is usual in Israel that month (tools/climate.py; January first, kinds as in FIT).
+const FADE = [[24, 1], [72, .86], [120, .68], [168, .53]];
+const USUAL = [
+  [-1.61, -0.7, -0.44, -1.34, -1.57, -0.65, 0.46], [-2.09, -0.43, 0.13, -0.85, -1.23, -0.05, 1.05], [-2.11, -0.65, -0.28, -1.17, -1.4, -0.56, 0.93],
+  [-2.39, -0.56, -0.22, -1.1, -1.42, -0.66, 1.29], [-1.3, 0.24, 0.43, -0.44, -0.92, -0.01, 1.96], [-1.23, 1.01, 1.38, 0.49, -0.47, 0.72, 3.72],
+  [-2.29, 0.84, 1.36, 0.48, -0.55, 0.74, 3.84], [-1.66, 0.72, 1.11, 0.26, -0.55, 0.44, 3.38], [-1.75, 0.72, 1.19, 0.27, -0.55, 0.59, 3.27],
+  [-0.26, 0.51, 0.63, -0.3, -0.79, 0.01, 2.43], [-0.64, 0.36, 0.53, -0.38, -0.82, 0.13, 1.8], [-1.8, -0.58, -0.16, -1.08, -1.3, -0.3, 0.58],
+];
 
 function metClouds(j, sec) {
   const ts = j && j.properties && j.properties.timeseries; if (!ts) return null;
@@ -225,7 +251,7 @@ function build(sites, raw, now) {
   const out = sites.map((s, si) => ({
     id: s.id,
     days: pl.days.map((date, di) => {
-      const ss = sunsetOf(s, date), sec = ss.red / 1000;
+      const ss = sunsetOf(s, date), sec = ss.dusk / 1000;
       const daily = forecast[si] && forecast[si].daily;
       if (daily) {
         const k = Object.keys(daily).find(k => k.startsWith('sunset') && daily[k][di]);
@@ -236,7 +262,8 @@ function build(sites, raw, now) {
       const rows = [];
       let ecPath = null;
       const row = (m, loc, path) => {
-        rows.push({ id: m.id, w: m.w, ...odds({ here: loc, path, aod, horizon: ss.horizon }), low: loc.low, mid: loc.mid, high: loc.high, rain: loc.rain, path });
+        const a = aloft(loc, path[0]), left = through(path.map(p => [p.low, p.mid, p.high]));
+        rows.push({ id: m.id, w: m.w, z: odds({ here: loc, path, aod }), low: loc.low, mid: loc.mid, high: loc.high, rain: loc.rain, light: left[0] * left[1] * left[2], highShare: a.high / (a.high + a.mid || 1), path });
       };
       const locs = MODELS.map(m => layers(si, m.id, sec)), wet = locs.filter(l => l && l.rain != null);
       const rain = wet.length ? wet.reduce((a, l) => a + l.rain, 0) / wet.length : 0;   // for models published without rain
@@ -253,18 +280,18 @@ function build(sites, raw, now) {
       const mc = met && metClouds(met[si], sec);
       if (mc && ecPath) row(METNO, mc, ecPath);
       const res = { date, ...ss, aod, dust, models: [] };
-      if (!rows.length) return { ...res, score: null };
+      if (!rows.length) return { ...res, kinds: null };
       const W = rows.reduce((a, r) => a + r.w, 0), mean = f => rows.reduce((a, r) => a + f(r) * r.w, 0) / W;
-      // Without the best model a lone voice is over-confident (one model .55, two .7 of the signal held up).
-      const voices = new Set(rows.map(r => /^(metno|ecmwf)/.test(r.id) ? 'ecmwf' : r.id)).size, sure = rows.some(r => r.id === 'ecmwf_aifs') ? 1 : [.55, .7, .85][Math.min(voices, 3) - 1];
-      const keep = sure * curve((ss.red - now) / 3600e3 + 8, FADE), usual = USUAL[+date.slice(5, 7) - 1], fade = z => keep * z + (1 - keep) * usual;   // runs are ~8 h old
-      const z = fade(mean(r => r.z));
-      res.score = percent(z);                                    // chance, in %, of a clearly red sky
-      res.some = percent(1.165 + .888 * z);                      // chance of at least a little red (fitted on 280 evenings judged by eye)
+      // Without the best model a lone voice is over-confident (one model .63 and two .8 of the signal held up).
+      const voices = new Set(rows.map(r => /^(metno|ecmwf)/.test(r.id) ? 'ecmwf' : r.id)).size, sure = rows.some(r => r.id === 'ecmwf_aifs') ? 1 : [.63, .8, .9][Math.min(voices, 3) - 1];
+      const keep = sure * curve((ss.dusk - now) / 3600e3 + 8, FADE), usual = USUAL[+date.slice(5, 7) - 1], fade = z => share(z.map((v, k) => keep * v + (1 - keep) * usual[k]));   // runs are ~8 h old
+      const kinds = fade(usual.map((_, k) => mean(r => r.z[k])));
+      res.kinds = kinds.map(v => +v.toFixed(1));                   // chance of each of KINDS, in %, together 100
+      res.vivid = vivid(kinds);                                    // chance of vivid colour, in %
       res.keep = keep;
       for (const k of ['low', 'mid', 'high', 'rain', 'light', 'highShare']) res[k] = mean(r => r[k]);
       res.path = REACH.map((_, i) => ['low', 'mid', 'high'].map(k => mean(r => r.path[i][k])));
-      res.models = rows.map(({ id, z, low, mid, high }) => ({ id, score: percent(fade(z)), low, mid, high }));
+      res.models = rows.map(({ id, z, low, mid, high }) => ({ id, kinds: fade(z).map(Math.round), low, mid, high }));
       return res;
     }),
   }));
@@ -275,7 +302,7 @@ function build(sites, raw, now) {
     sources: { models: [...seen], direct: Object.keys(direct).length, viaOpenMeteo: !!raw.forecast, air: !!air, metno: seen.has('metno'), sunsetGap: gaps.length ? Math.max(...gaps) : null },
   };
 }
-const api = { hoursOf, TZ, DAYS, REACH, MODELS, METNO, sun, sunsetOf, horizonAt, apparent, plan, fetchAll, build, odds, percent, through, localDate };
+const api = { hoursOf, TZ, DAYS, REACH, MODELS, METNO, KINDS, NAMES, sun, sunsetOf, glow, down, horizonAt, apparent, plan, fetchAll, build, odds, share, vivid, through, localDate };
 g.SunsetModel = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

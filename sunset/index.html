@@ -2,8 +2,8 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>שקיעות אדומות בישראל</title>
-<meta name="claude:search" content="Hebrew red-sunset forecast with a map of Israel. Shows the chance, in percent, that the sky turns red after sunset on each of the next seven days, a painted view of that evening's sky with a time slider, and a side view of the sunlight's path under the clouds. Choose a town or viewpoint once and every day shows that place. Bars show the best months of the year and how often the forecast was right. Buttons to report whether the sky really turned red. Dark dusk colours.">
+<title>שקיעות יפות בישראל</title>
+<meta name="claude:search" content="Hebrew sunset forecast with a map of Israel. Names the kind of sunset expected on each of the next seven days (red, orange, pink, gold, combinations of them, cloudless or grey) and gives the chance of every kind in percent. Shows a painted view of that evening's sky with a time slider, the best day of the week for each colour, where to watch it, and how the kinds share out over the year. One chosen town or viewpoint holds for all days. Buttons to report which sunset it really was.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23f0452e%27/%3E%3Ccircle cx=%2716%27 cy=%2719%27 r=%278%27 fill=%27%23ffd9a0%27/%3E%3Cpath d=%27M0 20h32v12H0z%27 fill=%27%231a1114%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Suez+One&display=swap">
@@ -15,27 +15,38 @@
   <section id="hero" aria-label="השמיים במקום שנבחר">
     <canvas id="sky" role="img" aria-label="הדמיה של השמיים לפי התחזית"></canvas>
     <div id="heroTop"><button type="button" id="spot" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7-6.7 7-12a7 7 0 0 0-14 0c0 5.3 7 12 7 12z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span></span></button><button type="button" id="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg><span></span></button></div>
-    <div id="heroText"><div><h1 id="verdict">מתי השמיים יהיו אדומים?</h1><p id="when">טוען תחזיות…</p></div><p id="score" hidden><b></b><small>סיכוי לאדום</small></p></div>
+    <div id="heroText"><div><h1 id="verdict">איזו שקיעה תהיה?</h1><p id="also" hidden></p><p id="when">טוען תחזיות…</p></div><p id="score" hidden><b></b><small></small></p></div>
   </section>
   <div id="timebar" hidden>
     <button type="button" id="play" aria-label="הפעלת הערב"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
-    <div id="track" dir="ltr"><i id="redzone"></i><input type="range" id="time" step="1" aria-label="שעה בערב"></div>
+    <div id="track" dir="ltr"><i id="zone"></i><input type="range" id="time" step="1" aria-label="שעה בערב"></div>
     <output id="clock" for="time"></output>
   </div>
+  <section id="kinds" aria-labelledby="kindsTitle" hidden>
+    <h2 id="kindsTitle">מה הסיכוי לכל שקיעה</h2>
+    <div id="strip"></div>
+    <ul id="legend" class="legend"></ul>
+    <p class="note" id="kindsNote"></p>
+  </section>
   <p id="why" hidden></p>
-  <div id="weekhead" hidden><h2 id="weekTitle"></h2><button type="button" id="peak"></button></div>
+  <div id="weekhead" hidden><h2 id="weekTitle"></h2></div>
   <nav id="days" aria-label="בחירת יום"></nav>
+  <h3 id="peaksTitle">היום הכי טוב לכל סוג</h3>
+  <ul id="peaks"></ul>
   <div id="trip" hidden></div>
   <section id="report" aria-labelledby="repTitle" hidden>
-    <h2 id="repTitle">היה אדום?</h2>
+    <h2 id="repTitle">איזו שקיעה הייתה?</h2>
     <p id="repHint"></p>
-    <label id="repPlace">איפה היית? <select id="where"></select></label>
-    <ul id="evenings"></ul>
+    <div id="repForm" hidden>
+      <label id="repPlace">איפה הייתם? <select id="where"></select></label>
+      <div id="evenings"></div>
+    </div>
     <p id="repMsg" role="status"></p>
   </section>
   <section id="mapwrap" aria-label="מפה">
     <div id="map" dir="ltr"></div>
-    <div id="layers" role="group" aria-label="שכבת המפה: אדום או עננים לפי גובה"></div>
+    <div id="layers" role="group" aria-label="מה להראות על המפה"></div>
+    <div id="sub" role="group" aria-label="איזו שכבת עננים" hidden></div>
     <div id="scale" aria-hidden="true"></div>
   </section>
   <article id="detail" hidden>
@@ -53,31 +64,34 @@
     <h2>מתי בשנה</h2>
     <p id="yearText"></p>
     <ol id="months"></ol>
-    <p class="note">שקיעות אדומות צפויות בכל חודש. הערכה לפי תחזיות העננים ממרץ 2025 עד דצמבר 2026.</p>
+    <ul id="perYear" class="legend"></ul>
+    <p class="note">מספר השקיעות בשנה, הערכה לפי תחזיות העננים ממרץ 2025 עד דצמבר 2026.</p>
   </section>
   <section id="trust">
-    <h2>כמה אפשר לסמוך על המספר?</h2>
-    <p>הנוסחה נבנתה לפי 15,017 שקיעות שצולמו ב־38 מצלמות בארצות הברית. אחר כך היא נבדקה על שקיעות שלא שימשו לבנייה שלה. זה מה שיצא:</p>
-    <div id="proofHead" aria-hidden="true"><span>הסיכוי שנתנה</span><span>כמה מהן באמת האדימו</span></div>
+    <h2>כמה אפשר לסמוך על המספרים?</h2>
+    <p>הנוסחה נבנתה לפי 15,017 שקיעות שצולמו ב־38 מצלמות בארצות הברית, ונבדקה על שבועות שלא שימשו לבנייה שלה. השם שבכותרת היה נכון ב־6 מכל 10 שקיעות, ואחד משני השמות המובילים ב־8 מכל 10. כך יצאו האחוזים:</p>
+    <div id="proofHead" aria-hidden="true"><span>הסיכוי שנתנה</span><span>כמה פעמים זה באמת קרה</span></div>
     <ul id="proof">
-      <li><span>עד 5%</span><i style="--v:3%"></i><b>3%</b></li>
-      <li><span>5 עד 10%</span><i style="--v:8%"></i><b>8%</b></li>
-      <li><span>10 עד 20%</span><i style="--v:10%"></i><b>10%</b></li>
-      <li><span>20 עד 30%</span><i style="--v:18%"></i><b>18%</b></li>
-      <li><span>30 עד 45%</span><i style="--v:38%"></i><b>38%</b></li>
-      <li><span>מעל 45%</span><i style="--v:62%"></i><b>62%</b></li>
+      <li><span>עד 5%</span><i style="--v:2%"></i><b>2%</b></li>
+      <li><span>5 עד 10%</span><i style="--v:7%"></i><b>7%</b></li>
+      <li><span>10 עד 20%</span><i style="--v:14%"></i><b>14%</b></li>
+      <li><span>20 עד 30%</span><i style="--v:23%"></i><b>23%</b></li>
+      <li><span>30 עד 50%</span><i style="--v:39%"></i><b>39%</b></li>
+      <li><span>50 עד 70%</span><i style="--v:62%"></i><b>62%</b></li>
+      <li><span>מעל 70%</span><i style="--v:85%"></i><b>85%</b></li>
     </ul>
-    <p class="note">תחזית של יום מראש, 2,812 שקיעות בחמישה אזורים. בישראל לא נמצא ארכיון פתוח של מצלמות, ולכן כאן הדיווחים שלכם הם הבדיקה.</p>
+    <p class="note">תחזית של יום מראש, 2,386 שקיעות בארבעה אזורים, כל הסוגים יחד. בישראל לא נמצא ארכיון פתוח של מצלמות, ולכן כאן הדיווחים שלכם הם הבדיקה.</p>
   </section>
   <footer>
     <p id="status" role="status"></p>
     <details>
       <summary>מאיפה הנתונים ואיך מחושב הסיכוי</summary>
-      <p>השמיים מאדימים כשהשמש כבר מתחת לאופק ומאירה עננים מלמטה. לכן צריך עננים גבוהים או בינוניים מעל ובמערב, ודרך פנויה לאור. שקיעה בשמיים נקיים יכולה להיות יפה, אבל היא כמעט אף פעם לא אדומה.</p>
-      <p>את הדרך של האור בודקים 120, 250 ו־500 ק״מ לכיוון השמש, כי שם הקרניים חולפות סמוך לקרקע ועננים חוסמים אותן. גם עננים נמוכים ואובך מורידים את הסיכוי.</p>
-      <p>הסיכוי מחושב לכל מודל מזג אוויר, ואחר כך ממוצע. המודל שהצליח הכי טוב מול הצילומים, AIFS, מקבל משקל של שלושה. ככל שהיום רחוק יותר התחזית יודעת פחות: אחרי חמישה ימים נשארת בערך חצי מהיכולת, ולכן המספר מתקרב לממוצע של העונה.</p>
-      <p>את הצילומים מיינה תוכנה, אחרי שכוונה לפי 840 שקיעות שנבדקו בעין. "אדום" כאן הוא שמיים שכל אחד היה קורא להם אדומים, לא רק פס ורוד באופק.</p>
-      <p>הצבע במפה בין המקומות הוא השלמה בין 68 נקודות. תמונת השמיים היא הדמיה: כמות העננים, השעה, כיוון השמש והאופק אמיתיים, וצורת העננים מומצאת. במבט מהצד הגבהים מתוחים פי שמונה, כדי שיהיה אפשר לראות משהו.</p>
+      <p>כל שקיעה היא אחד משמונה סוגים, ולכן שמונת האחוזים מסתכמים ל־100. השם בכותרת הוא זה שהסיכוי שלו הכי גבוה, ונספרים בו כל הסוגים שיש בהם אותו צבע. למשל, "כתומה" היא כתומה־ורודה וכתומה־זהובה יחד.</p>
+      <p>הסוג נקבע לפי כמות העננים בכל גובה, מעל המקום ו־120, 250 ו־500 ק״מ לכיוון השמש, ולפי האובך. עננים גבוהים עם דרך פנויה לאור נותנים כתום, ורוד ולפעמים אדום. עננים בינוניים נוטים לכתום וזהב. בלי עננים השקיעה נקייה, ועננים נמוכים וצפופים מאפירים הכול.</p>
+      <p>"צבע חזק" הוא הסיכוי לשמיים שכל אחד היה עוצר לצלם, בכל צבע שהוא.</p>
+      <p>הסיכוי מחושב לכל מודל מזג אוויר, ואחר כך ממוצע. המודל שהצליח הכי טוב מול הצילומים, AIFS, מקבל משקל של שלושה. ככל שהיום רחוק יותר התחזית יודעת פחות: אחרי שבוע נשארת בערך חצי מהיכולת, ולכן המספרים מתקרבים לממוצע של העונה.</p>
+      <p>384 שקיעות מוינו בעין לפי הצבעים, ותוכנה שהתאמנה עליהן מיינה את השאר. בדיקה רק על אלה שמוינו בעין נתנה אותה תוצאה. סגול לא נספר לבד, כי במצלמות אי אפשר להבדיל אותו מוורוד.</p>
+      <p>הצבע במפה בין המקומות הוא השלמה בין 68 נקודות. תמונת השמיים היא הדמיה של השקיעה הצפויה: כמות העננים, השעה, כיוון השמש והאופק אמיתיים, וצורת העננים מומצאת. במבט מהצד הגבהים מתוחים פי שמונה, כדי שיהיה אפשר לראות משהו.</p>
       <ul id="sources"></ul>
       <p>כל דיווח שלכם נשמר יחד עם מה שכל מודל חזה לאותו ערב. כשיצטברו כמה עשרות, אפשר יהיה לכוון לפיהם את הנוסחה לישראל. מי שהדף משותף איתו יכול לראות אותם.</p>
       <p>לפני שיוצאים: בדקו שעות סגירה של גנים לאומיים ומצב ביטחוני באזור.</p>
@@ -86,7 +100,7 @@
 </main>
 <dialog id="picker" aria-labelledby="pickTitle">
   <div id="pickTop"><h2 id="pickTitle">איפה אתם צופים?</h2><button type="button" id="pickClose" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <p>המקום שתבחרו יישאר לכל הימים, גם בפעם הבאה שתיכנסו.</p>
+  <p>המקום שתבחרו יישאר לכל הימים, גם בפעם הבאה שתיכנסו. <span id="pickDay"></span></p>
   <input id="find" type="search" placeholder="חיפוש יישוב או נקודת תצפית" aria-label="חיפוש מקום" autocomplete="off" enterkeyhint="search">
   <div id="choices"></div>
 </dialog>

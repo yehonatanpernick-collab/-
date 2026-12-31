@@ -1,5 +1,5 @@
-// Paints the evening sky for one place and day from the forecast: cloud amount per layer, the sun's real track,
-// and which clouds sunlight can still reach. Clouds are noise shapes; their amount and light are the forecast's.
+// Paints one kind of sunset at one place and day: cloud amount per layer from the forecast, the sun's real track, and which
+// clouds sunlight can still reach. The colour of lit cloud follows the kind; the shapes of the clouds are noise.
 (function (g) {
 'use strict';
 const W = 420, H = 300, HZ = 0.74, TOP = 30, SPAN = 62, RAD = Math.PI / 180;   // horizon row, degrees of sky up / across
@@ -23,10 +23,19 @@ const LAYERS = [
   { k: 'low', h: 1.3, crit: 1.16, soft: .13, body: .97, shape: (x, y, s) => .55 * fbm(x / 2.6, y / 2.2, s, 5) + .45 * fbm(x / 9, y / 9, s + 5, 2) },
 ];
 
-function prepare(site, d, horizonAt) {
+// The clouds to paint. The expected kind gets the forecast's own (few enough for a clear one, some for a coloured one);
+// any other kind gets what it would take to see it.
+function clouds(d, kind, expected) {
+  const has = (h, m) => ({ high: Math.max(d.high, h), mid: Math.max(d.mid, m), low: Math.min(d.low, .4) });
+  if (kind === 6) return expected ? { high: Math.min(d.high, .12), mid: Math.min(d.mid, .05), low: Math.min(d.low, .06) } : { high: Math.min(d.high, .1), mid: Math.min(d.mid, .03), low: Math.min(d.low, .04) };
+  if (kind === 7) return expected ? d : { high: d.high, mid: Math.max(d.mid, .8), low: Math.max(d.low, .6) };
+  return expected ? has(.12, 0) : has(...[[.6, .2], [.45, .2], [.3, .3], [.3, .15], [.35, .1], [.2, .15]][kind]);
+}
+function prepare(site, d, horizonAt, kind, expected) {
+  const amount = clouds(d, kind, expected);
   const seed = [...(site.id + d.date)].reduce((a, c) => Math.imul(a, 31) + c.charCodeAt(0) | 0, 7) & 65535;
   const layers = LAYERS.map((L, li) => {
-    const amt = clamp(d[L.k]); if (amt < .02) return null;
+    const amt = clamp(amount[L.k]); if (amt < .02) return null;
     const n = new Float32Array(W * yH), far = new Float32Array(yH), some = [];
     for (let y = 0; y < yH; y++) {
       const el = (yH - y) / yH * TOP, dist = L.h / Math.tan((el + 1.6) * RAD); far[y] = dist;
@@ -41,29 +50,39 @@ function prepare(site, d, horizonAt) {
     return { ...L, den, far };
   });
   const ground = Array.from({ length: W }, (_, x) => { const az = d.az + (x / W - .5) * SPAN; return yH - (site.kind === 'יישוב' ? 0 : Math.max(-.2, horizonAt(site, az))) * yH / TOP; });
-  // Red actually expected, relative to what fully lit cloud would give.
-  return { layers, ground, seed, sea: d.sea, az: d.az, reach: Math.pow(clamp(d.light), 1.4), haze: d.aod == null ? .1 : clamp(d.aod) };
+  // How much of the colour gets to the clouds: all of it, unless the kind painted is the grey one.
+  return { kind, layers, ground, seed, sea: d.sea, az: d.az, reach: kind === 7 ? .1 : kind === 6 ? .85 : clamp(.62 + .5 * d.light), haze: d.aod == null ? .1 : clamp(d.aod) };
 }
 
-const LIT = [[-1, [255, 236, 205]], [.4, [255, 206, 140]], [1.1, [255, 150, 82]], [1.8, [255, 92, 52]], [2.5, [236, 48, 42]], [3.1, [176, 34, 52]]];
+// Colour of lit cloud as the sun sinks, and the glow at the horizon, for every hue.
+const RED = [[-1, [255, 236, 205]], [.4, [255, 206, 140]], [1.1, [255, 150, 82]], [1.8, [255, 92, 52]], [2.5, [236, 48, 42]], [3.1, [176, 34, 52]]];
+const ORANGE = [[-1, [255, 238, 208]], [.4, [255, 210, 138]], [1.1, [255, 172, 84]], [1.8, [255, 140, 58]], [2.5, [240, 108, 52]], [3.1, [176, 72, 60]]];
+const PINK = [[-1, [255, 240, 224]], [.4, [255, 220, 200]], [1.1, [255, 186, 184]], [1.8, [252, 148, 178]], [2.5, [234, 118, 168]], [3.1, [164, 84, 140]]];
+const GOLD = [[-1, [255, 242, 220]], [.4, [255, 222, 164]], [1.1, [255, 200, 118]], [1.8, [250, 180, 92]], [2.5, [222, 148, 86]], [3.1, [156, 106, 92]]];
+// For each kind: clouds near the horizon, clouds high up, tint of the horizon and how strong it is.
+const LOOK = [
+  [RED, RED, [255, 104, 62], .45], [ORANGE, PINK, [255, 140, 74], .4], [GOLD, ORANGE, [255, 170, 74], .4], [GOLD, PINK, [255, 186, 112], .4],
+  [PINK, PINK, [250, 146, 150], .5], [GOLD, GOLD, [255, 196, 92], .5], [GOLD, PINK, [255, 172, 74], .35], [GOLD, GOLD, [112, 112, 124], .8],
+];
 const SHADE = [[-1, [150, 152, 166]], [1, [112, 106, 124]], [3, [62, 60, 78]], [6, [30, 32, 46]]];
 function paint(canvas, P, sun) {                               // sun = {alt, az}, true altitude in degrees
+  const [near, top, tint, dye] = LOOK[P.kind], gloom = P.kind === 7 ? .62 : 0;
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d'), im = ctx.createImageData(W, H), px = im.data, dep = -sun.alt, dusk = clamp(dep / 7);
   const zen = ramp([[-2, [72, 116, 152]], [1, [50, 82, 118]], [4, [24, 40, 70]], [7, [10, 16, 32]]], dep);
-  const mid = ramp([[-2, [196, 190, 176]], [1, [190, 150, 128]], [3, [118, 88, 104]], [7, [28, 30, 52]]], dep);
-  const low = ramp([[-2, [255, 220, 160]], [.8, [255, 176, 96]], [2.5, [246, 122, 66]], [5, [170, 70, 58]], [8, [56, 34, 48]]], dep);
+  const mid = mix(ramp([[-2, [196, 190, 176]], [1, [190, 150, 128]], [3, [118, 88, 104]], [7, [28, 30, 52]]], dep), [92, 94, 108], gloom * (1 - dusk * .6));
+  const low = mix(ramp([[-2, [255, 220, 160]], [.8, [255, 176, 96]], [2.5, [246, 122, 66]], [5, [170, 70, 58]], [8, [56, 34, 48]]], dep), tint, dye * smooth(-2.5, .8, dep) * (1 - dusk * .8));
   const shade = ramp(SHADE, dep), sx = ((sun.az - P.az + 540) % 360 - 180) / SPAN * W + W / 2, sy = yH - (sun.alt + (sun.alt < 1 ? .5 : .2)) / TOP * yH;
   for (let y = 0; y < yH; y++) {
     const e = (yH - y) / yH, rowA = e < .32 ? mix(low, mid, smooth(0, .32, e)) : mix(mid, zen, smooth(.32, 1, e));
     const lit = P.layers.map(L => {
       if (!L) return null;
       const here = dep - L.far[y] / 111;                       // cloud farther toward the sun sees it higher
-      const on = 1 - smooth(L.crit - .75, L.crit + .35, here), c = ramp(LIT, dep * (L.k === 'low' ? .75 : 1) * .92 + (L.k === 'mid' ? .5 : 0));
+      const on = 1 - smooth(L.crit - .75, L.crit + .35, here), x = dep * (L.k === 'low' ? .75 : 1) * .92 + (L.k === 'mid' ? .5 : 0), c = mix(ramp(near, x), ramp(top, x), smooth(.12, .5, e));
       return mix(shade, c, on * (dep < -.3 ? 1 : P.reach) * (L.k === 'low' ? .42 : 1));
     });
     for (let x = 0; x < W; x++) {
-      const i = y * W + x, dx = (x - sx) / W, glow = Math.exp(-(dx * dx * 9 + (e * e) * 13)) * (1 - dusk) * .55;
+      const i = y * W + x, dx = (x - sx) / W, glow = Math.exp(-(dx * dx * 9 + (e * e) * 13)) * (1 - dusk) * (.55 - gloom * .6);
       let r = rowA[0], gg = rowA[1], b = rowA[2];
       r += (255 - r) * glow; gg += (168 - gg) * glow; b += (92 - b) * glow;
       for (let k = 0; k < 3; k++) {
@@ -78,7 +97,7 @@ function paint(canvas, P, sun) {                               // sun = {alt, az
   }
   if (sy < yH + 8) {                                           // the disc, veiled by whatever cloud is in front
     const R = 5.2; for (let y = Math.max(0, sy - R - 1 | 0); y < Math.min(yH, sy + R + 1); y++) for (let x = Math.max(0, sx - R - 1 | 0); x < Math.min(W, sx + R + 1); x++) {
-      const q = Math.hypot(x - sx, (y - sy)), i = y * W + x, veil = P.layers.reduce((v, L, k) => L ? v * (1 - L.den[i] * [.3, .8, .95][k]) : v, 1), a = clamp(R + .5 - q) * veil, o = i * 4;
+      const q = Math.hypot(x - sx, (y - sy)), i = y * W + x, veil = P.layers.reduce((v, L, k) => L ? v * (1 - L.den[i] * [.3, .8, .95][k]) : v, 1 - gloom), a = clamp(R + .5 - q) * veil, o = i * 4;
       px[o] += (255 - px[o]) * a; px[o + 1] += (226 - px[o + 1]) * a; px[o + 2] += (168 - px[o + 2]) * a;
     }
   }
