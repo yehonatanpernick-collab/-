@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>מדריך איילים ופריים</title>
-<meta name="claude:search" content="A Hebrew safari through eight illustrated habitats where cut-out photos of the world's wild deer and wild bovids (antelopes, gazelles, goats, sheep, wild cattle) stand in the landscape. People swipe through each habitat, identify an animal from a photo or by horns, size and markings while the herd shrinks, filter and sort by dozens of traits (region, status, horns, weight), group them or line them up at true scale, and open a page per species with its size beside a person, photos, range map and lookalikes. Bold poster colours, right to left. Also: animal identifier, field guide, encyclopedia.">
+<meta name="claude:search" content="A Hebrew safari through eight illustrated habitats where cut-out photos of the world's wild deer and wild bovids (antelopes, gazelles, goats, sheep, wild cattle) stand in the landscape. People swipe through each habitat, identify an animal from a photo or by horns, size and markings while the herd shrinks, filter and sort by dozens of traits (region, status, horns, weight), group them or line them up at true scale, and open a page per species with its size beside a person, photos, range map and lookalikes, plus filtering by country. Bold poster colours, right to left. Also: animal identifier, field guide, encyclopedia.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -60,6 +60,12 @@ button{cursor:pointer;border:0;background:none}
 .sbar{display:flex;gap:10px}.sbar input,.tool select{min-height:52px;border:2px solid var(--ink);border-radius:16px;background:var(--bg);padding:8px 14px;width:100%}
 #pre{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px calc(-1*max(16px,3vw)) 4px;padding:4px max(16px,3vw)}
 #pre button,#hop button{flex:none;min-height:44px;padding:0 16px;border-radius:24px;background:var(--soft);font-weight:700}
+#quick{display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:10px;margin-top:12px}
+.seg{display:flex;background:var(--ink);color:var(--bg);border-radius:18px;padding:4px;overflow-x:auto;scrollbar-width:none}.seg button{flex:1 0 auto;min-height:48px;padding:0 12px;border-radius:14px;font-weight:700;display:inline-flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap}.seg [aria-pressed=true]{background:var(--red);color:#fff}.seg :disabled{opacity:.4}.seg :focus-visible{outline-color:currentColor;outline-offset:-4px}
+#qc,#cq{min-height:56px;border:2px solid var(--ink);border-radius:18px;background:var(--bg);padding:8px 14px;width:100%;font-weight:700}#cq{min-height:48px;font-weight:400;border-width:1px}
+.lands{display:flex;flex-wrap:wrap;gap:6px}.lands button{min-height:44px;padding:4px 14px;border-radius:22px;background:var(--soft);font-size:16px}.lands button:hover{background:var(--line)}.sheet h3{font-size:18px;margin:18px 0 8px}.more summary{font-size:16px;text-decoration:underline}.more summary:after{content:none}
+@media(max-width:959px){#quick{grid-template-columns:1fr}.seg button{padding:0 9px;font-size:16px}#qz em{display:none}}
+[data-f=co] .chips :disabled{display:none}[data-f=co] .chips{max-height:290px;overflow-y:auto}
 .cols{display:grid;gap:28px;margin-top:10px}
 .tool{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}.tool label{font-size:14px;color:var(--dim)}.tool select{display:block;color:var(--ink);font-size:16px}
 #dir,#open{min-height:52px;border-radius:16px;padding:0 16px;font-weight:700}#dir{background:var(--soft)}#open{flex:none;background:var(--ink);color:var(--bg);white-space:nowrap}
@@ -144,7 +150,7 @@ figcaption,.sheet small{font-size:14px;color:var(--dim)}
  <div id="steps" role="tablist" aria-label="סוגי סימנים"></div><div id="opts"></div>
  <div class="left"><b id="left" aria-live="polite"></b><button id="clear" hidden>להתחיל מחדש</button></div><div class="tiles" id="herd"></div></div></div>
 <div id="v-find" hidden><div class="page find"><h1>כל המינים</h1>
- <div class="sbar"><input type="search" id="q" aria-label="חיפוש" placeholder="שם, מדינה או סימן"><button id="open">סינון</button></div><div id="pre" aria-label="רשימות מוכנות"></div>
+ <div class="sbar"><input type="search" id="q" aria-label="חיפוש" placeholder="שם, מדינה או סימן"><button id="open">סינון</button></div><div id="quick"><div class="seg" id="qf" role="group" aria-label="איילים או פריים"></div><div class="seg" id="qz" role="group" aria-label="גודל"></div><select id="qc" aria-label="מדינה"></select></div><div id="pre" aria-label="רשימות מוכנות"></div>
  <div class="cols"><dialog id="flt" aria-label="סינון"><div class="fh"><b>סינון</b><button id="shut">סגירה</button></div><div id="facets"></div><div class="ff"><button id="show"></button></div></dialog>
  <div><div class="tool"><label>מיון לפי<select id="sort"></select></label><button id="dir" title="היפוך כיוון המיון"></button><label>חלוקה לפי<select id="by"></select></label><div id="views" aria-label="תצוגה"></div></div>
  <div id="act"></div><p id="n" aria-live="polite" tabindex="-1"></p><div id="hop"></div><div id="all"></div></div></div></div></div>
@@ -158,9 +164,9 @@ figcaption,.sheet small{font-size:14px;color:var(--dim)}
  <div><h2>איך מצלמים לזיהוי</h2><p>מהצד, עם הראש והקרניים, ואם אפשר גם את הישבן. זכרו איפה צילמתם: אצל דיק־דיקים, דויקרים ומונטיאקים המיקום מכריע.</p></div>
  <div><h2>מרחק בטוח</h2><p>זכר בעונת הייחום ואם עם צאצא עלולים לתקוף. אל תיגעו בעופר ששוכב לבד. האם לרוב קרובה. זיהוי אוטומטי יכול לטעות, ואין להסתמך עליו לציד או לאכילה.</p></div>
  <div><h2>מצב בטבע</h2><p id="legend"></p></div>
- <div><h2>מאיפה המידע</h2><p>רשימת המינים, התמונות והתצפיות: <a href="https://www.inaturalist.org/taxa/42157">iNaturalist</a>. מצב השימור: הרשימה האדומה של IUCN, כפי שרשום שם. מפה: Natural Earth. יש מחלוקת בין חוקרים על חלק מהמינים, ולחלקם אין שם עברי רשמי והשם כאן הוא תרגום או תעתיק.</p></div>
+ <div><h2>מאיפה המידע</h2><p>רשימת המינים, התמונות והתצפיות: <a href="https://www.inaturalist.org/taxa/42157">iNaturalist</a>. מצב השימור: הרשימה האדומה של IUCN, כפי שרשום שם. המדינות נרשמו לפי התפוצה הידועה ונבדקו מול רשומות GBIF. מפה: Natural Earth. יש מחלוקת בין חוקרים על חלק מהמינים, ולחלקם אין שם עברי רשמי והשם כאן הוא תרגום או תעתיק.</p></div>
 </div></div></div>
 </main>
 <nav id="nav" aria-label="ראשי"><a href="#start">מסע</a><a href="#identify" class="cam">זיהוי</a><a href="#find">חיפוש</a></nav>
-<script src="species.js"></script><script src="bovids.js"></script><script src="media.js"></script><script src="app.js"></script>
+<script src="species.js"></script><script src="bovids.js"></script><script src="countries.js"></script><script src="media.js"></script><script src="app.js"></script>
 </body></html>
