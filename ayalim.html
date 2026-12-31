@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>מדריך האיילים</title>
+<meta name="claude:search" content="Hebrew field guide to deer (איילים). Browse, search and filter 16 deer species with photos, compare their size against a person, drag through the yearly antler cycle, read about deer in Israel, and take a photo quiz. Warm russet and sunset look. Also: deer encyclopedia, animal guide, מדריך חיות.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Suez+One&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0f0a);--ink:light-dark(#2a130b,#fbeee6);--soft:light-dark(#6f4a3b,#d3ad9c);--rust:light-dark(#a8380f,#ff9a63);--tint:light-dark(#fbe6d9,#33190f);--line:light-dark(#e6c9b9,#56301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Suez One",Assistant,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,5vw,44px)}h3{font-size:22px}p{margin:0;max-width:62ch}
+a{color:inherit}button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+.band{padding:clamp(36px,6vw,72px) max(16px,calc((100vw - 1180px)/2),4vw);display:grid;gap:22px}
+header{background:#1b0a05 url(ayalim/hero.jpg) center bottom/cover;color:#fff;min-height:min(74vh,620px);display:flex;flex-direction:column;justify-content:space-between;padding:0 max(16px,calc((100vw - 1180px)/2),4vw) 24px;background-color:#d9540c}
+header h1{font-size:clamp(42px,8vw,76px);text-shadow:0 2px 14px #5a1a00}
+header>div{padding-top:64px;display:grid;gap:10px}
+header p{font-size:19px;font-weight:600;text-shadow:0 1px 8px #5a1a00,0 0 2px #5a1a00;max-width:34ch}
+header small{font-size:14px;font-weight:600}
+nav{position:sticky;top:0;z-index:5;background:#8f2d0a;color:#fff;display:flex;overflow-x:auto;padding-inline:max(6px,calc((100vw - 1180px)/2 - 14px),calc(4vw - 14px))}
+nav a{flex:none;padding:12px 14px;min-height:48px;text-decoration:none;font-weight:700}nav a:hover{background:#6d2006}
+nav a:focus-visible{outline-color:#fff;outline-offset:-4px}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:15px;font-weight:600;flex:1 1 150px}
+input[type=search],select{height:46px;border:1.5px solid var(--soft);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px;font-weight:400;width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:26px 20px}
+.card{text-decoration:none;display:grid;gap:4px;align-content:start}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;margin-bottom:6px;background:var(--tint)}
+.card:hover h3{color:var(--rust)}.card span{color:var(--soft);font-size:16px}
+.st{font-weight:700;font-size:15px}.st.bad{color:var(--rust)}
+.tint{background:var(--tint)}.dark{background:#2f130a;color:#fff3ea;--rust:#ff9a63;--soft:#e0b8a4;--bg:#2f130a}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px 44px;align-items:center}
+svg{display:block;width:100%;height:auto}svg text{font-family:Assistant,Arial,sans-serif;fill:var(--ink)}
+#size{background:var(--bg);border-radius:12px;max-height:480px}
+input[type=range]{width:100%;height:44px;accent-color:#ff9a63}
+.mon{font:400 34px/1.1 "Suez One",serif;margin-bottom:8px}#cyctext{min-height:7.5em}
+table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:11px 12px 11px 0;border-bottom:1px solid var(--soft);vertical-align:top}thead th{font-size:19px}tbody th{color:var(--soft);font-weight:600}
+.isr{display:grid;gap:10px;align-content:start}.isr img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px}.top{align-items:start}
+.btn{background:#8f2d0a;color:#fff;border:0;border-radius:8px;min-height:48px;padding:0 22px;font-weight:700;cursor:pointer;justify-self:start}.btn:hover{background:#6d2006}
+.opts{display:grid;gap:10px}.opts button{min-height:50px;border:1.5px solid var(--soft);border-radius:8px;background:var(--bg);text-align:start;padding:8px 16px;cursor:pointer}
+.opts button:not(:disabled):hover{border-color:var(--rust)}.opts .ok{background:#2c6b34;color:#fff;border-color:#2c6b34}.opts .no{background:#a32020;color:#fff;border-color:#a32020}
+#quiz img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}#quiz .q{display:grid;gap:14px}
+.prog{color:var(--soft);font-weight:600}
+footer{font-size:15px;color:var(--soft)}footer li{margin:2px 0}summary{cursor:pointer;min-height:44px;font-weight:700}
+dialog{border:0;padding:0;border-radius:14px;width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#1b0a05cc}dialog>img{width:100%;max-height:46vh;object-fit:cover;display:block}
+.in{padding:20px clamp(16px,4vw,32px) 28px;display:grid;gap:14px}.in h2{font-size:36px}
+dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px 28px}dt{font-weight:700;color:var(--rust)}dd{margin:0}
+.nums{display:flex;flex-wrap:wrap;gap:8px 36px}.nums b{font:400 28px/1.1 "Suez One",serif;display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap}#x{position:sticky;top:10px;display:block;margin:10px auto -56px 10px;z-index:2;width:46px;height:46px;border:0;border-radius:50%;background:#2f130a;color:#fff;font-size:22px;cursor:pointer}
+@media(max-width:1000px){header{min-height:620px;background-position:42% bottom}header>div{padding-top:206px}}
+@media(max-width:600px){table{font-size:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>מדריך האיילים</h1><p>16 מינים, מהפודו שמגיע לברך ועד אייל קורא שגובהו בכתף כשני מטרים.</p></div>
+  <small>שני זכרי ואפיטי נאבקים בעונת הייחום</small>
+</header>
+<nav aria-label="חלקי המדריך"><a href="#species">המינים</a><a href="#compare">השוואת גודל</a><a href="#antlers">הקרניים</a><a href="#israel">בישראל</a><a href="#quiz-sec">חידון</a></nav>
+<main>
+<section class="band" id="species">
+  <h2>הכירו את המינים</h2>
+  <div class="tools">
+    <label for="q" style="flex-grow:2">חיפוש<input type="search" id="q" placeholder="שם, מקום או שם מדעי"></label>
+    <label for="reg">אזור<select id="reg"><option value="">כל העולם</option><option>ישראל</option><option>אירופה</option><option>אסיה</option><option>אפריקה</option><option>צפון אמריקה</option><option>דרום אמריקה</option></select></label>
+    <label for="stat">מצב שימור<select id="stat"><option value="">הכול</option><option value="risk">בסיכון</option><option value="LC">ללא חשש</option></select></label>
+    <label for="sort">סדר<select id="sort"><option value="">מומלץ</option><option value="big">מהגדול לקטן</option><option value="small">מהקטן לגדול</option><option value="abc">לפי א״ב</option></select></label>
+  </div>
+  <div class="prog" id="count" aria-live="polite"></div>
+  <div class="grid" id="cards"></div>
+</section>
+<section class="band tint" id="compare">
+  <h2>כמה גדול אייל?</h2>
+  <div class="tools"><label for="a">אייל ראשון<select id="a"></select></label><label for="b">אייל שני<select id="b"></select></label></div>
+  <svg id="size" role="img"></svg>
+  <p>הגובה הוא גובה הכתף באמצע הטווח המקובל. האדם בציור בגובה 170 ס״מ. הצלליות סכמטיות.</p>
+</section>
+<section class="band dark" id="antlers">
+  <h2>קרניים חדשות בכל שנה</h2>
+  <div class="two">
+    <svg id="head" viewBox="0 0 400 350" role="img" aria-label="ראש אייל אדום וקרניו לפי החודש שנבחר"></svg>
+    <div>
+      <div class="mon" id="mon"></div>
+      <p id="cyctext" aria-live="polite"></p>
+      <label for="m">גררו כדי לעבור בין החודשים<input type="range" id="m" min="0" max="11" step="1" value="5"></label>
+      <p style="color:var(--soft);font-size:15px">מחזור מקורב של אייל אדום בחצי הכדור הצפוני. אצל אייל הכרמל הלוח הפוך: הקרניים נושרות בסתיו וצומחות בחורף.</p>
+    </div>
+  </div>
+  <h3>אייל או צבי?</h3>
+  <table><thead><tr><td></td><th>אייל</th><th>צבי</th></tr></thead><tbody>
+    <tr><th>משפחה</th><td>אייליים</td><td>פריים, כמו עז ובקר</td></tr>
+    <tr><th>ממה הקרן</th><td>עצם מלאה, חשופה כשהיא בשלה</td><td>ליבת עצם בתוך נדן קרטין</td></tr>
+    <tr><th>צורה</th><td>לרוב מסועפת</td><td>לא מסועפת</td></tr>
+    <tr><th>נשירה</th><td>נושרת וצומחת מחדש, לרוב כל שנה</td><td>נשארת כל החיים</td></tr>
+    <tr><th>למי יש</th><td>לזכרים, וגם לרוב נקבות אייל הצפון</td><td>בצבי הארץ־ישראלי: לזכרים ולנקבות</td></tr>
+  </tbody></table>
+</section>
+<section class="band" id="israel">
+  <h2>שני איילים שחזרו לישראל</h2>
+  <div class="two top">
+    <article class="isr"><img src="ayalim/persian-fallow.jpg" alt="יחמור פרסי זכר עם קרניים"><h3>יחמור פרסי</h3>
+      <p>המין נחשב לנכחד עד שהתגלתה אוכלוסייה קטנה באיראן בשנות ה־50. בסוף 1978 הוטסו כמה פרטים מאיראן לישראל, ומהם הוקם גרעין רבייה בחי־בר כרמל.</p>
+      <p>ב־1996 החלה ההשבה לטבע בנחל כזיב שבגליל המערבי, ובהמשך גם בהרי ירושלים ובכרמל. <a href="https://www.kipa.co.il/חדשות/1218993-0/">לפי דיווח מפברואר 2026</a> חיים בישראל כ־300 עד 400 יחמורים.</p><a href="#persian-fallow">לכרטיס המלא</a></article>
+    <article class="isr"><img src="ayalim/roe.jpg" alt="אייל הכרמל בקפיצה באחו"><h3>אייל הכרמל</h3>
+      <p>האייל הקטן של החורש הים־תיכוני נעלם מהארץ בתחילת המאה ה־20, בעיקר בגלל ציד. חי־בר כרמל מגדל גרעין רבייה, ומשנות ה־90 שוחררו פרטים באזור רמת הנדיב ובהמשך גם בהר חורשן.</p>
+      <p>גם המקרא מזכיר איילים: ״איל וצבי ויחמור״ (דברים י״ד, ה׳) נמנים שם עם החיות הטהורות. הזיהוי המדויק של השמות עם המינים של היום שנוי במחלוקת.</p><a href="#roe">לכרטיס המלא</a></article>
+  </div>
+</section>
+<section class="band tint" id="quiz-sec"><h2>חידון איילים</h2><div id="quiz"></div></section>
+</main>
+<footer class="band">
+  <p>המידות הן טווחים מקורבים לבוגרים ומשתנות בין אוכלוסיות ומקורות. מצב השימור לפי הרשימה האדומה של IUCN, כפי שמוצג ב־iNaturalist.</p>
+  <details><summary>קרדיטים לתמונות</summary><p>התמונות מ־iNaturalist, הוקטנו ונחתכות בתצוגה.</p><ul id="cred"></ul></details>
+</footer>
+<dialog id="dlg" aria-labelledby="dt"><button id="x" aria-label="סגירה">✕</button><div id="body"></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i);
+const ST={LC:'ללא חשש',NT:'קרוב לאיום',VU:'פגיע',EN:'בסכנת הכחדה',EW:'נכחד בטבע'};
+// h: shoulder height in cm, w: adult weight in kg, t: antler silhouette, ph: iNaturalist photo id + credit
+const D=[
+{id:'persian-fallow',he:'יחמור פרסי',la:'Dama mesopotamica',st:'EN',h:[80,110],w:[70,140],r:['ישראל','אסיה'],t:'branch',where:'איראן וישראל',home:'חורש, יער פתוח וגדות נחלים',ant:'שטוחות מעט בבסיס ומסועפות בחלק העליון',look:'פרווה חומה־אדמדמה עם נקודות לבנות, בולטות במיוחד בקיץ',fact:'המין נחשב לנכחד עד שהתגלה מחדש באיראן בשנות ה־50.',ph:[171663915,'Tobias Klenze, CC BY-SA']},
+{id:'roe',he:'אייל הכרמל',la:'Capreolus capreolus',st:'LC',h:[63,84],w:[15,35],r:['ישראל','אירופה','אסיה'],t:'spike',where:'רוב אירופה, טורקיה, צפון איראן ועיראק. הושב לישראל',home:'שולי יער, חורש ושדות',ant:'קצרות וזקופות, לרוב שלושה חודים בכל צד',look:'קטן, חוטם שחור, סנטר לבן וכמעט בלי זנב נראה לעין',fact:'העובר ״ממתין״ ברחם כמה חודשים לפני שהוא ממשיך להתפתח, תופעה שאינה מוכרת באיילים אחרים.',ph:[517308169,'נחלת הכלל (CC0)']},
+{id:'red',he:'אייל אדום',la:'Cervus elaphus',st:'LC',h:[95,130],w:[70,240],r:['אירופה','אסיה','אפריקה'],t:'branch',where:'אירופה, מערב אסיה והרי האטלס',home:'יערות, ערבות מורים והרים',ant:'גדולות ומסועפות, לעיתים עם ״כתר״ בקצה',look:'פרווה אדמדמה בקיץ, ורעמת צוואר לזכר בסתיו',fact:'זה מין האיילים היחיד שחי באפריקה באופן טבעי. בעונת הייחום הזכרים שואגים.',ph:[103763790,'Andrew Melton, CC BY']},
+{id:'moose',he:'אייל קורא',la:'Alces alces',st:'LC',h:[140,210],w:[200,700],r:['אירופה','אסיה','צפון אמריקה'],t:'palm',where:'סקנדינביה, רוסיה, קנדה וצפון ארצות הברית',home:'יערות צפוניים, ביצות ואגמים',ant:'רחבות ושטוחות ככף יד. המוטה עשויה להגיע לכ־2 מטרים',look:'רגליים ארוכות, חוטם גדול ודלדול עור מתחת לגרון',fact:'האייל הגדול בעולם. הוא שחיין טוב וצולל כדי לאכול צמחי מים.',ph:[458933375,'Dan Vickers, CC BY']},
+{id:'reindeer',he:'אייל הצפון',la:'Rangifer tarandus',st:'VU',h:[85,150],w:[55,210],r:['אירופה','אסיה','צפון אמריקה'],t:'branch',where:'האזור הארקטי והתת־ארקטי',home:'טונדרה ויערות צפוניים',ant:'ארוכות ומקומרות, עם כף קדמית מעל הפנים',look:'פרווה עבה בגוני אפור ולבן ופרסות רחבות',fact:'המין היחיד שבו גם נקבות מגדלות קרניים בדרך כלל. צבע העיניים מאחורי האישון משתנה מזהוב בקיץ לכחול בחורף.',ph:[86057375,'Bering Land Bridge National Preserve, CC BY']},
+{id:'pudu',he:'פודו דרומי',la:'Pudu puda',st:'NT',h:[32,45],w:[6.5,15],r:['דרום אמריקה'],t:'spike',where:'דרום צ׳ילה ודרום־מערב ארגנטינה',home:'יער גשם ממוזג עם צמחייה סבוכה',ant:'שני חודים קצרים ופשוטים',look:'נמוך ועגלגל, רגליים קצרות ופרווה חומה־אדמדמה',fact:'מהאיילים הקטנים בעולם. רק קרובו, הפודו הצפוני, קטן ממנו.',ph:[53534407,'Darío De la Fuente, CC BY']},
+{id:'wapiti',he:'ואפיטי',la:'Cervus canadensis',st:'LC',h:[120,160],w:[170,500],r:['צפון אמריקה','אסיה'],t:'branch',where:'מערב צפון אמריקה, מרכז אסיה ומזרחה',home:'יערות הרריים וכרי דשא',ant:'קורות ארוכות הנוטות לאחור, לרוב שישה חודים בכל צד',look:'ראש וצוואר כהים, גוף בהיר וכתם אחורי בהיר',fact:'קריאת הזכר היא שריקה גבוהה שנשמעת למרחקים. באמריקה קוראים לו Elk.',ph:[528623821,'נחלת הכלל (CC0)']},
+{id:'fallow',he:'יחמור אירופי',la:'Dama dama',st:'LC',h:[73,95],w:[30,100],r:['אירופה','אסיה'],t:'palm',where:'מוצאו בטורקיה ובדרום אירופה. הופץ לארצות רבות',home:'יער פתוח, פארקים ושטחי מרעה',ant:'כף רחבה עם חודים בשוליה',look:'צבעים מגוונים: מנוקד, כהה, בהיר ואפילו לבן',fact:'קרוב משפחה של היחמור הפרסי. אפשר להבחין ביניהם לפי הקרניים: אצל האירופי הכף רחבה בחלק העליון.',ph:[750575891,'Gabriele Vaudano, CC BY']},
+{id:'sika',he:'אייל הסיקה',la:'Cervus nippon',st:'LC',h:[50,110],w:[30,110],r:['אסיה'],t:'branch',where:'יפן ומזרח אסיה. הופץ גם לאירופה ולמקומות נוספים',home:'יערות ושטחי עשב',ant:'זקופות, לרוב עד ארבעה חודים בכל צד',look:'נקודות לבנות בקיץ וכתם אחורי לבן שמתנפח בעת סכנה',fact:'בעיר נארה ביפן הוא מסתובב חופשי בין המבקרים ומוגן כאוצר טבע לאומי.',ph:[107443392,'Yves Bas, CC BY']},
+{id:'white-tailed',he:'אייל לבן־זנב',la:'Odocoileus virginianus',st:'LC',h:[53,120],w:[40,140],r:['צפון אמריקה','דרום אמריקה'],t:'branch',where:'מדרום קנדה ועד פרו ובוליביה',home:'יערות, שדות ואפילו פרברים',ant:'קורה אחת הנוטה קדימה, וממנה עולים החודים',look:'זנב שצדו התחתון לבן ובוהק',fact:'כשהוא נבהל הוא מניף את הזנב הלבן כמו דגל אזהרה.',ph:[452215485,'James St. John, CC BY']},
+{id:'mule',he:'אייל הפרד',la:'Odocoileus hemionus',st:'LC',h:[80,106],w:[45,150],r:['צפון אמריקה'],t:'branch',where:'מערב צפון אמריקה',home:'הרים, מדבר, ערבה ושיחייה',ant:'מתפצלות לשניים, וכל ענף מתפצל שוב',look:'אוזניים גדולות מאוד וקצה זנב שחור',fact:'קרוי על שם אוזניו, שמזכירות פרד. כשהוא בורח הוא מקפץ על ארבע הרגליים בבת אחת.',ph:[42633041,'Oregon Department of Fish & Wildlife, CC BY-SA']},
+{id:'chital',he:'צ׳יטל (אייל נקוד)',la:'Axis axis',st:'LC',h:[70,90],w:[25,75],r:['אסיה'],t:'branch',where:'הודו, סרי לנקה, נפאל, בהוטן ובנגלדש',home:'יער פתוח וכרי דשא ליד מים',ant:'דקות וארוכות, שלושה חודים בכל צד',look:'נקודות לבנות לאורך כל השנה ופס כהה על הגב',fact:'עדרי צ׳יטל נלווים ללנגורים: הקופים מפילים עלים ומזהירים מטורפים.',ph:[98864975,'נחלת הכלל (CC0)']},
+{id:'barasingha',he:'ברסינגה (אייל הביצות)',la:'Rucervus duvaucelii',st:'VU',h:[119,135],w:[130,280],r:['אסיה'],t:'branch',where:'צפון הודו ומרכזה ודרום־מערב נפאל',home:'ביצות וכרי דשא מוצפים',ant:'לרוב 10 עד 14 חודים בסך הכול',look:'פרווה צהובה־חומה וצווארון שיער ארוך לזכר',fact:'פירוש השם בהינדית: ״בעל שתים־עשרה הקרניים״.',ph:[97416435,'desertnaturalist, CC BY']},
+{id:'milu',he:'אייל דוד (מילו)',la:'Elaphurus davidianus',st:'EW',h:[110,125],w:[135,200],r:['אסיה'],t:'branch',where:'סין, באוכלוסיות שהושבו',home:'ביצות וחופים בוציים',ant:'החודים פונים לאחור ולא קדימה',look:'פנים ארוכות, פרסות רחבות וזנב ארוך במיוחד',fact:'נכחד בסין וניצל בזכות עדר באנגליה. ב־1985 הוחזרו פרטים לבייג׳ינג, וכיום חיים בסין אלפים.',ph:[530284254,'Luke Padon, CC BY']},
+{id:'water',he:'אייל המים',la:'Hydropotes inermis',st:'VU',h:[45,55],w:[9,18],r:['אסיה'],t:'none',where:'סין וקוריאה. הופץ גם לאנגליה',home:'קני סוף, גדות נהרות ושדות',ant:'אין קרניים כלל',look:'אוזניים עגולות וגדולות. לזכר ניבים ארוכים שבולטים מהפה',fact:'המין היחיד במשפחה שגם זכריו חסרי קרניים. הם נלחמים בעזרת הניבים.',ph:[416558608,'William Stephens, CC BY']},
+{id:'muntjac',he:'מונטג׳ק סיני',la:'Muntiacus reevesi',st:'LC',h:[43,52],w:[9,18],r:['אסיה'],t:'spike',where:'דרום־מזרח סין וטאיוואן. הופץ גם לאנגליה',home:'יער וסבך צפוף',ant:'קצרות, על בסיסי עצם ארוכים ומכוסי פרווה',look:'גב קמור, פסים כהים על המצח וניבים קטנים לזכר',fact:'מכונה ״האייל הנובח״ בגלל קריאת האזהרה שלו, שנשמעת כמו נביחה.',ph:[705887220,'Albert Rainbow, CC BY']}
+];
+const by=i=>D.find(d=>d.id===i),rg=a=>`${a[0]}–${a[1]}`,mid=d=>(d.h[0]+d.h[1])/2,img=d=>`ayalim/${d.id}.jpg`;
+const stat=d=>`<span class="st${d.st==='LC'?'':' bad'}">${ST[d.st]}</span>`;
+const norm=s=>s.toLowerCase().replace(/[־׳״'"-]/g,' ');
+
+// species list
+const list=()=>{
+  const q=norm($('q').value.trim()),r=$('reg').value,s=$('stat').value,o=$('sort').value;
+  const L=D.filter(d=>(!q||norm([d.he,d.la,d.where,d.home,d.look].join(' ')).includes(q))&&(!r||d.r.includes(r))&&(!s||(s==='LC')===(d.st==='LC')));
+  if(o)L.sort(o==='abc'?(a,b)=>a.he.localeCompare(b.he,'he'):(a,b)=>(o==='big'?-1:1)*(mid(a)-mid(b)));
+  $('count').textContent=L.length?(L.length===1?'מין אחד':`${L.length} מינים`):'לא נמצאו מינים. נסו מילה אחרת או הרחיבו את הסינון.';
+  $('cards').innerHTML=L.map(d=>`<a class="card" href="#${d.id}"><img src="${img(d)}" alt="${d.he}" loading="lazy"><h3>${d.he}</h3><span>גובה כתף <bdi dir="ltr">${rg(d.h)}</bdi> ס״מ</span>${stat(d)}</a>`).join('');
+};
+for(const i of['q','reg','stat','sort'])$(i).addEventListener('input',list);
+
+// species card, addressed by #id
+const show=()=>{
+  const d=by(location.hash.slice(1));
+  if(!d){if($('dlg').open)$('dlg').close();return}
+  $('body').innerHTML=`<img src="${img(d)}" alt="${d.he}"><div class="in"><div><h2 id="dt">${d.he}</h2><i lang="la" dir="ltr">${d.la}</i></div>
+  <div class="nums"><div><b><bdi dir="ltr">${rg(d.h)}</bdi> ס״מ</b>גובה כתף</div><div><b><bdi dir="ltr">${rg(d.w)}</bdi> ק״ג</b>משקל</div><div><b>${ST[d.st]}</b>מצב שימור</div></div>
+  <p><strong>${d.fact}</strong></p>
+  <dl><div><dt>איך מזהים</dt><dd>${d.look}</dd></div><div><dt>קרניים</dt><dd>${d.ant}</dd></div><div><dt>איפה חי</dt><dd>${d.where}</dd></div><div><dt>בית גידול</dt><dd>${d.home}</dd></div></dl>
+  <div class="row"><button class="btn" id="cmp">השוואת גודל</button><button class="btn" id="nx">למין הבא</button></div></div>`;
+  $('cmp').onclick=()=>{$('a').value=d.id;if($('b').value===d.id)$('b').value=d.id==='moose'?'pudu':'moose';size();location.hash='compare'};
+  $('nx').onclick=()=>location.replace('#'+D[(D.indexOf(d)+1)%D.length].id);
+  if(!$('dlg').open)$('dlg').showModal();
+  $('dlg').scrollTop=0;
+};
+$('x').onclick=()=>$('dlg').close();
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('dlg').onclose=()=>{if(by(location.hash.slice(1)))history.replaceState(null,'','#species')};
+addEventListener('hashchange',show);
+
+// size comparison; silhouette is 100 units tall at the shoulder, feet at y=0
+const ANT={
+branch:'<path d="M-57,-137C-34,-150-28,-176-44,-202M-50,-142C-62,-148-72,-150-80,-160M-36,-158C-48,-164-56,-170-60,-182M-35,-178C-26,-186-22,-192-22,-202"/>',
+palm:'<path d="M-56,-137L-44,-150"/><path fill="currentColor" d="M-46,-148C-62,-152-74,-158-84,-172L-68,-166L-70,-184L-56,-170L-52,-192L-42,-172L-30,-192L-28,-170L-12,-180C-18,-160-30,-146-46,-148Z" stroke-width="2"/>',
+spike:'<path d="M-58,-136C-54,-146-54,-152-58,-164M-55,-150L-64,-157"/>',
+none:'<path d="M-83,-114L-81,-103" stroke-width="2.5"/>'};
+const deer=(x,d,s,c)=>`<g transform="translate(${x} 0) scale(${s*mid(d)/100})" fill="${c}" color="${c}"><path d="M-42,-94C-20,-102 18,-99 38,-99C54,-97 57,-80 52,-64C40,-56 10,-55-8,-55C-28,-52-44,-58-48,-74Z"/><path d="M-47,-76C-58,-92-62,-108-68,-120L-49,-134C-44,-116-34,-102-14,-97Z"/><path d="M-48,-136C-56,-142-66,-140-73,-131L-92,-119C-96,-114-91,-110-84,-111L-66,-114C-56,-116-48,-124-48,-136Z"/><path d="M-53,-134C-46,-148-36,-148-30,-144C-34,-134-42,-129-51,-130Z"/><path d="M-46,-72L-41,-34L-43,0L-35,0L-33,-34L-24,-60Z"/><path d="M-30,-72L-24,-34L-26,0L-18,0L-16,-34L-10,-60Z"/><path d="M54,-84C56,-60 45,-48 50,-34L45,0L53,0L58,-34C56,-46 62,-60 54,-84Z"/><path d="M50,-88C46,-60 32,-50 37,-34L32,0L40,0L45,-34C45,-46 58,-56 56,-76Z"/><path d="M50,-96C60,-94 61,-86 58,-76L52,-84Z"/><g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">${ANT[d.t]}</g></g>`;
+const size=()=>{
+  const A=by($('a').value),B=by($('b').value),W=Math.max(300,$('size').clientWidth),narrow=W<620;
+  const top=Math.max(180,...[A,B].map(d=>mid(d)*(d.t==='palm'?1.95:d.t==='branch'?2.06:d.t==='spike'?1.66:1.5)));
+  // each deer is about 1.55 shoulder heights wide
+  const need=1.55*(mid(A)+mid(B))+75,s=Math.min((narrow?250:350)/top,(W-50)/need),H=top*s+76,g=H-58;
+  const wa=1.55*mid(A)*s,wb=1.55*mid(B)*s,ws=75*s,gap=(W-wa-wb-ws)/4;
+  const xa=gap+wa*.61,xh=gap*2+wa+ws/2,xb=gap*3+wa+ws+wb*.61;
+  const cx=(x,w)=>x-w*.61+w/2,fs=narrow?14:17;
+  const tx=(x,d)=>`<text x="${x}" y="22" text-anchor="middle" font-size="${fs}" font-weight="700">${d.he.split(' (')[0]}</text><text x="${x}" y="42" text-anchor="middle" font-size="${fs}">${Math.round(mid(d))} ס״מ</text>`;
+  $('size').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  $('size').setAttribute('aria-label',`${A.he}, גובה כתף ${Math.round(mid(A))} ס״מ, לצד אדם בגובה 170 ס״מ ולצד ${B.he}, ${Math.round(mid(B))} ס״מ`);
+  $('size').innerHTML=`<g transform="translate(0 ${g})"><rect y="0" width="${W}" height="2" fill="var(--soft)"/>${deer(xa,A,s,'var(--rust)')}
+  <g transform="translate(${xh} 0) scale(${s})" fill="var(--soft)"><circle cy="-157" r="12.5"/><path d="M-20,-140Q0,-146 20,-140L25,-78L17,-78L14,-118L14,0L2,0L1,-70L-1,-70L-2,0L-14,0L-14,-118L-17,-78L-25,-78Z"/></g>
+  ${deer(xb,B,s,'var(--ink)')}${tx(cx(xa,wa),A)}<text x="${xh}" y="22" text-anchor="middle" font-size="${fs}" font-weight="700">אדם</text>${tx(cx(xb,wb),B)}</g>`;
+};
+for(const i of['a','b']){$(i).innerHTML=D.map(d=>`<option value="${d.id}">${d.he}</option>`).join('');$(i).addEventListener('input',size)}
+$('a').value='moose';$('b').value='persian-fallow';
+
+// antler cycle: g = growth 0..1, k = hard / velvet / peel / cast
+const M=[['ינואר',1,'hard','הקרניים קשות ומתות: עצם חשופה בלי אספקת דם. הזכרים נחים אחרי הייחום ואוכלים מה שיש.'],['פברואר',1,'hard','רמת הטסטוסטרון יורדת, והחיבור בין הקרן לגולגולת מתחיל להיחלש.'],['מרץ',0,'cast','הקרניים נושרות, לרוב בהפרש קצר זו מזו. מכרסמים ואיילים מכרסמים אותן בשביל הסידן.'],['אפריל',.15,'velvet','מתוך בסיס הקרן מתחיל לצמוח ניצן מכוסה עור שעיר ורך, ה״קטיפה״.'],['מאי',.42,'velvet','הקטיפה מלאה בכלי דם שמזינים את העצם. החוד הראשון כבר ברור.'],['יוני',.72,'velvet','שיא הגדילה. קרני אייל הן מהרקמות שצומחות הכי מהר אצל יונקים, ובמינים גדולים מעל 2 ס״מ ביום.'],['יולי',1,'velvet','הקרניים מגיעות לגודלן המלא והעצם מתחילה להתקשות.'],['אוגוסט',1,'peel','אספקת הדם נפסקת. האייל משפשף את הקרניים בעצים, והקטיפה מתקלפת ברצועות.'],['ספטמבר',1,'hard','הייחום מתחיל. הזכרים שואגים, מציגים את הקרניים ונאבקים ראש בראש.'],['אוקטובר',1,'hard','שיא הייחום ודעיכתו. זכר דומיננטי כמעט לא אוכל ועלול לאבד חלק ניכר ממשקלו.'],['נובמבר',1,'hard','הייחום נגמר והזכרים מתאוששים. הקרניים עדיין במקומן.'],['דצמבר',1,'hard','הקרניים נשארות על הראש לאורך החורף, עד הנשירה לקראת האביב.']];
+const T=[[0,1,'M178,150C150,120 118,96 112,58C110,40 118,24 130,12'],[.18,.5,'M160,131C146,132 128,130 114,112'],[.38,.7,'M136,106C120,104 104,96 92,78'],[.62,.9,'M113,66C100,60 90,48 86,32'],[.8,1,'M114,38C108,30 106,20 108,8']];
+const cyc=()=>{
+  const [n,g,k,t]=M[+$('m').value],v=k==='velvet';
+  const side=T.map(([a,b,p],i)=>{const f=Math.max(0,Math.min(1,(g-a)/(b-a)));if(!f)return'';const w=(i?9:14)+(v?6:0),c=v?'#a8714f':'#f0dcc0';
+    return`<path d="${p}" pathLength="1" stroke="${c}" stroke-width="${w}" stroke-dasharray="${f===1?'none':f+' 2'}"/>${k==='peel'&&i<4?`<path d="${p}" pathLength="1" stroke="#8d3a26" stroke-width="${w+2}" stroke-dasharray=".16 .2"/>`:''}`}).join('');
+  const an=`<g fill="none" stroke-linecap="round">${side}</g><circle cx="178" cy="152" r="9" fill="${k==='cast'?'#c25a3c':'#7d4527'}"/>`;
+  const half=`${an}<path d="M168,176C140,152 104,152 84,168C100,196 134,206 164,198Z" fill="#a9592f"/><path d="M160,181C138,166 116,164 100,171C114,188 138,194 160,190Z" fill="#e9b492"/>`;
+  $('head').innerHTML=`<g>${half}</g><g transform="matrix(-1 0 0 1 400 0)">${half}</g><path d="M160,160C176,146 224,146 240,160C250,192 240,236 230,286C226,318 214,332 200,332C186,332 174,318 170,286C160,236 150,192 160,160Z" fill="#b9632f"/><path d="M200,152C224,150 236,156 240,160C250,192 240,236 230,286C226,318 214,332 200,332Z" fill="#94481f"/><path d="M174,290C186,280 214,280 226,290C224,318 212,332 200,332C188,332 176,318 174,290Z" fill="#ecc3a2"/><path d="M184,296C190,288 210,288 216,296C214,308 206,314 200,314C194,314 186,308 184,296Z" fill="#24100a"/><path d="M200,314V322" stroke="#24100a" stroke-width="2.5"/><ellipse cx="169" cy="212" rx="8" ry="10" fill="#1b0a05"/><ellipse cx="231" cy="212" rx="8" ry="10" fill="#1b0a05"/><circle cx="166" cy="208" r="2.6" fill="#fff"/><circle cx="228" cy="208" r="2.6" fill="#fff"/>`;
+  $('mon').textContent=n;$('cyctext').textContent=t;$('m').setAttribute('aria-valuetext',n);
+};
+$('m').addEventListener('input',cyc);
+
+// quiz
+const sh=a=>{a=[...a];for(let i=a.length;i-->1;){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const F=[
+['איזה אייל הוא הגדול בעולם?','moose',['wapiti','red','reindeer']],
+['לאיזה אייל אין קרניים כלל?','water',['muntjac','pudu','roe']],
+['באיזה מין גם נקבות מגדלות קרניים בדרך כלל?','reindeer',['moose','sika','white-tailed']],
+['מי הושב לטבע בנחל כזיב החל מ־1996?','persian-fallow',['fallow','red','chital']],
+['מי נכחד בסין והוחזר אליה מעדר באנגליה?','milu',['barasingha','sika','muntjac']],
+['מי מכונה ״האייל הנובח״?','muntjac',['roe','mule','water']],
+['איזה מין חי באופן טבעי גם באפריקה?','red',['chital','wapiti','sika']]];
+let Z=null,best=0;try{best=+localStorage.getItem('ayalim-best')||0}catch{}
+const start=()=>{
+  const ph=sh(D).slice(0,5).map(d=>({q:'איזה אייל בתמונה?',a:d.id,p:1,o:sh([d.id,...sh(D.filter(x=>x!==d)).slice(0,3).map(x=>x.id)])}));
+  const fs=sh(F).slice(0,3).map(([q,a,o])=>({q,a,o:sh([a,...o])}));
+  Z={i:0,n:0,pick:null,Q:sh([...ph,...fs])};quiz();
+};
+const quiz=foc=>{
+  if(Z.i>=Z.Q.length){
+    if(Z.n>best){best=Z.n;try{localStorage.setItem('ayalim-best',best)}catch{}}
+    $('quiz').innerHTML=`<div class="q"><h3 tabindex="-1" id="qh">עניתם נכון על ${Z.n} מתוך ${Z.Q.length}</h3><p>השיא שלכם במכשיר הזה: ${best}.</p><button class="btn" id="go">סיבוב נוסף</button></div>`;
+    $('go').onclick=()=>{start();$('qh').focus()};
+  }else{
+    const c=Z.Q[Z.i],d=by(c.a),done=Z.pick!==null;
+    $('quiz').innerHTML=`<div class="${c.p?'two top':''}">${c.p?`<img src="${img(d)}" alt="${done?d.he:'אייל לזיהוי'}">`:''}<div class="q"><div class="prog">שאלה ${Z.i+1} מתוך ${Z.Q.length}, ${Z.n} נכונות</div><h3 tabindex="-1" id="qh">${c.q}</h3><div class="opts">${c.o.map(o=>`<button data-o="${o}" ${done?'disabled':''} class="${done?(o===c.a?'ok':o===Z.pick?'no':''):''}">${by(o).he}</button>`).join('')}</div>${done?`<p role="status"><strong>${Z.pick===c.a?'נכון!':`לא הפעם. התשובה: ${d.he}.`}</strong> ${d.fact}</p><button class="btn" id="go">${Z.i+1<Z.Q.length?'לשאלה הבאה':'לתוצאה'}</button>`:''}</div></div>`;
+    for(const b of $('quiz').querySelectorAll('[data-o]'))b.onclick=()=>{Z.pick=b.dataset.o;if(Z.pick===c.a)Z.n++;quiz();$('go').focus()};
+    if(done)$('go').onclick=()=>{Z.i++;Z.pick=null;quiz(1)};
+  }
+  if(foc)$('qh').focus();
+};
+
+$('cred').innerHTML=[{id:'hero',he:'תמונת הפתיחה',ph:[178161009,'Tom Kennedy, CC BY']},...D].map(d=>`<li><a href="https://www.inaturalist.org/photos/${d.ph[0]}">${d.he}</a>: <bdi>${d.ph[1]}</bdi></li>`).join('');
+const FI=['q','reg','stat','sort','a','b','m'];
+const boot=s=>{
+  if(s?.f)FI.forEach((i,n)=>{$(i).value=s.f[n]});
+  list();cyc();size();
+  if(s?.Z){Z=s.Z;quiz()}else start();
+  const ro=new ResizeObserver(size);ro.observe($('compare'));
+  show();
+};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({f:FI.map(i=>$(i).value),Z}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
