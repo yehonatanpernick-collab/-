@@ -24,8 +24,13 @@ const sure = c => c >= 70 ? 'גבוהה' : c >= 45 ? 'בינונית' : 'נמו�
 const dirName = az => az < 247 ? 'מערב, נוטה דרומה' : az < 259 ? 'מערב, מעט דרומה' : az < 281 ? 'מערב' : az < 293 ? 'מערב, מעט צפונה' : 'מערב, נוטה צפונה';
 
 let data = null, day = 0, sel = null, layer = 'score', best = null, full = false;
+// home: the place the person chose. It holds for every day until they change it; without one, each day shows its best place.
+let home = null, back = null, touched = false;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const mine = new Set(store.get('red-sunset-mine', []).filter(id => byId.has(id)));
+{ const h = store.get('red-sunset-home', null); if (byId.has(h)) home = h; }
+const remember = () => { touched = true; store.set('red-sunset-home', home); store.set('red-sunset-mine', [...mine]); keep(); };
+const km = (a, b) => { const r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r; return 6371 * Math.hypot(x, y); };
 
 /* ---------- Map ---------- */
 const BOUNDS = [[28.902397228558485, 30.399169921875], [33.950195282757, 38.59771728515625]];
@@ -156,9 +161,7 @@ function drawDetail() {
   $('place').textContent = site.name;
   $('when').textContent = `${wd(noon(d.date))}, ${d.score >= SOME ? hm(d.redFrom) + '–' + hm(end) : 'שקיעה ב־' + hm(d.official)}`;
   $('score').hidden = false; $('score').className = d.score >= GOOD ? '' : 'dim'; $('score').firstElementChild.textContent = Math.round(d.score);
-  const isBest = best.id === sel && best.i === day; $('tag').hidden = false;
-  if (isBest) $('tag').textContent = best.d.score >= GOOD ? 'השקיעה הכי אדומה השבוע' : 'לא צפוי אדום חזק השבוע';
-  else { $('tag').innerHTML = '<button type="button">לשיא השבוע</button>'; $('tag').firstElementChild.onclick = () => { day = best.i; sel = best.id; draw(); }; }
+  $('spot').hidden = false; $('spot').lastElementChild.textContent = home ? site.name : 'בחירת מיקום'; $('spot').setAttribute('aria-label', home ? 'המיקום שלי: ' + site.name + '. החלפה' : 'בחירת מיקום');
   $('star').hidden = false; $('star').setAttribute('aria-pressed', mine.has(sel)); $('star').lastElementChild.textContent = mine.has(sel) ? 'שמור' : 'שמירה';
   const open = box.querySelector('details')?.open;
   box.innerHTML = `<div><p class="why"><b>${grade(d.score)}.</b> ${why(d)}.</p>
@@ -166,44 +169,81 @@ function drawDetail() {
   <dl><div><dt>שקיעה</dt><dd>${hm(d.official)}</dd></div>
   <div><dt>לאן להסתכל</dt><dd>${Math.round(d.az)}°<small>${dirName(d.az)}</small></dd></div>
   <div><dt>האופק</dt><dd>${town ? '—<small>תלוי בנקודה</small>' : d.sea ? 'ים פתוח' : d.horizon > 1 ? `הרים<small>עד ${d.horizon.toFixed(1)}°</small>` : 'פתוח<small>יבשה</small>'}</dd></div></dl>
-  <div><h3>השבוע כאן</h3><div class="week">${rec.days.map((x, i) => `<button type="button" data-i="${i}" aria-current="${i === day}" aria-label="${esc(wd(noon(x.date)))}, מדד ${x.score == null ? 'לא ידוע' : Math.round(x.score)}"><i style="height:${x.score == null ? 0 : Math.max(4, x.score * .56)}px;background:${patch(x.score || 0)}"></i>${x.score == null ? '—' : Math.round(x.score)}<small>${esc(wdShort(noon(x.date)).replace('יום ', ''))}</small></button>`).join('')}</div></div>
-  <div class="go"><a href="https://waze.com/ul?ll=${ll}&navigate=yes" target="_blank" rel="noopener">ניווט ב־Waze</a><a href="https://www.google.com/maps/search/?api=1&query=${ll}" target="_blank" rel="noopener">Google Maps</a></div>
+  <div${home ? ' hidden' : ''}><h3>השבוע כאן</h3><div class="week">${rec.days.map((x, i) => `<button type="button" data-i="${i}" aria-current="${i === day}" aria-label="${esc(wd(noon(x.date)))}, מדד ${x.score == null ? 'לא ידוע' : Math.round(x.score)}"><i style="height:${x.score == null ? 0 : Math.max(4, x.score * .56)}px;background:${patch(x.score || 0)}"></i>${x.score == null ? '—' : Math.round(x.score)}<small>${esc(wdShort(noon(x.date)).replace('יום ', ''))}</small></button>`).join('')}</div></div>
+  <div class="go"><a href="https://waze.com/ul?ll=${ll}&navigate=yes" target="_blank" rel="noopener">ניווט ב־Waze</a><a href="https://www.google.com/maps/search/?api=1&query=${ll}" target="_blank" rel="noopener">Google Maps</a>${d.score >= SOME && d.redFrom > Date.now() ? `<a href="${esc(calendar(site, d, end, ll))}" target="_blank" rel="noopener">ליומן</a>` : ''}</div>
   <details${open ? ' open' : ''}><summary>עננים, אובך ומה כל מודל חושב</summary><div class="two"><div>${bar('עננים גבוהים', d.high, pct(d.high))}${bar('עננים בינוניים', d.mid, pct(d.mid))}${bar('עננים נמוכים', d.low, pct(d.low))}${bar('דרך האור פנויה', d.light, pct(d.light), 'var(--gold)')}
   <div class="bar"><span>אובך (AOD)</span><span></span><span>${d.aod == null ? '—' : d.aod.toFixed(2)}</span></div></div>
   <div>${d.models.map(m => bar(esc(m.name), m.score / 100, Math.round(m.score), color(Math.max(35, m.score)))).join('')}</div></div></details>`;
   box.querySelector('.week').onclick = e => { const b = e.target.closest('button'); if (b) { day = +b.dataset.i; draw(); $('detail').querySelector(`.week [data-i="${day}"]`).focus({ preventScroll: true }); } };
 }
-$('star').onclick = () => { mine.has(sel) ? mine.delete(sel) : mine.add(sel); store.set('red-sunset-mine', [...mine]); draw(); };
+$('star').onclick = () => { mine.has(sel) ? mine.delete(sel) : mine.add(sel); remember(); draw(); };
 const isPast = i => { const s = data.sites[0].days[i]; return s.redHigh < Date.now(); };
 function draw() {
   $('days').innerHTML = data.days.map((d, i) => {
-    const t = ranked(i)[0], past = isPast(i), v = t && t.days[i].score;
+    const own = home && data.sites.find(s => s.id === home), t = own ? own.days[i].score != null && own : ranked(i)[0], past = isPast(i), v = t && t.days[i].score;
     return `<button type="button" data-i="${i}" class="${past ? 'past' : ''}" aria-pressed="${i === day}" style="--sky:${patch(t && !past ? v : 0)}">${d === M.localDate(Date.now()) ? 'היום' : esc(wdShort(noon(d)).replace('יום ', ''))}<small>${dm(noon(d))}</small><b>${past ? 'עברה' : t ? Math.round(v) : '—'}</b></button>`;
   }).join('');
   const name = wd(noon(data.days[day])) + ', ' + dm(noon(data.days[day]));
-  const item = s => { const d = dayOf(s), x = byId.get(s.id); return d.score == null ? '' : `<li><button type="button" data-id="${s.id}" aria-current="${s.id === sel}"><span class="chip" style="--sky:${patch(d.score)}">${Math.round(d.score)}</span><span><strong>${esc(x.name)}</strong><small>${esc(x.region === 'יישוב' ? grade(d.score) : x.region + ' · ודאות ' + sure(d.conf))}</small></span><time>${d.score >= SOME ? '<small>מ־</small>' + hm(d.redFrom) : ''}</time></button></li>`; };
-  const all = ranked(day), red = all.filter(s => dayOf(s).score >= SOME);
+  const item = s => { const d = dayOf(s), x = byId.get(s.id); return d.score == null ? '' : `<li><button type="button" data-id="${s.id}" aria-current="${s.id === sel}"><span class="chip" style="--sky:${patch(d.score)}">${Math.round(d.score)}</span><span><strong>${esc(x.name)}</strong><small>${esc(x.region === 'יישוב' ? grade(d.score) : (home && home !== s.id ? Math.round(km(byId.get(home), x)) + ' ק״מ ממך' : x.region) + ' · ודאות ' + sure(d.conf))}</small></span><time>${d.score >= SOME ? '<small>מ־</small>' + hm(d.redFrom) : ''}</time></button></li>`; };
+  const all = ranked(day), good = all.filter(s => dayOf(s).score >= SOME);
+  const near = home ? good.filter(s => km(byId.get(home), byId.get(s.id)) <= 50) : [], local = near.length && !full, red = local ? near : good;
   $('mineBox').hidden = !mine.size; $('mine').innerHTML = [...mine].map(id => item(data.sites.find(s => s.id === id))).join('');
-  $('listTitle').hidden = false; $('listTitle').textContent = red.length ? 'איפה לצפות ב' + name : name;
+  $('listTitle').hidden = false; $('listTitle').textContent = local ? 'קרוב אליך, ' + name : red.length ? 'איפה לצפות ב' + name : name;
   $('list').innerHTML = (full ? red : red.slice(0, 6)).map(item).join('') || `<li class="none">${all.length ? 'לא צפויה שקיעה אדומה באף נקודה ביום הזה.' : 'אין תחזית ליום הזה.'}</li>`;
-  $('more').hidden = red.length <= 6; $('more').textContent = full ? 'הצגת פחות' : `עוד ${red.length - 6} מקומות`;
-  drawField(); drawDetail(); drawPins(); drawReport();
+  $('more').hidden = !full && good.length <= Math.min(6, red.length); $('more').textContent = full ? 'הצגת פחות' : local ? `כל הארץ, ${good.length} מקומות` : `עוד ${good.length - 6} מקומות`;
+  drawField(); drawDetail(); drawWeek(); drawPins(); drawReport();
 }
 function pick(id, scroll) {
-  sel = id; draw();
+  home = sel = id; back = repAt = null; remember(); draw();
   if (scroll) $('hero').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 }
-$('days').onclick = e => { const b = e.target.closest('button'); if (!b) return; day = +b.dataset.i; const t = ranked(day)[0]; if (t && !(sel && byId.get(sel).kind === 'יישוב')) sel = t.id; draw(); $('days').children[day].focus(); };
-$('places').innerHTML = [...SITES].sort((a, b) => a.name.localeCompare(b.name, 'he')).map(s => `<option value="${esc(s.name)}">${s.kind === 'יישוב' ? 'יישוב' : 'נקודת תצפית'}</option>`).join('');
-$('find').oninput = () => {
-  const v = $('find').value.trim(), hit = SITES.find(s => s.kind === 'יישוב' && s.name === v) || SITES.find(s => s.name === v);
-  $('findMsg').textContent = '';
-  if (hit && data) { pick(hit.id, true); $('find').value = ''; $('find').blur(); }
-};
-$('finder').onsubmit = e => {
-  e.preventDefault(); const v = $('find').value.trim(); if (!v || !data) return;
-  const hit = SITES.find(s => s.name.startsWith(v)) || SITES.find(s => s.name.includes(v));
-  if (hit) { pick(hit.id, true); $('find').value = ''; $('findMsg').textContent = ''; } else $('findMsg').textContent = 'המקום לא ברשימה. נסו יישוב גדול קרוב.';
+$('days').onclick = e => { const b = e.target.closest('button'); if (!b) return; day = +b.dataset.i; follow(); draw(); $('days').children[day].focus(); };
+
+/* ---------- My place ---------- */
+const own = id => data.sites.find(s => s.id === id);
+const follow = () => { const t = ranked(day)[0]; sel = home || (t ? t.id : sel || best.id); };   // the chosen place wins on every day
+const peakDay = () => { if (!home) return best.i; let k = -1; own(home).days.forEach((d, i) => { if (!isPast(i) && d.score != null && (k < 0 || d.rank > own(home).days[k].rank)) k = i; }); return k < 0 ? best.i : k; };
+const calendar = (site, d, end, ll) => { const z = t => new Date(t).toISOString().replace(/[-:]|\.\d+/g, ''); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('שקיעה אדומה: ' + site.name) + '&dates=' + z(d.official - 15 * MIN) + '/' + z(end) + '&location=' + ll + '&details=' + encodeURIComponent(`האדום צפוי ${hm(d.redFrom)}–${hm(end)}, מדד ${Math.round(d.score)}. כדאי לבדוק את התחזית שוב באותו יום.`); };
+function drawWeek() {
+  const p = peakDay(), d = home ? own(home).days[p] : best.d, at = day === p && (home || sel === best.id);
+  $('weekhead').hidden = false; $('weekTitle').textContent = home ? 'השבוע: ' + byId.get(home).name : 'השבוע: הכי טוב בארץ';
+  $('peak').disabled = at;
+  $('peak').textContent = d.score < SOME ? 'לא צפוי אדום השבוע' : at ? 'זה שיא השבוע' : `לשיא: ${wd(noon(data.days[p]))}`;
+  // Worth a drive? A viewpoint within 40 km that is clearly better that evening, or an open spot when home is a town.
+  const box = $('trip'), here = home && own(home).days[day]; let t = null, better = false;
+  if (here && here.score != null && !isPast(day)) {
+    const near = ranked(day).map(s => ({ s, d: s.days[day], km: km(byId.get(home), byId.get(s.id)) })).filter(x => x.s.id !== home && x.km <= 40 && x.d.score >= GOOD);
+    t = near.filter(x => x.d.score >= here.score + 12).sort((a, b) => b.d.score - b.km * .5 - a.d.score + a.km * .5)[0]; better = !!t;
+    if (!t && byId.get(home).kind === 'יישוב') t = near.filter(x => x.km <= 25 && x.d.score >= here.score - 8).sort((a, b) => a.km - b.km)[0];
+  }
+  box.hidden = !t && !back;
+  const row = (score, title, sub, id, label) => `<span class="chip" style="--sky:${patch(score)}">${Math.round(score)}</span><p><strong>${title}</strong><small>${sub}</small></p><button type="button" data-id="${id}">${label}</button>`;
+  if (back) { const b = own(back).days[day]; box.innerHTML = row(b.score || 0, esc(byId.get(back).name), 'המיקום הקודם שלך', back, 'חזרה'); }
+  else if (t) box.innerHTML = row(t.d.score, esc(byId.get(t.s.id).name), `${better ? 'שווה לנסוע' : 'נקודת תצפית קרובה'} · ${Math.max(1, Math.round(t.km))} ק״מ בקו אווירי`, t.s.id, 'הצגה');
+}
+$('peak').onclick = () => { day = peakDay(); follow(); draw(); $('days').children[day].focus({ preventScroll: true }); };
+$('trip').onclick = e => { const b = e.target.closest('button'); if (!b) return; const was = back ? null : home; pick(b.dataset.id, true); back = was; draw(); };
+
+// Place picker: one list, filtered while typing, with each place's index on its best evening.
+const plain = s => s.replace(/["'״׳־-]/g, ' ').replace(/\s+/g, ' ').trim();
+function choices() {
+  const q = plain($('find').value), hit = s => !q || plain(s.name).includes(q) || plain(s.region || '').startsWith(q);
+  const row = s => { let k = null; own(s.id).days.forEach((d, i) => { if (!isPast(i) && d.score != null && (!k || d.score > k.score)) k = d; }); return `<button type="button" data-id="${s.id}" aria-current="${s.id === home}"><span>${esc(s.name)}</span><small>${!k ? '' : k.score < SOME ? 'בלי אדום השבוע' : `${Math.round(k.score)} ביום ${esc(wd(noon(k.date)).replace('יום ', ''))}`}</small></button>`; };
+  const az = l => [...l].sort((a, b) => plain(a.name).startsWith(q) === plain(b.name).startsWith(q) ? a.name.localeCompare(b.name, 'he') : plain(a.name).startsWith(q) ? -1 : 1).map(row).join('');
+  const group = (n, l) => l.length ? `<h3>${n}</h3>${az(l)}` : '';
+  const towns = SITES.filter(s => s.kind === 'יישוב' && hit(s)), views = VIEWS.filter(hit);
+  $('choices').innerHTML = (q ? '' : `<button type="button" data-id="" aria-current="${!home}"><span>כל הארץ</span><small>המקום הכי טוב בכל יום</small></button>` + group('המקומות שלי', SITES.filter(s => mine.has(s.id))))
+    + group('יישובים', towns) + group('נקודות תצפית', views) + (towns.length + views.length ? '' : '<p class="none">המקום לא ברשימה. נסו יישוב גדול קרוב.</p>');
+}
+$('spot').onclick = () => { if (!data) return; $('find').value = ''; choices(); $('picker').showModal(); $('choices').scrollTop = 0; (phone.matches ? $('pickClose') : $('find')).focus(); };
+$('pickClose').onclick = () => $('picker').close();
+$('picker').onclick = e => { if (e.target === $('picker')) $('picker').close(); };
+$('find').oninput = () => { choices(); $('choices').scrollTop = 0; };
+$('find').onkeydown = e => { if (e.key === 'Enter' && $('find').value.trim()) { e.preventDefault(); $('choices').querySelector('button')?.click(); } };
+$('choices').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; $('picker').close();
+  if (b.dataset.id) return pick(b.dataset.id, true);
+  home = back = null; remember(); day = peakDay(); follow(); draw();
 };
 $('more').onclick = () => { full = !full; draw(); };
 $('list').onclick = $('mine').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.id, true); };
@@ -212,19 +252,20 @@ $('list').onclick = $('mine').onclick = e => { const b = e.target.closest('butto
 // One document per person, place and evening, with the forecast that evening had, so the index can be tuned against it.
 let recent = {}, reports = new Map(), rep = { db: null, uid: null, state: 'wait' }, saving = null, failed = '';
 $('where').innerHTML = [['נקודות תצפית', VIEWS], ['יישובים', SITES.filter(s => s.kind === 'יישוב')]].map(([n, l]) => `<optgroup label="${n}">${[...l].sort((a, b) => a.name.localeCompare(b.name, 'he')).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</optgroup>`).join('');
-$('where').onchange = e => pick(e.target.value);
+let repAt = null; const at = () => repAt || sel;       // reporting from elsewhere does not change the chosen place
+$('where').onchange = e => { repAt = e.target.value; failed = ''; drawReport(); };
 function evenings() {                                   // evenings that can be reported at the chosen place, newest first
-  const out = new Map(), rec = data.sites.find(s => s.id === sel);
-  for (const [date, r] of Object.entries(recent)) if (r.sites[sel]) out.set(date, { date, made: r.made, d: r.sites[sel] });
+  const out = new Map(), rec = own(at());
+  for (const [date, r] of Object.entries(recent)) if (r.sites[at()]) out.set(date, { date, made: r.made, d: r.sites[at()] });
   for (const d of rec.days) if (d.score != null && !out.has(d.date)) out.set(d.date, { date: d.date, made: data.made, d });
   return [...out.values()].filter(e => e.d.redMid < Date.now()).sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 3);
 }
-const keyOf = date => date + '_' + sel;
+const keyOf = date => date + '_' + at();
 function drawReport() {
   if (!data) return;
   const list = evenings(), today = M.localDate(Date.now()), yest = M.localDate(Date.now() - 864e5), on = rep.state === 'on';
-  const t = data.sites.find(s => s.id === sel).days.find(d => d.date === today);
-  $('report').hidden = rep.state === 'off'; $('where').value = sel;
+  const t = own(at()).days.find(d => d.date === today);
+  $('report').hidden = rep.state === 'off'; $('where').value = at();
   $('repPlace').hidden = !list.length;
   $('repHint').textContent = list.length ? 'הדיווח עוזר לכוון את התחזית.' : t ? `הערב, החל מ־${hm(t.redMid)}, אפשר יהיה לדווח כאן אם השמיים באמת האדימו.` : 'אחרי השקיעה אפשר יהיה לדווח כאן אם השמיים באמת האדימו.';
   const html = list.map(({ date, d }) => {
@@ -240,7 +281,7 @@ function drawReport() {
 $('evenings').onclick = async e => {
   const b = e.target.closest('button'); if (!b || saving || rep.state !== 'on') return;
   const ev = evenings().find(x => x.date === b.dataset.date); if (!ev) return;
-  const key = keyOf(ev.date), red = b.dataset.red === '1', was = reports.get(key), undo = was && was.red === red, site = sel, date = ev.date;
+  const key = keyOf(ev.date), red = b.dataset.red === '1', was = reports.get(key), undo = was && was.red === red, site = at(), date = ev.date;
   const focus = `[data-date="${date}"][data-red="${b.dataset.red}"]`, { score, conf, aod, models } = ev.d;
   const body = { date, site, red, by: rep.uid, at: Date.now(), forecast: { made: ev.made, score, conf, aod: aod ?? null, models: models.map(({ id, score, light, low, mid, high, rain }) => ({ id, score, light, low, mid, high, rain: rain ?? null })) } };
   saving = key; failed = ''; undo ? reports.delete(key) : reports.set(key, body); drawReport();
@@ -249,12 +290,26 @@ $('evenings').onclick = async e => {
     was ? reports.set(key, was) : reports.delete(key);
     failed = err && err.code === 'invalid_argument' ? 'אין לך הרשאה לשמור דיווחים בדף הזה.' : 'הדיווח לא נשמר. נסו שוב.';
   }
-  saving = null; drawReport(); if (sel === site) $('evenings').querySelector(focus)?.focus({ preventScroll: true });
+  saving = null; drawReport(); if (at() === site) $('evenings').querySelector(focus)?.focus({ preventScroll: true });
 };
+// The chosen place and saved places follow the person between devices.
+let prefs = null, saveChain = Promise.resolve();
+function keep() { if (prefs) { const body = { home, mine: [...mine] }; saveChain = saveChain.then(() => prefs.set(body)).catch(() => {}); } }
+async function restore(db, uid) {
+  try {
+    const ref = db.doc(`data/users/${uid}/prefs`), p = (await ref.get()).data(); prefs = ref;
+    if (touched || !p) { if (home || mine.size) keep(); return; }
+    mine.clear(); for (const id of Array.isArray(p.mine) ? p.mine : []) if (byId.has(id)) mine.add(id);
+    const h = byId.has(p.home) ? p.home : null, moved = h !== home; home = h;
+    store.set('red-sunset-home', home); store.set('red-sunset-mine', [...mine]);
+    if (data) { if (moved) { day = peakDay(); follow(); } draw(); }
+  } catch {}
+}
 async function connect() {
   try {
     const use = n => window.claude && window.claude.use ? window.claude.use(n) : null, [db, user] = await Promise.all([use('db'), use('user')]);
-    const uid = db && user && await user.id(); if (!uid || await user.can('data.write') === false) throw 0;
+    const uid = db && user && await user.id(); if (uid) restore(db, uid);
+    if (!uid || await user.can('data.write') === false) throw 0;
     rep = { db, uid, state: 'wait' };
     db.collection('reports').where('by', '==', uid).onSnapshot(s => {
       if (saving) return;                               // the save itself redraws; a later snapshot confirms it
@@ -281,8 +336,7 @@ function show(res, note, warn) {
   best = null;
   data.days.forEach((_, i) => { if (isPast(i)) return; const t = ranked(i)[0]; if (t && (!best || t.days[i].rank > best.d.rank)) best = { i, id: t.id, d: t.days[i] }; });
   if (!best) return false;
-  day = best.i; sel = best.id;
-  if (kept && data.days.includes(kept)) { day = data.days.indexOf(kept); sel = keptSel; }
+  if (kept && data.days.includes(kept)) { day = data.days.indexOf(kept); sel = keptSel; } else { day = peakDay(); follow(); }
   const single = !res.sources.models.some(m => m !== 'metno');
   if (single) { note += '. מבוסס כרגע על מודל אחד בלבד, בלי הצלבה'; warn = true; }
   else note += '. הצלבה של ' + res.sources.models.length + ' מודלים';
