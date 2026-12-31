@@ -50,7 +50,7 @@ main>*{grid-column:1}
 #weekhead{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:12px var(--pad) 0}
 #weekTitle{font-size:20px}
 #peaksTitle{padding:0 var(--pad)}#peaks{list-style:none;margin:6px var(--pad) 20px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-#peaks button{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:9px;align-items:center;width:100%;min-height:54px;padding:6px 11px;border-radius:12px;background:var(--raise);line-height:1.2}
+#peaks button{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:9px;align-items:center;width:100%;height:100%;min-height:54px;padding:6px 11px;border-radius:12px;background:var(--raise);line-height:1.2}
 #peaks strong{display:block}#peaks small{font-size:14px;color:var(--soft)}#peaks b{font-size:18px;font-variant-numeric:tabular-nums}
 #trip{margin:0 var(--pad) 20px;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;border-block:1px solid var(--line);padding:12px 0}
 #trip p{margin:0;line-height:1.3}#trip strong{display:block;font-size:17px}#trip small{font-size:14px;color:var(--soft)}

@@ -376,7 +376,7 @@ function drawReport() {
   const list = evenings(), now = today(), yest = M.localDate(Date.now() - 864e5), on = rep.state === 'on', ev = list.find(e => e.date === repDate) || list[0];
   const t = own(at()).days.find(d => d.date === now), name = d => d === now ? 'הערב' : d === yest ? 'אתמול' : wd(noon(d));
   $('report').hidden = rep.state === 'off'; $('where').value = at(); $('repForm').hidden = !list.length; $('report').classList.toggle('wait', !list.length);
-  $('repHint').textContent = list.length ? 'לוחצים על מה שראיתם. כך אפשר לבדוק את התחזית בישראל.' : t ? `הערב, מ־${hm(t.dusk)}, אפשר לדווח כאן.` : 'אפשר לדווח כאן אחרי השקיעה.';
+  $('repHint').textContent = list.length ? `${list.length > 1 ? '' : `${name(ev.date)}, ${dm(noon(ev.date))}. `}לוחצים על מה שראיתם. כך אפשר לבדוק את התחזית בישראל.` : t ? `הערב, מ־${hm(t.dusk)}, אפשר לדווח כאן.` : 'אפשר לדווח כאן אחרי השקיעה.';
   let html = '';
   if (ev) {
     const r = reports.get(keyOf(ev.date)), busy = !on || saving, n = lead(ev.d);
