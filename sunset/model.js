@@ -72,7 +72,8 @@ function dest(lat, lon, az, km) {
   return [la / RAD, lon + Math.atan2(Math.sin(a) * Math.sin(s) * Math.cos(p), Math.cos(s) - Math.sin(p) * Math.sin(la)) / RAD];
 }
 const snap = v => Math.round(v * 2) / 2;   // path points are shared on a half-degree grid
-const localDate = ms => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
+const ymd = new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+const localDate = ms => { const p = Object.fromEntries(ymd.formatToParts(ms).map(x => [x.type, x.value])); return `${p.year}-${p.month}-${p.day}`; };
 function dayList(now) {
   const t0 = Date.parse(localDate(now) + 'T12:00:00Z');
   return Array.from({ length: DAYS }, (_, i) => new Date(t0 + i * 86400e3).toISOString().slice(0, 10));

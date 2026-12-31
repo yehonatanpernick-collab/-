@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>שקיעות יפות בישראל</title>
-<meta name="claude:search" content="Hebrew sunset forecast with a map of Israel. Names the kind of sunset expected on each of the next seven days (red, orange, pink, gold, combinations of them, cloudless or grey) and gives the chance of every kind in percent. Shows a painted view of that evening's sky with a time slider, the best day of the week for each colour, where to watch it, and how the kinds share out over the year. One chosen town or viewpoint holds for all days. Buttons to report which sunset it really was.">
+<meta name="claude:search" content="Hebrew sunset forecast with a map of Israel. Names the kind of sunset expected on each of the next seven days (red, orange, pink, gold, combinations, cloudless or grey) and gives the chance of every kind in percent. Shows a painted sky with a time slider, photographs of real sunsets that had a similar forecast, a table of every region and day, the best day for each colour and the kinds over the year. One chosen town or viewpoint holds for all days. Buttons to report which sunset it really was.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23f0452e%27/%3E%3Ccircle cx=%2716%27 cy=%2719%27 r=%278%27 fill=%27%23ffd9a0%27/%3E%3Cpath d=%27M0 20h32v12H0z%27 fill=%27%231a1114%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Suez+One&display=swap">
@@ -14,7 +14,7 @@
 <main>
   <section id="hero" aria-label="השמיים במקום שנבחר">
     <canvas id="sky" role="img" aria-label="הדמיה של השמיים לפי התחזית"></canvas>
-    <div id="heroTop"><button type="button" id="spot" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7-6.7 7-12a7 7 0 0 0-14 0c0 5.3 7 12 7 12z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span></span></button><button type="button" id="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg><span></span></button></div>
+    <div id="heroTop"><button type="button" id="spot" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7-6.7 7-12a7 7 0 0 0-14 0c0 5.3 7 12 7 12z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span></span></button><button type="button" id="back" hidden><span>חזרה: </span><span></span></button><button type="button" id="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg><span></span></button></div>
     <div id="heroText"><div><h1 id="verdict">איזו שקיעה תהיה?</h1><p id="also" hidden></p><p id="when">טוען תחזיות…</p></div><p id="score" hidden><b></b><small></small></p></div>
   </section>
   <div id="timebar" hidden>
@@ -22,18 +22,44 @@
     <div id="track" dir="ltr"><i id="zone"></i><input type="range" id="time" step="1" aria-label="שעה בערב"></div>
     <output id="clock" for="time"></output>
   </div>
+  <div id="weekhead" hidden><h2 id="weekTitle"></h2></div>
+  <nav id="days" aria-label="בחירת יום"></nav>
+  <p id="why" hidden></p>
+  <div id="go" hidden></div>
   <section id="kinds" aria-labelledby="kindsTitle" hidden>
     <h2 id="kindsTitle">מה הסיכוי לכל שקיעה</h2>
     <div id="strip"></div>
     <ul id="legend" class="legend"></ul>
     <p class="note" id="kindsNote"></p>
   </section>
-  <p id="why" hidden></p>
-  <div id="weekhead" hidden><h2 id="weekTitle"></h2></div>
-  <nav id="days" aria-label="בחירת יום"></nav>
-  <h3 id="peaksTitle">היום הכי טוב לכל סוג</h3>
-  <ul id="peaks"></ul>
+  <section id="photos" aria-labelledby="photosTitle" hidden>
+    <h2 id="photosTitle"></h2>
+    <p id="photosNote"></p>
+    <ul id="shots"></ul>
+  </section>
+  <section id="mapwrap" aria-label="מפה">
+    <div id="map" dir="ltr"></div>
+    <div id="layers" role="group" aria-label="מה להראות על המפה"></div>
+    <div id="sub" role="group" aria-label="איזו שכבת עננים" hidden></div>
+    <div id="scale" aria-hidden="true"></div>
+  </section>
   <div id="trip" hidden></div>
+  <section id="country" aria-labelledby="countryTitle" hidden>
+    <h2 id="countryTitle">איפה ומתי</h2>
+    <p id="countryNote"></p>
+    <div id="tableKey"></div>
+    <table id="table" aria-labelledby="countryTitle"></table>
+  </section>
+  <section id="lists">
+    <div id="mineBox" hidden><h2>המקומות שלי</h2><ol id="mine" class="list"></ol></div>
+    <h2 id="listTitle" hidden></h2>
+    <ol id="list" class="list"></ol>
+    <button type="button" id="more" hidden></button>
+  </section>
+  <section id="best">
+    <h2>היום הכי טוב לכל סוג</h2>
+    <ul id="peaks"></ul>
+  </section>
   <section id="report" aria-labelledby="repTitle" hidden>
     <h2 id="repTitle">איזו שקיעה הייתה?</h2>
     <p id="repHint"></p>
@@ -43,35 +69,24 @@
     </div>
     <p id="repMsg" role="status"></p>
   </section>
-  <section id="mapwrap" aria-label="מפה">
-    <div id="map" dir="ltr"></div>
-    <div id="layers" role="group" aria-label="מה להראות על המפה"></div>
-    <div id="sub" role="group" aria-label="איזו שכבת עננים" hidden></div>
-    <div id="scale" aria-hidden="true"></div>
-  </section>
   <article id="detail" hidden>
     <h2>הדרך של האור</h2>
     <figure><svg id="ray" direction="ltr" role="img" aria-label="מבט מהצד: קרני השמש עוברות מעל כדור הארץ, בין העננים, אל המקום שנבחר"></svg><figcaption id="rayText"></figcaption></figure>
     <div id="facts"></div>
   </article>
-  <section id="lists">
-    <div id="mineBox" hidden><h2>המקומות שלי</h2><ol id="mine" class="list"></ol></div>
-    <h2 id="listTitle" hidden></h2>
-    <ol id="list" class="list"></ol>
-    <button type="button" id="more" hidden></button>
-  </section>
   <section id="year" hidden>
     <h2>מתי בשנה</h2>
     <p id="yearText"></p>
     <ol id="months"></ol>
+    <p id="yearOf"></p>
     <ul id="perYear" class="legend"></ul>
     <p class="note">מספר השקיעות בשנה, הערכה לפי תחזיות העננים ממרץ 2025 עד דצמבר 2026.</p>
   </section>
   <section id="trust">
     <h2>כמה אפשר לסמוך על המספרים?</h2>
     <p>הנוסחה נבנתה לפי 15,017 שקיעות שצולמו ב־38 מצלמות בארצות הברית, ונבדקה על שבועות שלא שימשו לבנייה שלה. השם שבכותרת היה נכון ב־6 מכל 10 שקיעות, ואחד משני השמות המובילים ב־8 מכל 10. כך יצאו האחוזים:</p>
-    <div id="proofHead" aria-hidden="true"><span>הסיכוי שנתנה</span><span>כמה פעמים זה באמת קרה</span></div>
-    <ul id="proof">
+    <div class="proofHead" aria-hidden="true"><span>הסיכוי שנתנה</span><span>כמה פעמים זה באמת קרה</span></div>
+    <ul class="proof">
       <li><span>עד 5%</span><i style="--v:2%"></i><b>2%</b></li>
       <li><span>5 עד 10%</span><i style="--v:7%"></i><b>7%</b></li>
       <li><span>10 עד 20%</span><i style="--v:14%"></i><b>14%</b></li>
@@ -80,7 +95,18 @@
       <li><span>50 עד 70%</span><i style="--v:62%"></i><b>62%</b></li>
       <li><span>מעל 70%</span><i style="--v:85%"></i><b>85%</b></li>
     </ul>
-    <p class="note">תחזית של יום מראש, 2,386 שקיעות בארבעה אזורים, כל הסוגים יחד. בישראל לא נמצא ארכיון פתוח של מצלמות, ולכן כאן הדיווחים שלכם הם הבדיקה.</p>
+    <p class="note">תחזית של יום מראש, 2,386 שקיעות בארבעה אזורים, כל הסוגים יחד.</p>
+    <h3>ובישראל?</h3>
+    <p>ארכיון פתוח של מצלמות לא נמצא כאן, אבל יש לוויין. תחזית העננים של אותו בוקר הושוותה לתמונת הלוויין בשעת השקיעה, ב־666 ימים ממרץ 2025 עד דצמבר 2026:</p>
+    <div class="proofHead" aria-hidden="true"><span>כיסוי העננים בתחזית</span><span>כמה פעמים הלוויין ראה עננים</span></div>
+    <ul class="proof">
+      <li><span>עד 5%</span><i style="--v:2%"></i><b>2%</b></li>
+      <li><span>5 עד 20%</span><i style="--v:19%"></i><b>19%</b></li>
+      <li><span>20 עד 50%</span><i style="--v:43%"></i><b>43%</b></li>
+      <li><span>50 עד 80%</span><i style="--v:70%"></i><b>70%</b></li>
+      <li><span>מעל 80%</span><i style="--v:92%"></i><b>92%</b></li>
+    </ul>
+    <p class="note">עננים גבוהים ובינוניים, אלה שנצבעים, ב־135 נקודות מעל ישראל והים שממערב לה. הלוויין לא רואה צבע, ולכן את הצבע עצמו בודקים כאן הדיווחים שלכם.</p>
   </section>
   <footer>
     <p id="status" role="status"></p>
@@ -91,6 +117,7 @@
       <p>"צבע חזק" הוא הסיכוי לשמיים שכל אחד היה עוצר לצלם, בכל צבע שהוא.</p>
       <p>הסיכוי מחושב לכל מודל מזג אוויר, ואחר כך ממוצע. המודל שהצליח הכי טוב מול הצילומים, AIFS, מקבל משקל של שלושה. ככל שהיום רחוק יותר התחזית יודעת פחות: אחרי שבוע נשארת בערך חצי מהיכולת, ולכן המספרים מתקרבים לממוצע של העונה.</p>
       <p>384 שקיעות מוינו בעין לפי הצבעים, ותוכנה שהתאמנה עליהן מיינה את השאר. בדיקה רק על אלה שמוינו בעין נתנה אותה תוצאה. סגול לא נספר לבד, כי במצלמות אי אפשר להבדיל אותו מוורוד.</p>
+      <p>141 מהתמונות של השקיעות האמיתיות נבחרו בהגרלה מתוך שקיעות שקיבלו תחזית כמו בישראל, בלי לראות קודם מה יצא. לכן יש ביניהן גם תחזיות שטעו. עוד חמש, של שקיעות אדומות, הן רק דוגמאות.</p>
       <p>הצבע במפה בין המקומות הוא השלמה בין 68 נקודות. תמונת השמיים היא הדמיה של השקיעה הצפויה: כמות העננים, השעה, כיוון השמש והאופק אמיתיים, וצורת העננים מומצאת. במבט מהצד הגבהים מתוחים פי שמונה, כדי שיהיה אפשר לראות משהו.</p>
       <ul id="sources"></ul>
       <p>כל דיווח שלכם נשמר יחד עם מה שכל מודל חזה לאותו ערב. כשיצטברו כמה עשרות, אפשר יהיה לכוון לפיהם את הנוסחה לישראל. מי שהדף משותף איתו יכול לראות אותם.</p>
@@ -98,6 +125,17 @@
     </details>
   </footer>
 </main>
+<nav id="tabs" aria-label="חלקי הדף">
+  <button type="button" data-to="hero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M6.5 17a5.5 5.5 0 0 1 11 0M12 5v3M4.5 9.5l2 1.6M19.5 9.5l-2 1.6M8 20.5h8"/></svg>התחזית</button>
+  <button type="button" data-to="mapwrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5L3.5 7v12.5L9 17l6 2.5 5.5-2.5V4.5L15 7zM9 4.5V17M15 7v12.5"/></svg>המפה</button>
+  <button type="button" data-to="country"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14.5H4zM4 10h16M4 14.7h16M9.3 5v14.5M14.7 5v14.5"/></svg>איפה ומתי</button>
+  <button type="button" data-to="report" id="toReport" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.5L16 4.7a2 2 0 0 1 2.8 0l.5.5a2 2 0 0 1 0 2.8L8.5 18.8zM14 6.7l3.3 3.3"/></svg>דיווח</button>
+</nav>
+<dialog id="viewer" aria-label="תמונה מוגדלת">
+  <img id="big" width="540" height="360" alt="">
+  <p id="bigText" aria-live="polite"></p>
+  <div><button type="button" id="prev">הקודמת</button><button type="button" id="next">הבאה</button><button type="button" id="shut">סגירה</button></div>
+</dialog>
 <dialog id="picker" aria-labelledby="pickTitle">
   <div id="pickTop"><h2 id="pickTitle">איפה אתם צופים?</h2><button type="button" id="pickClose" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p>המקום שתבחרו יישאר לכל הימים, גם בפעם הבאה שתיכנסו. <span id="pickDay"></span></p>
@@ -107,6 +145,7 @@
 <script src="vendor/leaflet.js"></script>
 <script src="sites.js"></script>
 <script src="climate.js"></script>
+<script src="photos.js"></script>
 <script src="model.js"></script>
 <script src="sky.js"></script>
 <script src="ray.js"></script>

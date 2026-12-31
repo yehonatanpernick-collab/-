@@ -2,4 +2,8 @@ Needs numpy and Pillow. Tiles are cached in ./dem. `python3 horizon.py` writes h
 
 `python3 calibrate.py` (numpy, scipy) refits the chance of every kind of sunset on `calibration.npz` and prints the numbers used in `../model.js` (`FIT`, `PATH`), the four rows checked in `../test.js` and the app's reliability table.
 
-`python3 climate.py` runs the same formula on `israel.npz`, 669 evenings of archived day-ahead forecasts for the 68 places, writes `../climate.js` and prints `USUAL` for `../model.js`. Run it again after every refit.
+`python3 climate.py` runs the same formula on `israel.npz`, 669 evenings of archived forecasts (made 15 to 17 hours before sunset) for the 68 places, writes `../climate.js` and prints `USUAL` for `../model.js`. Run it again after every refit.
+
+`python3 photos.py` (Pillow) downloads the photographs listed in `photos.json`, crops them into `../photos/` and writes `../photos.js`. Which evenings they are and how they were chosen is explained at the top of the script.
+
+`python3 satellite.py` compares the cloud forecasts over Israel with the infrared satellite at sunset (`satellite.npz`) and prints the second table of the app's trust section.

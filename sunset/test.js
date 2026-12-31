@@ -59,4 +59,9 @@ const none = M.build(S, { plan: pl, forecast: pl.points.map(() => ({})), air: nu
 assert.equal(none.sites[0].days[0].kinds, null);
 const length = [31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 assert(S.every(s => window.CLIMATE[s.id] && window.CLIMATE[s.id].length === 12 && window.CLIMATE[s.id].every((m, i) => m.length === 9 && Math.abs(sum(m.slice(0, 8)) - length[i]) < .5)));
+// The photographs: every file is there, and each row has a kind, a date and chances that add up.
+require('./photos.js'); require('./climate.js'); const fs = require('fs'), P = window.PHOTOS;
+assert(P.length > 100 && fs.readdirSync(__dirname + '/photos').length === P.length);
+P.forEach(([kind, area, date, by, p], i) => assert(M.KINDS[kind] && ['CA', 'NE', 'NJ'].includes(area) && /^202[56]-\d\d-\d\d$/.test(date) && (by === 0 || by === 1) && p.length === 8 && Math.abs(sum(p) - 1000) < 5 && fs.existsSync(`${__dirname}/photos/${i}.webp`), 'photo ' + i));
+M.KINDS.forEach((k, i) => assert(P.filter(p => p[0] === i).length >= 4, 'too few photos of ' + k));
 console.log('ok,', pl.points.length, 'forecast points');
