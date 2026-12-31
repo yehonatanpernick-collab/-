@@ -1,0 +1,4 @@
+numpy
+Pillow
+eccodes
+h5py

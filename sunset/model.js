@@ -52,6 +52,7 @@ function sunsetOf(site, date) {
 /* ---------- Sources ---------- */
 const MODELS = [
   { id: 'ecmwf_ifs025', name: 'ECMWF (אירופי)', w: 0.6 },
+  { id: 'ecmwf_aifs', name: 'AIFS (בינה מלאכותית, ECMWF)', w: 0.5, direct: true },   // only in the daily update
   { id: 'icon_seamless', name: 'ICON (גרמני)', w: 1 },
   { id: 'gfs_seamless', name: 'GFS (אמריקאי)', w: 1 },
   { id: 'ukmo_seamless', name: 'UKMO (בריטי)', w: 1 },
@@ -120,13 +121,20 @@ const metAll = async pts => {
 };
 const metAt = p => getJSON(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${p[0].toFixed(3)}&lon=${p[1].toFixed(3)}`);
 
-async function fetchAll(sites, now, onStep = () => {}) {
+// Hours that bracket the red minutes at every place: all a daily update needs to download.
+function hoursOf(sites, days) {
+  const h = new Set();
+  for (const d of days) for (const s of sites) { const t = Math.floor(sunsetOf(s, d).red / 3600e3) * 3600; h.add(t); h.add(t + 3600); }
+  return [...h].sort((a, b) => a - b);
+}
+// direct = output of tools/models.py: models read from the weather services themselves.
+async function fetchAll(sites, now, onStep = () => {}, direct = null) {
   const pl = plan(sites, now);
   const range = `&start_date=${pl.days[0]}&end_date=${pl.days[DAYS - 1]}&timezone=UTC&timeformat=unixtime`;
   onStep('forecast', 'load'); onStep('air', 'load'); onStep('metno', 'load');
   const step = (name, p) => p.then(v => { onStep(name, 'ok'); return v; }, e => { onStep(name, 'err'); return null; });
   const [forecast, air, met] = await Promise.all([
-    step('forecast', getJSON('https://api.open-meteo.com/v1/forecast?' + coords(pl.points) + '&hourly=' + VARS.join(',') + '&daily=sunset&models=' + MODELS.map(m => m.id).join(',') + range).then(asList)),
+    step('forecast', getJSON('https://api.open-meteo.com/v1/forecast?' + coords(pl.points) + '&hourly=' + VARS.join(',') + '&daily=sunset&models=' + MODELS.filter(m => !m.direct && !(direct && direct[m.id])).map(m => m.id).join(',') + range).then(asList)),
     // CAMS only reaches about five days, so ask by number of days rather than by date range.
     step('air', getJSON('https://air-quality-api.open-meteo.com/v1/air-quality?' + coords(sites.map(s => [s.lat, s.lon])) + '&hourly=aerosol_optical_depth,dust&forecast_days=7&timezone=UTC&timeformat=unixtime').then(asList)),
     step('metno', metAll(sites.map(s => [s.lat, s.lon]))
@@ -134,9 +142,9 @@ async function fetchAll(sites, now, onStep = () => {}) {
   ]);
   let metPath = null;
   // Open-Meteo down or over quota: MET Norway alone can still cover the clouds to the west.
-  if (!forecast && met) metPath = await metAll(pl.points.slice(sites.length));
-  if (!forecast && !metPath) throw new Error('no forecast source');
-  return { plan: pl, forecast, air, met, metPath };
+  if (!forecast && !direct && met) metPath = await metAll(pl.points.slice(sites.length));
+  if (!forecast && !direct && !metPath) throw new Error('no forecast source');
+  return { plan: pl, forecast, air, met, metPath, direct };
 }
 
 /* ---------- Scoring ---------- */
@@ -146,10 +154,11 @@ const curve = (x, pts) => {
   return pts[pts.length - 1][1];
 };
 // Linear in time between hourly values; null when either side is missing.
-function at(times, vals, sec) {
-  if (!vals) return null;
+function at(times, vals, sec, maxGap = Infinity) {
+  if (!vals || !times.length) return null;
   let i = 0; while (i < times.length - 1 && times[i + 1] <= sec) i++;
   if (times[i] > sec || i >= times.length - 1) return null;
+  if (times[i + 1] - times[i] > maxGap) return null;
   const a = vals[i], b = vals[i + 1]; if (a == null || b == null) return null;
   return a + (b - a) * (sec - times[i]) / (times[i + 1] - times[i]);
 }
@@ -187,7 +196,16 @@ function metClouds(j, sec) {
 
 function build(sites, raw, now) {
   const { plan: pl, air, met, metPath } = raw, forecast = raw.forecast || [], gaps = [];
+  const direct = raw.direct || {}, series = {};
+  for (const m in direct) {
+    const time = Object.keys(direct[m].rows).map(Number).sort((a, b) => a - b);
+    series[m] = { time, get: (k, pt) => time.map(t => (direct[m].rows[t][k] || [])[pt] ?? null) };
+  }
   const layers = (pt, model, sec) => {
+    if (series[model]) {
+      const s = series[model], v = ['low', 'mid', 'high', 'rain'].map(k => at(s.time, s.get(k, pt), sec, 3600));
+      return v[0] == null || v[1] == null || v[2] == null ? null : { low: v[0] / 100, mid: v[1] / 100, high: v[2] / 100, rain: v[3] };
+    }
     const h = forecast[pt] && forecast[pt].hourly; if (!h) return null;
     const v = VARS.map(k => at(h.time, h[k + '_' + model], sec));
     return v[0] == null || v[1] == null || v[2] == null ? null : { low: v[0] / 100, mid: v[1] / 100, high: v[2] / 100, rain: v[3] || 0 };
@@ -209,8 +227,10 @@ function build(sites, raw, now) {
         const r = score({ here: loc, path, rain: loc.rain, aod, horizon: ss.horizon });
         rows.push({ id: m.id, name: m.name, w: m.w, score: r.total, light: r.light, highShare: r.highShare, low: loc.low, mid: loc.mid, high: loc.high, rain: loc.rain });
       };
-      for (const m of MODELS) {
-        const loc = layers(si, m.id, sec), path = pl.path[si].map(i => layers(i, m.id, sec));
+      const locs = MODELS.map(m => layers(si, m.id, sec)), wet = locs.filter(l => l && l.rain != null);
+      const rain = wet.length ? wet.reduce((a, l) => a + l.rain, 0) / wet.length : 0;   // for models published without rain
+      for (const [mi, m] of MODELS.entries()) {
+        const loc = locs[mi] && { ...locs[mi], rain: locs[mi].rain ?? rain }, path = pl.path[si].map(i => layers(i, m.id, sec));
         if (!loc || path.some(p => !p)) continue;
         if (m.id === 'ecmwf_ifs025') ecPath = path;
         row(m, loc, path);
@@ -227,7 +247,7 @@ function build(sites, raw, now) {
       res.score = mean('score');
       res.spread = Math.sqrt(rows.reduce((a, r) => a + r.w * (r.score - res.score) ** 2, 0) / W);
       for (const k of ['low', 'mid', 'high', 'rain', 'light', 'highShare']) res[k] = mean(k);
-      const families = new Set(rows.map(r => r.id === 'metno' ? 'ecmwf_ifs025' : r.id)).size;   // independent opinions
+      const families = new Set(rows.map(r => /^(metno|ecmwf)/.test(r.id) ? 'ecmwf' : r.id)).size;   // independent opinions
       const conf = 100 - 1.9 * res.spread - 4 * di - [0, 50, 25][Math.min(families, 3) % 3] - (aod == null ? 6 : 0);
       res.conf = Math.max(5, Math.min(97, conf));
       res.rank = res.score - 0.35 * res.spread - 0.8 * di;   // prefer days the models agree on
@@ -237,10 +257,11 @@ function build(sites, raw, now) {
   const seen = new Set(out.flatMap(s => s.days.flatMap(d => d.models.map(m => m.id))));
   return {
     made: now, days: pl.days, sites: out,
-    sources: { models: [...seen], air: !!air, metno: seen.has('metno'), sunsetGap: gaps.length ? Math.max(...gaps) : null },
+    runs: Object.fromEntries(Object.entries(direct).map(([k, v]) => [k, v.run])),
+    sources: { models: [...seen], direct: Object.keys(direct).length, viaOpenMeteo: !!raw.forecast, air: !!air, metno: seen.has('metno'), sunsetGap: gaps.length ? Math.max(...gaps) : null },
   };
 }
-const api = { TZ, DAYS, MODELS, METNO, sun, sunsetOf, horizonAt, apparent, plan, fetchAll, build, score, localDate };
+const api = { hoursOf, TZ, DAYS, MODELS, METNO, sun, sunsetOf, horizonAt, apparent, plan, fetchAll, build, score, localDate };
 g.SunsetModel = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

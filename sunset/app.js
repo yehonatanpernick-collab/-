@@ -183,23 +183,27 @@ $('list').onclick = $('mine').onclick = e => { const b = e.target.closest('butto
 
 /* ---------- Loading ---------- */
 function show(res, note, warn) {
+  if (data && data.made === res.made) return true;     // same forecast: keep the day and place being viewed
   // Drop days that are over, so an old copy never offers a past date as a forecast.
   const from = res.days.findIndex(d => d >= M.localDate(Date.now()));
   if (from < 0) return false;
   if (from) res = { ...res, days: res.days.slice(from), sites: res.sites.map(s => ({ ...s, days: s.days.slice(from) })) };
+  const kept = data && data.days[day], keptSel = sel;
   data = res;
   let best = null;
   data.days.forEach((_, i) => { if (isPast(i)) return; const t = ranked(i)[0]; if (t && (!best || t.days[i].rank > best.d.rank)) best = { i, id: t.id, d: t.days[i] }; });
   if (!best) return false;
   day = best.i; sel = best.id;
+  if (kept && data.days.includes(kept)) { day = data.days.indexOf(kept); sel = keptSel; }
   const top = byId.get(best.id), dn = wd(noon(best.d.date)), v = best.d.score;
   $('headline').textContent = v >= GOOD ? `שקיעה אדומה: ${dn}, ${top.name}` : 'לא צפויה שקיעה אדומה השבוע';
   $('lead').textContent = v >= GOOD ? `מדד האדום ${Math.round(v)} מתוך 100, ודאות ${sure(best.d.conf)}. האדום צפוי החל מ־${hm(best.d.redFrom)}, דקות אחרי השקיעה.` : `המדד הגבוה ביותר הוא ${Math.round(v)} מתוך 100, ב${dn} ב${top.name}.`;
   const single = !res.sources.models.some(m => m !== 'metno');
   if (single) { note += '. מבוסס כרגע על מודל אחד בלבד, בלי הצלבה'; warn = true; }
+  else note += '. הצלבה של ' + res.sources.models.length + ' מודלים';
   $('status').textContent = note; $('status').className = warn ? 'warn' : '';
   const s = data.sources, li = (ok, h) => `<li>${h}${ok ? '' : ' <b>(לא התקבל הפעם)</b>'}</li>`, names = M.MODELS.filter(m => s.models.includes(m.id)).map(m => m.name).join(', ');
-  $('sources').innerHTML = li(s.models.some(m => m !== 'metno'), `עננים וגשם: ${esc(names || M.MODELS.map(m => m.name).join(', '))}, דרך <a href="https://open-meteo.com" target="_blank" rel="noopener">Open‑Meteo</a>`)
+  $('sources').innerHTML = li(s.models.some(m => m !== 'metno'), `עננים וגשם: ${esc(names || M.MODELS.map(m => m.name).join(', '))}, ${s.direct ? 'ישירות מהשרתים הפתוחים של השירותים המטאורולוגיים' + (s.viaOpenMeteo ? ' ודרך Open‑Meteo' : '') : 'דרך <a href="https://open-meteo.com" target="_blank" rel="noopener">Open‑Meteo</a>'}`)
     + li(s.metno, 'הצלבה: <a href="https://api.met.no" target="_blank" rel="noopener">MET Norway</a>. באזור שלנו הוא נשען על המודל האירופי, ולכן שניהם יחד מקבלים קול אחד')
     + li(s.air, 'אובך ואבק: <a href="https://atmosphere.copernicus.eu" target="_blank" rel="noopener">Copernicus CAMS</a>')
     + li(true, 'גובה ואופק: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> (SRTM ואחרים)')
@@ -220,8 +224,9 @@ async function load() {
   if (old && show(old, 'אין חיבור למקורות. מוצגת תחזית שנשמרה ' + stamp(old.made), true)) return;
   try {
     const r = await fetch('snapshot.json'); if (!r.ok) throw 0;
-    const s = await r.json(); if (show(s, 'תחזית שנשלפה ' + stamp(s.made) + ', לא מתעדכנת כאן לבד', true)) return;
+    const s = await r.json(); if (show(s, 'עודכן ' + stamp(s.made) + ', מתעדכן אוטומטית כל יום', Date.now() - s.made > 30 * 3600e3)) return;
   } catch {}
+  if (data) return;
   $('status').className = 'warn'; $('status').textContent = 'לא הצלחתי להגיע למקורות התחזית.';
   $('headline').textContent = 'אין כרגע תחזית'; $('lead').innerHTML = 'בדקו את החיבור לאינטרנט. <button type="button" id="again" style="text-decoration:underline;min-height:44px">לנסות שוב</button>';
   $('again').onclick = () => { $('status').textContent = 'טוען תחזיות…'; load(); };

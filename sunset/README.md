@@ -12,9 +12,12 @@
 ## מקורות
 | מקור | מה |
 |---|---|
-| Open‑Meteo | ECMWF, ICON, GFS, UKMO, Météo‑France: עננים לפי שכבות וגשם |
-| MET Norway | הצלבה, וגיבוי כש־Open‑Meteo לא זמין. נשען על ECMWF באזור, ולכן חולק איתו קול אחד |
+| ECMWF IFS ו־AIFS, NOAA GFS, DWD ICON, Met Office UKMO | עננים לפי שכבות, ישירות מהשרתים הפתוחים של כל שירות (`tools/models.py`) |
+| MET Norway | הצלבה. נשען על ECMWF באזור, ולכן חולק איתו קול אחד |
+| Open‑Meteo | Météo‑France, וכל המודלים כשהדף רץ בדפדפן מחוץ ל־claude.ai |
 | Copernicus CAMS (דרך Open‑Meteo) | אובך ואבק, כחמישה ימים קדימה |
 | AWS Terrain Tiles | גובה, אופק והתבליט |
+
+עדכון יומי: `pip install -r tools/requirements.txt && node snapshot.js`. הסקריפט מסרב להחליף תחזית קיימת אם התקבלו פחות משלושה מודלים.
 
 משקלות הציון (`score` ב־`model.js`) הם הערכה פיזיקלית ולא כוילו מול תצפיות.

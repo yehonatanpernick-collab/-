@@ -27,11 +27,14 @@ const hourly = { time };
 for (const m of M.MODELS) for (const k of ['cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'precipitation'])
   hourly[k + '_' + m.id] = time.map((_, i) => m.id === 'meteofrance_seamless' && i > 90 ? null : k === 'cloud_cover_high' ? 40 : 0);
 const r = M.build(S, { plan: pl, forecast: pl.points.map(() => ({ hourly })), air: null, met: null }, now);
-assert.equal(r.sites.length, S.length); assert.equal(r.sites[0].days[0].models.length, 5); assert.equal(r.sites[0].days[6].models.length, 4);
+assert.equal(r.sites.length, S.length); assert.equal(r.sites[0].days[0].models.length, M.MODELS.length); assert.equal(r.sites[0].days[6].models.length, M.MODELS.length - 1);
 assert(r.sites[0].days[0].score > 60);
 const one = M.build(S, { plan: pl, forecast: pl.points.map(() => ({ hourly: Object.fromEntries(Object.entries(hourly).filter(([k]) => k === 'time' || k.endsWith('gfs_seamless'))) })), air: null, met: null }, now);
 assert(one.sites[0].days[0].conf < 50);   // a single model is never "high confidence"
 assert(r.sites[0].days[0].conf > 85);
+const dh = M.hoursOf(S, pl.days), dir = { run: 'x', rows: Object.fromEntries(dh.map(t => [t, { low: pl.points.map(() => 0), mid: pl.points.map(() => 0), high: pl.points.map(() => 40) }])) };
+const dr = M.build(S, { plan: pl, forecast: null, air: null, met: null, direct: { icon_seamless: dir, ukmo_seamless: dir, ecmwf_aifs: dir, ecmwf_ifs025: dir } }, now);
+assert(dr.sites.every(s => s.days.every(d => d.models.length === 4 && d.score > 60)));   // models read directly, no Open-Meteo
 const none = M.build(S, { plan: pl, forecast: pl.points.map(() => ({})), air: null, met: null }, now);
 assert.equal(none.sites[0].days[0].score, null);
 console.log('ok,', pl.points.length, 'forecast points');
