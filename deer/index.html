@@ -1,146 +1,129 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>מדריך איילים ופרים</title>
-<meta name="claude:search" content="A Hebrew field guide and identification app for the deer and wild and domestic cattle species of the world. People identify an animal from a photo or by picking signs such as horns, size, coat and region, then read a page per species with photos, sightings map, origin, identification signs and lookalikes. Deep pine green with yellow accents and large wildlife photos, right to left. Also: animal identifier, species encyclopedia, bovine and cervid guide.">
+<title>מדריך איילים ופריים</title>
+<meta name="claude:search" content="A Hebrew safari through eight illustrated habitats where cut-out photos of the world's wild deer and wild bovids (antelopes, gazelles, goats, sheep, wild cattle) stand in the landscape. People swipe through each habitat, identify an animal from a photo or by horns, size and markings while the herd shrinks, search, and open a page per species with its size beside a person, photos, range map and lookalikes. Bold poster colours, right to left. Also: animal identifier, field guide, encyclopedia.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1c17);--ink:light-dark(#14231d,#eaf1ec);--dim:light-dark(#4f6259,#a5b8ae);--soft:light-dark(#edf2ee,#182c24);--line:light-dark(#cfdad3,#2f473c);--pine:#17382c;--sun:#ffd23f;--go:light-dark(#17382c,#ffd23f);--goink:light-dark(#fff,#17261f);--sea:light-dark(#dfe9e4,#142720);--land:light-dark(#a9bdb1,#38554a);--dot:light-dark(#c23a12,#ffd23f)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15120e);--ink:light-dark(#1b1510,#f6efe6);--dim:light-dark(#6a5d50,#b9ab9b);--soft:light-dark(#f3eee7,#262019);--line:light-dark(#ddd3c6,#40362b);--red:#e6321e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Assistant,Arial,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Rubik,Arial,sans-serif;line-height:1.12;margin:0;text-wrap:balance}
-h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(25px,3.2vw,34px)}h3{font-size:19px;font-weight:500}
-p{margin:0;max-width:68ch}a{color:inherit}img{display:block;max-width:100%}
-.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
-button,input,select{font:inherit;color:inherit}
-button,select,.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 16px;cursor:pointer}
-input[type=search]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 14px;width:100%}
-:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px #17382c}
-[hidden]{display:none!important}
-.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700}
-.main{background:var(--sun);color:#17261f;border-color:var(--sun);font-weight:700}
-header{background:var(--pine);color:#fff;position:sticky;top:0;z-index:5}
-header .w{display:flex;align-items:center;gap:8px 24px;min-height:60px;flex-wrap:wrap}
-header b{font:700 19px Rubik,Arial;margin-inline-end:auto}header b a{text-decoration:none}
-nav{display:flex;gap:2px}
-nav a{padding:10px 12px;text-decoration:none;border-radius:8px;font-weight:600}
-nav a[aria-current]{background:var(--sun);color:#17261f}
-@media(max-width:600px){header .w{padding-block:8px 6px;gap:2px}header b{width:100%}nav{width:100%}nav a{flex:1;text-align:center;padding:8px 4px;font-size:16px}}
-.hero{background:var(--pine);color:#fff;position:relative;overflow:hidden}
-.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
-.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(12,30,23,.93) 25%,rgba(12,30,23,.1) 85%)}
-.hero .w{position:relative;z-index:1;padding-block:clamp(40px,7vw,92px)}
-.hero .in{max-width:520px;display:grid;gap:18px}
-.hero p{font-size:19px}
-@media(min-width:701px){.hero>img{transform:scaleX(-1)}}
-@media(max-width:700px){.hero:after{background:linear-gradient(to top,rgba(12,30,23,.96) 45%,rgba(12,30,23,.1))}.hero .w{padding-block:210px 30px}.hero>img{height:330px;object-position:60% 20%}.hero:before{content:"";position:absolute;inset:320px 0 0;background:#0f261d;z-index:0}}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.drop{border:2px dashed rgba(255,255,255,.65);border-radius:14px;padding:18px;background:rgba(12,30,23,.55);display:grid;gap:12px}
-.drop.over{border-color:var(--sun);background:rgba(12,30,23,.85)}
-.drop small{font-size:15px;color:#d6e3db}
-.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.65)}
-section{padding-block:clamp(28px,4vw,52px)}
-.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
-.dim{color:var(--dim)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:22px 18px}
-@media(max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.card h3{font-size:17px}}
-.card{text-decoration:none;display:block}
-.pic{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--soft);display:grid;place-items:center;color:var(--dim);margin-bottom:8px;text-align:center;font-size:15px}
-.pic img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;transition:transform .3s}
-.pic svg{width:64px;height:64px}
-.card:hover img{transform:scale(1.04)}
-.card i,.sci{font-style:italic;color:var(--dim);font-size:15px;direction:ltr;unicode-bidi:isolate}
-.st{display:inline-flex;align-items:center;gap:6px;font-size:15px}
-.st:before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c);border:1px solid var(--ink)}
-.filters{display:grid;grid-template-columns:2fr auto 1fr 1fr;gap:10px;margin-bottom:22px}
-@media(max-width:860px){.filters{grid-template-columns:1fr 1fr}.filters>:nth-child(-n+2){grid-column:1/-1}}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;border-radius:0;flex:1;white-space:nowrap}
-.seg [aria-pressed=true],.chip[aria-pressed=true]{background:var(--go);color:var(--goink);font-weight:700}
-.signs{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(22px,4vw,56px);align-items:start}
-.signs fieldset{border:0;padding:0;margin:0 0 24px}.signs legend{font:500 19px Rubik,Arial;padding:0;margin-bottom:10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.heads{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
-.heads .chip{display:grid;justify-items:center;gap:4px;padding:10px 6px;line-height:1.25;align-content:start;font-size:16px}
-.heads svg{width:58px;height:58px}
-.res{position:sticky;top:84px;background:var(--soft);border-radius:16px;padding:20px}
-@media(max-width:860px){.signs{grid-template-columns:1fr}.res{position:static}}
-.hit{display:grid;grid-template-columns:92px 1fr;gap:12px;text-decoration:none;padding-block:12px;border-top:1px solid var(--line);align-items:center}
-.hit .pic{margin:0;border-radius:8px;font-size:13px}.hit .pic svg{width:36px;height:36px}
-.bar{height:8px;border-radius:9px;background:var(--line);margin-block:6px 4px;overflow:hidden}.bar span{display:block;height:100%;background:var(--go)}
-.hit p{font-size:15px;line-height:1.4;color:var(--dim)}
-.photo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,48px);align-items:start}
-.photo>img{width:100%;border-radius:14px;max-height:560px;object-fit:contain;background:var(--soft)}
-@media(max-width:760px){.photo{grid-template-columns:1fr}.photo>img{max-height:320px}}
-.wait{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-block:14px}.wait span{display:block;width:35%;height:100%;background:var(--go);animation:go 1.4s infinite alternate ease-in-out}
-@keyframes go{to{transform:translateX(-186%)}}
-.shots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}
-.shots figure{margin:0;flex:0 0 min(620px,86%);scroll-snap-align:start}
-.shots img{height:clamp(240px,42vw,430px);width:100%;object-fit:cover;object-position:50% 35%;border-radius:14px}
-figcaption{font-size:14px;color:var(--dim);margin-top:4px}
-.top{display:grid;gap:8px;margin-block:18px 22px}
-.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
-@media(max-width:820px){.two{grid-template-columns:1fr}}
-.two h2{font-size:23px;margin:28px 0 8px}.two>div>h2:first-child,.two>div>.lead+h2{margin-top:0}.two>div>.lead+h2{margin-top:26px}
-.lead{font-size:20px;line-height:1.5}
-ul.sig{margin:0;padding:0;list-style:none}ul.sig li{padding:9px 0;border-top:1px solid var(--line)}
-.fact{background:var(--pine);color:#fff;border-radius:14px;padding:20px;margin-top:28px}.fact b{color:var(--sun);display:block;font:500 17px Rubik,Arial;margin-bottom:4px}
-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:0 18px}dt,dd{margin:0;padding:9px 0;border-top:1px solid var(--line)}dt{color:var(--dim)}dd{font-weight:600}
-.map{background:var(--sea);border-radius:14px;width:100%;display:block;margin-top:24px}
-.tall{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin-top:22px;font-size:15px}.tall span{display:block;height:14px;border-radius:4px;background:var(--land)}.tall .me{background:var(--go)}
-table{width:100%;border-collapse:collapse}td,th{text-align:start;padding:9px 8px 9px 0;border-top:1px solid var(--line);vertical-align:top;line-height:1.4}td:first-child{font-weight:700}
-.band{background:var(--pine);color:#fff}
-.vs{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,70px)}.vs svg{width:130px;height:130px;color:var(--sun)}.vs p{margin-top:8px}
-@media(max-width:600px){.vs{grid-template-columns:1fr}}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px 48px}.cols p{margin-top:6px}
-footer{padding-block:26px;color:var(--dim);font-size:15px;border-top:1px solid var(--line)}
-.empty{padding:36px 0}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Heebo,Arial,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,p,figure,ul{margin:0}[hidden]{display:none!important}
+h1,.world h2,.page>h1,.kar{font-family:Karantina,Heebo,Arial,sans-serif;font-weight:700;line-height:.86;letter-spacing:0}
+a{color:inherit}button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:8px}
+/* חיות גזורות */
+.cut{display:block;background-repeat:no-repeat;filter:none}
+.on-sav .a-sav{background-image:url(a/sav.webp)}.on-des .a-des{background-image:url(a/des.webp)}.on-mtn .a-mtn{background-image:url(a/mtn.webp)}.on-for .a-for{background-image:url(a/for.webp)}.on-jun .a-jun{background-image:url(a/jun.webp)}.on-wet .a-wet{background-image:url(a/wet.webp)}.on-gra .a-gra{background-image:url(a/gra.webp)}.on-ice .a-ice{background-image:url(a/ice.webp)}
+.nocut{display:grid;place-items:center;color:var(--on);opacity:.75}.nocut svg{height:min(100%,110px);aspect-ratio:1}
+/* סרגלים */
+#nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:9;display:flex;gap:4px;background:#1b1510;color:#fff;border-radius:40px;padding:6px;border:1px solid #57493b;box-shadow:0 6px 24px rgba(0,0,0,.35);width:min(430px,calc(100% - 24px))}
+#nav a{flex:1;min-height:52px;display:grid;place-items:center;text-decoration:none;border-radius:34px;font-weight:700;font-size:16px;white-space:nowrap}
+#nav a[aria-current]{background:#fff;color:#1b1510}#nav a.cam{background:var(--red);color:#fff}
+#nav a:focus-visible{outline-color:#fff;outline-offset:-4px}
+#jump{position:sticky;top:0;z-index:8;display:flex;overflow-x:auto;scrollbar-width:none;background:#1b1510}
+#jump button{flex:1 0 auto;min-height:46px;padding:0 16px;font-weight:700;color:#fff;border-radius:0}
+#jump [aria-pressed=true]{background:var(--sky);color:var(--on)}#jump :focus-visible{outline-color:#fff;outline-offset:-5px}
+/* עולמות */
+.intro{background:#1b1510;color:#fff;padding:22px max(18px,4vw) 18px;display:flex;flex-wrap:wrap;align-items:end;gap:8px 28px}
+.intro h1{font-size:clamp(50px,9vw,92px)}.intro p{font-size:18px;margin-inline-end:auto}
+.intro a{color:#fff;padding:10px 0}
+.world{position:relative;background:var(--sky);color:var(--on);height:clamp(430px,calc(100vh - 290px),620px);display:flex;flex-direction:column;overflow:hidden;scroll-margin-top:46px}
+.land{position:absolute;inset:auto 0 0;width:100%;height:74%}
+.wh{position:relative;display:flex;justify-content:space-between;align-items:start;gap:12px;padding:22px max(18px,4vw) 0}
+.world h2{font-size:clamp(64px,12vw,128px)}.wh p{font-size:18px;font-weight:500;margin-top:4px}
+.arr{display:flex;gap:8px;direction:rtl}.arr button{flex:none;width:48px;height:48px;border-radius:50%;background:var(--on);color:var(--sky);display:grid;place-items:center}
+@media(hover:none){.arr{display:none}}
+.walk{position:relative;flex:1;display:flex;align-items:stretch;gap:clamp(20px,3vw,44px);overflow-x:auto;overflow-y:hidden;padding:0 max(18px,4vw) 14px;scrollbar-width:none;scroll-snap-type:x proximity}
+.walk:before{content:"";position:absolute}
+.walk a{flex:none;display:flex;flex-direction:column;justify-content:end;align-items:center;text-decoration:none;scroll-snap-align:center;height:100%}
+.walk .cut,.walk .nocut{flex:none;max-width:86vw;margin-top:auto;transition:transform .25s;transform-origin:50% 100%}
+.walk .nocut{height:36%!important}
+.walk a{--in:100%}.walk a:hover .cut{transform:scale(1.06)}
+.walk b{flex:none;background:var(--bg);color:var(--ink);border-radius:20px;padding:5px 14px;margin-top:10px;font-size:16px;white-space:nowrap}
+/* אריחים */
+.page{max-width:1180px;margin:auto;padding:26px max(16px,3vw) 40px}
+.page>h1{font-size:clamp(54px,9vw,88px);margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,46%),1fr));gap:12px}
+.tiles.few{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
+.tile{background:linear-gradient(var(--sky) 72%,var(--mid) 72%);color:var(--on);border-radius:20px;padding:12px 12px 0;text-decoration:none;display:flex;flex-direction:column;overflow:hidden}
+.stage{display:flex;align-items:end;justify-content:center;height:112px}.few .stage{height:190px}
+.stage .cut{height:100%;max-width:100%;flex:none}.stage .nocut{height:70%}
+.stage{container-type:size}.stage .cut{height:auto;width:min(100cqw,calc(100cqh*var(--r,1)))}
+.tile b{margin:0 -12px;padding:9px 12px 3px;background:var(--bg);color:var(--ink);line-height:1.2;flex:1;border:solid var(--line);border-width:0 1px 1px}.tile b:last-child{border-radius:0 0 20px 20px;padding-bottom:12px}
+.tile small{margin:0 -12px;padding:0 12px 12px;background:var(--bg);color:var(--dim);font-size:14px;border:solid var(--line);border-width:0 1px 1px;margin-top:-1px;border-radius:0 0 20px 20px}
+.tile:hover .cut{transform:scale(1.05)}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-bottom:18px}
+.filters input,.filters select{min-height:52px;border:2px solid var(--ink);border-radius:16px;background:var(--bg);padding:8px 14px;width:100%}
+@media(max-width:760px){.filters{grid-template-columns:1fr 1fr}.filters input,.filters #grp{grid-column:1/-1}}
+/* זיהוי */
+.cam2{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;background:var(--red);color:#fff;border-radius:26px;padding:20px 22px;margin-bottom:26px}
+.cam2 p{flex:1 1 240px}.cam2 b{display:block;font-size:22px;line-height:1.25}
+.go{background:#fff;color:#1b1510;font-weight:700;min-height:54px;padding:0 24px;border-radius:30px;font-size:18px}
+#photo .go{background:var(--red);color:#fff;margin-top:14px}
+#photo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;margin-bottom:32px;align-items:start}#photo img{width:100%;border-radius:22px;max-height:480px;object-fit:cover}
+@media(max-width:700px){#photo{grid-template-columns:1fr}#photo img{max-height:300px}}
+#answer h2{font-size:28px;line-height:1.2}#answer p{margin-block:8px 14px}
+.wait{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-block:14px}.wait span{display:block;width:35%;height:100%;background:var(--red);animation:go 1.4s infinite alternate ease-in-out}@keyframes go{to{transform:translateX(-186%)}}
+#steps{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+#steps button{flex:1 0 auto;min-height:50px;padding:0 14px;font-weight:700;border-radius:18px 18px 0 0;color:var(--dim)}#steps [aria-selected=true]{background:var(--soft);color:var(--ink)}
+#opts{background:var(--soft);border-radius:0 0 24px 24px;padding:18px}#opts h3{font-size:20px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:48px;padding:8px 18px;border-radius:26px;background:var(--bg);border:2px solid var(--line);font-weight:500}
+.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.heads{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.heads button{border-radius:20px;display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 6px;line-height:1.2;font-size:15px}.heads svg{width:60px;height:60px}
+.left{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 12px;min-height:46px}.left b{font-size:22px;line-height:1.2}.left button{min-height:46px;padding:0 18px;border:2px solid var(--ink);border-radius:26px;font-weight:700;white-space:nowrap}
+/* דף מין */
+.top{position:relative;background:var(--sky);color:var(--on);padding:14px max(18px,4vw) 0;overflow:hidden}.top>*:not(.land){position:relative}
+.bar{display:flex;justify-content:space-between}.bar button,.bar a{min-height:46px;min-width:46px;border-radius:26px;background:var(--on);color:var(--sky);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700}.bar button{padding:0 18px 0 20px}.nb{display:flex;gap:8px}
+.top h1{font-size:clamp(58px,13vw,140px);margin-top:14px}.names{display:flex;flex-wrap:wrap;gap:4px 16px;font-weight:500;margin-top:6px}.names i{direction:ltr}
+.scene{height:clamp(270px,46vh,430px);display:flex;align-items:end;justify-content:center;gap:clamp(14px,5vw,70px);padding:16px 0 26px;margin-top:8px}
+.scene .cut{flex:0 1 auto;max-width:74%}.scene .man{fill:var(--on);opacity:.85;flex:none}
+.scene{align-items:end}
+.sheet{max-width:1080px;margin:auto;padding:26px max(18px,3vw) 40px}
+.lead{font-size:clamp(20px,2.6vw,25px);line-height:1.45;font-weight:500;max-width:44ch}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-block:26px;color:var(--dim)}.nums b{display:block;color:var(--ink);font-size:21px;line-height:1.25}@media(max-width:640px){.nums{grid-template-columns:1fr 1fr}}
+.st{display:inline-flex;align-items:center;gap:7px}.st:before{content:"";width:13px;height:13px;border-radius:50%;background:var(--c);border:1px solid var(--ink);flex:none}
+.shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*max(18px,3vw));padding-inline:max(18px,3vw);scrollbar-width:none}
+.shots figure{flex:0 0 min(560px,86%);scroll-snap-align:center}.shots figure div{aspect-ratio:3/2;border-radius:22px;background-color:var(--soft)}
+figcaption,.sheet small{font-size:14px;color:var(--dim)}
+.sheet h2{font-size:26px;margin:32px 0 10px;line-height:1.2}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 52px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.two ul{list-style:none;padding:0}.two li{padding:10px 16px;margin-bottom:6px;border-radius:16px;background:var(--soft)}
+.map{display:block;width:100%;margin:14px 0 6px;background:var(--soft);border-radius:22px;fill:light-dark(#c9bcab,#57493b)}.map g{fill:var(--red)}
+.fact{background:var(--sky);color:var(--on);border-radius:26px;padding:22px 24px;font-size:20px;line-height:1.45;font-weight:500;margin-top:34px;max-width:none}
+.no{background:var(--soft);border-radius:22px;padding:18px}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
+.vs a{display:grid;grid-template-columns:128px 1fr;text-decoration:none;border-radius:22px;overflow:hidden;background:var(--soft)}.vs .stage{background:linear-gradient(var(--sky) 72%,var(--mid) 72%);height:112px}.vs .stage .cut{width:min(92cqw,calc(92cqh*var(--r,1)));margin-bottom:5px}.vs a>span:last-child{padding:12px 14px;line-height:1.35;font-size:16px}.vs b{display:block;font-size:18px}.vs u{text-decoration:none;font-weight:700}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:26px 48px}.learn h2{font-size:23px;margin-bottom:4px}.lh{display:flex;gap:10px;margin-bottom:26px;color:var(--red)}.lh svg{width:min(120px,22%)}#legend{display:flex;flex-wrap:wrap;gap:4px 16px}
+.end{background:#1b1510;color:#fff;padding:34px max(18px,4vw)}.end p{max-width:62ch}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
-<header><div class="w"><b><a href="#start">מדריך איילים ופרים</a></b>
-<nav aria-label="ראשי"><a href="#start">זיהוי</a><a href="#signs">לפי סימנים</a><a href="#guide">כל המינים</a><a href="#learn">הסברים</a></nav></div></header>
 <main>
-<div id="v-start">
- <div class="hero"><img src="img/cervus-elaphus-1.jpg" alt="אייל אדום זכר עם קרניים מסועפות"><div class="w"><div class="in">
-  <h1>איזה אייל או פר ראית?</h1>
-  <p id="count"></p>
-  <div class="drop" id="drop"><div class="row"><button class="main" id="pick">בחירת תמונה לזיהוי</button><a class="btn ghost" href="#signs">זיהוי לפי סימנים</a></div>
-  <small id="photonote">אפשר גם לגרור לכאן תמונה או להדביק אותה.</small></div>
-  <input type="file" id="file" accept="image/*" hidden></div></div></div>
- <section id="photo" hidden><div class="w photo"><img id="shot" alt="התמונה שבחרת"><div id="answer" aria-live="polite"></div></div></section>
- <section><div class="w"><div class="head"><h2>מהמדריך</h2><a class="btn" href="#guide">לכל המינים</a></div><div class="grid" id="some"></div></div></section>
-</div>
-<div id="v-signs" hidden><section><div class="w"><div class="head"><div><h2>זיהוי לפי סימנים</h2><p class="dim">סמנו רק מה שראיתם בבירור. התוצאות מתעדכנות מייד.</p></div><button id="clear">ניקוי הבחירה</button></div>
- <div class="signs"><div id="form"></div><div class="res" id="res" aria-live="polite"></div></div></div></section></div>
-<div id="v-guide" hidden><section><div class="w"><div class="head"><h2>כל המינים</h2><span class="dim" id="n" aria-live="polite"></span></div>
- <div class="filters"><input type="search" id="q" aria-label="חיפוש" placeholder="חיפוש לפי שם, מדינה או גזע">
- <div class="seg" id="grp"><button data-g="">הכול</button><button data-g="deer">איילים</button><button data-g="bull">פרים ותאואים</button></div>
- <select id="reg" aria-label="אזור"></select><select id="sta" aria-label="מצב שימור"></select></div>
- <div class="grid" id="all"></div></div></section></div>
+<div id="v-start"><div class="intro"><h1>מי עומד מולך?</h1><p id="count"></p><a href="#learn">מה ההבדל בין אייל לפרי?</a></div></div>
+<div id="jump" aria-label="מעבר בין עולמות"></div>
+<div id="v-start2"><div id="worlds"></div><p class="end">החיות נגזרו מתצלומים אמיתיים. הגדלים בנוף מקורבים, ובדף של כל מין הוא עומד ליד אדם. קרדיט ורישיון מופיעים מתחת לכל תמונה.</p></div>
+<div id="v-id" hidden><div class="page"><h1>זיהוי</h1>
+ <div class="cam2"><p><b>יש לכם תמונה?</b><span id="photonote">אפשר גם לגרור לכאן או להדביק.</span></p><button class="go" id="pick" data-again="pick">בחירת תמונה</button></div><input type="file" id="file" accept="image/*" hidden>
+ <div id="photo" hidden><img id="shot" alt="התמונה שבחרתם"><div id="answer" aria-live="polite"></div></div>
+ <div id="steps" role="tablist" aria-label="סוגי סימנים"></div><div id="opts"></div>
+ <div class="left"><b id="left" aria-live="polite"></b><button id="clear" hidden>להתחיל מחדש</button></div><div class="tiles" id="herd"></div></div></div>
+<div id="v-find" hidden><div class="page"><h1>כל המינים</h1><div class="filters"><input type="search" id="q" aria-label="חיפוש" placeholder="שם, מדינה או סימן"><select id="grp" aria-label="קבוצה"></select><select id="wor" aria-label="עולם"></select><select id="sta" aria-label="מצב שימור"></select></div><p id="n" aria-live="polite" style="margin-bottom:10px;font-weight:700"></p><div class="tiles" id="all"></div></div></div>
 <div id="v-one" hidden></div>
-<div id="v-learn" hidden>
- <section class="band"><div class="w"><h1 style="margin-bottom:28px">קרן של אייל וקרן של פר הן שני דברים שונים</h1><div class="vs">
-  <div><span id="ic1"></span><h2>אייל: עצם שנושרת</h2><p>הקרניים עשויות עצם, מתפצלות לרוב, נושרות מדי שנה וצומחות מחדש מתחת לעור קטיפתי. כמעט תמיד רק לזכרים יש קרניים. החריגים: אצל אייל הצפון גם לנקבות יש, ולאייל המים אין כלל.</p></div>
-  <div><span id="ic2"></span><h2>פר: נרתיק קבוע</h2><p>ליבת עצם שמכוסה בנרתיק קרטין, החומר שממנו עשויות הציפורניים. היא לא מתפצלת, לא נושרת וגדלה כל החיים. ברוב המינים יש קרניים גם לפרות, ויש גזעי בית ללא קרניים.</p></div></div></div></section>
- <section><div class="w cols">
-  <div><h3>מי נחשב אייל?</h3><p>משפחת האייליים (Cervidae): מעלי גירה עם פרסה שסועה. הגודל נע מפודו במשקל של כמה קילוגרמים ועד אייל הקורא, שיכול לעבור חצי טון.</p></div>
-  <div><h3>אייל או צבי?</h3><p>בדיבור מבלבלים ביניהם, אבל צבי ארץ־ישראלי אינו אייל. לצבי יש קרניים קבועות ולא מפוצלות, והוא קרוב יותר לפרות ולעיזים. לכן הצבאים והאנטילופות אינם במדריך הזה.</p></div>
-  <div><h3>פר, שור, פרה, עגל</h3><p>פר הוא זכר בוגר שמשמש לרבייה. שור הוא שם כללי לזכר הבקר, ובחקלאות לרוב זכר מסורס. פרה היא נקבה שכבר המליטה, עגלה היא נקבה צעירה, ועגל הוא הצאצא.</p></div>
-  <div><h3>מי נכלל בפרים?</h3><p>כל שבט השוורים (Bovini): בקר הבית, ביזונים, יאקים, גאור, תאואים והסאולה. גזעים כמו אנגוס והולשטיין אינם מינים נפרדים, ולכן הם מופיעים בתוך דף המין שלהם.</p></div>
-  <div><h3>איך מצלמים לזיהוי</h3><p>הכי טוב מהצד, עם ראש וקרניים בפריים, ועוד תמונה של האחוריים. ציינו היכן צולם: אצל מינים דומים, המיקום הוא לעיתים הסימן המכריע.</p></div>
-  <div><h3>בטיחות בשטח</h3><p>שמרו מרחק מכל פר, תאו או אייל זכר בעונת הייחום, ומכל אם עם צאצא. אל תיגעו בעופר ששוכב לבד: האם לרוב קרובה וחוזרת אליו.</p></div>
-  <div><h3>בישראל</h3><p>יחמור פרסי ואייל הכרמל נעלמו מהארץ והושבו לטבע. תאו המים רועה באזור החולה, ושור הבר, שחי כאן בעבר, נכחד מהעולם.</p></div>
-  <div><h3>מה משמעות מצב השימור</h3><p id="legend"></p></div>
- </div></section>
- <section style="background:var(--soft)"><div class="w"><h2 style="margin-bottom:12px">על המידע</h2><div class="cols">
-  <p>רשימת המינים, התמונות ונקודות התצפית מגיעות מ־<a href="https://www.inaturalist.org/taxa/42158">iNaturalist</a>, ומצב השימור הוא לפי הרשימה האדומה של IUCN כפי שהוא רשום שם. מתאר היבשות: Natural Earth.</p>
-  <p>חוקרים חלוקים על מספר המינים, בעיקר אצל המונטיאקים והברוקטים. לחלק מהמינים אין שם עברי רשמי, והשם כאן הוא תעתיק או תרגום. משקלים וגבהים הם טווחים מקורבים של בוגרים.</p>
-  <p>מינים פרהיסטוריים רבים לא נכללו. נכללו רק אייל שומבורגק ושור הבר, שנכחדו בעת החדשה, והאייל הענק המפורסם.</p></div></div></section>
-</div>
+<div id="v-learn" hidden><div class="page"><h1>אייל או פרי?</h1><div class="lh" id="lh"></div><div class="learn">
+ <div><h2>אייל: קרן שנושרת</h2><p>קרני האיילים עשויות עצם, לרוב מסתעפות, נושרות מדי שנה וצומחות מחדש. כמעט תמיד רק לזכר יש קרניים. אצל אייל הצפון גם לנקבה, ולאייל המים אין בכלל.</p></div>
+ <div><h2>פרי: קרן לכל החיים</h2><p>במשפחת הפריים הקרן היא ליבת עצם בתוך נרתיק קשיח. היא לא מסתעפת ולא נושרת. במינים רבים יש קרניים גם לנקבה.</p></div>
+ <div><h2>מי במשפחת הפריים?</h2><p>הרבה יותר מפרים: שוורי בר, ביזונים ותאואים, וגם אנטילופות, צבאים, ראמים, יעלים, עיזי בר וכבשי בר.</p></div>
+ <div><h2>ובישראל?</h2><p>איילים: יחמור פרסי ואייל הכרמל, ששניהם הושבו לטבע. פריים: צבי ארץ־ישראלי, צבי הנגב, צבי השיטים, יעל נובי וראם לבן.</p></div>
+ <div><h2>רק מיני בר</h2><p>כאן אין פרה, כבש, עז, יאק ביתי, גיאל או תאו מים מבוית, ואין גזעים ובני כלאיים. יש כמה מינים שנכחדו בזמן שבני אדם כבר תיעדו אותם.</p></div>
+ <div><h2>איך מצלמים לזיהוי</h2><p>מהצד, עם הראש והקרניים, ואם אפשר גם את הישבן. זכרו איפה צילמתם: אצל דיק־דיקים, דויקרים ומונטיאקים המיקום מכריע.</p></div>
+ <div><h2>מרחק בטוח</h2><p>זכר בעונת הייחום ואם עם צאצא עלולים לתקוף. אל תיגעו בעופר ששוכב לבד. האם לרוב קרובה. זיהוי אוטומטי יכול לטעות, ואין להסתמך עליו לציד או לאכילה.</p></div>
+ <div><h2>מצב בטבע</h2><p id="legend"></p></div>
+ <div><h2>מאיפה המידע</h2><p>רשימת המינים, התמונות והתצפיות: <a href="https://www.inaturalist.org/taxa/42157">iNaturalist</a>. מצב השימור: הרשימה האדומה של IUCN, כפי שרשום שם. מפה: Natural Earth. יש מחלוקת בין חוקרים על חלק מהמינים, ולחלקם אין שם עברי רשמי והשם כאן הוא תרגום או תעתיק.</p></div>
+</div></div></div>
 </main>
-<footer><div class="w">זיהוי אוטומטי יכול לטעות. אל תסתמכו עליו לציד, לאכילה או להתקרבות לבעל חיים. קרדיט ורישיון מופיעים מתחת לכל תמונה בדף המין.</div></footer>
-<script src="species.js"></script><script src="media.js"></script><script src="app.js"></script>
+<nav id="nav" aria-label="ראשי"><a href="#start">מסע</a><a href="#identify" class="cam">זיהוי</a><a href="#find">חיפוש</a></nav>
+<script src="species.js"></script><script src="bovids.js"></script><script src="media.js"></script><script src="app.js"></script>
 </body></html>
