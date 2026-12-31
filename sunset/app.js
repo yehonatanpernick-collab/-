@@ -366,6 +366,14 @@ connect();
 setInterval(() => { if (!document.hidden && data) { drawReport(); drawHero(); } }, 60e3);   // the countdown moves and the buttons open by themselves
 
 /* ---------- Loading ---------- */
+// The daily update reloads pages that are open: come back to the day and place that were on screen.
+let want = null;
+const resume = () => { const i = want ? data.days.indexOf(want.date) : -1; if (i < 0) return; day = i; if (!home && byId.has(want.sel)) sel = want.sel; want = null; };
+try {
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => ({ date: data ? data.days[day] : null, sel }));
+  if (hot && hot.ready) hot.ready(d => { if (!d || !d.date) return; want = d; if (data) { resume(); draw(); } });
+} catch {}
 function show(res, note, warn) {
   if (data && data.made === res.made) return true;     // same forecast: keep the day and place being viewed
   // Drop days that are over, so an old copy never offers a past date as a forecast.
@@ -378,6 +386,7 @@ function show(res, note, warn) {
   data.days.forEach((_, i) => { if (isPast(i)) return; const t = ranked(i)[0]; if (t && (!best || t.days[i].score > best.d.score)) best = { i, id: t.id, d: t.days[i] }; });
   if (!best) return false;
   if (kept && data.days.includes(kept)) { day = data.days.indexOf(kept); sel = keptSel; } else { day = peakDay(); follow(); }
+  resume();
   const single = !res.sources.models.some(m => m !== 'metno');
   if (single) { note += '. מבוסס כרגע על מודל אחד בלבד, בלי הצלבה'; warn = true; }
   else note += '. הצלבה של ' + res.sources.models.length + ' מודלים';
