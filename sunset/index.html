@@ -2,10 +2,10 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>מפת השקיעות של ישראל</title>
-<meta name="claude:search" content="Hebrew map of Israel that ranks 35 viewpoints by how good the sunset is expected to be on each of the next seven days. Pick a day or a place to see the exact time the sun disappears, its direction, the cloud layers, and how several weather models agree. Dark teal sea, relief-shaded land and orange score markers. Sunset forecast, golden hour planner.">
+<title>שקיעות אדומות בישראל</title>
+<meta name="claude:search" content="Hebrew map of Israel that glows red where the sky is expected to turn red after sunset on each of the next seven days. Search a town or viewpoint, save places, see the minutes the red should last, cloud layers, and how weather models compare. Dark relief map with a red overlay. Red sky forecast, sunset colour predictor.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230d2a34%27/%3E%3Ccircle cx=%2716%27 cy=%2719%27 r=%278%27 fill=%27%23ff8552%27/%3E%3Cpath d=%27M0 20h32v12H0z%27 fill=%27%2314505f%27/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23161b1e%27/%3E%3Ccircle cx=%2716%27 cy=%2719%27 r=%278%27 fill=%27%23ff3a28%27/%3E%3Cpath d=%27M0 20h32v12H0z%27 fill=%27%230c1012%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Suez+One&display=swap">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
@@ -14,25 +14,29 @@
 <main>
   <section id="mapwrap" aria-label="מפה">
     <div id="map" dir="ltr"></div>
-    <div id="scale" aria-hidden="true"><span>חלשה</span><i></i><span>מצוינת</span></div>
+    <div id="layers" role="group" aria-label="שכבת המפה: אדום או עננים לפי גובה"></div>
+    <div id="scale" aria-hidden="true"></div>
   </section>
   <section id="side">
     <header>
       <p id="status" role="status">טוען תחזיות…</p>
-      <h1 id="headline">איפה תהיה השקיעה הכי יפה השבוע?</h1>
-      <p id="lead">משווה תחזיות עננים, אבק ואופק ל־35 נקודות תצפית.</p>
+      <h1 id="headline">מתי השמיים יהיו אדומים?</h1>
+      <p id="lead">בודק אם יהיו עננים שייצבעו, ואם האור יגיע אליהם.</p>
     </header>
     <nav id="days" aria-label="בחירת יום"></nav>
+    <form id="finder"><label for="find">מה צפוי אצלי?</label><div><input id="find" list="places" placeholder="יישוב או נקודת תצפית" autocomplete="off"><button>הצגה</button></div><datalist id="places"></datalist><p id="findMsg" role="status"></p></form>
     <article id="detail" hidden></article>
+    <div id="mineBox" hidden><h2>המקומות שלי</h2><ol id="mine" class="list"></ol></div>
     <h2 id="listTitle" hidden></h2>
-    <ol id="list"></ol>
+    <ol id="list" class="list"></ol>
     <details id="about">
-      <summary>מאיפה הנתונים ואיך מחושב הציון</summary>
+      <summary>מאיפה הנתונים ואיך מחושב מדד האדום</summary>
+      <p>השמיים מאדימים כשהשמש כבר מתחת לאופק ומאירה עננים מלמטה. לכן צריך שני דברים: עננים בינוניים או גבוהים מעל ובמערב, ודרך פנויה לאור. שמיים נקיים מקבלים 0, גם אם השקיעה יפה.</p>
+      <p>את הדרך של האור בודקים 120, 250 ו־400 ק״מ לכיוון השמש, כי שם הקרניים חולפות סמוך לקרקע. עננים נמוכים, גשם ואובך מורידים את המדד.</p>
+      <p>לכל מודל מזג אוויר מחושב מדד נפרד, והתוצאה היא הממוצע. כשהמודלים חלוקים הוודאות יורדת. הצבע במפה בין המקומות הוא השלמה בין 68 נקודות.</p>
       <ul id="sources"></ul>
-      <p>לכל מודל מזג אוויר מחושב ציון נפרד, ואז הציונים ממוצעים. ככל שהמודלים חלוקים יותר, הוודאות יורדת והמקום נדחק למטה בדירוג.</p>
-      <p>הציון עולה כשהמערב פתוח (קרני השקיעה חולפות מעל נקודות במרחק כ־120 ו־250 ק״מ, ולכן נבדקים גם העננים שם), כשיש 30–60% עננים בינוניים וגבוהים שייצבעו, וכשהאוויר נקי. עננים נמוכים, גשם, אבק והרים שמסתירים מורידים אותו.</p>
-      <p>משקלות הציון הם הערכה שמבוססת על האופטיקה של השקיעה. הם לא כוילו מול תצלומים, ולכן הציון עוזר להשוות בין מקומות וימים ואינו הבטחה.</p>
-      <p>לפני שיוצאים: בדקו שעות פתיחה (גנים לאומיים נסגרים לעיתים לפני השקיעה) ומצב ביטחוני באזור.</p>
+      <p>המדד הוא הערכה פיזיקלית מ־0 עד 100. הוא לא כויל מול שקיעות שצולמו, ולכן 60 אינו "60 אחוז סיכוי".</p>
+      <p>לפני שיוצאים: בדקו שעות סגירה של גנים לאומיים ומצב ביטחוני באזור.</p>
     </details>
   </section>
 </main>

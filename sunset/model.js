@@ -41,8 +41,12 @@ function sunsetOf(site, date) {
   // Upper limb disappears behind the real terrain or sea horizon at this spot.
   const seen = bisect(t => { const s = sun(t, site.lat, site.lon); return apparent(Math.max(s.alt, -3)) + 0.267 - horizonAt(site, s.az); }, noon, late);
   const az = sun(seen, site.lat, site.lon).az;
+  // Clouds turn red once the sun is under the horizon and lights them from below. Overhead cloud at height h
+  // stays lit until the sun is acos(R/(R+h)) down: about 2 deg for 4 km cloud, 3 deg for 9 km cloud.
+  const down = deg => bisect(t => sun(t, site.lat, site.lon).alt + deg, noon, late);
+  const red = down(2), redFrom = down(1.4), redMid = down(2.2), redHigh = down(3.1);
   const i = Math.max(0, Math.min(site.sea.length - 1, Math.round((az - 236) / 2)));
-  return { official, seen, az, horizon: horizonAt(site, az), sea: site.sea[i] === '1' };
+  return { official, seen, red, redFrom, redMid, redHigh, az, horizon: horizonAt(site, az), sea: site.sea[i] === '1' };
 }
 
 /* ---------- Sources ---------- */
@@ -62,23 +66,25 @@ function dest(lat, lon, az, km) {
   const la = Math.asin(Math.sin(p) * Math.cos(s) + Math.cos(p) * Math.sin(s) * Math.cos(a));
   return [la / RAD, lon + Math.atan2(Math.sin(a) * Math.sin(s) * Math.cos(p), Math.cos(s) - Math.sin(p) * Math.sin(la)) / RAD];
 }
-const q25 = v => Math.round(v * 4) / 4;
+const snap = v => Math.round(v * 2) / 2;   // path points are shared on a half-degree grid
 const localDate = ms => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
 function dayList(now) {
   const t0 = Date.parse(localDate(now) + 'T12:00:00Z');
   return Array.from({ length: DAYS }, (_, i) => new Date(t0 + i * 86400e3).toISOString().slice(0, 10));
 }
-// The last sunlight skims the ground: it crosses low clouds ~120 km away and mid/high clouds ~250 km away.
+// Light that reaches a cloud from below grazes the ground sqrt(2Rh) away: ~225 km for 4 km cloud, ~340 km for
+// 9 km cloud. Any cloud there shuts the light off, so the sky is sampled at 120, 250 and 400 km toward the sun.
+const REACH = [120, 250, 400];
 function plan(sites, now) {
   const points = sites.map(s => [s.lat, s.lon]), index = new Map(), days = dayList(now);
   const add = ([la, lo]) => {
-    const k = q25(la) + ',' + q25(lo);
-    if (!index.has(k)) { index.set(k, points.length); points.push([q25(la), q25(lo)]); }
+    const k = snap(la) + ',' + snap(lo);
+    if (!index.has(k)) { index.set(k, points.length); points.push([snap(la), snap(lo)]); }
     return index.get(k);
   };
   const path = sites.map(s => {
     const az = sunsetOf(s, days[3]).az;
-    return { near: add(dest(s.lat, s.lon, az, 120)), far: add(dest(s.lat, s.lon, az, 250)) };
+    return REACH.map(km => add(dest(s.lat, s.lon, az, km)));
   });
   return { points, path, days };
 }
@@ -147,15 +153,22 @@ function at(times, vals, sec) {
   const a = vals[i], b = vals[i + 1]; if (a == null || b == null) return null;
   return a + (b - a) * (sec - times[i]) / (times[i + 1] - times[i]);
 }
-// All inputs 0..1 cloud fraction, mm/h, optical depth, degrees.
-function score({ low, mid, high, pathLow, pathMid, pathHigh, rain, aod, horizon }) {
-  const light = (1 - 0.9 * pathLow) * (1 - 0.65 * pathMid) * (1 - 0.2 * pathHigh);
-  const open = 1 - 0.9 * Math.pow(low, 1.3);
-  const canvas = curve(1 - (1 - high) * (1 - 0.9 * mid), [[0, .25], [.15, .55], [.3, .9], [.5, 1], [.7, .85], [.85, .55], [1, .25]]);
-  const air = aod == null ? 0.93 : curve(aod, [[.15, 1], [.3, .92], [.5, .75], [.8, .5], [1.2, .3]]);
+// Red-sky index 0..100. here/path are cloud fractions 0..1: {low, mid, high}; path = [120, 250, 400 km].
+const through = p => (1 - 0.95 * p.low) * (1 - 0.75 * p.mid) * (1 - 0.15 * p.high);
+function score({ here, path, rain, aod, horizon }) {
+  const [t1, t2, t3] = path.map(through);
+  // The clouds you watch are partly overhead and partly toward the sun.
+  const high = 0.6 * here.high + 0.4 * path[0].high, mid = 0.6 * here.mid + 0.4 * path[0].mid;
+  const lightHigh = 0.15 * t1 + 0.45 * t2 + 0.4 * t3, lightMid = 0.5 * t1 + 0.5 * t2;
+  const redHigh = curve(high, [[0, 0], [.1, .25], [.25, .65], [.4, .95], [.6, 1], [.8, .9], [1, .65]]) * lightHigh ** 1.5 * (1 - 0.9 * mid);
+  const redMid = curve(mid, [[0, 0], [.1, .3], [.3, .85], [.5, 1], [.7, .8], [.9, .4], [1, .25]]) * lightMid ** 1.5;
+  const lit = 1 - (1 - redHigh) * (1 - redMid);          // no cloud to light = no red, however clear the sky
+  const open = 1 - 0.95 * Math.pow(here.low, 1.3);       // low cloud hides it
+  const air = aod == null ? 0.95 : curve(aod, [[.2, 1], [.4, .9], [.7, .65], [1.2, .35]]);
   const dry = curve(rain || 0, [[.05, 1], [.3, .8], [1, .5]]);
-  const view = curve(horizon, [[.3, 1], [1, .95], [2, .85], [5, .65]]);
-  return { total: 100 * light * open * air * dry * view * (0.5 + 0.5 * canvas), light, open, canvas, air };
+  const view = curve(horizon, [[2, 1], [5, .85]]);
+  const share = redHigh + redMid;
+  return { total: 100 * lit * open * air * dry * view, canvas: 1 - (1 - high) * (1 - mid), light: share > 0 ? (redHigh * lightHigh + redMid * lightMid) / share : (lightHigh + lightMid) / 2, highShare: share > 0 ? redHigh / share : 0 };
 }
 
 function metClouds(j, sec) {
@@ -182,7 +195,7 @@ function build(sites, raw, now) {
   const out = sites.map((s, si) => ({
     id: s.id,
     days: pl.days.map((date, di) => {
-      const ss = sunsetOf(s, date), sec = ss.seen / 1000;
+      const ss = sunsetOf(s, date), sec = ss.red / 1000;
       const daily = forecast[si] && forecast[si].daily;
       if (daily) {
         const k = Object.keys(daily).find(k => k.startsWith('sunset') && daily[k][di]);
@@ -192,21 +205,19 @@ function build(sites, raw, now) {
       const aod = ah ? at(ah.time, ah.aerosol_optical_depth, sec) : null, dust = ah ? at(ah.time, ah.dust, sec) : null;
       const rows = [];
       let ecPath = null;
-      const pathOf = (n, f) => ({ pathLow: n.low, pathMid: Math.max(f.mid, n.mid * 0.7), pathHigh: f.high });
       const row = (m, loc, path) => {
-        const x = { ...loc, ...path, aod, horizon: ss.horizon }, r = score(x);
-        rows.push({ id: m.id, name: m.name, w: m.w, score: r.total, light: r.light, low: loc.low, mid: loc.mid, high: loc.high, rain: loc.rain });
+        const r = score({ here: loc, path, rain: loc.rain, aod, horizon: ss.horizon });
+        rows.push({ id: m.id, name: m.name, w: m.w, score: r.total, light: r.light, highShare: r.highShare, low: loc.low, mid: loc.mid, high: loc.high, rain: loc.rain });
       };
       for (const m of MODELS) {
-        const loc = layers(si, m.id, sec), n = layers(pl.path[si].near, m.id, sec), f = layers(pl.path[si].far, m.id, sec);
-        if (!loc || !n || !f) continue;
-        const path = pathOf(n, f);
+        const loc = layers(si, m.id, sec), path = pl.path[si].map(i => layers(i, m.id, sec));
+        if (!loc || path.some(p => !p)) continue;
         if (m.id === 'ecmwf_ifs025') ecPath = path;
         row(m, loc, path);
       }
       if (metPath) {
-        const n = metClouds(metPath[pl.path[si].near - sites.length], sec), f = metClouds(metPath[pl.path[si].far - sites.length], sec);
-        if (n && f) ecPath = pathOf(n, f);
+        const p = pl.path[si].map(i => metClouds(metPath[i - sites.length], sec));
+        if (p.every(Boolean)) ecPath = p;
       }
       const mc = met && metClouds(met[si], sec);
       if (mc && ecPath) row(METNO, mc, ecPath);
@@ -215,7 +226,7 @@ function build(sites, raw, now) {
       const W = rows.reduce((a, r) => a + r.w, 0), mean = k => rows.reduce((a, r) => a + r[k] * r.w, 0) / W;
       res.score = mean('score');
       res.spread = Math.sqrt(rows.reduce((a, r) => a + r.w * (r.score - res.score) ** 2, 0) / W);
-      for (const k of ['low', 'mid', 'high', 'rain', 'light']) res[k] = mean(k);
+      for (const k of ['low', 'mid', 'high', 'rain', 'light', 'highShare']) res[k] = mean(k);
       const families = new Set(rows.map(r => r.id === 'metno' ? 'ecmwf_ifs025' : r.id)).size;   // independent opinions
       const conf = 100 - 1.9 * res.spread - 4 * di - [0, 50, 25][Math.min(families, 3) % 3] - (aod == null ? 6 : 0);
       res.conf = Math.max(5, Math.min(97, conf));
