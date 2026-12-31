@@ -3,46 +3,57 @@
 <head>
 <meta charset="utf-8">
 <title>שקיעות אדומות בישראל</title>
-<meta name="claude:search" content="Hebrew map of Israel that glows red where the sky is expected to turn red after sunset on each of the next seven days. Search a town or viewpoint, save places, see the minutes the red should last, cloud layers, and how weather models compare. Dark relief map with a red overlay. Red sky forecast, sunset colour predictor.">
+<meta name="claude:search" content="Hebrew map of Israel that glows red where the sky is expected to turn red after sunset on each of the next seven days. Opens on a painted view of the evening sky at the chosen place, with a time slider that shows the clouds lighting up and fading. Search a town or viewpoint, save places, compare weather models. Dark dusk colours. Red sky forecast, sunset colour predictor.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23161b1e%27/%3E%3Ccircle cx=%2716%27 cy=%2719%27 r=%278%27 fill=%27%23ff3a28%27/%3E%3Cpath d=%27M0 20h32v12H0z%27 fill=%27%230c1012%27/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23f0452e%27/%3E%3Ccircle cx=%2716%27 cy=%2719%27 r=%278%27 fill=%27%23ffd9a0%27/%3E%3Cpath d=%27M0 20h32v12H0z%27 fill=%27%231a1114%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Suez+One&display=swap">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
+  <section id="hero" aria-label="השמיים במקום שנבחר">
+    <canvas id="sky" role="img" aria-label="הדמיה של השמיים לפי התחזית"></canvas>
+    <div id="heroTop"><span id="tag" hidden></span><button type="button" id="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg><span></span></button></div>
+    <div id="heroText"><div><h1 id="place">מתי השמיים יהיו אדומים?</h1><p id="when">טוען תחזיות…</p></div><p id="score" hidden><b></b><small>מדד אדום</small></p></div>
+  </section>
+  <div id="timebar" hidden>
+    <button type="button" id="play" aria-label="הפעלת הערב"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+    <div id="track" dir="ltr"><i id="redzone"></i><input type="range" id="time" step="1" aria-label="שעה בערב"></div>
+    <output id="clock" for="time"></output>
+  </div>
+  <nav id="days" aria-label="בחירת יום"></nav>
   <section id="mapwrap" aria-label="מפה">
     <div id="map" dir="ltr"></div>
     <div id="layers" role="group" aria-label="שכבת המפה: אדום או עננים לפי גובה"></div>
     <div id="scale" aria-hidden="true"></div>
   </section>
-  <section id="side">
-    <header>
-      <p id="status" role="status">טוען תחזיות…</p>
-      <h1 id="headline">מתי השמיים יהיו אדומים?</h1>
-      <p id="lead">בודק אם יהיו עננים שייצבעו, ואם האור יגיע אליהם.</p>
-    </header>
-    <nav id="days" aria-label="בחירת יום"></nav>
-    <form id="finder"><label for="find">מה צפוי אצלי?</label><div><input id="find" list="places" placeholder="יישוב או נקודת תצפית" autocomplete="off"><button>הצגה</button></div><datalist id="places"></datalist><p id="findMsg" role="status"></p></form>
-    <article id="detail" hidden></article>
+  <article id="detail" hidden></article>
+  <form id="finder"><label for="find">מה צפוי אצלי?</label><div><input id="find" list="places" placeholder="יישוב או נקודת תצפית" autocomplete="off"><button>הצגה</button></div><datalist id="places"></datalist><p id="findMsg" role="status"></p></form>
+  <section id="lists">
     <div id="mineBox" hidden><h2>המקומות שלי</h2><ol id="mine" class="list"></ol></div>
     <h2 id="listTitle" hidden></h2>
     <ol id="list" class="list"></ol>
-    <details id="about">
+    <button type="button" id="more" hidden></button>
+  </section>
+  <footer>
+    <p id="status" role="status"></p>
+    <details>
       <summary>מאיפה הנתונים ואיך מחושב מדד האדום</summary>
       <p>השמיים מאדימים כשהשמש כבר מתחת לאופק ומאירה עננים מלמטה. לכן צריך שני דברים: עננים בינוניים או גבוהים מעל ובמערב, ודרך פנויה לאור. שמיים נקיים מקבלים 0, גם אם השקיעה יפה.</p>
       <p>את הדרך של האור בודקים 120, 250 ו־400 ק״מ לכיוון השמש, כי שם הקרניים חולפות סמוך לקרקע. עננים נמוכים, גשם ואובך מורידים את המדד.</p>
       <p>לכל מודל מזג אוויר מחושב מדד נפרד, והתוצאה היא הממוצע. כשהמודלים חלוקים הוודאות יורדת. הצבע במפה בין המקומות הוא השלמה בין 68 נקודות.</p>
+      <p>תמונת השמיים היא הדמיה: כמות העננים, השעה, כיוון השמש והאופק נלקחים מהתחזית וממפת הגבהים, וצורת העננים מומצאת.</p>
       <ul id="sources"></ul>
       <p>המדד הוא הערכה פיזיקלית מ־0 עד 100. הוא לא כויל מול שקיעות שצולמו, ולכן 60 אינו "60 אחוז סיכוי".</p>
       <p>לפני שיוצאים: בדקו שעות סגירה של גנים לאומיים ומצב ביטחוני באזור.</p>
     </details>
-  </section>
+  </footer>
 </main>
 <script src="vendor/leaflet.js"></script>
 <script src="sites.js"></script>
 <script src="model.js"></script>
+<script src="sky.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
