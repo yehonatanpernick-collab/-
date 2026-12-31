@@ -29,7 +29,7 @@ const Q=[['r','איפה?','איפה ראיתם אותו?',Object.entries(REG)],[
 ['c','צבע','מה הצבע?',[['sp','נקודות לבנות'],['rd','אדמדם'],['br','חום'],['gy','אפור'],['bk','כהה או שחור'],['lt','בהיר או חולי']]],
 ['m','סימנים','מה עוד בלט?',[['str','פסים על הגוף'],['msk','פסים על הפנים'],['rump','ישבן או זנב לבן'],['sid','פס כהה בצד'],['dors','פס לאורך הגב'],['mane','רעמה'],['beard','זקן'],['hump','גבנון'],['shag','שיער ארוך מאוד'],['thr','כתם לבן בגרון'],['sock','"גרביים"'],['dewl','קפל עור בצוואר'],['neck','צוואר ארוך מאוד'],['nose','אף נפוח או ארוך'],['tuft','ציצית מצח'],['tusk','ניבים'],['wmuz','לוע לבן'],['dleg','רגליים כהות']]]];
 const LAB=Object.fromEntries(Q.map(q=>[q[0],Object.fromEntries(q[3])])),MULTI={c:1,m:1};
-let S={sel:{r:[],hd:[],z:[],c:[],m:[]},step:0,q:'',g:'',w:'',st:''};
+let S={sel:{r:[],hd:[],z:[],c:[],m:[]},step:0};
 
 // ---- חיה גזורה מתוך אטלס של העולם שלה
 const cut=(x,style='')=>{const a=CUT[x.id];if(!a)return `<span class="nocut" style="${style}">${horn(x.hd)}</span>`;
@@ -67,22 +67,109 @@ const here=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)docum
 document.querySelectorAll('.world').forEach(w=>{seen.observe(w);here.observe(w)});
 const needAll=l=>l.forEach(x=>need(x.b));
 
-// ---- חיפוש
+// ---- חיפוש, סינון, מיון וקיבוץ
 const plain=t=>t.toLowerCase().replace(/[־"'׳״,()\/-]/g,' ');
-const text=Object.fromEntries(ALL.map(x=>[x.id,plain([x.he,x.en,x.s,x.where,x.what,GRP[x.g],WORLD[x.b][0]].join(' '))]));
-const opts=(id,first,o)=>$(id).innerHTML=`<option value="">${first}</option>`+Object.entries(o).map(([k,v])=>`<option value="${k}">${Array.isArray(v)?v[0]:v}</option>`).join('');
-opts('grp','כל הקבוצות',GRP);opts('wor','כל העולמות',WORLD);opts('sta','כל מצבי השימור',ST);
+const nums=v=>(v.replace(/,/g,'').match(/\d+(\.\d+)?/g)||[]).map(Number);
+const SORDER=['LC','NT','VU','EN','CR','EW','EX','DD','NE'],DANGER=['VU','EN','CR','EW'];
+ALL.forEach(x=>{
+ const p=MEDIA[x.id].pts.filter((_,i)=>i%2===0).sort((a,b)=>a-b),k=nums(x.kg),c=nums(x.cm);
+ x.F={kg:k.length?Math.max(...k):null,cm:c.length?Math.max(...c):null,lat:p.length?p[p.length>>1]:null,obs:-MEDIA[x.id].o,span:x.r.split(' ').length,gen:x.s.split(' ')[0],
+  x:[/ישראל|הנגב/.test(x.where)&&'il',DANGER.includes(x.st)&&'dan',!['EX','EW'].includes(x.st)&&'alive',!x.r.includes(' ')&&'one',-MEDIA[x.id].o<100&&'rare',MEDIA[x.id].ph.length&&'pic',CUT[x.id]&&'cut'].filter(Boolean)};
+ x.F.build=x.F.kg&&x.F.cm?x.F.kg/x.F.cm:null});
+const text=Object.fromEntries(ALL.map(x=>[x.id,plain([x.he,x.en,x.s,x.where,x.what,x.F.x.includes('il')?'ישראל':'',GRP[x.g],WORLD[x.b][0]].join(' '))]));
+const ent=o=>Object.entries(o).map(([k,v])=>[k,Array.isArray(v)?v[0]:v]),sp=v=>v.split(' ').filter(Boolean);
+const MORE=[['sp','נקודות על הגוף'],['face','פנים מוארכות או בלסת לבנה'],['toe','הליכה על קצות הפרסות'],['half','גוף בשני צבעים']];
+const FACET=[
+['x','הכי שימושי',[['il','חי בישראל'],['dan','בסכנה'],['alive','לא נכחד'],['one','חי רק באזור אחד'],['rare','מתועד לעיתים נדירות'],['pic','עם תמונות'],['cut','עם דמות גזורה']],x=>x.F.x,1],
+['f','משפחה',[['deer','איילים'],['bov','פריים']],x=>[fam(x)]],
+['g','קבוצה',ent(GRP),x=>[x.g]],
+['b','עולם',ent(WORLD),x=>[x.b]],
+['r','יבשת ואזור',ent(REG),x=>sp(x.r),2],
+['st','מצב בטבע',SORDER.map(k=>[k,ST[k][0]]),x=>[x.st]],
+['z','גודל',Q[2][3],x=>[x.z]],
+['hd','צורת קרניים',ent(HEAD),x=>[x.hd]],
+['c','צבע',Q[3][3],x=>sp(x.c),2],
+['m','סימנים',[...Q[4][3],...MORE],x=>sp(x.m),2],
+['gen','סוג מדעי',[...new Set(ALL.map(x=>x.F.gen))].sort().map(k=>[k,k]),x=>[x.F.gen]]];
+const RNG={kg:['משקל','ק"ג',[0,5,10,20,35,50,75,100,150,200,300,500,800,1300]],cm:['גובה כתף','ס"מ',[0,30,40,50,60,70,80,90,100,110,120,140,160,180,210]]};
+const nf=v=>v.toLocaleString('en');
+const SORT={
+obs:['הכי מתועדים','מהמתועד לנדיר','מהנדיר למתועד',-1,x=>x.F.obs,x=>nf(x.F.obs)+' תצפיות'],
+kg:['משקל','מהכבד לקל','מהקל לכבד',-1,x=>x.F.kg,x=>x.kg+' ק"ג'],
+cm:['גובה','מהגבוה לנמוך','מהנמוך לגבוה',-1,x=>x.F.cm,x=>x.cm+' ס"מ'],
+build:['מבנה גוף','מהחסון לעדין','מהעדין לחסון',-1,x=>x.F.build,x=>`${x.kg} ק"ג, ${x.cm} ס"מ`],
+st:['רמת סכנה','מהמסוכן לבטוח','מהבטוח למסוכן',-1,x=>SORDER.indexOf(x.st)>6?null:SORDER.indexOf(x.st),x=>ST[x.st][0]],
+he:['שם בעברית','מא׳ עד ת׳','מת׳ עד א׳',1,x=>x.he],
+en:['שם באנגלית','A עד Z','Z עד A',1,x=>x.en,x=>x.en],
+s:['שם מדעי','A עד Z','Z עד A',1,x=>x.s,x=>x.s],
+lat:['מצפון לדרום','מהצפוני לדרומי','מהדרומי לצפוני',-1,x=>x.F.lat,x=>x.F.lat===null?'אין מיקום':`קו רוחב ${Math.abs(x.F.lat)}° ${x.F.lat<0?'דרום':'צפון'}`],
+span:['היקף תפוצה','מהרחב לצר','מהצר לרחב',-1,x=>x.F.span,x=>x.F.span===1?'אזור אחד':x.F.span+' אזורים'],
+rnd:['ערבוב אקראי','לערבב שוב','לערבב שוב',1,x=>x.F.rnd]};
+const GROUP={g:'קבוצה',f:'משפחה',b:'עולם',r:'אזור',st:'מצב בטבע',z:'גודל',hd:'צורת קרניים',c:'צבע',gen:'סוג מדעי',abc:'אות ראשונה'};
+const VIEW={big:'תמונות גדולות',small:'תמונות קטנות',list:'רשימה',scale:'גדלים'};
+const PRE=[['חיים בישראל',{x:['il']}],['הענקים',{},'kg'],['הזעירים',{x:['alive']},'kg',1],['בסכנת הכחדה',{st:['EN','CR']},'st'],['קרני בורג',{hd:['R']}],['מפוספסים',{m:['str']}],['מנוקדים',{c:['sp']}],['כמעט לא תועדו',{x:['rare']},'obs',1],['הכי צפוניים',{},'lat'],['חיות גובה',{b:['mtn']},'cm'],['נכחדו',{st:['EX','EW']}]];
+const blank=()=>({q:'',on:Object.fromEntries(FACET.map(f=>[f[0],[]])),all:false,kg:[0,13],cm:[0,14],sort:'obs',rev:false,by:'',view:'big'});
+let F=blank();const FK=Object.fromEntries(FACET.map(f=>[f[0],f])),shuffle=()=>ALL.forEach(x=>x.F.rnd=Math.random());shuffle();
+const words=()=>plain(F.q).split(/\s+/).filter(Boolean);
+const inR=(x,k)=>{const[a,b]=F[k],s=RNG[k][2];return!a&&b===s.length-1||x.F[k]!==null&&x.F[k]>=s[a]&&x.F[k]<=s[b]};
+const every=f=>f[4]===1||f[4]===2&&F.all;
+const pass=(x,skip)=>FACET.every(f=>{const on=F.on[f[0]];if(!on.length||f[0]===skip)return true;const v=f[3](x);return every(f)?on.every(o=>v.includes(o)):on.some(o=>v.includes(o))})&&inR(x,'kg')&&inR(x,'cm');
+const cmp=()=>{const[,,,d,get]=SORT[F.sort],s=F.rev?-d:d;return(a,b)=>{const p=get(a),q=get(b);if(p===null||q===null)return(p===null)-(q===null);return(typeof p==='string'?p.localeCompare(q,F.sort==='he'?'he':'en'):p-q)*s||a.F.obs<b.F.obs||-1}};
+const many=n=>n===1?'מין אחד':n+' מינים';
+const val=x=>F.sort==='he'||F.sort==='rnd'||!SORT[F.sort][5]?'':SORT[F.sort][5](x);
+const row=x=>`<a class="row" href="#${x.id}" style="${paint(x)}"><span class="stage">${cut(x)}</span><span><b>${esc(x.he)}</b><i>${esc(x.s)}</i></span><span>${esc(x.kg)}<small>${x.F.kg?'ק"ג':'משקל'}</small></span><span>${esc(x.cm)}<small>${x.F.cm?'ס"מ':'גובה'}</small></span><span>${status(x)}</span></a>`;
+const real=x=>x.F.cm&&CUT[x.id]?`<a href="#${x.id}">${cut(x,`height:calc(var(--px)*${(x.F.cm/RT[x.hd]).toFixed(0)})`)}<b>${esc(x.he)}</b><small>${esc(x.cm)} ס"מ</small></a>`:'';
+const MAN='<svg viewBox="0 0 60 170" role="img" aria-label="אדם בגובה 170 סנטימטר"><circle cx="30" cy="13" r="12"/><path d="M20 28h20q9 0 10 10l4 46q0 5-4 5t-5-4l-5-36v114q0 7-5 7t-5-7V94v69q0 7-5 7t-5-7V49l-5 36q-1 4-5 4t-4-5l4-46q1-10 10-10z"/></svg>';
+const body=l=>F.view==='list'?`<div class="rows">${l.map(row).join('')}</div>`:F.view==='scale'?`<div class="real"><span class="me">${MAN}<b>אדם</b><small>170 ס"מ</small></span>${l.map(real).join('')}</div>${(n=>n?`<p class="dim">${many(n)} בלי גובה ידוע או דמות גזורה לא מוצגים כאן.</p>`:'')(l.filter(x=>!real(x)).length)}`:`<div class="tiles ${F.view}">${l.map(x=>{const v=val(x);return tile(x,v?`<small>${esc(v)}</small>`:'')}).join('')}</div>`;
+function split(l){
+ if(F.by==='abc'){const o={};l.forEach(x=>(o[x.he[0]]??=[]).push(x));return Object.keys(o).sort((a,b)=>a.localeCompare(b,'he')).map(k=>[k,k,o[k]])}
+ const f=FK[F.by];return f[2].map(([k,n])=>[k,n,l.filter(x=>f[3](x).includes(k))]).filter(g=>g[2].length)}
+
+// לוח הסינון נבנה פעם אחת; אחר כך רק המספרים והסימונים מתעדכנים
+$('facets').innerHTML=FACET.map(([k,n,o,,t],i)=>`<details ${i<4?'open':''} data-f="${k}"><summary>${n}<u></u></summary><div class="chips">${o.map(([v,l])=>`<button data-v="${v}" aria-pressed="false">${k==='st'?`<span class="st" style="--c:${ST[v][1]}">${l}</span>`:k==='hd'?horn(v)+`<span>${l}</span>`:`<span>${esc(l)}</span>`}<em></em></button>`).join('')}</div></details>`+(i===0?Object.entries(RNG).map(([r,[n,u,s]])=>`<fieldset data-r="${r}"><legend>${n}</legend><output></output><div class="dual"><i></i><input type="range" min="0" max="${s.length-1}" value="0" aria-label="${n}, מינימום"><input type="range" min="0" max="${s.length-1}" value="${s.length-1}" aria-label="${n}, מקסימום"></div></fieldset>`).join('')+'<label class="must"><input type="checkbox" id="must"> להציג רק מי שיש לו כל אזור, צבע וסימן שבחרתי</label>':'')).join('');
+$('sort').innerHTML=Object.entries(SORT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+$('by').innerHTML='<option value="">בלי חלוקה</option>'+Object.entries(GROUP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('views').innerHTML=Object.entries(VIEW).map(([k,v])=>`<button data-view="${k}">${v}</button>`).join('');
+$('pre').innerHTML=PRE.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
+const rtext=k=>{const[,u,s]=RNG[k],[a,b]=F[k],m=s.length-1;return!a&&b===m?'הכול':b===m?`${nf(s[a])} ${u} ומעלה`:!a?`עד ${nf(s[b])} ${u}`:`${nf(s[a])}–${nf(s[b])} ${u}`};
 function find2(){
- const ws=plain(S.q).split(/\s+/).filter(Boolean);
- const l=ALL.filter(x=>(!S.g||x.g===S.g)&&(!S.w||x.b===S.w)&&(!S.st||x.st===S.st)&&ws.every(w=>text[x.id].includes(w)));
+ const ws=words(),hit=ALL.filter(x=>ws.every(w=>text[x.id].includes(w))),l=hit.filter(x=>pass(x)).sort(cmp());
  // התאמה בשם קודמת להתאמה בטקסט
- if(ws.length)l.sort((a,b)=>plain(b.he+' '+b.en+' '+b.s).includes(ws[0])-plain(a.he+' '+a.en+' '+a.s).includes(ws[0]));
- $('n').textContent=l.length===1?'מין אחד':l.length+' מינים';
- $('all').innerHTML=l.map(x=>tile(x)).join('')||'<p>לא נמצא מין כזה. נסו מילה אחרת או הסירו סינון.</p>';
+ if(ws.length){const nm=x=>ws.every(w=>plain(x.he+' '+x.en+' '+x.s).includes(w));l.sort((a,b)=>nm(b)-nm(a))}
+ let on=0;const act=[];
+ for(const f of FACET){const[k,,o,get]=f,base=hit.filter(x=>pass(x,every(f)?'':k)),box=document.querySelector(`[data-f="${k}"]`);
+  box.querySelector('u').textContent=F.on[k].length||'';
+  for(const b of box.querySelectorAll('[data-v]')){const v=b.dataset.v,p=F.on[k].includes(v),n=base.filter(x=>get(x).includes(v)).length;b.setAttribute('aria-pressed',p);b.disabled=!n&&!p;b.querySelector('em').textContent=n}
+  for(const v of F.on[k]){on++;act.push(`<button data-off="${k}:${v}">${esc(o.find(e=>e[0]===v)[1])}</button>`)}}
+ for(const k in RNG){const m=RNG[k][2].length-1,[a,b]=F[k],box=document.querySelector(`[data-r="${k}"]`),i=box.querySelectorAll('input');i[0].value=a;i[1].value=b;i[0].style.zIndex=a>m/2?2:1;box.querySelector('output').textContent=esc(rtext(k)).replace(/&#(\d+);/g,(_,c)=>String.fromCharCode(c));box.querySelector('.dual i').style.cssText=`inset-inline:${a/m*100}% ${100-b/m*100}%`;i[0].setAttribute('aria-valuetext',nf(RNG[k][2][a]));i[1].setAttribute('aria-valuetext',nf(RNG[k][2][b]));if(a||b<m){on++;act.push(`<button data-off="${k}">${RNG[k][0]}: ${esc(rtext(k))}</button>`)}}
+ $('must').checked=F.all;$('q').value!==F.q&&($('q').value=F.q);$('sort').value=F.sort;$('by').value=F.by;
+ $('dir').textContent=SORT[F.sort][F.rev?2:1];$('open').textContent=on?`סינון (${on})`:'סינון';$('show').textContent=l.length?`להציג ${many(l.length)}`:'אין תוצאות';
+ $('act').innerHTML=act.join('')+(on||F.q?'<button data-off="*">לנקות הכול</button>':'');
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===F.view));
+ $('n').textContent=l.length===ALL.length?`כל ${ALL.length} המינים`:`${many(l.length)} מתוך ${ALL.length}`;
+ const gs=F.by&&l.length?split(l):null;
+ $('hop').innerHTML=gs?gs.map(([k,n,a],i)=>`<button data-hop="${i}">${n} <em>${a.length}</em></button>`).join(''):'';
+ $('all').innerHTML=!l.length?'<div class="none"><h2>אין מין שמתאים להכול</h2><p>הסירו סינון אחד, או נקו הכול.</p><button class="go" data-off="*">לנקות הכול</button></div>':gs?(['r','c'].includes(F.by)?'<p class="dim">מין אחד יכול להופיע בכמה קבוצות.</p>':'')+gs.map(([k,n,a],i)=>`<section id="grp-${i}"><h2 class="gh">${n} <em>${a.length}</em></h2>${body(a)}</section>`).join(''):body(l);
  if(cur==='find')needAll(l);
+ try{localStorage.deerFind=JSON.stringify(F)}catch{}
 }
-$('q').oninput=e=>{S.q=e.target.value;find2()};
-for(const[i,k]of[['grp','g'],['wor','w'],['sta','st']])$(i).onchange=e=>{S[k]=e.target.value;find2()};
+$('q').oninput=e=>{F.q=e.target.value;find2()};
+$('facets').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const a=F.on[b.closest('[data-f]').dataset.f],i=a.indexOf(b.dataset.v);i<0?a.push(b.dataset.v):a.splice(i,1);find2()};
+$('facets').oninput=e=>{const k=e.target.closest('[data-r]')?.dataset.r;if(!k)return;const i=e.target.closest('.dual').querySelectorAll('input'),v=+e.target.value;if(e.target===i[0])F[k][0]=Math.min(v,F[k][1]-1);else F[k][1]=Math.max(v,F[k][0]+1);find2()};
+$('must').onchange=e=>{F.all=e.target.checked;find2()};
+$('sort').onchange=e=>{F.sort=e.target.value;F.rev=false;if(F.sort==='rnd')shuffle();find2()};
+$('dir').onclick=()=>{F.sort==='rnd'?shuffle():F.rev=!F.rev;find2()};
+$('by').onchange=e=>{F.by=e.target.value;find2()};
+$('views').onclick=e=>{const v=e.target.dataset.view;if(v){F.view=v;find2()}};
+$('pre').onclick=e=>{const p=PRE[e.target.dataset.p];if(!p)return;const n=blank();F={...n,on:{...n.on,...structuredClone(p[1])},sort:p[2]||'obs',rev:!!p[3],view:F.view};find2()};
+$('hop').onclick=e=>{const b=e.target.closest('[data-hop]');if(b)$('grp-'+b.dataset.hop).scrollIntoView({behavior:'smooth'})};
+$('v-find').addEventListener('click',e=>{const o=e.target.closest('[data-off]')?.dataset.off;if(!o)return;if(o==='*')F={...blank(),sort:F.sort,rev:F.rev,by:F.by,view:F.view};else if(RNG[o])F[o]=blank()[o];else{const[k,v]=o.split(':');F.on[k]=F.on[k].filter(y=>y!==v)}find2();$('n').focus({preventScroll:true})});
+// בטלפון הלוח הוא חלון, במסך רחב הוא עמודה קבועה
+const wide=matchMedia('(min-width:960px)'),dock=()=>{if($('flt').open)$('flt').close();if(wide.matches)$('flt').setAttribute('open','')};
+wide.onchange=dock;dock();
+$('open').onclick=()=>$('flt').showModal();$('show').onclick=$('shut').onclick=()=>{$('flt').close();scrollTo({top:0})};
+const load=d=>{try{if(!d?.on)return;const n=blank();n.q=String(d.q||'');n.all=!!d.all;n.rev=!!d.rev;for(const f of FACET)n.on[f[0]]=(d.on[f[0]]||[]).filter(v=>f[2].some(o=>o[0]===v));for(const k in RNG){const[a,b]=d[k]||[];if(a>=0&&b>a&&b<RNG[k][2].length)n[k]=[a,b]}if(SORT[d.sort])n.sort=d.sort;if(GROUP[d.by])n.by=d.by;if(VIEW[d.view])n.view=d.view;F=n}catch{}};
+try{load(JSON.parse(localStorage.deerFind||'null'))}catch{}
 
 // ---- זיהוי לפי סימנים
 function rank(sel){
@@ -184,7 +271,7 @@ addEventListener('hashchange',route);
 $('count').textContent=`${ALL.length} מיני בר: ${DEER.length} איילים ו־${ALL.length-DEER.length} ממשפחת הפריים`;
 $('lh').innerHTML=['B','R','K','J'].map(k=>horn(k)).join('');
 $('legend').innerHTML=Object.values(ST).map(v=>`<span class="st" style="--c:${v[1]}">${v[0]}</span>`).join(' ');
-const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
-const boot=d=>{if(d?.sel)S={...S,...d,sel:{...S.sel,...d.sel}};$('q').value=S.q;$('grp').value=S.g;$('wor').value=S.w;$('sta').value=S.st;route()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,find:F}));
+const boot=d=>{if(d?.sel)S={sel:{...S.sel,...d.sel},step:d.step||0};load(d?.find);route()};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
