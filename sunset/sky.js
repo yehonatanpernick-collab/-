@@ -27,7 +27,7 @@ const LAYERS = [
 // any other kind gets what it would take to see it.
 function clouds(d, kind, expected) {
   const has = (h, m) => ({ high: Math.max(d.high, h), mid: Math.max(d.mid, m), low: Math.min(d.low, .4) });
-  if (kind === 6) return expected ? { high: Math.min(d.high, .12), mid: Math.min(d.mid, .05), low: Math.min(d.low, .06) } : { high: Math.min(d.high, .1), mid: Math.min(d.mid, .03), low: Math.min(d.low, .04) };
+  if (kind === 6) return { high: Math.min(d.high, .06), mid: 0, low: Math.min(d.low, .03) };
   if (kind === 7) return expected ? d : { high: d.high, mid: Math.max(d.mid, .8), low: Math.max(d.low, .6) };
   return expected ? has(.12, 0) : has(...[[.6, .2], [.45, .2], [.3, .3], [.3, .15], [.35, .1], [.2, .15]][kind]);
 }

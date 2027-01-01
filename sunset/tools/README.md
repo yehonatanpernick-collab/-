@@ -10,4 +10,6 @@ Needs numpy and Pillow. Tiles are cached in ./dem. `python3 horizon.py` writes h
 
 `python3 check.py 2026-12-31T15` (h5py) reads the satellite picture of one sunset hour and prints how much above its clear level (`clear.json`) every place was. `../snapshot.js` runs it on every daily update for the evenings not checked yet; it has a minute, and a failure only means that the check waits for the next day.
 
+`python3 spots.py` writes `../spots.js`, the open viewpoints added next to those that close before sunset (`../hours.js`), with the horizon of each.
+
 `python3 satellite.py` compares the cloud forecasts over Israel with the infrared satellite at sunset (`satellite.npz`) and prints the second table of the app's trust section.

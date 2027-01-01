@@ -78,3 +78,13 @@ assert(M.sunsetOf(tiberias, '2026-12-31').official - M.sunsetOf(tiberias, '2026-
 assert.equal(M.horizonAt({ ...tiberias, hz: tiberias.hz.slice(3), from: 216 }, 241), M.horizonAt(tiberias, 241));
 assert(M.overhead({ models: [{ id: 'ecmwf_aifs', mid: 0, high: .9 }, { id: 'gfs_seamless', mid: .1, high: 0 }] }) && !M.overhead({ models: [{ id: 'ecmwf_aifs', mid: .4, high: .4 }, { id: 'metno', mid: 1, high: 0 }] }));
 console.log('ok,', pl.points.length, 'forecast points');
+// Places that close before the sunset are never recommended, and every region still has one that is open.
+{
+  const { gate } = require('./hours.js'), SPOTS = require('./spots.js'), is = (id, date) => gate(id, date, M.sunsetOf(site(id), date).official);
+  for (const id of ['nimrod', 'achziv', 'masada', 'bental', 'muhraka', 'rosh-hanikra']) for (const d of ['2027-01-01', '2027-04-15', '2027-06-21', '2027-10-20', '2027-12-10']) assert(is(id, d).shut, id + ' ' + d);
+  assert(is('ashkelon', '2027-01-01').shut && !is('ashkelon', '2027-07-01').shut && !is('sde-boker', '2027-01-01').shut && is('jaffa', '2027-01-01') === null);
+  assert.equal(hm(is('nimrod', '2027-01-01').at), '15:00:00'); assert.equal(hm(is('nimrod', '2027-01-02').at), '16:00:00'); assert.equal(hm(is('nimrod', '2027-07-01').at), '17:00:00');
+  const all = S.filter(s => s.kind !== 'יישוב'), left = new Set([...all.filter(s => !is(s.id, '2027-01-01')?.shut).map(s => s.region), ...SPOTS.map(r => r[7])]);
+  for (const s of all) assert(left.has(s.region) || s.region === 'שרון וכרמל', 'no open place in ' + s.region);
+  for (const r of SPOTS) assert(r[5].length === 45 && !S.some(s => s.id === 'c' + r[0]));
+}

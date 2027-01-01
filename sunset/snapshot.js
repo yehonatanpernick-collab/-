@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path'), { spawn, spawnSync } = require('child_process');
 globalThis.FETCH_HEADERS = { 'User-Agent': 'sunset-map/1.0' };   // api.met.no refuses requests without one
 globalThis.FETCH_AGAIN = 60e3;
-const M = require('./model.js'), S = require('./sites.js');
+const M = require('./model.js'), S = require('./sites.js'), { gate } = require('./hours.js');
 const short = (k, v) => typeof v !== 'number' || Number.isInteger(v) ? v : v > 1e9 ? Math.round(v) : +v.toFixed(3);
 const file = path.join(__dirname, 'recent.json'), readRecent = () => { try { return JSON.parse(fs.readFileSync(file)); } catch { return {}; } };
 // The evenings that were not checked yet, against the satellite (tools/check.py). It runs beside the forecast, and nothing in it can stop the update.
@@ -44,7 +44,7 @@ if (process.argv[2] === '--keep') lookBack().then(seen => keepToday(JSON.parse(f
   // For each day: which names lead at how many of the 68 places, the likeliest place for every name, and the most vivid ones.
   const names = Object.keys(M.NAMES), odds = (d, n) => M.NAMES[n].reduce((a, k) => a + d.kinds[k], 0), lead = d => names.reduce((a, n) => odds(d, n) > odds(d, a) ? n : a);
   r.days.forEach((date, i) => {
-    const all = r.sites.filter(s => s.days[i].kinds), views = all.filter(s => !/^t\d/.test(s.id)), top = f => views.reduce((a, s) => f(s.days[i]) > f(a.days[i]) ? s : a);
+    const all = r.sites.filter(s => s.days[i].kinds), views = all.filter(s => !/^t\d/.test(s.id) && !gate(s.id, date, s.days[i].official)?.shut), top = f => views.reduce((a, s) => f(s.days[i]) > f(a.days[i]) ? s : a);
     console.log(date, 'leading:', names.map(n => [n, all.filter(s => lead(s.days[i]) === n).length]).filter(x => x[1]).map(x => x.join(' ')).join(', '),
       '| best:', names.slice(0, 5).map(n => { const s = top(d => odds(d, n)); return `${n} ${odds(s.days[i], n).toFixed(0)}% ${s.id}`; }).join(', '), '| most vivid', (s => { const d = s.days[i], n = lead(d), hm = t => new Date(t).toLocaleTimeString('en-GB', { timeZone: M.TZ, hour: '2-digit', minute: '2-digit' }); return `${d.vivid.toFixed(0)}% ${s.id}: ${n} ${odds(d, n).toFixed(0)}%, ${M.glow(S.find(x => x.id === s.id), date, n).map(hm).join(' to ')}`; })(top(d => d.vivid)));
   });
