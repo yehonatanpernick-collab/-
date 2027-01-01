@@ -30,7 +30,7 @@ button{cursor:pointer;border:0;background:none}
 /* עולמות */
 .intro{background:#1b1510;color:#fff;padding:22px max(18px,4vw) 18px;display:flex;flex-wrap:wrap;align-items:end;gap:8px 28px}
 .intro h1{font-size:clamp(50px,9vw,92px)}.intro p{font-size:18px;margin-inline-end:auto}
-.intro a{color:#fff;padding:10px 0}
+.intro a{color:#fff;padding:10px 0}#sf{flex:1 1 100%;max-width:560px;background:#fff;color:#1b1510}#sf [aria-pressed=true]{color:#fff}
 .world{position:relative;background:var(--sky);color:var(--on);height:clamp(430px,calc(100vh - 290px),620px);display:flex;flex-direction:column;overflow:hidden;scroll-margin-top:46px}
 .land{position:absolute;inset:auto 0 0;width:100%;height:74%}
 .wh{position:relative;display:flex;justify-content:space-between;align-items:start;gap:12px;padding:22px max(18px,4vw) 0}
@@ -64,9 +64,10 @@ button{cursor:pointer;border:0;background:none}
 .seg{display:flex;background:var(--ink);color:var(--bg);border-radius:18px;padding:4px;overflow-x:auto;scrollbar-width:none}.seg button{flex:1 0 auto;min-height:48px;padding:0 12px;border-radius:14px;font-weight:700;display:inline-flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap}.seg [aria-pressed=true]{background:var(--red);color:#fff}.seg :disabled{opacity:.4}.seg :focus-visible{outline-color:currentColor;outline-offset:-4px}
 #qc,#cq{min-height:56px;border:2px solid var(--ink);border-radius:18px;background:var(--bg);padding:8px 14px;width:100%;font-weight:700}#cq{min-height:48px;font-weight:400;border-width:1px}
 .lands{display:flex;flex-wrap:wrap;gap:6px}.lands button{min-height:44px;padding:4px 14px;border-radius:22px;background:var(--soft);font-size:16px}.lands button:hover{background:var(--line)}.sheet h3{font-size:18px;margin:18px 0 8px}.more summary{font-size:16px;text-decoration:underline}.more summary:after{content:none}
-@media(max-width:1239px){#quick{grid-template-columns:1fr 1fr}#qz{grid-row:2;grid-column:1/-1}}@media(max-width:959px){#quick{grid-template-columns:1fr}#qz{grid-row:auto}.seg button{padding:0 9px;font-size:16px}#qz em{display:none}}
+@media(max-width:1239px){#quick{grid-template-columns:1fr 1fr}#qz{grid-row:2;grid-column:1/-1}}@media(max-width:959px){#quick{grid-template-columns:1fr}#qz{grid-row:auto}#qf button{gap:4px;padding:0 7px}#quick{grid-template-columns:1fr auto}#qf,#qz{grid-column:1/-1}#arr{min-height:56px;padding:0 18px;border-radius:18px;background:var(--soft);font-weight:700}#tool:not(.on){display:none}#act{margin-top:4px}.seg button{padding:0 9px;font-size:16px}#qz em{display:none}}
 [data-f=co] .chips :disabled{display:none}[data-f=co] .chips{max-height:290px;overflow-y:auto}
 .cols{display:grid;gap:28px;margin-top:10px}
+#arr{white-space:nowrap}@media(min-width:960px){#arr{display:none}}
 .tool{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}.tool label{font-size:14px;color:var(--dim)}.tool select{display:block;color:var(--ink);font-size:16px}
 #dir,#open{min-height:52px;border-radius:16px;padding:0 16px;font-weight:700}#dir{background:var(--soft)}#open{flex:none;background:var(--ink);color:var(--bg);white-space:nowrap}
 #views{grid-column:1/-1;display:flex;background:var(--soft);border-radius:16px;padding:4px;overflow-x:auto;scrollbar-width:none}
@@ -113,7 +114,8 @@ fieldset{border:0;border-bottom:1px solid var(--line);padding:12px 0 6px;margin:
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:48px;padding:8px 18px;border-radius:26px;background:var(--bg);border:2px solid var(--line);font-weight:500}
 .chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .heads{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.heads button{border-radius:20px;display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 6px;line-height:1.2;font-size:15px}.heads svg{width:60px;height:60px}
-.left{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 12px;min-height:46px}.left b{font-size:22px;line-height:1.2}.left button{min-height:46px;padding:0 18px;border:2px solid var(--ink);border-radius:26px;font-weight:700;white-space:nowrap}
+.left{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 12px;min-height:46px}.left b{font-size:22px;line-height:1.2}.left #see{background:var(--ink);color:var(--bg)}@media(max-width:959px){.left{position:sticky;bottom:80px;z-index:4;background:var(--bg);border:2px solid var(--ink);border-radius:22px;padding:6px 6px 6px 6px;padding-inline-start:16px;box-shadow:0 4px 18px rgba(0,0,0,.25)}.left b{font-size:18px;flex:1}}@media(min-width:960px){.left #see{display:none}}#herd{scroll-margin-top:16px}
+.left button{min-height:46px;padding:0 18px;border:2px solid var(--ink);border-radius:26px;font-weight:700;white-space:nowrap}
 /* דף מין */
 .top{position:relative;background:var(--sky);color:var(--on);padding:14px max(18px,4vw) 0;overflow:hidden}.top>*:not(.land){position:relative}
 .bar{display:flex;justify-content:space-between}.bar button,.bar a{min-height:46px;min-width:46px;border-radius:26px;background:var(--on);color:var(--sky);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700}.bar button{padding:0 18px 0 20px}.nb{display:flex;gap:8px}
@@ -141,18 +143,18 @@ figcaption,.sheet small{font-size:14px;color:var(--dim)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
 <main>
-<div id="v-start"><div class="intro"><h1>מי עומד מולך?</h1><p id="count"></p><a href="#learn">מי אייל, מי פרי ומי חתול?</a></div></div>
+<div id="v-start"><div class="intro"><h1>מי עומד מולך?</h1><p id="count"></p><a href="#learn">מי אייל, מי פרי ומי חתול?</a><div class="seg" id="sf" role="group" aria-label="את מי לראות במסע"></div></div></div>
 <div id="jump" aria-label="מעבר בין עולמות"></div>
 <div id="v-start2"><div id="worlds"></div><p class="end">החיות נגזרו מתצלומים אמיתיים. הגדלים בנוף מקורבים, ובדף של כל מין הוא עומד ליד אדם. קרדיט ורישיון מופיעים מתחת לכל תמונה.</p></div>
 <div id="v-id" hidden><div class="page"><h1>זיהוי</h1>
  <div class="cam2"><p><b>יש לכם תמונה?</b><span id="photonote">אפשר גם לגרור לכאן או להדביק.</span></p><button class="go" id="pick" data-again="pick">בחירת תמונה</button></div><input type="file" id="file" accept="image/*" hidden>
  <div id="photo" hidden><img id="shot" alt="התמונה שבחרתם"><div id="answer" aria-live="polite"></div></div>
  <div id="steps" role="tablist" aria-label="סוגי סימנים"></div><div id="opts"></div>
- <div class="left"><b id="left" aria-live="polite"></b><button id="clear" hidden>להתחיל מחדש</button></div><div class="tiles" id="herd"></div></div></div>
+ <div class="left"><b id="left" aria-live="polite"></b><button id="see" hidden>לתוצאות</button><button id="clear" hidden>מחדש</button></div><div class="tiles" id="herd"></div></div></div>
 <div id="v-find" hidden><div class="page find"><h1>כל המינים</h1>
- <div class="sbar"><input type="search" id="q" aria-label="חיפוש" placeholder="שם, מדינה או סימן"><button id="open">סינון</button></div><div id="quick"><div class="seg" id="qf" role="group" aria-label="משפחה"></div><div class="seg" id="qz" role="group" aria-label="גודל"></div><select id="qc" aria-label="מדינה"></select></div><div id="pre" aria-label="רשימות מוכנות"></div>
+ <div class="sbar"><input type="search" id="q" aria-label="חיפוש" placeholder="שם, מדינה או סימן"><button id="open">סינון</button></div><div id="quick"><div class="seg" id="qf" role="group" aria-label="משפחה"></div><div class="seg" id="qz" role="group" aria-label="גודל"></div><select id="qc" aria-label="מדינה"></select><button id="arr" aria-expanded="false" aria-controls="tool">סידור</button></div><div id="pre" aria-label="רשימות מוכנות"></div>
  <div class="cols"><dialog id="flt" aria-label="סינון"><div class="fh"><b>סינון</b><button id="shut">סגירה</button></div><div id="facets"></div><div class="ff"><button id="show"></button></div></dialog>
- <div><div class="tool"><label>מיון לפי<select id="sort"></select></label><button id="dir" title="היפוך כיוון המיון"></button><label>חלוקה לפי<select id="by"></select></label><div id="views" aria-label="תצוגה"></div></div>
+ <div><div class="tool" id="tool"><label>מיון לפי<select id="sort"></select></label><button id="dir" title="היפוך כיוון המיון"></button><label>חלוקה לפי<select id="by"></select></label><div id="views" aria-label="תצוגה"></div></div>
  <div id="act"></div><p id="n" aria-live="polite" tabindex="-1"></p><div id="hop"></div><div id="all"></div></div></div></div></div>
 <div id="v-one" hidden></div>
 <div id="v-learn" hidden><div class="page"><h1>אייל, פרי או חתול?</h1><div class="lh" id="lh"></div><div class="learn">

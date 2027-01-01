@@ -61,12 +61,21 @@ const RT={B:.62,P:.66,R:.68,J:.64,K:.74,Y:.74,S:.82,I:.86,T:.86,C:.86,W:.9,N:.84
 const POSE={'puma-concolor':.95,'panthera-pardus':.9,'panthera-uncia':1,'panthera-onca':.95,'acinonyx-jubatus':.78,'lynx-canadensis':.78,'lynx-lynx':.72,'lynx-pardinus':.95,'caracal-caracal':.84,'leptailurus-serval':.68,'felis-silvestris':.72,'leopardus-wiedii':.52,'leopardus-geoffroyi':.72,'otocolobus-manul':1,'neofelis-nebulosa':1,'leopardus-guigna':1.05,'felis-margarita':1.25,'felis-nigripes':.62,'felis-bieti':.62,'leopardus-colocola':1,'leopardus-jacobita':.62,'catopuma-temminckii':.72,'leopardus-tigrinus':.9,'prionailurus-viverrinus':.95};const ratio=x=>POSE[x.id]||RT[x.hd];
 $('worlds').innerHTML=Object.entries(WORLD).map(([k,w],i)=>{const l=ALL.filter(x=>x.b===k).sort((a,b)=>(!!CUT[b.id]-!!CUT[a.id])||MEDIA[a.id].o-MEDIA[b.id].o);
  return `<section class="world" id="w-${k}" data-k="${k}" style="--sky:${w[2]};--mid:${w[3]};--low:${w[4]};--on:${w[5]}">${land(k,i)}
- <div class="wh"><div><h2>${w[0]}</h2><p>${w[1]}. ${l.length} מינים.</p></div><div class="arr"><button aria-label="הקודמים" data-d="1">${arrow(1)}</button><button aria-label="הבאים" data-d="-1">${arrow(0)}</button></div></div>
- <div class="walk" tabindex="0" aria-label="${w[0]}: החיות">${l.map(x=>`<a href="#${x.id}">${cut(x,`height:min(${size(x)}%,${(84/wide1(x)).toFixed(1)}vw)`)}<b>${esc(x.he)}</b></a>`).join('')}</div></section>`}).join('');
+ <div class="wh"><div><h2>${w[0]}</h2><p>${w[1]}. <span class="cnt"></span>.</p></div><div class="arr"><button aria-label="הקודמים" data-d="1">${arrow(1)}</button><button aria-label="הבאים" data-d="-1">${arrow(0)}</button></div></div>
+ <div class="walk" tabindex="0" aria-label="${w[0]}: החיות">${l.map(x=>`<a href="#${x.id}" data-fam="${fam(x)}">${cut(x,`height:min(${size(x)}%,${(84/wide1(x)).toFixed(1)}vw)`)}<b>${esc(x.he)}</b></a>`).join('')}</div></section>`}).join('');
 function arrow(r){return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${r?'M9 5l7 7-7 7':'M15 5l-7 7 7 7'}"/></svg>`}
 $('jump').innerHTML=Object.entries(WORLD).map(([k,w])=>`<button data-w="${k}" style="--sky:${w[2]};--on:${w[5]}">${w[0]}</button>`).join('');
 $('jump').onclick=e=>{const k=e.target.dataset.w;if(k)$('w-'+k).scrollIntoView({behavior:'smooth',block:'start'})};
 $('worlds').onclick=e=>{const b=e.target.closest('[data-d]');if(b){const l=b.closest('.world').querySelector('.walk');l.scrollBy({left:b.dataset.d*l.clientWidth*.8,behavior:'smooth'})}};
+// המסע יכול להציג רק משפחה אחת
+const FAM=[['','הכול'],['deer','איילים'],['bov','פריים'],['cat','חתולים']],num=n=>n===1?'מין אחד':n+' מינים';
+$('sf').innerHTML=FAM.map(([v,l])=>`<button data-s="${v}">${l}</button>`).join('');
+function tour(v){
+ document.querySelectorAll('.world').forEach(w=>{let n=0;const k=w.querySelector('.walk');for(const a of k.children){a.hidden=!!v&&a.dataset.fam!==v;n+=!a.hidden}w.hidden=!n;document.querySelector(`#jump [data-w=${w.dataset.k}]`).hidden=!n;w.querySelector('.cnt').textContent=num(n);k.scrollLeft=0});
+ document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===v));
+ try{localStorage.deerTour=v}catch{}}
+$('sf').onclick=e=>{const b=e.target.closest('[data-s]');if(b)tour(b.dataset.s)};
+let was='';try{was=localStorage.deerTour||''}catch{}tour(FAM.some(f=>f[0]===was)?was:'');
 // טעינת האטלס רק כשהעולם מתקרב
 const need=k=>document.documentElement.classList.add('on-'+k);
 const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)need(e.target.dataset.k)}),{rootMargin:'500px'});
@@ -75,7 +84,7 @@ document.querySelectorAll('.world').forEach(w=>{seen.observe(w);here.observe(w)}
 const needAll=l=>l.forEach(x=>need(x.b));
 
 // ---- חיפוש, סינון, מיון וקיבוץ
-const plain=t=>t.toLowerCase().replace(/[־"'׳״,()\/-]/g,' ');
+const plain=t=>t.toLowerCase().replace(/["'׳״’]/g,'').replace(/[־,()\/-]/g,' ');
 const nums=v=>(v.replace(/,/g,'').match(/\d+(\.\d+)?/g)||[]).map(Number);
 const SORDER=['LC','NT','VU','EN','CR','EW','EX','DD','NE'],DANGER=['VU','EN','CR','EW'];
 ALL.forEach(x=>{[x.co,x.ci]=(LIVES[x.s]+'|').split('|').map(v=>v.split(' ').filter(Boolean));
@@ -83,7 +92,9 @@ ALL.forEach(x=>{[x.co,x.ci]=(LIVES[x.s]+'|').split('|').map(v=>v.split(' ').filt
  x.F={kg:k.length?Math.max(...k):null,cm:c.length?Math.max(...c):null,lat:p.length?p[p.length>>1]:null,obs:-MEDIA[x.id].o,span:x.r.split(' ').length,gen:x.s.split(' ')[0],
   x:[x.co.includes('IL')&&x.st!=='EX'&&'il',DANGER.includes(x.st)&&'dan',!['EX','EW'].includes(x.st)&&'alive',!x.r.includes(' ')&&'one',-MEDIA[x.id].o<100&&'rare',MEDIA[x.id].ph.length&&'pic',CUT[x.id]&&'cut'].filter(Boolean)};
  x.F.build=x.F.kg&&x.F.cm?x.F.kg/x.F.cm:null});
-const text=Object.fromEntries(ALL.map(x=>[x.id,plain([x.he,x.en,x.s,x.where,x.what,...x.co.map(c=>COUNTRY[c]),GRP[x.g],WORLD[x.b][0]].join(' '))]));
+// שמות נוספים שאנשים מחפשים
+const ALSO={'panthera-leo':'לביא לביאה','panthera-pardus':'לאופרד פנתר פנתרה שחור','panthera-onca':'פנתר פנתרה שחור','panthera-uncia':'לאופרד השלג','acinonyx-jubatus':'ציטה צ׳יטה','puma-concolor':'קוגר','lynx-lynx':'לינקס','lynx-canadensis':'לינקס','lynx-pardinus':'לינקס','lynx-rufus':'לינקס בובקאט','otocolobus-manul':'פאלאס','felis-lybica':'חתול בר מצוי','leopardus-pardalis':'אוסלוט','alces-alces':'מוס איל קורא','rangifer-tarandus':'קריבו רנדיר אייל הצפון','bos-bison':'באפלו בופלו','syncerus-caffer':'באפלו בופלו','bos-mutus':'יאק','ovibos-moschatus':'שור המושק','addax-nasomaculatus':'אדקס','oryx-leucoryx':'אוריקס ראם','gazella-gazella':'גזלה','gazella-dorcas':'גזלה דורקס','connochaetes-taurinus':'ויידלביסט','ammotragus-lervia':'כבש ברברי אודד','odocoileus-virginianus':'במבי'};
+const text=Object.fromEntries(ALL.map(x=>[x.id,plain([x.he,ALSO[x.id]||'',x.en,x.s,x.where,x.what,...x.co.map(c=>COUNTRY[c]),GRP[x.g],WORLD[x.b][0]].join(' '))]));
 const ent=o=>Object.entries(o).map(([k,v])=>[k,Array.isArray(v)?v[0]:v]),sp=v=>v.split(' ').filter(Boolean);
 const MORE=[['sp','נקודות על הגוף'],['face','פנים מוארכות או בלסת לבנה'],['toe','הליכה על קצות הפרסות'],['half','גוף בשני צבעים']];
 const FACET=[
@@ -124,7 +135,7 @@ const inR=(x,k)=>{const[a,b]=F[k],s=RNG[k][2];return!a&&b===s.length-1||x.F[k]!=
 const every=f=>f[4]===1||f[4]===2&&F.all;
 const pass=(x,skip)=>FACET.every(f=>{const on=F.on[f[0]];if(!on.length||f[0]===skip)return true;const v=f[3](x);return every(f)?on.every(o=>v.includes(o)):on.some(o=>v.includes(o))})&&inR(x,'kg')&&inR(x,'cm');
 const cmp=()=>{const[,,,d,get]=SORT[F.sort],s=F.rev?-d:d;return(a,b)=>{const p=get(a),q=get(b);if(p===null||q===null)return(p===null)-(q===null);return(typeof p==='string'?p.localeCompare(q,F.sort==='he'?'he':'en'):p-q)*s||a.F.obs<b.F.obs||-1}};
-const many=n=>n===1?'מין אחד':n+' מינים';
+const many=num;
 const val=x=>F.sort==='he'||F.sort==='rnd'||!SORT[F.sort][5]?'':SORT[F.sort][5](x);
 const row=x=>`<a class="row" href="#${x.id}" style="${paint(x)}"><span class="stage">${cut(x)}</span><span><b>${esc(x.he)}</b><i>${esc(x.s)}</i></span><span>${esc(x.kg)}<small>${x.F.kg?'ק"ג':'משקל'}</small></span><span>${esc(x.cm)}<small>${x.F.cm?'ס"מ':'גובה'}</small></span><span>${status(x)}</span></a>`;
 const real=x=>x.F.cm&&CUT[x.id]?`<a href="#${x.id}">${cut(x,`height:calc(var(--px)*${(x.F.cm/ratio(x)).toFixed(0)})`)}<b>${esc(x.he)}</b><small>${esc(x.cm)} ס"מ</small></a>`:'';
@@ -134,6 +145,9 @@ function split(l){
  if(F.by==='abc'){const o={};l.forEach(x=>(o[x.he[0]]??=[]).push(x));return Object.keys(o).sort((a,b)=>a.localeCompare(b,'he')).map(k=>[k,k,o[k]])}
  const f=FK[F.by];return f[2].map(([k,n])=>[k,n,l.filter(x=>f[3](x).includes(k))]).filter(g=>g[2].length)}
 
+// אין תוצאות: אולי טעות הקלדה. מחפשים שם במרחק של אות או שתיים
+const far=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]};
+const close=q=>{const w=plain(q).trim();if(w.length<3)return[];const lim=w.length>5?2:1;return ALL.map(x=>{const n=plain([x.he,x.en,x.s,ALSO[x.id]||''].join(' ')).split(/\s+/).filter(Boolean);return[Math.min(far(w,plain(x.he).trim()),...n.map(t=>far(w,t))),x]}).filter(r=>r[0]<=lim).sort((a,b)=>a[0]-b[0]||a[1].F.obs<b[1].F.obs||-1).slice(0,6).map(r=>r[1])};
 // לוח הסינון נבנה פעם אחת; אחר כך רק המספרים והסימונים מתעדכנים
 $('facets').innerHTML=FACET.map(([k,n,o,,t],i)=>`<details ${i<5?'open':''} data-f="${k}"><summary>${n}<u></u></summary>${k==='co'?'<input type="search" id="cq" aria-label="חיפוש מדינה" placeholder="חיפוש מדינה"><label class="must"><input type="checkbox" id="intro"> לכלול גם מדינות שאליהן הובא בידי אדם</label>':''}<div class="chips">${o.map(([v,l])=>`<button data-v="${v}" aria-pressed="false">${k==='st'?`<span class="st" style="--c:${ST[v][1]}">${l}</span>`:k==='hd'?horn(v)+`<span>${l}</span>`:`<span>${esc(l)}</span>`}<em></em></button>`).join('')}</div></details>`+(i===0?Object.entries(RNG).map(([r,[n,u,s]])=>`<fieldset data-r="${r}"><legend>${n}</legend><output></output><div class="dual"><i></i><input type="range" min="0" max="${s.length-1}" value="0" aria-label="${n}, מינימום"><input type="range" min="0" max="${s.length-1}" value="${s.length-1}" aria-label="${n}, מקסימום"></div></fieldset>`).join('')+'<label class="must"><input type="checkbox" id="must"> להציג רק מי שיש לו כל אזור, צבע וסימן שבחרתי</label>':'')).join('');
 $('sort').innerHTML=Object.entries(SORT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
@@ -141,7 +155,10 @@ $('by').innerHTML='<option value="">בלי חלוקה</option>'+Object.entries(G
 $('views').innerHTML=Object.entries(VIEW).map(([k,v])=>`<button data-view="${k}">${v}</button>`).join('');
 $('pre').innerHTML=PRE.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
 const rtext=k=>{const[,u,s]=RNG[k],[a,b]=F[k],m=s.length-1;return!a&&b===m?'הכול':b===m?`${nf(s[a])} ${u} ומעלה`:!a?`עד ${nf(s[b])} ${u}`:`${nf(s[a])}–${nf(s[b])} ${u}`};
+$('arr').onclick=()=>{const on=$('tool').classList.toggle('on');$('arr').setAttribute('aria-expanded',on)};
+let near=[];
 function find2(){
+ near=[];
  const ws=words(),hit=ALL.filter(x=>ws.every(w=>text[x.id].includes(w))),l=hit.filter(x=>pass(x)).sort(cmp());
  // התאמה בשם קודמת להתאמה בטקסט
  if(ws.length){const nm=x=>ws.every(w=>plain(x.he+' '+x.en+' '+x.s).includes(w));l.sort((a,b)=>nm(b)-nm(a))}
@@ -155,11 +172,12 @@ function find2(){
  $('dir').textContent=SORT[F.sort][F.rev?2:1];$('open').textContent=on?`סינון (${on})`:'סינון';$('show').textContent=l.length?`להציג ${many(l.length)}`:'אין תוצאות';
  $('act').innerHTML=act.join('')+(on||F.q?'<button data-off="*">לנקות הכול</button>':'');
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===F.view));
- $('n').textContent=l.length===ALL.length?`כל ${ALL.length} המינים`:`${many(l.length)} מתוך ${ALL.length}`;
+ $('n').textContent=l.length===ALL.length?`כל ${ALL.length} המינים`:l.length?`${many(l.length)} מתוך ${ALL.length}`:'לא נמצא';
  const gs=F.by&&l.length?split(l):null;
  $('hop').innerHTML=gs?gs.map(([k,n,a],i)=>`<button data-hop="${i}">${n} <em>${a.length}</em></button>`).join(''):'';
- $('all').innerHTML=!l.length?'<div class="none"><h2>אין מין שמתאים להכול</h2><p>הסירו סינון אחד, או נקו הכול.</p><button class="go" data-off="*">לנקות הכול</button></div>':gs?(['r','c','co'].includes(F.by)?'<p class="dim">מין אחד יכול להופיע בכמה קבוצות.</p>':'')+gs.map(([k,n,a],i)=>`<section id="grp-${i}"><h2 class="gh">${n} <em>${a.length}</em></h2>${body(a)}</section>`).join(''):body(l);
- if(cur==='find')needAll(l);
+ $('all').innerHTML=!l.length?(c=>c.length?`<p class="lead">אין שם כזה במדריך. אולי התכוונתם:</p><div class="tiles big" style="margin-top:16px">${c.map(x=>tile(x)).join('')}</div>`:'<div class="none"><h2>אין מין שמתאים להכול</h2><p>הסירו סינון אחד, או נקו הכול.</p><button class="go" data-off="*">לנקות הכול</button></div>')(hit.length?[]:near=close(F.q)):gs?(['r','c','co'].includes(F.by)?'<p class="dim">מין אחד יכול להופיע בכמה קבוצות.</p>':'')+gs.map(([k,n,a],i)=>`<section id="grp-${i}"><h2 class="gh">${n} <em>${a.length}</em></h2>${body(a)}</section>`).join(''):body(l);
+ if(cur==='find')needAll(l.length?l:near);
+ $('arr').textContent=F.sort!=='obs'||F.by||F.view!=='big'?'סידור ✓':'סידור';
  try{localStorage.deerFind=JSON.stringify(F)}catch{}
 }
 $('q').oninput=e=>{F.q=e.target.value;find2()};
@@ -167,7 +185,7 @@ $('facets').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const 
 $('facets').oninput=e=>{const k=e.target.closest('[data-r]')?.dataset.r;if(!k)return;const i=e.target.closest('.dual').querySelectorAll('input'),v=+e.target.value;if(e.target===i[0])F[k][0]=Math.min(v,F[k][1]-1);else F[k][1]=Math.max(v,F[k][0]+1);find2()};
 // שלוש השאלות הראשיות: משפחה, גודל, מדינה
 const SZ=[['T','זעיר','עד 10'],['S','קטן','10 עד 35'],['M','בינוני','35 עד 120'],['L','גדול','120 עד 300'],['X','ענק','מעל 300']];
-$('qf').innerHTML=[['','הכול'],['deer','איילים'],['bov','פריים'],['cat','חתולים']].map(([v,l])=>`<button data-q="f:${v}">${l}<em></em></button>`).join('');
+$('qf').innerHTML=FAM.map(([v,l])=>`<button data-q="f:${v}">${l}<em></em></button>`).join('');
 $('qz').innerHTML=`<button data-q="z:">כל הגדלים<em></em></button>`+SZ.map(([v,l,s])=>`<button data-q="z:${v}" title="${esc(s)} ק&quot;ג">${l}<em></em></button>`).join('');
 function quick(hit){
  for(const b of document.querySelectorAll('[data-q]')){const[k,v]=b.dataset.q.split(':'),n=hit.filter(x=>pass(x,k)&&(!v||FK[k][3](x).includes(v))).length,on=F.on[k];b.setAttribute('aria-pressed',v?on.includes(v):!on.length);b.querySelector('em').textContent=n;b.disabled=!!v&&!n&&!on.includes(v)}
@@ -215,7 +233,7 @@ function signs(){
  $('steps').innerHTML=Q.map((q,i)=>`<button role="tab" aria-selected="${i===S.step}" data-i="${i}" id="st-${q[0]}">${q[1]}${S.sel[q[0]].length?' ✓':''}</button>`).join('');
  $('opts').innerHTML=`<h3>${t}</h3><div class="chips ${k==='hd'?'heads':''}">${o.map(([v,l])=>`<button aria-pressed="${S.sel[k].includes(v)}" data-v="${v}">${k==='hd'?horn(v):''}<span>${esc(l)}</span></button>`).join('')}</div>`;
  const all=rank(S.sel),good=n?all.filter(o=>o.v>=.6):[];
- $('clear').hidden=!n;
+ $('clear').hidden=!n;$('see').hidden=!n||!good.length;
  $('left').textContent=!n?'בחרו סימן אחד, והעדר יתחיל להצטמצם':good.length?(good.length===1?'נשאר מין אחד':`נשארו ${good.length} מתוך ${ALL.length}`):'אין התאמה טובה. בטלו סימן שאינכם בטוחים בו.';
  const show=n?good.slice(0,36):all.slice(0,36);
  $('herd').innerHTML=show.map(o=>tile(o.x,n&&o.no.length?`<small>לא תואם: ${esc(o.no.join(', '))}</small>`:n?'<small>תואם להכול</small>':'')).join('');
@@ -224,6 +242,7 @@ function signs(){
 }
 $('steps').onclick=e=>{const b=e.target.closest('[data-i]');if(b){S.step=+b.dataset.i;signs();$('st-'+Q[S.step][0]).focus()}};
 $('opts').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const k=Q[S.step][0],v=b.dataset.v,a=S.sel[k],had=a.includes(v);S.sel[k]=had?a.filter(y=>y!==v):MULTI[k]?[...a,v]:[v];if(!had&&!MULTI[k]&&S.step<4)S.step++;signs()};
+$('see').onclick=()=>$('herd').scrollIntoView({behavior:'smooth',block:'start'});
 $('clear').onclick=()=>{for(const k in S.sel)S.sel[k]=[];S.step=0;signs()};
 
 // ---- דף מין
