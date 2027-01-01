@@ -56,7 +56,7 @@ export class Ocean {
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); g.setIndex(ix); this.cap = 900; this.ib = new THREE.InstancedBufferAttribute(new Float32Array(this.cap * 4), 4).setUsage(THREE.DynamicDrawUsage); this.lb = new THREE.InstancedBufferAttribute(new Float32Array(this.cap * 2), 2).setUsage(THREE.DynamicDrawUsage); g.setAttribute('aBlk', this.ib); g.setAttribute('aLv', this.lb); this.geo = g;
     const names = ['uAtm', 'tTrans', 'tMulti', 'tHeight', 'uCam', 'uVP', 'tD0', 'tD1', 'tD2', 'tS0', 'tS1', 'tS2', 'uLen', 'uSun', 'uSunE', 'uMoon', 'uMoonE', 'uSea', 'tNoise', 'tHLo', 'tEnv', 'uEnvOn', 'uCamM', 'uTime', 'uRefl', 'uOver', 'tTSh', 'tCSh', 'uCShO', 'uShSlant', 'uClH', 'tShad', 'uShM', 'uShP', 'uShB', 'uShS', 'tIrr', 'tSky', 'uCamKm'];
     this.mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT.replace(/GR\b/g, G.toFixed(1)), fragmentShader: FRAG, uniforms: pick(...names) }); this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 5; eng.world.add(this.mesh);
-    this.lakeB = []; for (const l of wd.lakes) { const R = Math.max(l.rx, l.rz) * 1000 + 1400, s = 512; for (let z = -R; z < R; z += s) for (let x = -R; x < R; x += s) { const X = l.x * 1000 + x, Z = l.z * 1000 + z; let wet = false; for (let j = 0; j <= 8 && !wet; j++) for (let i = 0; i <= 8; i++) if (wd.heightFast(X + i * s / 8, Z + j * s / 8) < l.y) { wet = true; break; } if (wet) this.lakeB.push([X, Z, s, l.y]); } }
+    this.lakeB = wd.lakes.flatMap(l => wd.lakeTiles(l));
     this.setWind(7, 235);
   }
   setWind(U10, dirDeg) { // JONSWAP spectrum, split between cascades so bands do not overlap
