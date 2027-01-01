@@ -15,8 +15,10 @@ in vec3 position; in vec4 aNode; uniform mat4 uVP; uniform float uLodR; uniform 
 void main(){ vec2 g=position.xz; float sz=aNode.z,lod=aNode.w; vec2 xz=aNode.xy+g*sz; float h=hTex(ivec2((xz+32768.)/16.)); vec3 dd=vec3(xz.x,h,xz.y)-uCam; float d=length(dd); float r=uLodR*exp2(lod); float m=sat((d-r*.78)/(r*.2)); vec2 fr=fract(g*GRID*.5)*2./GRID; xz-=fr*sz*m;
   h=lod<1.5?hCub(xz):hBil(xz); vec2 rel=(aNode.xy-uCam.xz)+(g-fr*m)*sz; vWp=vec3(xz.x,h,xz.y); vRp=vec3(rel.x,h-uCam.y-curve(rel),rel.y); gl_Position=uVP*vec4(vRp,1.); float km=max(h,0.)*1e-3; vSunC=uSunE*sunT(km,uSun.y); vMoonC=uMoonE*sunT(km,uMoon.y); }
 `;
-const FRAG = HEAD + CONST + NENC + HEIGHT + GROUND + SHADOW + IRR + URBAN + AIRF + `
-uniform sampler2D tFarmT; uniform vec3 uSun,uMoon; uniform float uTime,uLights,uWet,uSnowL; uniform vec4 uDet; // uDet.x: micro on
+const FRAG = HEAD + CONST + NENC + HEIGHT + GROUND + SHADOW + IRR + `
+uniform vec4 uDet; // uDet: x fine ground detail on, y distance at which small buildings stop being drawn
+` + URBAN + AIRF + `
+uniform sampler2D tFarmT; uniform vec3 uSun,uMoon; uniform float uTime,uLights,uWet,uSnowL; 
 in vec3 vRp; in vec3 vWp; in vec3 vSunC; in vec3 vMoonC; layout(location=0) out vec4 o;
 uniform vec3 uSkyW; 
 vec3 strata(float h,float n,float red){ float b=h+n*34.; float k=b/96.; vec4 s=texture(tNoise,vec2(k*.37,.23)),t=texture(tNoise,vec2(k*1.9+.4,.61)); float m=.62*s.r+.38*t.g; vec3 a=vec3(.47,.20,.105),c=vec3(.60,.36,.215),d=vec3(.34,.135,.075),e=vec3(.66,.49,.335); vec3 q=mix(d,a,smoothstep(.30,.46,m)); q=mix(q,c,smoothstep(.50,.58,m)); q=mix(q,e,smoothstep(.63,.70,m)*(1.-.5*red)); return q; }
@@ -50,8 +52,8 @@ void main(){
   // --- airfield grass
   if(C.b>.3){ float t=smoothstep(.4,.6,C.b+(nf.r-.5)*.15)*(1.-sm); vec3 g=mix(vec3(.105,.135,.045),vec3(.16,.155,.065),nz.g)*(.75+.5*nf.b); g*=1.+.07*sin(dot(lx,vec2(.97,.23))*.13); g=mix(g,vec3(.36,.23,.14)*(.7+.6*nf.b),ds); alb=mix(alb,g,t); mic=0.; canopy*=1.-t; if(t>.5){ float pv=airfield(xz,lx,dist,nf,nz,alb,rough); paved=max(paved,pv); if(pv>.5){mic=6.;micA=.45;} } }
   // --- roads and rivers
-  vec3 sd=texture(tSdf,muv).rgb; float rw=sd.b*255./4.; if(rw<16.&&C.r<.5&&C.b<.35){ float s=(sd.g*255.-128.)*.5; float a=abs(s); float e=fwidth(s)+.02; float rd=smoothstep(4.6+e,4.6-e,a); float sh=smoothstep(7.5+e,6.-e,a); alb=mix(alb,vec3(.20,.18,.15)*(.7+.6*nf.b),sh*.7); vec3 as=vec3(.058,.058,.062)*(.8+.4*nf.g); float ln=smoothstep(.12+e,.12-e*.2,a)*step(.45,fract((lx.x+lx.y)/18.))+smoothstep(.1+e,.1,abs(a-3.9)); as=mix(as,vec3(.55),ln*sat(1.-e*1.2)*.8); alb=mix(alb,as,rd); canopy*=1.-sh; if(rd>.5)mic=6.; paved=max(paved,rd); }
-  float riv=(sd.r*255.-128.)*.5+(nf.r-.5)*3.; float water=0.; if(riv<9.){ float e=max(fwidth(riv),.6); water=smoothstep(e,-e,riv); alb=mix(alb,mix(alb*.6,vec3(.34,.31,.26)*(.6+.8*nf.b),.7),smoothstep(9.,2.,riv)*(1.-water)); canopy*=1.-water; }
+  vec3 sd=texture(tSdf,muv).rgb; float gate=sd.b*63.75,fp=(length(dFdx(xz))+length(dFdy(xz)))*.5; if(gate<min(16.+.3*fp,54.)&&C.r<.5&&C.b<.35){ float s=(sd.g*255.-128.)*.5; float a=abs(s); float e=fwidth(s)+.02; float rd=smoothstep(4.6+e,4.6-e,a)*sat(14./(e+9.)); float sh=smoothstep(7.5+e,6.-e,a); alb=mix(alb,vec3(.20,.18,.15)*(.7+.6*nf.b),sh*.7); vec3 as=vec3(.058,.058,.062)*(.8+.4*nf.g); float ln=smoothstep(.12+e,.12-e*.2,a)*step(.45,fract((lx.x+lx.y)/18.))+smoothstep(.1+e,.1,abs(a-3.9)); as=mix(as,vec3(.55),ln*sat(1.-e*1.2)*.8); alb=mix(alb,as,rd); canopy*=1.-sh; if(rd>.5)mic=6.; paved=max(paved,rd); }
+  float riv=(abs(sd.r*255.-128.)*.063-1.)*13.+(nf.r-.5)*3.; float water=0.; if(riv<9.&&gate<min(12.+.3*fp,54.)){ float e=max(fwidth(riv),.6); water=smoothstep(e,-e,riv); alb=mix(alb,mix(alb*.6,vec3(.34,.31,.26)*(.6+.8*nf.b),.7),smoothstep(9.,2.,riv)*(1.-water)); canopy*=1.-water; }
   // --- small-scale detail near the viewer
   float nearK=uDet.x*smoothstep(900.,60.,dist); float midK=uDet.x*smoothstep(3600.,500.,dist); vec3 bump=vec3(0.); if(midK>.01&&water<.9){ vec3 m2=texture(tMicro,vec3(lx/32.,mic)).rgb; float l=mix(1.,m2.b*2.,midK*.7*micA); vec2 t=(m2.rg*2.-1.)*midK*micA*.55; if(nearK>.01){ vec3 m1=texture(tMicro,vec3(lx/4.,mic)).rgb; l*=mix(1.,m1.b*2.,nearK*.85); t+=(m1.rg*2.-1.)*nearK*.8; } alb*=l; bump=vec3(t.x,0.,-t.y); }
   N=normalize(N0+dN*cl*.8+bump*(1.-canopy*.5));
@@ -71,7 +73,7 @@ export class Terrain {
   constructor(r, world, q) {
     this.r = r; this.w = world; this.q = q; const G = q.grid;
     const tH = new THREE.DataTexture(world.q, 4096, 4096, THREE.RedIntegerFormat, THREE.UnsignedShortType); tH.internalFormat = 'R16UI'; tH.minFilter = tH.magFilter = THREE.NearestFilter; tH.unpackAlignment = 2; tH.needsUpdate = true; u('tHeight', tH); r.initTexture(tH);
-    u('uCam', new THREE.Vector3()); u('uVP', new THREE.Matrix4()); u('uLodR', q.lodRange); u('uCamM', new THREE.Vector2()); u('uTime', 0); u('uLights', 0); u('uWet', 0); u('uSnowL', 0); u('uDet', new THREE.Vector4(q.micro ? 1 : 0, 0, 0, 0)); u('uSkyW', new THREE.Vector3());
+    u('uCam', new THREE.Vector3()); u('uVP', new THREE.Matrix4()); u('uLodR', q.lodRange); u('uCamM', new THREE.Vector2()); u('uTime', 0); u('uLights', 0); u('uWet', 0); u('uSnowL', 0); u('uDet', new THREE.Vector4(q.micro ? 1 : 0, 9000 * (q.bld < 1 ? 0.6 : 1), 0, 0)); u('uSkyW', new THREE.Vector3());
     // normals + low-resolution heights, computed once on the GPU
     this.nrm = rt(4096, 4096, { type: THREE.UnsignedByteType, format: THREE.RGFormat, mips: true, min: THREE.LinearMipmapLinearFilter, aniso: q.aniso });
     new Pass(HEAD.slice(0, 0) + CONST + HEIGHT + NENC + `in vec2 vUv; out vec4 o; void main(){ ivec2 p=ivec2(gl_FragCoord.xy); float a=hTex(p+ivec2(-1,-1)),b=hTex(p+ivec2(0,-1)),c=hTex(p+ivec2(1,-1)),d=hTex(p+ivec2(-1,0)),e=hTex(p+ivec2(1,0)),f=hTex(p+ivec2(-1,1)),g=hTex(p+ivec2(0,1)),h=hTex(p+ivec2(1,1)); float gx=((c+2.*e+h)-(a+2.*d+f))/128.,gz=((f+2.*g+h)-(a+2.*b+c))/128.; vec3 n=normalize(vec3(-gx,1.,-gz)); o=vec4(nEnc(n.xz),0.,1.); }`, pick('tHeight', 'uCam')).render(r, this.nrm);

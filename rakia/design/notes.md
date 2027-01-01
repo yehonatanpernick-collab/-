@@ -44,7 +44,7 @@ tools/worldgen -> raw float maps (not in repo) -> tools/pack -> data/ (height.bi
 ## Checks (tools/check, no graphics card needed)
 - `node sim.mjs race|land|tour|all`: the autopilot flies every course, landing and tour. Nothing may crash.
 - `node takeoff.mjs [assist]`: full-power take-offs from every field with every aircraft that fits.
-- `node play.mjs <prefix> WxH 'q=low&touch' "<js>" wait:ms shot:name file:diag.js`: loads the page headless and takes pictures. Needs a server on port 8124: `python3 -m http.server 8124 --directory rakia`.
+- `node play.mjs <prefix> WxH 'q=low&touch' "<js>" wait:ms shot:name file:diag.js`: loads the page headless and takes pictures. Every check opens its own small server (`serve.mjs`); `MODE=strict` adds the rules of a hosted page, `MODE=text TWINS=<folder>` refuses binary files.
 - `hero.js` poses a still: `file:hero.js "hero({craft,t,w,pos,hdg,az,el,dist,fov})" shot:name`.
 - `node touch.mjs <prefix> [turn]`: real touch events on an emulated phone, upright or turned.
 - `node safe.mjs <prefix>`: graphics taken away in flight, a page that died in view, the way back.
