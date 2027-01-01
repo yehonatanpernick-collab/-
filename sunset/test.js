@@ -1,7 +1,7 @@
 // node sunset/test.js
 globalThis.window = {};
 const assert = require('assert'), M = require('./model.js'), S = require('./sites.js');
-const tlv = { lat: 32.0853, lon: 34.7818, hz: Array(35).fill(0), sea: '1'.repeat(35) };
+const tlv = { lat: 32.0853, lon: 34.7818, hz: Array(61).fill(0), sea: '1'.repeat(61) };
 const hm = t => new Intl.DateTimeFormat('en-GB', { timeZone: M.TZ, hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(t);
 for (const d of ['2026-03-20', '2026-06-21', '2026-12-21', '2026-12-31']) { const s = M.sunsetOf(tlv, d); console.log(d, hm(s.official), s.az.toFixed(1)); }
 // Seasons: azimuth is due west at the equinox, ~27-30 deg either side at the solstices.
@@ -64,4 +64,14 @@ require('./photos.js'); require('./climate.js'); const fs = require('fs'), P = w
 assert(P.length > 100 && fs.readdirSync(__dirname + '/photos').length === P.length);
 P.forEach(([kind, area, date, by, p], i) => assert(M.KINDS[kind] && ['CA', 'NE', 'NJ'].includes(area) && /^202[56]-\d\d-\d\d$/.test(date) && (by === 0 || by === 1) && p.length === 8 && Math.abs(sum(p) - 1000) < 5 && fs.existsSync(`${__dirname}/photos/${i}.webp`), 'photo ' + i));
 M.KINDS.forEach((k, i) => assert(P.filter(p => p[0] === i).length >= 4, 'too few photos of ' + k));
+// Every locality (tools/towns.py) and the satellite's pixels (tools/clear.json).
+const T = require('./towns.js'), twice = l => l.filter((x, i) => l.indexOf(x) !== i), px = require('./tools/clear.json');
+assert(T.length > 1100); assert.deepEqual(twice(T.map(t => t[0])), []); assert.deepEqual(twice([...T.map(t => t[1]), ...S.filter(s => s.kind === 'יישוב').map(s => s.name)]), []);
+for (const [code, n, lat, lon, elev, line] of T) assert(code > 0 && n === n.trim() && lat > 29.4 && lat < 33.4 && lon > 34.2 && lon < 35.95 && elev > -440 && elev < 1300 && /^[0-9A-Za-z_~-]{45}$/.test(line), n);
+assert(S.every(s => s.hz.length === 61 && s.sea.length === 61 && px[s.id].length === 3 && px[s.id][2].length === 12));
+// Mountains hide the sun, they do not turn the way its light comes from; and a place may have its own first azimuth.
+const tiberias = S.find(s => s.name === 'טבריה'), flat = { ...tiberias, hz: Array(61).fill(0) }, ways = [tiberias, flat].map(s => { const p = M.plan([s], now); return p.path[0].map(i => p.points[i]); });
+assert(M.sunsetOf(tiberias, '2026-12-31').official - M.sunsetOf(tiberias, '2026-12-31').seen > 60 * 60e3); assert.deepEqual(ways[0], ways[1]);
+assert.equal(M.horizonAt({ ...tiberias, hz: tiberias.hz.slice(3), from: 216 }, 241), M.horizonAt(tiberias, 241));
+assert(M.overhead({ models: [{ id: 'ecmwf_aifs', mid: 0, high: .9 }, { id: 'gfs_seamless', mid: .1, high: 0 }] }) && !M.overhead({ models: [{ id: 'ecmwf_aifs', mid: .4, high: .4 }, { id: 'metno', mid: 1, high: 0 }] }));
 console.log('ok,', pl.points.length, 'forecast points');

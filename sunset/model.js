@@ -27,8 +27,10 @@ function sun(ms, lat, lon) {
 }
 // Altitude as seen through the atmosphere (Saemundsson).
 const apparent = alt => alt + 1.02 / Math.tan((alt + 10.3 / (alt + 5.11)) * RAD) / 60;
+// The horizon of a place: one value every 2 degrees from azimuth 210 (tools/horizon.py), or from the place's own `from`.
+const slot = (site, az, last) => Math.max(0, Math.min(last, (az - (site.from ?? 210)) / 2));
 function horizonAt(site, az) {
-  const x = Math.max(0, Math.min(site.hz.length - 1.001, (az - 236) / 2)), i = Math.floor(x);
+  const x = slot(site, az, site.hz.length - 1.001), i = Math.floor(x);
   return site.hz[i] + (site.hz[i + 1] - site.hz[i]) * (x - i);
 }
 function bisect(f, a, b) {           // f(a) > 0 > f(b)
@@ -42,14 +44,17 @@ function sunsetOf(site, date) {
   const seen = bisect(t => { const s = sun(t, site.lat, site.lon); return apparent(Math.max(s.alt, -3)) + 0.267 - horizonAt(site, s.az); }, noon, late);
   const az = sun(seen, site.lat, site.lon).az;
   // The clouds are read when the sun is 2 deg under the horizon and lights them from below.
-  const i = Math.max(0, Math.min(site.sea.length - 1, Math.round((az - 236) / 2)));
-  return { official, seen, dusk: down(site, date, 2), az, horizon: horizonAt(site, az), sea: site.sea[i] === '1' };
+  return { official, seen, dusk: down(site, date, 2), az, horizon: horizonAt(site, az), sea: site.sea[Math.round(slot(site, az, site.sea.length - 1))] === '1' };
 }
 const down = (site, date, deg) => { const noon = Date.parse(date + 'T10:00:00Z'); return bisect(t => sun(t, site.lat, site.lon).alt + deg, noon, noon + 9 * 3600e3); };
 // When each colour is at its best, in degrees of the sun under the horizon (minus = still up): where 24,959 of the photographs showed
 // clearly more of it than the same camera shows on a grey evening. Overhead cloud 9 km up stays lit until about 3 deg.
 const GLOW = { red: [1.4, 3.7], orange: [0, 2.9], pink: [.9, 3.3], gold: [-2, 2], clear: [-2, 3] };
-const glow = (site, date, name) => (GLOW[name] || [0, 0]).map(deg => down(site, date, deg));
+// Golden light and the sun itself stay low: at a viewpoint where mountains hide them early, their best time comes as much earlier.
+const glow = (site, date, name) => {
+  const w = (GLOW[name] || [0, 0]).map(deg => down(site, date, deg)); if (name !== 'gold' && name !== 'clear' || site.kind === 'יישוב') return w;
+  const s = sunsetOf(site, date), early = s.official - s.seen; return early > 3 * 60e3 ? w.map(t => t - early) : w;
+};
 
 /* ---------- Sources ---------- */
 // Weights: the first three were checked against photographs, the best of them counts three times. The rest have no
@@ -90,7 +95,7 @@ function plan(sites, now) {
     return index.get(k);
   };
   const path = sites.map(s => {
-    const az = sunsetOf(s, days[3]).az;
+    const az = sun(down(s, days[3], 2), s.lat, s.lon).az;      // as in the photographs: where the sun is when it lights the cloud, not where a mountain hid it
     return REACH.map(km => add(dest(s.lat, s.lon, az, km)));
   });
   return { points, path, days };
@@ -133,16 +138,18 @@ function hoursOf(sites, days) {
   for (const d of days) for (const s of sites) { const t = Math.floor(sunsetOf(s, d).dusk / 3600e3) * 3600; h.add(t); h.add(t + 3600); }
   return [...h].sort((a, b) => a - b);
 }
+// The daily update can wait: a service that did not answer is asked once more a minute later. An open page has the saved copy meanwhile.
+const again = f => f().catch(e => g.FETCH_AGAIN ? new Promise(r => setTimeout(r, g.FETCH_AGAIN)).then(f) : Promise.reject(e));
 // direct = output of tools/models.py: models read from the weather services themselves.
 async function fetchAll(sites, now, onStep = () => {}, direct = null) {
   const pl = plan(sites, now), asked = MODELS.filter(m => !m.direct && !(direct && direct[m.id])).map(m => m.id);
   const range = `&start_date=${pl.days[0]}&end_date=${pl.days[DAYS - 1]}&timezone=UTC&timeformat=unixtime`;
   onStep('forecast', 'load'); onStep('air', 'load'); onStep('metno', 'load');
-  const step = (name, p) => p.then(v => { onStep(name, 'ok'); return v; }, e => { onStep(name, 'err'); return null; });
+  const step = (name, p) => p.then(v => { onStep(name, 'ok'); return v; }, e => { onStep(name, 'err', e.message); return null; });
   const [forecast, air, met] = await Promise.all([
-    step('forecast', getJSON('https://api.open-meteo.com/v1/forecast?' + coords(pl.points) + '&hourly=' + VARS.join(',') + '&daily=sunset&models=' + asked.join(',') + range).then(asList)),
+    step('forecast', again(() => getJSON('https://api.open-meteo.com/v1/forecast?' + coords(pl.points) + '&hourly=' + VARS.join(',') + '&daily=sunset&models=' + asked.join(',') + range)).then(asList)),
     // CAMS only reaches about five days, so ask by number of days rather than by date range.
-    step('air', getJSON('https://air-quality-api.open-meteo.com/v1/air-quality?' + coords(sites.map(s => [s.lat, s.lon])) + '&hourly=aerosol_optical_depth,dust&forecast_days=7&timezone=UTC&timeformat=unixtime').then(asList)),
+    step('air', again(() => getJSON('https://air-quality-api.open-meteo.com/v1/air-quality?' + coords(sites.map(s => [s.lat, s.lon])) + '&hourly=aerosol_optical_depth,dust&forecast_days=7&timezone=UTC&timeformat=unixtime')).then(asList)),
     step('metno', metAll(sites.map(s => [s.lat, s.lon]))
       .then(a => { if (!a.some(Boolean)) throw new Error('none'); return a; })),
   ]);
@@ -303,7 +310,10 @@ function build(sites, raw, now) {
     sources: { models: [...seen], direct: Object.keys(direct).length, viaOpenMeteo: !!raw.forecast, air: !!air, metno: seen.has('metno'), sunsetGap: gaps.length ? Math.max(...gaps) : null },
   };
 }
-const api = { hoursOf, TZ, DAYS, REACH, MODELS, METNO, KINDS, NAMES, sun, sunsetOf, glow, down, horizonAt, apparent, plan, fetchAll, build, odds, share, vivid, through, localDate };
+// Does the forecast say cloud high enough for a satellite to see it: half the sky or more, by all models together?
+const overhead = d => { const w = id => (MODELS.find(m => m.id === id) || METNO).w, all = d.models.reduce((a, m) => a + w(m.id), 0); return Math.max(...['mid', 'high'].map(k => d.models.reduce((a, m) => a + m[k] * w(m.id), 0))) / all >= .5; };
+const SEEN = 20;                                              // brightness above the clear level from which the satellite sees such cloud (tools/check.py)
+const api = { overhead, SEEN, hoursOf, TZ, DAYS, REACH, MODELS, METNO, KINDS, NAMES, sun, sunsetOf, glow, down, horizonAt, apparent, plan, fetchAll, build, odds, share, vivid, through, localDate };
 g.SunsetModel = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

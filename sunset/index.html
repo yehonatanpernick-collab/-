@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>שקיעות יפות בישראל</title>
-<meta name="claude:search" content="Hebrew sunset forecast with a map of Israel. Names the kind of sunset expected on each of the next seven days (red, orange, pink, gold, combinations, cloudless or grey) and gives the chance of every kind in percent. Shows a painted sky with a time slider, photographs of real sunsets that had a similar forecast, a table of every region and day, the best day for each colour and the kinds over the year. One chosen town or viewpoint holds for all days. Buttons to report which sunset it really was.">
+<meta name="claude:search" content="Hebrew sunset forecast with a map of Israel. Names the kind of sunset expected on each of the next seven days (red, orange, pink, gold, combinations, cloudless or grey) and gives the chance of every kind in percent. Shows a painted sky with a time slider, photographs of real sunsets that had a similar forecast, a table of every region and day, the best day for each colour and the kinds over the year. Any of some 1,200 localities or a viewpoint can be chosen, and it holds for all days. Checks its own cloud forecast against a satellite every day. Has buttons to report the real sunset.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23f0452e%27/%3E%3Ccircle cx=%2716%27 cy=%2719%27 r=%278%27 fill=%27%23ffd9a0%27/%3E%3Cpath d=%27M0 20h32v12H0z%27 fill=%27%231a1114%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Suez+One&display=swap">
@@ -19,10 +19,10 @@
   </section>
   <div id="timebar" hidden>
     <button type="button" id="play" aria-label="הפעלת הערב"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
-    <div id="track" dir="ltr"><i id="zone"></i><input type="range" id="time" step="1" aria-label="שעה בערב"></div>
+    <div id="track" dir="ltr"><i id="zone"></i><i id="gone"><span dir="rtl">השמש נעלמת</span></i><input type="range" id="time" step="1" aria-label="שעה בערב"></div>
     <output id="clock" for="time"></output>
   </div>
-  <div id="weekhead" hidden><h2 id="weekTitle"></h2></div>
+  <div id="weekhead" hidden><h2 id="weekTitle"></h2><small id="fresh"></small><p id="bestDay" hidden></p></div>
   <nav id="days" aria-label="בחירת יום"></nav>
   <p id="why" hidden></p>
   <div id="go" hidden></div>
@@ -107,6 +107,7 @@
       <li><span>מעל 80%</span><i style="--v:92%"></i><b>92%</b></li>
     </ul>
     <p class="note">עננים גבוהים ובינוניים, אלה שנצבעים, ב־135 נקודות מעל ישראל והים שממערב לה. הלוויין לא רואה צבע, ולכן את הצבע עצמו בודקים כאן הדיווחים שלכם.</p>
+    <div id="checked" hidden><h3>הבדיקה האחרונה</h3><p></p></div>
   </section>
   <footer>
     <p id="status" role="status"></p>
@@ -118,7 +119,8 @@
       <p>הסיכוי מחושב לכל מודל מזג אוויר, ואחר כך ממוצע. המודל שהצליח הכי טוב מול הצילומים, AIFS, מקבל משקל של שלושה. ככל שהיום רחוק יותר התחזית יודעת פחות: אחרי שבוע נשארת בערך חצי מהיכולת, ולכן המספרים מתקרבים לממוצע של העונה.</p>
       <p>384 שקיעות מוינו בעין לפי הצבעים, ותוכנה שהתאמנה עליהן מיינה את השאר. בדיקה רק על אלה שמוינו בעין נתנה אותה תוצאה. סגול לא נספר לבד, כי במצלמות אי אפשר להבדיל אותו מוורוד.</p>
       <p>141 מהתמונות של השקיעות האמיתיות נבחרו בהגרלה מתוך שקיעות שקיבלו תחזית כמו בישראל, בלי לראות קודם מה יצא. לכן יש ביניהן גם תחזיות שטעו. עוד חמש, של שקיעות אדומות, הן רק דוגמאות.</p>
-      <p>הצבע במפה בין המקומות הוא השלמה בין 68 נקודות. תמונת השמיים היא הדמיה של השקיעה הצפויה: כמות העננים, השעה, כיוון השמש והאופק אמיתיים, וצורת העננים מומצאת. במבט מהצד הגבהים מתוחים פי שמונה, כדי שיהיה אפשר לראות משהו.</p>
+      <p>התחזית מחושבת ב־68 נקודות. כל יישוב אחר, והצבע במפה, הם ממוצע של הנקודות שמסביב לפי המרחק. כשניחשנו כך את הנקודות עצמן, האחוז שבכותרת זז בנקודה אחת בממוצע, והשם יצא זהה ב־98% מהשקיעות.</p>
+      <p>תמונת השמיים היא הדמיה של השקיעה הצפויה: כמות העננים, השעה, כיוון השמש והאופק אמיתיים, וצורת העננים מומצאת. במבט מהצד הגבהים מתוחים פי שמונה, כדי שיהיה אפשר לראות משהו.</p>
       <ul id="sources"></ul>
       <p>כל דיווח שלכם נשמר יחד עם מה שכל מודל חזה לאותו ערב. כשיצטברו כמה עשרות, אפשר יהיה לכוון לפיהם את הנוסחה לישראל. מי שהדף משותף איתו יכול לראות אותם.</p>
       <p>לפני שיוצאים: בדקו שעות סגירה של גנים לאומיים ומצב ביטחוני באזור.</p>
@@ -139,12 +141,13 @@
 <dialog id="picker" aria-labelledby="pickTitle">
   <div id="pickTop"><h2 id="pickTitle">איפה אתם צופים?</h2><button type="button" id="pickClose" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p>המקום שתבחרו יישאר לכל הימים, גם בפעם הבאה שתיכנסו. <span id="pickDay"></span></p>
-  <input id="find" type="search" placeholder="חיפוש יישוב או נקודת תצפית" aria-label="חיפוש מקום" autocomplete="off" enterkeyhint="search">
+  <input id="find" type="search" placeholder="חיפוש: כל יישוב או נקודת תצפית" aria-label="חיפוש מקום" autocomplete="off" enterkeyhint="search">
   <div id="choices"></div>
 </dialog>
 <script src="vendor/leaflet.js"></script>
 <script src="sites.js"></script>
 <script src="climate.js"></script>
+<script src="towns.js"></script>
 <script src="photos.js"></script>
 <script src="model.js"></script>
 <script src="sky.js"></script>
