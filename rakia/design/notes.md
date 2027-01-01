@@ -29,9 +29,24 @@ tools/worldgen -> raw float maps (not in repo) -> tools/pack -> data/ (height.bi
 - Sizes in CSS are container units of `#stage`, never vw or vh: the page can be turned a quarter for sideways play on a phone.
 - Obstacles are registered in `air.solids` (set in `main.js`: city blocks, carrier island, structures); landable decks in `air.decks`. An object is one or the other, never both.
 
+## Sky and weather
+- Clouds (`render/clouds.js`): `cloudB` fills the layer, `cloudE` carves it with the detail volume at three scales; the march takes wide steps in clear air and short ones inside. `uClW.z` (storm, set in `Weather.set`) closes the deck. The layer above the camera must end at the horizon, or a phantom ring appears.
+- Ground fog follows the valley floor around the aircraft (`uFog.z`), `uFog.w` is its patchiness.
+- `uDrop` puts rain on the windscreen; it bends only the outside world, never the cockpit.
+- Street lamps: brightness comes from two sizes of noise in `world/life.js`; weak lamps fade with distance in `lights.js`, runway lights do not.
+
+## When the phone gives up (`game/safe.js`)
+- `rakia.alive` in localStorage exists only while the page is alive and in view. Found at the start, it means the last run died: one preset lighter.
+- `webglcontextlost`: the flight is saved, the page reloads and returns to the same place, paused. More than three times in four minutes: a button instead of a loop.
+- `Game.snap()` saves the flight every four seconds (`store.keep`); `Game.cont()` goes back into it. Leaving to the menu or finishing clears it.
+- Binary files (.glb, .bin) have text twins (`node tools/text-twins.mjs <folder>`), uploaded beside them: visitors of a shared page may be refused binary files, and `fetchBytes` then takes the twin.
+
 ## Checks (tools/check, no graphics card needed)
 - `node sim.mjs race|land|tour|all`: the autopilot flies every course, landing and tour. Nothing may crash.
 - `node takeoff.mjs [assist]`: full-power take-offs from every field with every aircraft that fits.
 - `node play.mjs <prefix> WxH 'q=low&touch' "<js>" wait:ms shot:name file:diag.js`: loads the page headless and takes pictures. Needs a server on port 8124: `python3 -m http.server 8124 --directory rakia`.
 - `hero.js` poses a still: `file:hero.js "hero({craft,t,w,pos,hdg,az,el,dist,fov})" shot:name`.
-
+- `node touch.mjs <prefix> [turn]`: real touch events on an emulated phone, upright or turned.
+- `node safe.mjs <prefix>`: graphics taken away in flight, a page that died in view, the way back.
+- `node sound.mjs <folder> [phone]`: renders the engines without speakers, measures loudness and clipping, writes wav files.
+- `node rivals.mjs`: writes `data/rivals.json` again; needed after changing a course or the flight model.

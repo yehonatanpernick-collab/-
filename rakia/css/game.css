@@ -100,7 +100,7 @@ kbd{font:600 14px Heebo,sans-serif;background:var(--ink);color:#14202a;border-ra
 .res table{width:100%;border-collapse:collapse;margin:0 0 18px;text-align:right}
 .res td{padding:6px 2px;border-top:1px solid var(--faint)}
 .res td:last-child{text-align:left;font-weight:700;direction:ltr}
-.res .row{justify-content:center}
+.res .row{display:grid;grid-template-columns:1fr 1fr}.res .row>*{text-align:center;padding-inline:12px}.res .row>.cta:nth-last-child(odd){grid-column:1/-1}
 .pl1{margin:0 0 10px}.pl1.no{color:var(--dim)}.pl1.no b{font-weight:600}
 .pl{display:grid;gap:8px}.ps{width:min(100%,380px)}
 .map.big{width:min(78cqh,88cqw);margin:auto}
