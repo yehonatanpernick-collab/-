@@ -57,4 +57,5 @@ tools/worldgen -> raw float maps (not in repo) -> tools/pack -> data/ (height.bi
 - `node touch.mjs <prefix> [turn]`: real touch events on an emulated phone, upright or turned.
 - `node safe.mjs <prefix>`: graphics taken away in flight, a page that died in view, the way back.
 - `node sound.mjs <folder> [phone]`: renders the engines without speakers, measures loudness and clipping, writes wav files.
+- `node pace.mjs`: the quality controller (`Pace` in `js/quality.js`) against model phones: sharpness, late pictures, changes of mind. First aim 60 a second, else a steady 30.
 - `node rivals.mjs`: writes `data/rivals.json` again; needed after changing a course or the flight model.
