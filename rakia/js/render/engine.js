@@ -46,7 +46,7 @@ export class Engine {
   setSky(hour, opt = {}) {
     const a = (hour - 12) / 24 * 2 * Math.PI, lat = 31 * Math.PI / 180, dec = 0.16, S = U.uSun.value; S.y = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(a); S.x = -Math.cos(dec) * Math.sin(a); S.z = Math.cos(lat) * Math.sin(dec) * -1 + Math.sin(lat) * Math.cos(dec) * Math.cos(a); S.normalize();
     const b = a + Math.PI * 0.86, M = U.uMoon.value; M.y = Math.sin(lat) * Math.sin(-0.1) + Math.cos(lat) * Math.cos(0.1) * Math.cos(b) + 0.12; M.x = -Math.cos(0.1) * Math.sin(b); M.z = 0.1 + Math.sin(lat) * Math.cos(0.1) * Math.cos(b); M.normalize();
-    const night = smooth(-0.02, -0.16, S.y); this.night = night; U.uMoonE.value.set(0.0125, 0.0145, 0.019).multiplyScalar(night * smooth(-0.05, 0.1, M.y)); U.uStars.value = night * 0.055; U.uLights.value = smooth(0.06, -0.06, S.y); this.hour = hour;
+    const night = smooth(-0.02, -0.16, S.y); this.night = night; U.uMoonE.value.set(0.0125, 0.0145, 0.019).multiplyScalar(night * smooth(-0.05, 0.1, M.y)); U.uStars.value = night * 0.036; U.uLights.value = smooth(0.06, -0.06, S.y); this.hour = hour;
     const R = this.tmp.makeRotationAxis(new THREE.Vector3(0, Math.sin(lat), -Math.cos(lat)).normalize(), a); U.uStarR.value.setFromMatrix4(R);
   }
   sunAt(y) { const s = U.uSun.value, t = sunTransCPU(Math.max(y, 1) / 1000, s.y, U.uAtm.value.x), e = U.uSunE.value; return [t[0] * e.x, t[1] * e.y, t[2] * e.z]; }
