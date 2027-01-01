@@ -6,7 +6,9 @@ const f3 = () => new Float32Array(3);
 export const ATM = {
   atmSun: { value: f3() }, atmZen: { value: f3() }, atmHor: { value: f3() }, atmGlow: { value: f3() },
   atmDen: { value: new Float32Array([2.2e-5, 1 / 2600]) }, atmNight: { value: new Float32Array([0, 0]) },
+  fsM: { value: new Float32Array(16) }, fsP: { value: new Float32Array(4) }, fsT: { value: null }, // wide shadow map around the player, shared by every lit material
 };
+{ const t = new T.DepthTexture(4, 4, T.UnsignedIntType); t.minFilter = t.magFilter = T.NearestFilter; t.clone = () => t; ATM.fsT.value = t; }
 const PARS = `
 uniform vec3 atmSun,atmZen,atmHor,atmGlow; uniform vec2 atmDen; uniform vec2 atmNight;
 vec3 atmSky(vec3 d){
@@ -23,12 +25,33 @@ vec3 atmFog(vec3 col,vec3 rel,float camY){
   vec3 f=1.-exp(-od*vec3(.72,.95,1.3));
   return mix(col,atmSky(normalize(vec3(dir.x,max(dir.y,.012),dir.z)))*.96,f);
 }`;
+const SHADOW = `
+uniform mat4 fsM;uniform vec4 fsP;uniform highp sampler2D fsT;
+float atmTap(vec2 i,float z){return step(z,texelFetch(fsT,ivec2(clamp(i,vec2(0.),vec2(fsP.y-1.))),0).r);}
+float atmShadow(vec3 rel,vec3 n,vec2 nearUv){
+  if(fsP.x<=0.)return 1.;
+  vec2 e=abs(nearUv-.5)*2.;float w=smoothstep(.82,.97,max(e.x,e.y));if(w<=0.)return 1.;
+  vec3 q=(fsM*vec4(rel+cameraPosition+n*fsP.x*1.6,1.)).xyz*.5+.5;vec2 a=abs(q.xy-.5)*2.;w*=1.-smoothstep(.86,.99,max(a.x,a.y));if(w<=0.||q.z>=1.)return 1.;
+  vec2 u=q.xy*fsP.y-.5,i=floor(u),f=u-i;float z=q.z-fsP.z,s;
+  if(fsP.w<.5)s=mix(mix(atmTap(i,z),atmTap(i+vec2(1.,0.),z),f.x),mix(atmTap(i+vec2(0.,1.),z),atmTap(i+1.,z),f.x),f.y);
+  else{vec3 X=vec3(1.-f.x,1.,f.x),Y=vec3(1.-f.y,1.,f.y);i-=vec2(0.);s=0.;
+    s+=Y.x*(X.x*atmTap(i+vec2(-1.,-1.),z)+atmTap(i+vec2(0.,-1.),z)+X.z*atmTap(i+vec2(1.,-1.),z));
+    s+=atmTap(i+vec2(-1.,0.),z)*X.x+atmTap(i,z)+X.z*atmTap(i+vec2(1.,0.),z);
+    s+=Y.z*(X.x*atmTap(i+vec2(-1.,1.),z)+atmTap(i+vec2(0.,1.),z)+X.z*atmTap(i+vec2(1.,1.),z));s/=4.;}
+  return mix(1.,s,w);}`;
 export const ATM_GLSL = PARS;
 const C = T.ShaderChunk;
 C.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogV;\n#endif';
 C.fog_vertex = '#ifdef USE_FOG\nvFogV=mvPosition.xyz;\n#endif';
-C.fog_pars_fragment = '#ifdef USE_FOG\nvarying vec3 vFogV;\n' + PARS + '\n#endif';
+C.fog_pars_fragment = '#ifdef USE_FOG\nvarying vec3 vFogV;\n' + PARS + SHADOW + '\n#endif';
 C.fog_fragment = '#ifdef USE_FOG\ngl_FragColor.rgb=atmFog(gl_FragColor.rgb,(vec4(vFogV,0.)*viewMatrix).xyz,cameraPosition.y);\n#endif';
+{ // the wide shadow map continues where three's own map ends
+  const a = /(directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap[^;]*;)/; if (!a.test(C.lights_fragment_begin)) console.warn('shadow chunk changed');
+  C.lights_fragment_begin = C.lights_fragment_begin.replace(a, `$1
+		#ifdef USE_FOG
+		directLight.color*=atmShadow((vec4(vFogV,0.)*viewMatrix).xyz,(vec4(geometryNormal,0.)*viewMatrix).xyz,vDirectionalShadowCoord[ i ].xy/vDirectionalShadowCoord[ i ].w);
+		#endif`);
+}
 // fog has to be applied in linear light, before tone mapping
 for (const k of ['standard', 'physical', 'basic', 'lambert', 'points', 'sprite', 'phong']) {
   const s = T.ShaderLib[k]; Object.assign(s.uniforms, ATM);
@@ -72,8 +95,9 @@ export class Sky {
     scene.add(this.sun, this.sun.target);
     this.hemi = new T.HemisphereLight(0xffffff, 0x554a3c, .6); scene.add(this.hemi);
     this.pm = new T.PMREMGenerator(renderer); this.envScene = new T.Scene();
-    this.envDome = new T.Mesh(this.dome.geometry, this.dome.material.clone()); Object.assign(this.envDome.material.uniforms, this.dome.material.uniforms); this.envDome.material.fragmentShader = this.envDome.material.fragmentShader.replace('gl_FragColor=vec4(c,1.);', 'gl_FragColor=vec4(mix(vec3(dot(c,vec3(.25,.5,.25))),c,.55),1.);'); this.envScene.add(this.envDome);
+    this.envDome = new T.Mesh(this.dome.geometry, this.dome.material.clone()); Object.assign(this.envDome.material.uniforms, this.dome.material.uniforms); this.envDome.material.fragmentShader = this.envDome.material.fragmentShader.replace('gl_FragColor=vec4(c,1.);', 'gl_FragColor=vec4(mix(vec3(dot(c,vec3(.25,.5,.25))),c,.42),1.);'); this.envScene.add(this.envDome);
     this.envGround = new T.Mesh(new T.CircleGeometry(40, 32).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0x55524c, fog: false })); this.envGround.position.y = -1.2; this.envScene.add(this.envGround);
+    if (Q.far) { this.frt = new T.WebGLRenderTarget(Q.far, Q.far, { depthTexture: ATM.fsT.value, minFilter: T.NearestFilter, magFilter: T.NearestFilter }); this.fcam = new T.OrthographicCamera(-1, 1, 1, -1, 10, 9000); this.fmat = new T.MeshBasicMaterial({ fog: false, side: T.DoubleSide, colorWrite: false }); this.fat = null; }
     this.dir = new T.Vector3(); this.makeClouds(); this.makeRain();
   }
   set(hour, weather, groundTint) {
@@ -92,13 +116,20 @@ export class Sky {
     ATM.atmDen.value[0] = W[2]; ATM.atmNight.value.set([this.night, this.wet]);
     this.dome.material.uniforms.cover.value = W[0];
     this.sun.color.setRGB(...sc); this.sun.intensity = sp * W[1];
-    this.hemi.color.setRGB(...l3(zen, hor, .45).map(v => v / Math.max(...hor, ...zen))); this.hemi.groundColor.setRGB(.5, .44, .36);
-    this.hemi.intensity = am * (.35 + .25 * W[1]);
+    { const c = l3(zen, hor, .6).map(v => v / Math.max(...hor, ...zen)), L = (c[0] + c[1] + c[2]) / 3; this.hemi.color.setRGB(...c.map(v => v * .6 + L * .4)); } this.hemi.groundColor.setRGB(.5, .44, .36);
+    this.hemi.intensity = am * (.6 + .3 * W[1]);
     const gl = (sp * .25 * W[1] + .35 * am); this.envGround.material.color.setRGB(.42 * gl, .39 * gl, .34 * gl);
     this.scene.environmentIntensity = .95; this.bakeEnv();
     this.cloudMat.uniforms.sc.value.setRGB(...sc.map((v, j) => v * sp * W[1] * .34)); this.cloudMat.uniforms.ac.value.setRGB(...zen.map((v, j) => (v * .6 + hor[j] * .55)));
     const n = { clear: 0, fair: .55, overcast: 1, storm: 1 }[weather]; this.clouds.count = Math.floor(this.cloudN * n); this.cloudMat.uniforms.dark.value = W[3] ? .55 : g ? .8 : 1;
     this.rain.visible = !!W[3];
+  }
+  // Shadows of whole city blocks out to the horizon. Redrawn only when the player has moved a good distance or the sun has.
+  farShadow(world, focus, alt) {
+    if (!this.frt || !world?.bm) return; const S = alt > 1100 ? 4200 : alt > 260 ? 2300 : 1050, d = ATM.atmSun.value, k = S + '|' + [...d].map(v => v.toFixed(3)), F = this.fat; if (F && F.w === world && F.k === k && Math.hypot(F.x - focus.x, F.z - focus.z) < S * .16) return;
+    this.fat = { w: world, k, x: focus.x, z: focus.z }; const c = this.fcam, r = this.r; c.left = c.bottom = -S; c.right = c.top = S; _v.set(...d); c.position.set(focus.x, world.height(focus.x, focus.z), focus.z).addScaledVector(_v, 4500); c.up.set(0, 1, 0); c.lookAt(focus.x, world.height(focus.x, focus.z), focus.z); c.updateProjectionMatrix(); c.updateMatrixWorld();
+    const sc = this.fsc ??= new T.Scene(); sc.overrideMaterial = this.fmat; const L = world.casters(), P = L.map(o => o.parent), au = r.shadowMap.autoUpdate, tm = r.toneMapping; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; L.forEach(o => { o.userData.v = o.visible; o.visible = true; }); sc.children = L; sc.matrixWorldAutoUpdate = false; r.setRenderTarget(this.frt); r.clear(); r.render(sc, c); r.setRenderTarget(null); sc.children = []; L.forEach((o, i) => { o.parent = P[i]; o.visible = o.userData.v; }); r.shadowMap.autoUpdate = au; r.toneMapping = tm;
+    ATM.fsM.value.set(_m.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse).elements); ATM.fsP.value.set([2 * S / this.Q.far, this.Q.far, 1.2 * (2 * S / this.Q.far) / 8990, this.Q.ao ? 1 : 0]);
   }
   bakeEnv() { const o = this.env; this.env = this.pm.fromScene(this.envScene, 0, .1, 100); this.scene.environment = this.env.texture; o?.dispose(); }
   makeClouds() {
