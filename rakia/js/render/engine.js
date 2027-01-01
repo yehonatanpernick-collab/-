@@ -6,6 +6,7 @@ import { Terrain } from './terrain.js';
 import { Post } from './post.js';
 import { MAXD } from './urban.js';
 import { Shadows } from './shadows.js';
+import { setupAirfields } from '../world/airfields.js';
 
 const HALTON = []; for (let i = 1; i <= 16; i++) { const h = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }; HALTON.push([h(i, 2) - 0.5, h(i, 3) - 0.5]); }
 export function noiseTexture(r) { // four independent tiling fbm fields
@@ -30,10 +31,10 @@ export class Engine {
     const r = this.r, q = this.q, s = sizes; const lay = async (pre, n, ext, size, full) => Promise.all(Array.from({ length: n }, (_, i) => bitmap(`${base}tex/${pre}${i}.${ext}`, s[pre + i], size < full ? { resizeWidth: size, resizeHeight: size, resizeQuality: 'high' } : {})));
     const [meso, micro, farm, farmT, A, B, C, sdf] = await Promise.all([lay('meso', 8, 'webp', q.meso, 1024), lay('micro', 8, 'jpg', q.micro, 1024), bitmap(base + `tex/farm${q.farm}k.webp`, s['farm' + q.farm + 'k']), bitmap(base + 'tex/farmtrees.png', s.farmtrees), bitmap(base + 'map/ctlA.webp', s.ctlA), bitmap(base + 'map/ctlB.webp', s.ctlB), bitmap(base + 'map/ctlC.webp', s.ctlC), bitmap(base + 'map/sdf.webp', s.sdf)]);
     u('tMeso', arrayTexture(r, meso, q.meso, { srgb: true, aniso: q.aniso })); u('tMicro', arrayTexture(r, micro, q.micro, { aniso: q.aniso })); u('tFarm', imageTexture(r, farm, { srgb: true, aniso: q.aniso })); u('tFarmT', imageTexture(r, farmT, {})); this.ctlC = bitmapPixels(C, 1024, 1024); this.ctlA = bitmapPixels(A, 1024, 1024); this.farmTreePx = bitmapPixels(farmT, 512, 512);
-    u('tCtl', arrayTexture(r, [A, B, C], 2048, { aniso: 1 })); U.tCtl.value && this.clampArr(U.tCtl.value); u('tSdf', imageTexture(r, sdf, { repeat: false, aniso: 4 })); for (const b of [...meso, ...micro, farm, farmT, A, B, C, sdf]) b.close && b.close();
+    u('tCtl', arrayTexture(r, [A, B, C], 2048, { aniso: 1 })); U.tCtl.value && this.clampArr(U.tCtl.value); u('tSdf', imageTexture(r, sdf, { repeat: false, aniso: 4 })); this.sdfPx = bitmapPixels(sdf, 2048, 2048); for (const b of [...meso, ...micro, farm, farmT, A, B, C, sdf]) b.close && b.close();
   }
   clampArr(t) { const gl = this.gl, g = this.r.properties.get(t).__webglTexture; gl.bindTexture(gl.TEXTURE_2D_ARRAY, g); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); this.r.resetState(); }
-  setWorld(world) { this.wd = world; this.terrain = new Terrain(this.r, world, this.q); this.world.add(this.terrain.mesh); }
+  setWorld(world) { this.wd = world; setupAirfields(world, this); this.terrain = new Terrain(this.r, world, this.q); this.world.add(this.terrain.mesh); }
   add(m) { this.modules.push(m); return m; }
   resize(w, h) { // css pixels * dpr already applied
     const H = Math.min(h, this.q.maxH), W = Math.round(w * H / h); this.W = W; this.H = H; this.r.setSize(W, H, false); this.setScale(this.scale, true);

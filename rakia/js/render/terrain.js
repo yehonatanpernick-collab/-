@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Pass, rt, U, u, pick, HEAD, WORLD, H_STEP, H_BASE } from '../core.js';
 import { CONST, ATM, ATM_LUT, HEIGHT, NENC, SHADOW, IRR } from './glsl.js';
 import { URBAN } from './urban.js';
+import { AIRF } from '../world/airfields.js';
 
 export const GROUND = `
 uniform sampler2D tNrm; uniform highp sampler2DArray tCtl; uniform sampler2D tSdf; uniform highp sampler2DArray tMeso; uniform highp sampler2DArray tMicro; uniform sampler2D tFarm; uniform sampler2D tNoise; uniform vec2 uCamM;
@@ -14,7 +15,7 @@ in vec3 position; in vec4 aNode; uniform mat4 uVP; uniform float uLodR; uniform 
 void main(){ vec2 g=position.xz; float sz=aNode.z,lod=aNode.w; vec2 xz=aNode.xy+g*sz; float h=hTex(ivec2((xz+32768.)/16.)); vec3 dd=vec3(xz.x,h,xz.y)-uCam; float d=length(dd); float r=uLodR*exp2(lod); float m=sat((d-r*.78)/(r*.2)); vec2 fr=fract(g*GRID*.5)*2./GRID; xz-=fr*sz*m;
   h=lod<1.5?hCub(xz):hBil(xz); vec2 rel=(aNode.xy-uCam.xz)+(g-fr*m)*sz; vWp=vec3(xz.x,h,xz.y); vRp=vec3(rel.x,h-uCam.y-curve(rel),rel.y); gl_Position=uVP*vec4(vRp,1.); float km=max(h,0.)*1e-3; vSunC=uSunE*sunT(km,uSun.y); vMoonC=uMoonE*sunT(km,uMoon.y); }
 `;
-const FRAG = HEAD + CONST + NENC + HEIGHT + GROUND + SHADOW + IRR + URBAN + `
+const FRAG = HEAD + CONST + NENC + HEIGHT + GROUND + SHADOW + IRR + URBAN + AIRF + `
 uniform sampler2D tFarmT; uniform vec3 uSun,uMoon; uniform float uTime,uLights,uWet,uSnowL; uniform vec4 uDet; // uDet.x: micro on
 in vec3 vRp; in vec3 vWp; in vec3 vSunC; in vec3 vMoonC; layout(location=0) out vec4 o;
 uniform vec3 uSkyW; 
@@ -47,9 +48,9 @@ void main(){
   // --- towns
   float em=0.; vec3 emc=vec3(0.); float paved=0.; if(C.r>.25){ float t=smoothstep(.45,.55,C.r+(nz.r-.5)*.1); if(t>.01){ vec4 e; vec3 c=urbanGround(xz,lx,dist,nf,e); alb=mix(alb,c,t); emc=e.rgb*t; paved=e.a*t; canopy*=1.-t; if(t>.5){mic=e.a>.5?6.:0.;} rough=mix(rough,.8,t*e.a);} }
   // --- airfield grass
-  if(C.b>.3){ float t=smoothstep(.4,.6,C.b+(nf.r-.5)*.15)*(1.-sm); vec3 g=mix(vec3(.105,.135,.045),vec3(.16,.155,.065),nz.g)*(.75+.5*nf.b); g*=1.+.07*sin(dot(lx,vec2(.97,.23))*.13); g=mix(g,vec3(.36,.23,.14)*(.7+.6*nf.b),ds); alb=mix(alb,g,t); mic=0.; }
+  if(C.b>.3){ float t=smoothstep(.4,.6,C.b+(nf.r-.5)*.15)*(1.-sm); vec3 g=mix(vec3(.105,.135,.045),vec3(.16,.155,.065),nz.g)*(.75+.5*nf.b); g*=1.+.07*sin(dot(lx,vec2(.97,.23))*.13); g=mix(g,vec3(.36,.23,.14)*(.7+.6*nf.b),ds); alb=mix(alb,g,t); mic=0.; canopy*=1.-t; if(t>.5){ float pv=airfield(xz,lx,dist,nf,nz,alb,rough); paved=max(paved,pv); if(pv>.5){mic=6.;micA=.45;} } }
   // --- roads and rivers
-  vec3 sd=texture(tSdf,muv).rgb; float rw=sd.b*255./4.; if(rw<16.&&C.r<.5){ float s=(sd.g*255.-128.)*.5; float a=abs(s); float e=fwidth(s)+.02; float rd=smoothstep(4.6+e,4.6-e,a); float sh=smoothstep(7.5+e,6.-e,a); alb=mix(alb,vec3(.20,.18,.15)*(.7+.6*nf.b),sh*.7); vec3 as=vec3(.058,.058,.062)*(.8+.4*nf.g); float ln=smoothstep(.12+e,.12-e*.2,a)*step(.45,fract((lx.x+lx.y)/18.))+smoothstep(.1+e,.1,abs(a-3.9)); as=mix(as,vec3(.55),ln*sat(1.-e*1.2)*.8); alb=mix(alb,as,rd); canopy*=1.-sh; if(rd>.5)mic=6.; paved=max(paved,rd); }
+  vec3 sd=texture(tSdf,muv).rgb; float rw=sd.b*255./4.; if(rw<16.&&C.r<.5&&C.b<.35){ float s=(sd.g*255.-128.)*.5; float a=abs(s); float e=fwidth(s)+.02; float rd=smoothstep(4.6+e,4.6-e,a); float sh=smoothstep(7.5+e,6.-e,a); alb=mix(alb,vec3(.20,.18,.15)*(.7+.6*nf.b),sh*.7); vec3 as=vec3(.058,.058,.062)*(.8+.4*nf.g); float ln=smoothstep(.12+e,.12-e*.2,a)*step(.45,fract((lx.x+lx.y)/18.))+smoothstep(.1+e,.1,abs(a-3.9)); as=mix(as,vec3(.55),ln*sat(1.-e*1.2)*.8); alb=mix(alb,as,rd); canopy*=1.-sh; if(rd>.5)mic=6.; paved=max(paved,rd); }
   float riv=(sd.r*255.-128.)*.5+(nf.r-.5)*3.; float water=0.; if(riv<9.){ float e=max(fwidth(riv),.6); water=smoothstep(e,-e,riv); alb=mix(alb,mix(alb*.6,vec3(.34,.31,.26)*(.6+.8*nf.b),.7),smoothstep(9.,2.,riv)*(1.-water)); canopy*=1.-water; }
   // --- small-scale detail near the viewer
   float nearK=uDet.x*smoothstep(900.,60.,dist); float midK=uDet.x*smoothstep(3600.,500.,dist); vec3 bump=vec3(0.); if(midK>.01&&water<.9){ vec3 m2=texture(tMicro,vec3(lx/32.,mic)).rgb; float l=mix(1.,m2.b*2.,midK*.7*micA); vec2 t=(m2.rg*2.-1.)*midK*micA*.55; if(nearK>.01){ vec3 m1=texture(tMicro,vec3(lx/4.,mic)).rgb; l*=mix(1.,m1.b*2.,nearK*.85); t+=(m1.rg*2.-1.)*nearK*.8; } alb*=l; bump=vec3(t.x,0.,-t.y); }
@@ -85,7 +86,7 @@ export class Terrain {
     const g = new THREE.InstancedBufferGeometry(), p = [], ix = []; for (let z = 0; z <= G; z++) for (let x = 0; x <= G; x++) p.push(x / G, 0, z / G);
     for (let z = 0; z < G; z++) for (let x = 0; x < G; x++) { const a = z * (G + 1) + x, b = a + 1, c = a + G + 1, d = c + 1; if ((x + z) & 1) ix.push(a, c, b, b, c, d); else ix.push(a, c, d, a, d, b); }
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); g.setIndex(ix); this.cap = 1600; this.inst = new THREE.InstancedBufferAttribute(new Float32Array(this.cap * 4), 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute('aNode', this.inst); g.instanceCount = 0; this.geo = g;
-    const names = ['uAtm', 'tTrans', 'tMulti', 'tHeight', 'uCam', 'uVP', 'uLodR', 'uSun', 'uSunE', 'uMoon', 'uMoonE', 'tNrm', 'tCtl', 'tSdf', 'tMeso', 'tMicro', 'tFarm', 'tFarmT', 'tNoise', 'uCamM', 'tTSh', 'tCSh', 'uCShO', 'uShSlant', 'uClH', 'tShad', 'uShM', 'uShP', 'uShB', 'uShS', 'tIrr', 'uTime', 'uLights', 'uWet', 'uSnowL', 'uDet', 'uSkyW', 'uDist', 'uDistN'];
+    const names = ['uAtm', 'tTrans', 'tMulti', 'tHeight', 'uCam', 'uVP', 'uLodR', 'uSun', 'uSunE', 'uMoon', 'uMoonE', 'tNrm', 'tCtl', 'tSdf', 'tMeso', 'tMicro', 'tFarm', 'tFarmT', 'tNoise', 'uCamM', 'tTSh', 'tCSh', 'uCShO', 'uShSlant', 'uClH', 'tShad', 'uShM', 'uShP', 'uShB', 'uShS', 'tIrr', 'uTime', 'uLights', 'uWet', 'uSnowL', 'uDet', 'uSkyW', 'uDist', 'uDistN', 'uAp', 'uAr', 'uPv', 'uPk', 'tDig', 'uRwN'];
     this.mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT.replace(/GRID/g, G.toFixed(1)), fragmentShader: FRAG, uniforms: pick(...names) });
     this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; this.shRow = 1e9; this.buildTree();
   }
