@@ -46,6 +46,7 @@ const HV = `uniform highp sampler2D hI,hO;uniform vec2 ext;
 const DETAIL = 'uniform highp sampler2DArray dtD,dtN;\n#define TD(l,p) texture(dtD,vec3(p,l))\n#define TN(l,p) texture(dtN,vec3(p,l))\n';
 
 export class World {
+  static HV = HV;
   constructor(scene, renderer, Q) { this.scene = scene; this.r = renderer; this.Q = Q; this.g = new T.Group(); scene.add(this.g); this.time = { value: 0 }; }
   dispose() { this.g.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) m.dispose(); }); for (const t of this.tx || []) t.dispose(); this.rt?.forEach(r => r.dispose()); this.scene.remove(this.g); this.dead = true; }
 
