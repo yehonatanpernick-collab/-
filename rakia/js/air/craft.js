@@ -6,7 +6,7 @@ import { CONST, ATM, ATM_LUT, SHADOW, IRR, PBR } from '../render/glsl.js';
 import { AP_GLSL } from '../render/atmosphere.js';
 import { LIVERY, LIV_LIB, decalTexture, DEC_RECTS } from './livery.js';
 
-const NAMES = ['uAtm', 'tTrans', 'tMulti', 'tAP', 'uSun', 'uMoon', 'uCam', 'tTSh', 'tCSh', 'uCShO', 'uShSlant', 'uClH', 'tShad', 'uShM', 'uShP', 'uShB', 'uShS', 'tIrr', 'tEnv', 'uEnvMip', 'tDepth', 'uNF', 'uCamR', 'tNoise', 'uLights', 'uTime', 'uAirSun', 'uAirMoon', 'uScr', 'uLayer', 'uCabin'];
+const NAMES = ['uAtm', 'tTrans', 'tMulti', 'tAP', 'uSun', 'uMoon', 'uCam', 'tTSh', 'tCSh', 'uCShO', 'uShSlant', 'uClH', 'tShad', 'uShM', 'uShP', 'uShB', 'uShS', 'tIrr', 'tEnv', 'uEnvMip', 'tDepth', 'uNF', 'uCamR', 'tNoise', 'uLights', 'uTime', 'uAirSun', 'uAirMoon', 'uScr', 'uLayer', 'uCabin', 'uAirDim'];
 const VERT = HEAD + `in vec3 position; in vec3 normal; in vec2 uv; in vec4 color; uniform mat4 modelMatrix,viewMatrix,projectionMatrix; out vec3 vRp; out vec3 vN; out vec3 vA; out vec3 vAN; out vec2 vUv; out float vAO; out float vZ;
 void main(){ vec4 w=modelMatrix*vec4(position,1.); vRp=w.xyz; vN=mat3(modelMatrix)*normal; vA=position; vAN=normal; vUv=uv; vAO=color.r; gl_Position=projectionMatrix*viewMatrix*w; vZ=gl_Position.w; }`;
 export const LAYER = `
@@ -15,7 +15,7 @@ float linZ(float d){ float z=d*2.-1.; return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-z*(uNF.
 float worldZ(){ return linZ(textureLod(tDepth,gl_FragCoord.xy*uScr,0.).r); }
 `;
 const FRAG = HEAD + CONST + ATM + ATM_LUT + AP_GLSL + SHADOW + IRR + PBR + LAYER + `
-uniform sampler2D tNoise; uniform vec3 uCam,uSun,uMoon,uAirSun,uAirMoon; uniform float uLights,uTime,uCabin; uniform vec4 uCol; uniform vec4 uM; uniform vec3 uEm; uniform float uSmk;
+uniform sampler2D tNoise; uniform vec3 uCam,uSun,uMoon,uAirSun,uAirMoon; uniform float uLights,uTime,uCabin,uAirDim; uniform vec4 uCol; uniform vec4 uM; uniform vec3 uEm; uniform float uSmk;
 #ifdef MAP_C
 uniform sampler2D tC;
 #endif
@@ -66,7 +66,7 @@ void main(){
   #ifdef GLASS
   { float nv=abs(dot(N,V)); vec3 Nf=dot(N,V)<0.?-N:N; float F=.045+.955*pow5(1.-nv); vec3 R=reflect(-V,Nf); vec3 H=normalize(V+uSun); float nh=sat(dot(Nf,H)); vec3 refl=envSpec(R,.02)*F; refl+=uAirSun*sh*min(ggx(.0025,nh)*.25,2200.)*F; float a=mix(uCol.a,1.,F*.6); vec3 tint=uCol.rgb*(skyIrr(Nf)+uAirSun*sh*.25*abs(ndl)/PI); if(uLayer.z>.5){ refl*=.38; a*=.35; } c=refl+tint*a; alpha=a; }
   #else
-  c=pbr(s,V,uSun,uAirSun,sh,uMoon,uAirMoon); c+=em; 
+  c=pbr(s,V,uSun,uAirSun,sh,uMoon,uAirMoon)*uAirDim; c+=em; 
   
   #ifndef LIV
   c+=s.alb*(1.-s.metal)*uCabin*vec3(1.,.72,.46)*.05*(1.-.5*vAO)*step(.5,uLayer.z);
@@ -152,11 +152,12 @@ function bake(g, m) { // dequantise into airframe metres
 }
 // The layer itself: everything that must stay crisp in front of the temporally filtered world
 export class AirLayer {
-  constructor(eng) { this.e = eng; this.craft = null; this.extra = []; u('uAirSun', new THREE.Vector3()); u('uAirMoon', new THREE.Vector3()); u('uScr', new THREE.Vector2(1, 1)); u('uLayer', new THREE.Vector4(1, 1, 0, 0)); u('uCabin', 0); this.cam = new THREE.PerspectiveCamera(60, 1, 0.1, 40000); this.near = 0.2; this.cockpit = false; }
+  constructor(eng) { this.e = eng; this.craft = null; this.extra = []; u('uAirSun', new THREE.Vector3()); u('uAirMoon', new THREE.Vector3()); u('uScr', new THREE.Vector2(1, 1)); u('uLayer', new THREE.Vector4(1, 1, 0, 0)); u('uCabin', 0); u('uAirDim', 1); this.cam = new THREE.PerspectiveCamera(60, 1, 0.1, 40000); this.near = 0.2; this.cockpit = false; }
   resize(w, h, W, H) { this.t && this.t.dispose(); this.t = rt(W, H, { samples: this.e.q.msaa, depth: true }); U.uScr.value.set(1 / W, 1 / H); this.W = W; this.H = H; }
   after(eng, dt, v) {
     const r = eng.r, c = this.cam; if (!this.craft && !this.extra.length) { v.air = null; return; }
-    const y = this.craft ? eng.pos.y + this.craft.root.position.y : eng.pos.y, s = eng.sunAt(Math.max(y, 1)); U.uAirSun.value.set(...s); U.uAirMoon.value.copy(U.uMoonE.value); c.fov = v.fov; c.aspect = this.W / this.H; c.near = this.near; c.far = 60000; c.quaternion.copy(v.quat); c.updateProjectionMatrix(); c.updateMatrixWorld(true); U.uLayer.value.set(this.cockpit ? 0 : 1, this.cockpit ? 0 : 1, this.cockpit ? 1 : 0, 0);
+    const y = this.craft ? eng.pos.y + this.craft.root.position.y : eng.pos.y, s = eng.sunAt(Math.max(y, 1)); const ic = eng.clouds ? eng.clouds.inS : 0; U.uAirSun.value.set(...s).multiplyScalar(1 - 0.93 * ic); U.uAirMoon.value.copy(U.uMoonE.value).multiplyScalar(1 - 0.9 * ic); U.uAirDim.value = 1 - ic * (0.22 + 0.36 * Math.min(1, U.uClW.value.z * 2)); // inside a cloud no sun reaches the aircraft
+    c.fov = v.fov; c.aspect = this.W / this.H; c.near = this.near; c.far = 60000; c.quaternion.copy(v.quat); c.updateProjectionMatrix(); c.updateMatrixWorld(true); U.uLayer.value.set(this.cockpit ? 0 : 1, this.cockpit ? 0 : 1, this.cockpit ? 1 : 0, 0);
     r.setRenderTarget(this.t); r.setClearColor(0x000000, 0); r.clear(true, true, false); if (this.craft) r.render(this.craft.scene, c); for (const x of this.extra) x.draw ? x.draw(r, c, eng, dt) : r.render(x, c); v.air = this.t.texture;
   }
 }
