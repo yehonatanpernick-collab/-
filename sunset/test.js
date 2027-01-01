@@ -36,7 +36,7 @@ const now = Date.parse('2026-12-31T08:00:00Z'), pl = M.plan(S, now);
 const time = Array.from({ length: 168 }, (_, i) => Date.parse(pl.days[0] + 'T00:00:00Z') / 1000 + i * 3600);
 const hourly = { time };
 for (const m of M.MODELS) for (const k of ['cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'precipitation'])
-  hourly[k + '_' + m.id] = time.map((_, i) => m.id === 'meteofrance_seamless' && i > 90 ? null : k === 'cloud_cover_high' ? 40 : 0);
+  hourly[k + '_' + (m.om || m.id)] = time.map((_, i) => m.id === 'meteofrance_seamless' && i > 90 ? null : k === 'cloud_cover_high' ? 40 : 0);
 const r = M.build(S, { plan: pl, forecast: pl.points.map(() => ({ hourly })), air: null, met: null }, now);
 assert.equal(r.sites.length, S.length); assert.equal(r.sites[0].days[0].models.length, M.MODELS.length); assert.equal(r.sites[0].days[6].models.length, M.MODELS.length - 1);
 require('./climate.js');
@@ -49,6 +49,7 @@ assert(blue[0][6] > 75 && blue[6][6] < 72 && far(blue[6]) < far(blue[0]) * .8); 
 const only = id => ({ plan: pl, forecast: pl.points.map(() => ({ hourly: Object.fromEntries(Object.entries(hourly).filter(([k]) => k === 'time' || k.endsWith(id))) })), air: null, met: null });
 const one = M.build(S, only('gfs_seamless'), now).sites[0].days[1].kinds;
 assert(far(one) < far(days[1]));                   // and so does a single model
+assert.deepEqual(M.build(S, only('ecmwf_aifs025_single'), now).sources.models, ['ecmwf_aifs']);   // Open-Meteo has its own name for the best model
 // Asked for one model only, Open-Meteo leaves its name out of the answer.
 const bare = { ...only('gfs_seamless'), asked: ['meteofrance_seamless'], forecast: pl.points.map(() => ({ hourly: { time, cloud_cover_low: hourly.cloud_cover_low_gfs_seamless, cloud_cover_mid: hourly.cloud_cover_mid_gfs_seamless, cloud_cover_high: hourly.cloud_cover_high_gfs_seamless, precipitation: hourly.precipitation_gfs_seamless } })) };
 assert.deepEqual(M.build(S, bare, now).sources.models, ['meteofrance_seamless']);

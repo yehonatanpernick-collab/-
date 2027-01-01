@@ -60,7 +60,7 @@ const glow = (site, date, name) => {
 // Weights: the first three were checked against photographs, the best of them counts three times. The rest have no
 // public archive to check against, so each gets one plain vote.
 const MODELS = [
-  { id: 'ecmwf_aifs', name: 'AIFS (בינה מלאכותית, ECMWF)', w: 3, direct: true },   // only in the daily update
+  { id: 'ecmwf_aifs', name: 'AIFS (בינה מלאכותית, ECMWF)', w: 3, om: 'ecmwf_aifs025_single' },   // om: its name at Open-Meteo
   { id: 'gfs_seamless', name: 'GFS (אמריקאי)', w: 1 },
   { id: 'ukmo_seamless', name: 'UKMO (בריטי)', w: 1 },
   { id: 'ecmwf_ifs025', name: 'ECMWF (אירופי)', w: 1 },
@@ -69,6 +69,7 @@ const MODELS = [
 ];
 // MET Norway's forecast for this region is itself driven by ECMWF, so it adds only half a vote.
 const METNO = { id: 'metno', name: 'MET Norway (נורווגי)', w: 0.5 };
+const atOM = id => (MODELS.find(m => m.id === id) || {}).om || id;
 const VARS = ['cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'precipitation'];
 
 function dest(lat, lon, az, km) {
@@ -142,12 +143,12 @@ function hoursOf(sites, days) {
 const again = f => f().catch(e => g.FETCH_AGAIN ? new Promise(r => setTimeout(r, g.FETCH_AGAIN)).then(f) : Promise.reject(e));
 // direct = output of tools/models.py: models read from the weather services themselves.
 async function fetchAll(sites, now, onStep = () => {}, direct = null) {
-  const pl = plan(sites, now), asked = MODELS.filter(m => !m.direct && !(direct && direct[m.id])).map(m => m.id);
+  const pl = plan(sites, now), asked = MODELS.filter(m => !(direct && direct[m.id])).map(m => m.id);
   const range = `&start_date=${pl.days[0]}&end_date=${pl.days[DAYS - 1]}&timezone=UTC&timeformat=unixtime`;
   onStep('forecast', 'load'); onStep('air', 'load'); onStep('metno', 'load');
   const step = (name, p) => p.then(v => { onStep(name, 'ok'); return v; }, e => { onStep(name, 'err', e.message); return null; });
   const [forecast, air, met] = await Promise.all([
-    step('forecast', again(() => getJSON('https://api.open-meteo.com/v1/forecast?' + coords(pl.points) + '&hourly=' + VARS.join(',') + '&daily=sunset&models=' + asked.join(',') + range)).then(asList)),
+    step('forecast', again(() => getJSON('https://api.open-meteo.com/v1/forecast?' + coords(pl.points) + '&hourly=' + VARS.join(',') + '&daily=sunset&models=' + asked.map(atOM).join(',') + range)).then(asList)),
     // CAMS only reaches about five days, so ask by number of days rather than by date range.
     step('air', again(() => getJSON('https://air-quality-api.open-meteo.com/v1/air-quality?' + coords(sites.map(s => [s.lat, s.lon])) + '&hourly=aerosol_optical_depth,dust&forecast_days=7&timezone=UTC&timeformat=unixtime')).then(asList)),
     step('metno', metAll(sites.map(s => [s.lat, s.lon]))
@@ -253,7 +254,7 @@ function build(sites, raw, now) {
     }
     const h = forecast[pt] && forecast[pt].hourly; if (!h) return null;
     const only = raw.asked && raw.asked.length === 1;                // Open-Meteo names the model only when asked for several
-    const v = VARS.map(k => at(h.time, only ? raw.asked[0] === model && h[k] : h[k + '_' + model], sec));
+    const v = VARS.map(k => at(h.time, only ? raw.asked[0] === model && h[k] : h[k + '_' + atOM(model)], sec));
     return v[0] == null || v[1] == null || v[2] == null ? null : { low: v[0] / 100, mid: v[1] / 100, high: v[2] / 100, rain: v[3] || 0 };
   };
   const out = sites.map((s, si) => ({
