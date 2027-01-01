@@ -1,0 +1,65 @@
+// Shared renderer plumbing: global uniforms, fullscreen passes, render targets, loaders.
+import * as THREE from 'three';
+export const WORLD = 65536;                 // metres across the map
+export const H_STEP = 0.075, H_BASE = -600; // height quantisation
+export const U = {};                        // every shared uniform lives here, referenced by all materials
+export const u = (name, value) => { const e = U[name]; if (!e) U[name] = { value }; else if (value != null && e.value == null) e.value = value; return U[name]; };
+export const pick = (...names) => { const o = {}; for (const n of names) { if (!U[n]) U[n] = { value: null }; o[n] = U[n]; } return o; };
+
+const tri = new THREE.BufferGeometry();
+tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+const fsCam = new THREE.Camera();
+export const FS_VERT = `precision highp float; in vec3 position; out vec2 vUv; void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }`;
+export const HEAD = `precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray; precision highp sampler3D; precision highp usampler2D; precision highp samplerCube; precision highp sampler2DShadow;\n`;
+
+export class Pass {
+  constructor(frag, uniforms = {}, opt = {}) {
+    this.material = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: FS_VERT, fragmentShader: HEAD + frag, uniforms, defines: opt.defines || {}, depthTest: false, depthWrite: false, blending: opt.blending ?? THREE.NoBlending, transparent: !!opt.blending });
+    if (opt.blending === THREE.CustomBlending) Object.assign(this.material, { blendSrc: opt.src, blendDst: opt.dst, blendEquation: THREE.AddEquation });
+    this.mesh = new THREE.Mesh(tri, this.material); this.mesh.frustumCulled = false; this.scene = new THREE.Scene(); this.scene.add(this.mesh); this.scene.matrixWorldAutoUpdate = false;
+  }
+  get uniforms() { return this.material.uniforms; }
+  render(r, target, clear = false) { r.setRenderTarget(target); r.autoClear = clear; r.render(this.scene, fsCam); }
+}
+export function rt(w, h, o = {}) {
+  const t = new THREE.WebGLRenderTarget(w, h, { format: o.format ?? THREE.RGBAFormat, type: o.type ?? THREE.HalfFloatType, minFilter: o.min ?? THREE.LinearFilter, magFilter: o.mag ?? THREE.LinearFilter, wrapS: o.wrap ?? THREE.ClampToEdgeWrapping, wrapT: o.wrapT ?? o.wrap ?? THREE.ClampToEdgeWrapping, depthBuffer: !!o.depth, stencilBuffer: false, generateMipmaps: !!o.mips, samples: o.samples ?? 0, count: o.count ?? 1, colorSpace: THREE.NoColorSpace });
+  if (o.internal) for (const x of t.textures) x.internalFormat = o.internal;
+  if (o.aniso) for (const x of t.textures) x.anisotropy = o.aniso;
+  return t;
+}
+// ---- loading with byte progress ----
+export const progress = { total: 0, done: 0, label: '', on: null };
+export async function fetchBytes(url, size = 0) {
+  progress.total += size; let last = 0;
+  const bump = n => { progress.done += n - last; last = n; progress.on && progress.on(); };
+  for (let k = 0; ; k++) {
+    try {
+      const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status);
+      if (!r.body || !r.body.getReader) { const b = await r.arrayBuffer(); bump(size || b.byteLength); return new Uint8Array(b); }
+      const rd = r.body.getReader(), parts = []; let n = 0;
+      for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; if (size) bump(Math.min(n, size)); }
+      const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } if (size) bump(size); return out;
+    } catch (e) { if (k >= 2) throw e; last = 0; await new Promise(s => setTimeout(s, 500 * (k + 1))); }
+  }
+}
+export async function bitmap(url, size, opt) { const b = await fetchBytes(url, size); return createImageBitmap(new Blob([b]), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', ...opt }); }
+export function bitmapPixels(bm, w = bm.width, h = bm.height) { const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }); const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bm, 0, 0, w, h); return x.getImageData(0, 0, w, h).data; }
+// 2D array texture filled layer by layer from images, with GPU mipmaps
+export function arrayTexture(renderer, images, size, { srgb = false, aniso = 4 } = {}) {
+  const gl = renderer.getContext(), t = new THREE.DataArrayTexture(null, size, size, images.length);
+  const g = gl.createTexture(), levels = Math.floor(Math.log2(size)) + 1;
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY, g); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, srgb ? gl.SRGB8_ALPHA8 : gl.RGBA8, size, size, images.length);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+  images.forEach((im, i) => { if (im.data) gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, size, size, 1, gl.RGBA, gl.UNSIGNED_BYTE, im.data); else gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, size, size, 1, gl.RGBA, gl.UNSIGNED_BYTE, im); });
+  gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  const ex = gl.getExtension('EXT_texture_filter_anisotropic'); if (ex && aniso > 1) gl.texParameterf(gl.TEXTURE_2D_ARRAY, ex.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(aniso, gl.getParameter(ex.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  adopt(renderer, t, g); return t;
+}
+export function adopt(renderer, t, g) { const p = renderer.properties.get(t); p.__webglTexture = g; p.__webglInit = true; p.__version = t.version = 1; t.isRenderTargetTexture = true; renderer.resetState(); }
+export function imageTexture(renderer, im, { srgb = false, aniso = 4, repeat = true, mips = true, nearest = false } = {}) {
+  const t = new THREE.Texture(im); t.flipY = false; t.premultiplyAlpha = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.generateMipmaps = mips; t.minFilter = nearest ? THREE.NearestFilter : mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.magFilter = nearest ? THREE.NearestFilter : THREE.LinearFilter; t.anisotropy = aniso; t.needsUpdate = true; renderer.initTexture(t); return t;
+}
+export const clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t, sat = x => x < 0 ? 0 : x > 1 ? 1 : x;
+export const smooth = (a, b, x) => { x = sat((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));

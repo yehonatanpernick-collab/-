@@ -1,0 +1,32 @@
+// Per-aircraft recipe. Positions are metres in the airframe frame unless noted: x right, y up, z aft.
+const sideSplit = (p, h, gL, gR) => { const L = [], R = []; for (const c of h.components(p)) (c.c[0] < 0 ? L : R).push(c.q); return [...L.map(q => ({ ...q, g: gL })), ...R.map(q => ({ ...q, g: gR }))]; };
+// cut region: plan-view hinge line (x0,z0)-(x1,z1) with x1>x0 (|x| given, side = -1 left / 1 right), everything aft of it inside the span
+const surf = (side, x0, z0, x1, z1, y0 = -9, y1 = 9, zMax = 99) => [p => p[0] * side - x0, p => x1 - p[0] * side, p => p[2] - (z0 + (z1 - z0) * (p[0] * side - x0) / (x1 - x0)), p => p[1] - y0, p => y1 - p[1], p => zMax - p[2]];
+const fin = (y0, z0, y1, z1, xMin = -9, side = 1, yTop = 99) => [p => p[1] - y0, p => p[2] - (z0 + (z1 - z0) * (p[1] - y0) / (y1 - y0)), p => p[0] * side - xMin, p => yTop - p[1]];
+// g: group, a/b: hinge end points
+const pair = (g, x0, z0, x1, z1, y0, y1, o = {}) => [-1, 1].map(s => ({ g: g + (s < 0 ? 'L' : 'R'), planes: surf(s, x0, z0, x1, z1, o.lo, o.hi, o.zMax), p: [x0 * s, y0, z0], a: [x1 * s, y1, z1], mats: o.mats }));
+export const CFG = {
+  // light trainer
+  c172: { uid: 'c9cadc2f026946da8cf9715a683739e9', nose: 'zpos', scale: 2.98, origin: [0, 0.40, 0.505], tex: 1024, error: 0.0016,
+    group: ({ name, mat }) => { const n = +name.replace('Object_', ''); if ([72, 74, 76, 78, 79, 114, 116, 48, 105, 104].includes(n)) return null; if ([30, 39, 40].includes(n)) return 'prop'; if ([8, 6].includes(n)) return 'rud'; if (n === 28) return 'elev'; if (n === 44) return 'flap'; if (n === 46) return 'ail'; if ([34, 37, 123].includes(n)) return 'glass'; if ([35, 56, 60, 62, 64, 66, 68, 70, 81, 83, 84, 85, 86, 87, 88, 90, 92, 94, 96, 98, 100, 102, 107, 122].includes(n)) return 'int'; if ([15, 17, 19, 20, 22, 24, 109, 110, 118].includes(n)) return 'gear'; return 'body'; },
+    split: (p, h) => p.g === 'flap' ? sideSplit(p, h, 'flapL', 'flapR') : p.g === 'ail' ? sideSplit(p, h, 'ailL', 'ailR') : p.name === 'Object_112' ? [p, mirror(p)] : null,
+    err: { Interior_2: 0.006, Interior: 0.003, Tyre: 0.003 }, mats: { Body: { drop: 'cnr' }, 'Material.004': { drop: 'nc' }, Screw: { drop: 'nr' }, Window: { drop: 'cn' } } },
+  // racing warbird: bombs removed, main gear swings inwards
+  p51: { uid: '484ca389c79b45c38d44ee224807e1ae', nose: 'zpos', scale: 1.775, origin: [0, 0.0, 0.42], tex: 1024, error: 0.0015,
+    group: ({ name }) => { if (/pSphere8|pSphere9|pCylinder8|pCylinder9/.test(name)) return null; if (/pSphere10|pCube40/.test(name)) return 'prop'; if (/pCube31|pCylinder10/.test(name)) return 'gearL'; if (/pCube34|pCylinder12/.test(name)) return 'gearR'; if (/pCylinder11/.test(name)) return 'gearT'; if (/pSphere1_/.test(name)) return 'glass'; if (/pCylinder15|pCylinder16/.test(name)) return 'gearD'; return 'body'; },
+    err: { gearD: 0.01 }, mats: { material: { drop: 'c' }, tres: { drop: 'c' } },
+    cuts: [...pair('ail', 2.25, 1.25, 5.45, 0.70, -0.30, 0.02, { lo: -0.9, hi: 0.5 }), ...pair('flap', 0.66, 1.50, 2.22, 1.25, -0.45, -0.30, { lo: -0.95, hi: 0.1 }), ...pair('elev', 0.19, 5.25, 2.0, 5.25, 0.56, 0.56, { lo: 0.35, hi: 0.78 }), { g: 'rud', planes: fin(0.05, 5.68, 1.95, 5.64), p: [0, 0.05, 5.68], a: [0, 1.95, 5.64] }] },
+  // business jet
+  miljet: { uid: 'c9c7a5d09850485bbe198c793078c50f', nose: 'zneg', scale: 25, origin: [0, 0.078, 0.02], tex: 1024, error: 0.002, group: ({ mat }) => /material_7|material_2|material_3|int_light|material_4|material_5|material_6/.test(mat) ? 'int' : mat === 'material_8' ? 'glass' : 'body', 
+    split: (p, h) => p.mat !== 'material_0' ? null : h.components(p).map(c => { const [x, y, z] = c.c, s = x < 0 ? 'L' : 'R', big = c.n > 800; let g = 'body'; if (!big) { if (c.hi[1] < -1.0 && z < -5) g = 'gearN'; else if (c.hi[1] < -0.55 && Math.abs(x) > 0.5 && Math.abs(x) < 2.1 && z < 0.45) g = 'gear' + s; else if (c.lo[2] > 0.45 && c.hi[2] < 1.95 && c.hi[1] < -0.55 && Math.abs(x) > 1.1 && Math.abs(x) < 4.72) g = 'flap' + s; } return { ...c.q, g }; }),
+    cuts: [...pair('ail', 4.69, 1.64, 7.60, 2.86, -0.60, -0.55, { lo: -0.9, hi: -0.2 }), ...pair('elev', 0.68, 6.60, 3.0, 7.57, 0.24, 0.24, { lo: 0.05, hi: 0.45 }), { g: 'rud', planes: fin(2.05, 6.60, 3.95, 7.52), p: [0, 2.05, 6.60], a: [0, 3.95, 7.52] }] },
+  // stealth fighter with the original gear animation
+  f35: { uid: 'a06d6113cfb44a0aa7b8f17106aca9c4', nose: 'zpos', scale: 0.5316, origin: [0, 2.35, -0.6], tex: 1024, error: 0.002, anim: [0.04, 7.2],
+    group: ({ name, mat }) => mat === 'mat_6' || mat === 'mat_10' ? 'pilot' : mat === 'mat_15' ? 'glass' : mat === 'mat_14' ? 'pilot' : 'body', 
+    cuts: [...pair('flap', 1.88, 3.60, 4.835, 2.975, -0.08, -0.06, { lo: -0.6, hi: 0.2, zMax: 4.28, mats: ['mat_4'] }), ...[-1, 1].map(s => ({ g: 'stab' + (s < 0 ? 'L' : 'R'), planes: [p => p[0] * s - 1.82, p => p[2] - 4.32, p => 0.35 - p[1], p => p[1] + 0.7], mats: ['mat_4'], p: [0.8 * s, -0.02, 5.9], a: [3.3 * s, -0.02, 5.9] })), ...[-1, 1].map(s => ({ g: 'stab' + (s < 0 ? 'L' : 'R'), planes: [p => p[0] * s - 0.72, p => 1.82 - p[0] * s, p => p[2] - 6.09, p => 0.2 - p[1], p => p[1] + 0.6], mats: ['mat_4'], p: [0.8 * s, -0.02, 5.9], a: [3.3 * s, -0.02, 5.9] })), ...[-1, 1].map(s => ({ g: 'rud' + (s < 0 ? 'L' : 'R'), planes: fin(0.27, 5.16, 2.03, 6.27, 1.0, s), mats: ['mat_4'], p: [1.48 * s, 0.27, 5.16], a: [2.12 * s, 2.03, 6.27] }))] },
+  // long-haul airliner
+  b789: { uid: 'd383b7e3b858407e8cff7365820cc4dd', nose: 'xneg', scale: 0.95, origin: [-1.9, 5.6, -0.304], tex: 1024, error: 0.009, rigidTol: 0.12, anim: [0.04, 3.7],
+    group: ({ path, mat }) => /Engine Left_63/.test(path) ? 'fanL' : /Engine Right_66/.test(path) ? 'fanR' : 'body', crease: 38, noUV: true, 
+    cuts: [...pair('flap', 2.95, 1.58, 9.98, 1.72, 0.85, 1.35, { lo: -0.5, hi: 3.2, zMax: 2.95 }), ...pair('flop', 10.02, 1.72, 20.36, 6.0, 1.35, 2.25, { lo: 0.2, hi: 4 }), ...pair('ail', 20.9, 6.35, 25.5, 8.35, 2.4, 3.1, { lo: 1.2, hi: 5 }), ...pair('elev', 1.6, 26.45, 9.3, 29.6, 2.65, 3.2, { lo: 1.6, hi: 4.2 }), { g: 'rud', planes: fin(3.95, 24.25, 12.35, 28.9), p: [0, 3.95, 24.25], a: [0, 12.35, 28.9] }] },
+};
+export function mirror(p) { const pos = p.pos.slice(), nrm = p.nrm.slice(), idx = p.idx.slice(); for (let i = 0; i < pos.length; i += 3) { pos[i] = -pos[i]; nrm[i] = -nrm[i]; } for (let i = 0; i < idx.length; i += 3) { const a = idx[i]; idx[i] = idx[i + 1]; idx[i + 1] = a; } return { ...p, pos, nrm, idx }; }
