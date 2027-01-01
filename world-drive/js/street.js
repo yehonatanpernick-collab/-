@@ -1,6 +1,7 @@
 // Street furniture around the player: lamp posts, parked cars, benches, bins and signs. Everything is instanced and placed from the real road network.
 import * as T from 'three';
 import { contacts } from './contact.js';
+import { KERB } from './ground.js';
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 const PAINT = [0xf2f2f0, 0xe4e4e0, 0x1b1c1f, 0x26282b, 0x8d9297, 0xb4b8bb, 0x6d1216, 0x1f3a63, 0xd8d6cf, 0x3c4146, 0x2d4a3a, 0x9a7b4f];
 
@@ -49,7 +50,7 @@ export class Street {
     const M = new T.Matrix4(), Q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), one = new T.Vector3(1, 1, 1), col = new T.Color(); w.props = new Map();
     const solid = (X, Z, r, y) => { const k = Math.floor(X / 12) * 65536 + Math.floor(Z / 12); let l = w.props.get(k); if (!l) w.props.set(k, l = []); l.push([X, Z, r, y]); };
     for (const [n, L] of Object.entries(put)) { const m = this.m[n]; if (!m) continue; L.sort((a, b) => a[0] - b[0]); const N = Math.min(L.length, m.instanceMatrix.count);
-      for (let i = 0; i < N; i++) { const [, X, Z, yaw, rad, h] = L[i], y = w.height(X, Z); let pitch = 0; if (n === 'car') { const fx = -Math.sin(yaw) * 1.4, fz = -Math.cos(yaw) * 1.4; pitch = Math.atan2(w.height(X + fx, Z + fz) - w.height(X - fx, Z - fz), 2.8); m.setColorAt(i, col.set(PAINT[h * 977 % 1 * PAINT.length | 0])); for (const s of [-.95, 0, .95]) solid(X + fx * s, Z + fz * s, .92, y); } else solid(X, Z, rad, y); M.compose(v.set(X, y, Z), Q.setFromEuler(e.set(pitch, yaw, 0, 'YXZ')), one); m.setMatrixAt(i, M); if (n === 'car') this.cs.setMatrixAt(i, M.scale(v.set(2, 1, 4.7))); }
+      for (let i = 0; i < N; i++) { const [, X, Z, yaw, rad, h] = L[i], y = w.height(X, Z) + (n === 'car' ? 0 : KERB); let pitch = 0; if (n === 'car') { const fx = -Math.sin(yaw) * 1.4, fz = -Math.cos(yaw) * 1.4; pitch = Math.atan2(w.height(X + fx, Z + fz) - w.height(X - fx, Z - fz), 2.8); m.setColorAt(i, col.set(PAINT[h * 977 % 1 * PAINT.length | 0])); for (const s of [-.95, 0, .95]) solid(X + fx * s, Z + fz * s, .92, y); } else solid(X, Z, rad, y); M.compose(v.set(X, y, Z), Q.setFromEuler(e.set(pitch, yaw, 0, 'YXZ')), one); m.setMatrixAt(i, M); if (n === 'car') this.cs.setMatrixAt(i, M.scale(v.set(2, 1, 4.7))); }
       m.count = N; if (n === 'car') { this.cs.count = N; this.cs.instanceMatrix.needsUpdate = true; } m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }
   dispose() { this.g.removeFromParent(); this.cs?.dispose(); for (const m of Object.values(this.m)) m.geometry !== this.shared && m.geometry.dispose(); if (this.w) this.w.props = null; }

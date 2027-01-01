@@ -1,0 +1,23 @@
+-3228 -698 h Grand Caynon
+-3089 707 f Maswik Pizza Pub
+-2645 371 h Thunderbird Lodge
+-2772 342 h Bright Angel Lodge
+-2740 322 h Phantom Ranch
+-2727 353 f Arizona Steakhouse
+-2764 332 f Bright Angel Fountain
+-2756 341 b Fred Harvey Tavern
+-2786 326 c Canyon Coffee House
+-2722 350 f The Arizona Room
+-2781 336 s Bright Angel Gift Shop
+-2570 320 h Kachina Lodge
+-2487 288 f El Tovar Dining Room
+-2496 286 h El Tovar Lodge
+-2410 246 s Hopi House
+-2459 269 s El Tovar Gift Shop
+-2518 293 h Grand Canyon Lodges
+-2542 350 h Colter Hall
+-2556 1126 h Grand Canyon Lodges
+-894 652 h Yavapai Lodge
+-891 648 h Delaware North
+15 162 c Cafe at Mather Point
+1378 -5100 h Phantom Ranch

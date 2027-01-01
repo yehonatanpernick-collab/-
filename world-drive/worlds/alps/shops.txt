@@ -1,0 +1,410 @@
+-4410 1807 h Solvay Hut
+-3321 1414 h Hörnlihütte
+-2533 -1039 f Restaurant Stafelalp
+-2530 -1037 f Stafelalp
+-750 439 f Restaurant Schwarzsee
+-587 799 f Käsestube Furgg
+-217 -1277 f Restaurant Z'Mutt
+-398 -961 f Furri
+78 -3895 h Hotel du Trift
+157 2630 s ice shop
+171 2638 f Ice Pizzeria
+423 3430 h Gandegghütte
+637 -926 h Silvana Mountain Hotel
+642 -921 f Restaurant Gitz-Gadi
+630 -759 f MARMO Zermatt
+644 -678 f Familie Perren
+707 -786 s Zermatt Keramik
+925 -1284 f Restaurant Zum See
+832 -724 f Restaurant Furri
+855 -767 f Restaurant Farmerhaus
+1006 -621 f Aroleid Restaurant
+1016 -624 f Bergrestaurant Simi
+1224 -1337 f Bergrestaurant Blatten
+1236 -1374 h Chalet Harmonie
+1301 -691 f Restaurant Alm
+1403 -3031 f Edelweiss Zermatt
+1512 -731 f Restaurant Ritti
+1770 -2409 h Hotel Coeur des Alpes
+1778 -2422 g Hennu-stall Ag
+1739 -2246 f Klein Matterhorn
+1753 -2222 s Dorsaz Sport
+1740 -2254 b Schmuggler Höhle
+1794 -2296 h Hotel Antares****
+1704 -2309 m Hair&Beauty By Isa
+1770 -2289 h Apartment Chatillon
+1697 -2104 h Hotel Plateau-Rosa
+1708 -2162 h Suitenhotel Zurbriggen
+1727 -2010 f Restaurant Bergstube
+1646 -2137 b Bar 22 Zermatt
+1746 -1819 h Haus Galileo
+1900 -3006 h Haus Zer Schmittu
+1969 -2824 h The Omnia
+1994 -2905 h Romantica
+1912 -2833 h Chalet Eos
+2000 -2686 f Restaurant Weisshorn
+1986 -2712 s Kristallgeheimnis
+1991 -2690 f Du Pont
+1901 -2727 h Le Petit Charme Inn
+1843 -2667 h Hotel Sonne Zermatt
+1968 -2688 f Take it Döner
+1843 -2668 f Apas TAPAS
+1950 -2693 f Ismaili Ismen
+1943 -2634 h Chalet Schtuba Zermatt
+1955 -2682 h Mountain Exposure
+1957 -2658 h Haus Genepy
+1942 -2668 h Mountain Exposure
+1995 -2706 f Cafe Eu Pont
+1980 -2458 h Firefly Boutique Hotel
+1999 -2543 h Haus Astral
+1957 -2458 h Matterhorn Hostel
+1968 -2466 f Sparky's
+1951 -2466 f Sparky's
+1936 -2582 h Haus Perelia
+1802 -2304 h Antares
+1810 -2338 h Sun Valley Lodge
+1827 -2340 c La Taverne
+1811 -2180 h Hotel Berghof
+1802 -2057 h Anita
+1944 -2135 h Chalet Coral
+1891 -2074 h Haus Andorra
+1970 -2098 h Alpchalets Zermatt
+1922 -2063 h Chalet Aldica
+1956 -1951 f Restaurant Waldhaus
+1856 -1844 f Genepy
+1923 -1951 h Chalet Herbi
+1920 -1941 h Haus Gloria
+1987 -1779 h Chalet Talisman
+1897 -1719 f Filet et Fils
+1898 -1694 f 策馬特 妙高日本料理
+1802 -1498 f Restaurant Moos-Hitta
+2170 -3226 s The North Face Store
+2172 -3242 f Brezelkönig
+2198 -3248 h Schwarzsee Zermatt
+2153 -3225 f BKS Zermatt MGB
+2131 -3209 s Kkiosk Zermatt Bhf
+2151 -3258 g k kiosk
+2192 -3247 f Restaurant Alphitta
+2061 -3232 h Hilburgs-Domizil
+2130 -3111 f McDonald's
+2109 -3095 s Yosemite By Transa
+2116 -3044 s Breitling Boutique
+2100 -3192 h Alex Alpine Resort
+2039 -3090 h Hotel Simi
+2143 -3030 s ZAP* Zermatt
+2155 -3006 f Manud
+2141 -3171 g Müller
+2099 -3031 h Hotel Pollux
+2136 -3125 f Potato Zermatt
+2129 -3082 c Le Petit Royal
+2141 -3136 s Bucherer
+2058 -3084 b Republic Zermatt
+2191 -3188 s Wega Zermatt
+2123 -3090 s Moncler
+2089 -3006 f Theodors Stuba
+2149 -3110 f Cheese Factory
+2109 -3038 s Mountain Shop Zermatt
+2150 -3010 f After Seven
+2088 -3002 s Omega
+2115 -3068 h Hotel Restaurant Derby
+2055 -3059 h Hotel Alphubel
+2126 -3053 s Stäuble Chronometrie
+2151 -3125 f La Muña
+2147 -3149 s Boutique Rolex
+2136 -3113 s NORQAIN Zermatt AG
+2141 -3108 f Schweizerhof Kitchen
+2123 -3061 f Confiserie Sprüngli
+2154 -3108 s Atelier Zermatt
+2096 -3029 b Chämi Bar Fire Place
+2170 -3152 f Bistro-Bar Gornergrat
+2152 -3135 p Vital Apotheke Zermatt
+2129 -3084 s Zermatt Selection
+2146 -3111 s Swiss Shop
+2089 -3043 h Hotel Continental
+2127 -3107 h Alpine Lodge
+2186 -3189 s Montbell Zermatt Store
+2111 -3026 s VIETTI ZERMATT
+2095 -3084 f China Garden
+2112 -3154 b Bike and Bites Zermatt
+2057 -3070 f Portofino
+2187 -3195 h Haus Viktoria A
+2153 -3107 f Restaurant Myoko
+2127 -3033 s Boutique Paper Moon
+2102 -3088 h Bellevue Residence
+2131 -3171 g Avec. Express
+2120 -3060 g Metzgerei Bayard
+2141 -3148 s Mammut Store
+2147 -3161 c Stazione by Cervo
+2141 -3105 f Bäckerei Biner
+2181 -3178 s Bike Store Bayard
+2107 -3141 f Kitchen Around
+2102 -3136 s Sportina Zermatt
+2141 -3072 s NILE
+2064 -2950 s Swatch
+2022 -2802 h Hotel Monte Rosa
+2052 -2844 b Hexenbar
+2149 -2998 b Vernissage Lounge Bar
+2057 -2867 f Pöstli Stübli
+2031 -2842 s Matterhorn Sport
+2186 -2981 g Migros Supermarkt
+2085 -2951 f Lindt
+2043 -2835 s CALIDA Store
+2106 -2995 h Hotel Testa Grigia
+2120 -2815 h Hotel Alpina
+2050 -2848 f Restaurant Stadel
+2035 -2849 h Hotel Helvetia
+2111 -2811 h Hotel Tannenhof
+2096 -2956 k Ubs Switzerland Ag
+2137 -2868 b Z'alt Hischi
+2037 -2854 f Osteria Bella Italia
+2054 -2859 h Unique Hotel Post
+2170 -2815 h Hotel Matterhorn Lodge
+2052 -2863 b Broken Bar
+2028 -2804 b Edward's Bar Cafe
+2087 -2987 f Walliserkanne
+2052 -2890 f Zermatterstübli
+2193 -2982 f Le Gourmand
+2061 -2899 b Little Bar
+2063 -2898 f Stefanie's Creperie
+2081 -2974 g Terravigna Wineshop
+2106 -2907 h Mont Cervin Palace
+2181 -2989 f Ristorante Capri
+2096 -2988 p Apotheke Testa Grigia
+2095 -2977 s Robert Bijouterie
+2050 -2885 h Haus Darioli
+2058 -2982 c Homemade Lokal
+2078 -2901 s Ogier
+2035 -2861 b Streetside Bar Club
+2114 -2911 f Le Restaurant
+2047 -2867 f Vivanda
+2192 -2981 s Supermarché Migros
+2056 -2952 k Walliser Kantonalbank
+2037 -2973 s OCHSNER SPORT
+2045 -2870 s FUSALP
+2196 -2986 f Restaurant Creperie
+2084 -2916 f 策馬特 妙高日本料理
+2001 -2808 f The Alpinist
+2033 -2839 s Skiset
+2200 -2860 h Chalet Z'Gogwärgji
+2049 -2835 s Napapijri
+2028 -2943 f Chez L'Ami Sami
+2043 -2890 f Le Gitan Grill
+2041 -2871 s The Shoeshop
+2052 -2952 f Myoko
+2111 -2817 f Golden Lokdown
+2198 -2957 h La Villa Emeline
+2039 -2860 f Cuckoo Sushi Club
+2033 -2805 f Chamberlain's
+2177 -2974 s Hamilton Watch
+2096 -2700 f Chez Gaby
+2146 -2669 h Hotel Beau-rivage
+2124 -2695 h Hotel Matterhornblick
+2184 -2632 h Hotel Bristol
+2198 -2644 s Slalom Sport Zermatt
+2131 -2694 f Brasserie Uno
+2070 -2790 f Say Cheese
+2018 -2765 s BOGNER Zermatt
+2092 -2792 f Restaurant Lusi
+2005 -2717 s Marcopolo Zermatt
+2016 -2739 f Gelateria Vorrei
+2026 -2744 f Soupi
+2009 -2728 s puralpina
+2179 -2644 g Mayer Concepts
+2143 -2680 s mood Store Zermatt
+2161 -2673 c Citta D’italia
+2047 -2622 s Matterhorn Diamonds
+2011 -2672 g avec
+2012 -2741 f Restaurant Farmerhaus
+2073 -2771 f Haibideals store
+2016 -2755 s Boutique Fantasy
+2171 -2642 m Alpine Laundry
+2093 -2789 b Stars Bar
+2001 -2749 m Coiffeur Stella
+2152 -2670 c Cups
+2174 -2642 b The Cable Car
+2084 -2531 m Top Of Zermatt
+2135 -2571 f Fuji of Zermatt
+2096 -2425 h Hotel Adonis Zermatt
+2189 -2523 b The North Wall Bar
+2131 -2568 f Rua Thai
+2194 -2526 h Hotel Rhodania
+2137 -2565 f Restaurant L'Entrecôte
+2173 -2407 h Haus Solvay
+2151 -2324 h Solewerk Zermatt
+2198 -2266 h Angelina
+2158 -2084 h Panorama Ski Lodge
+2069 -2166 h Alex Lodge Zermatt
+2188 -2058 h Schönbielhütte
+2195 -2185 h Ferienwohnung Bahari
+2190 -2197 h Pollux Zermatt
+2190 -2170 h Emelie Zermatt
+2041 -2181 h Strahlhorn
+2047 -2006 h Zermatt La Vallée
+2125 -2049 h Pablo Home
+2198 -1905 h Haus Marico
+2094 -496 f Chemihitta
+2375 -3447 h Hotel & Solebad Arca
+2291 -3412 g Denner Partner
+2238 -3317 f Matterhorn Bäckerei
+2333 -3353 f Marie's Deli
+2261 -3230 h Hotel Sarazena
+2247 -3262 f Ross-Stall
+2207 -3230 f Golden India
+2384 -3318 h Chalet Medi
+2332 -3352 f Restaurant Veranda
+2203 -3220 s Alpine Bikes Zermatt
+2301 -3229 h Matterhorn Chalets
+2210 -3249 f SchlossHouse Zermatt
+2239 -3205 f La Calèche
+2336 -3318 f L'epicure
+2227 -3260 f Gusto Matto
+2218 -3261 f Santa Lucia
+2329 -3153 h Chalet Felderhof
+2384 -3055 f L'Atelier Grandsire
+2383 -3052 f Fuchs Zermatt
+2241 -3173 b Grizzly's Bar & Bistro
+2342 -3125 h Hotel Cima
+2334 -3093 f Pavillon
+2213 -3180 s Rosincha
+2363 -3010 h Matterhorn Chalets
+2321 -3098 f Pavillon
+2204 -3171 s Andy's Musikshop
+2375 -3016 h Pasadena II Zermatt
+2395 -3106 h Chalet Kariad
+2373 -2836 h BEAUSiTE Zermatt
+2247 -2884 h Hotel Excelsior
+2291 -2883 h Hotel Parnass
+2244 -2881 f Restaurant La Ferme
+2308 -2953 h Hotel Metropol
+2240 -2939 g Matterhorn Fleisch AG
+2243 -2866 b Harrys Ski Bar
+2307 -2871 f Zermatt Kitchen
+2209 -2961 s Olmo Zermatt
+2317 -2802 m Coiffeur Angelo
+2224 -2921 b Country Bar Zermatt
+2204 -2958 m Coiffure Bijou
+2203 -2802 f Restaurant Enzian
+2260 -2877 h Mazot Zermatt
+2262 -2827 h Chalet Graziella
+2307 -2910 h Hotel City
+2349 -2914 h Admiral
+2208 -2967 b Streed Side
+2345 -2920 m Isa's Beautycorner
+2318 -2932 f Restaurant Barrique
+2309 -2877 f Z'art Gastronomie
+2330 -2887 h Chalet Matthäushaus
+2316 -2958 h Hotel Alfa
+2238 -2881 b Ex Bar
+2201 -2960 s Toolbox
+2228 -2608 h Tradition Julen Hotel
+2297 -2742 f Restaurant Spycher
+2241 -2641 f Restaurant Avena
+2270 -2610 h Hotel Eden Wellness
+2251 -2623 h Hotel Bellerive
+2375 -2667 h Hotel AMBiANCE
+2226 -2640 b Papperla Pub
+2283 -2603 h The Rex
+2369 -2685 h Hotel Capricorn
+2207 -2647 f Restaurant Old Zermatt
+2208 -2660 f Restaurant CESI
+2231 -2652 h Hotel Astoria
+2258 -2700 f Casa Lusitânia
+2352 -2615 h Achat
+2201 -2652 s Bike Shop Zermatt
+2295 -2717 c Nespresso Point
+2273 -2752 s Skiset
+2390 -2655 h Zermatt
+2345 -2647 h Chalet Dufour
+2201 -2618 f Bäckerei Fuchs
+2214 -2705 f Restaurant Alm
+2347 -2739 h Chez Nous Zermatt
+2297 -2551 h Europe Hotel & Spa
+2278 -2575 f Pizzeria Roma
+2209 -2436 h Jägerhof Hotel
+2290 -2578 f Stockhorn by the rex
+2262 -2514 h Haus Narnia
+2293 -2572 f Restaurant Arvenstube
+2304 -2398 h Legendär
+2204 -2335 h Zermatt Youth Hostel
+2206 -2271 h Chalet Lea
+2206 -2328 f Bergrestaurant Fluhalp
+2237 -2001 h Chalet Alpharmonie
+2201 -2158 h Ferienwohnung Haus Mia
+2313 -719 f Alphitta
+2380 -788 f Ristorante Al Bosco
+2575 -3819 h Relais & Châteaux
+2437 -3487 f Hornox Alpine Grill
+2441 -3487 h Zermatt Budget Rooms
+2429 -3493 b The Dude
+2503 -3484 h Lodge Studios
+2485 -3536 s Urania GmbH
+2494 -3540 s Parking Kiosk Urania
+2453 -3508 g Matterhorn Fleisch AG
+2513 -3498 s Stromag
+2588 -3528 h Les Violettes
+2484 -3457 h Haus Linara
+2490 -3255 h Resort La Ginabelle
+2438 -3310 h Chalet La Perle
+2486 -3293 s Matterhorn Sport Riva
+2593 -3350 h Haus Tuscolo
+2447 -3287 h Sunstar Hotel Zermatt
+2580 -3215 s Elko Tel GmbH
+2478 -3304 s Skiset
+2573 -3216 f Buffet Bar Sunnegga
+2429 -3021 s Flexrent
+2422 -3163 h Hotel Alpenhof
+2489 -3062 h Welschen
+2517 -3048 h Haus Hörnligrat
+2579 -3151 h Haus Adrian Zermatt
+2528 -3064 f Findlerhof
+2419 -3156 h Hotel Alpenhof
+2545 -2949 h Hotel Alpenroyal
+2525 -2978 h Chalet Hotel Schönegg
+2530 -2972 f Uncorked
+2482 -2995 h Schönegg Express
+2467 -2959 h Haus Oasis
+2553 -2940 h Apartments La Colline
+2506 -2915 h BaseCamp Apartments
+2463 -2647 h Chalet Dorfblick
+2465 -2794 g Horu-Käserei
+2476 -2744 h Z.suite Zermatt
+2624 -3767 h Peaky Riders
+2637 -3797 g k kiosk
+2755 -3605 h Chalet Grace
+2753 -3548 h Alpenlodge
+2676 -3539 h Casa Collinetta
+2673 -3469 h Millennium Zermatt
+2627 -3421 h Amore a Primavista
+2648 -3264 f Restaurant Chez Heini
+2635 -3285 h Hotel Carina
+2606 -3282 h The Phoenix Zermatt
+2712 -3293 h Haus Belmont
+2686 -3294 h Hotel Blauherd
+2651 -3243 h Hotel Primavera
+2662 -3003 h CERVO Mountain Resort
+2622 -3190 h Hotel Holiday
+2612 -3195 f Walliserstube
+2654 -2993 f Ferdinand By Cervo
+2680 -2852 h Chalet Arnold
+2634 -2978 f Bazaar
+2690 -2975 h Zem Waldhus Zermatt
+2646 257 f Restaurant Riffelberg
+2713 224 s Zirkus Chez Heini
+2889 -3663 h Chalet Bergheim
+2904 -3544 b Champagne Bar
+2998 -3531 h Schonegg Zermatt AG
+3320 -4077 f Restaurant RIED
+3331 -1986 f Adler Hitta Zermatt
+3352 706 h Iglu-Dorf Zermatt
+3501 -3969 f Othmar's
+3492 -1813 f Restaurant Enzian
+3428 -1774 f Findlerhof
+3669 -1872 f Chez Vrony
+3865 -2462 f Buffet Bar Sunnegga
+4179 -3879 b Tufternalp Restaurant
+4036 -2010 f At Paradise
+4621 -1224 f Grünsee Mountain Lodge
+4912 1281 s Edelweiss Shop
+4929 1297 f Panorama Self
+4928 1306 f Saycheese! Gornergrat
+4918 1308 f Vis-à-Vis

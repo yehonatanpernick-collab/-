@@ -112,7 +112,7 @@ export class Sky {
     this.sun.shadow.mapSize.set(Q.shadow || 512, Q.shadow || 512); this.sun.shadow.bias = -.0004; this.sun.shadow.normalBias = .04;
     scene.add(this.sun, this.sun.target);
     this.pm = new T.PMREMGenerator(renderer); this.envScene = new T.Scene();
-    { const m = this.dome.material.clone(); m.uniforms = { ...U, lod: { value: 2.5 }, sunC: { value: new T.Color(0) } }; m.fragmentShader = m.fragmentShader.replace('gl_FragColor=vec4(c,1.);', 'gl_FragColor=vec4(mix(vec3(dot(c,vec3(.25,.5,.25))),c,.72),1.);'); this.envDome = new T.Mesh(this.dome.geometry, m); this.envScene.add(this.envDome); }
+    { const m = this.dome.material.clone(); m.uniforms = { ...U, lod: { value: 2.5 }, sunC: { value: new T.Color(0) } }; m.fragmentShader = m.fragmentShader.replace('gl_FragColor=vec4(c,1.);', 'gl_FragColor=vec4(mix(vec3(dot(c,vec3(.25,.5,.25))),c,.55),1.);'); this.envDome = new T.Mesh(this.dome.geometry, m); this.envScene.add(this.envDome); }
     this.envGround = new T.Mesh(new T.CircleGeometry(40, 32).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0x55524c, fog: false })); this.envGround.position.y = -1.2; this.envScene.add(this.envGround);
     if (Q.far) { this.frt = new T.WebGLRenderTarget(Q.far, Q.far, { depthTexture: ATM.fsT.value, minFilter: T.NearestFilter, magFilter: T.NearestFilter }); this.fcam = new T.OrthographicCamera(-1, 1, 1, -1, 10, 9000); this.fmat = new T.MeshBasicMaterial({ fog: false, side: T.DoubleSide, colorWrite: false }); this.fat = null; }
     this.dir = new T.Vector3(); this.makeClouds(); this.makeRain();

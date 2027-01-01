@@ -1,0 +1,6535 @@
+-4067 5141 p מגדלי הים התיכון בת ים
+-3833 4502 g שוק בת ים
+-3856 4683 s פיצוחי סיני
+-3854 4697 f מאפיית הגבול
+-3826 4910 f Бар Ёрш
+-3975 4836 c Arcaffe
+-3806 5038 c Balfour 18 בלפור
+-3601 3874 s Idana Home Furniture
+-3700 3883 f מסעדת כלת הים
+-3711 4128 f Cassis Restaurant
+-3735 4523 f Bakinskiy Dvorik
+-3768 4600 g חצות וחצי
+-3771 4414 m LiStattoo in Israel
+-3776 4796 m Sweet room
+-3774 4604 f ב-פיתה
+-3772 5121 p שופרסל דיל
+-3748 5175 p קובי עיצוב שיער
+-3760 5191 m SVOYA
+-3795 5089 m Buba Nails
+-3402 2741 c Café Blue
+-3460 3366 f Afloka אפלוקה
+-3432 3322 g דגים אדי בטשון
+-3489 3485 f עומר והים
+-3427 3511 f Umai
+-3475 3919 h נאות התיכון
+-3597 4160 f Abu Nassar
+-3405 4100 f Mediterranean Sea
+-3583 4332 p בית נורית
+-3571 4454 g אטליז אבו חלווה
+-3542 4418 f יפת 234
+-3285 2393 f Fish & Chips
+-3225 2305 c Layla Coffee
+-3280 2445 f BlackOut
+-3320 2467 f Leggenda
+-3349 2568 f מסעדת הדייגים
+-3295 2410 f Sicilia
+-3360 2587 f כנאפה בנמל
+-3323 2468 f مطعم العجوز والبحر
+-3323 2453 f عجوز البحر
+-3363 2745 s Gitta גיטה
+-3379 2788 s adidas
+-3223 2755 f Ali Karawan Abu Hassan
+-3371 2618 f рыбацкая бухта
+-3292 2901 c Bistro 60
+-3319 3173 m ללילק Lali_Lak
+-3295 3364 f המרפסת ביפו
+-3243 3461 g ملحمة الاغبارية
+-3208 3413 p גיא צברי
+-3203 3910 g משקאות חינאוי ניקולא
+-3216 3949 f פיצה רומא יפו
+-3207 3934 g Bashara Hinnawi
+-3206 3938 g חינאווי בשר Hinnawi
+-3362 3964 g Polo fogo פולו פוגו
+-3279 4103 g ארין ומיאר מרקט
+-3347 4029 c Espresso Bar
+-3301 4641 m Studio Elline TLV
+-3337 4615 h Old Jaffa Resident
+-3344 5070 s פרחי בת ים
+-3371 5125 s תכשיטי כנפי זהב
+-3377 5151 k מרכז שרות בת ים
+-3355 5087 f פיצה לה מאמא
+-3349 5091 s יהושע תכשיטים
+-3039 2162 s Yael Herman Design
+-3065 2187 s Vlada Boutique
+-3107 2196 s Michaela Malin
+-3136 2276 f Kalamata
+-3136 2280 f Kabakeh
+-3144 2209 c Vista Coffee
+-3151 2280 b Bartov old Jaffa
+-3151 2242 h Casa Nova
+-3109 2400 m Dynamo Tattoo Studio
+-3141 2200 c Silvia Cafe
+-3132 2313 f פאדרה
+-3031 2222 f מסעדת אלדין
+-3183 2308 s Mr. Something
+-3155 2399 f Jarashi
+-3147 2275 s Studio Adir Yakobi
+-3172 2282 b פיק Pick
+-3178 2465 f Jasia
+-3023 2515 f Golda's
+-3028 2575 h Andromeda Hill
+-3096 2496 c Fairouz Cafe
+-3103 2406 c Hilweh Market
+-3097 2499 c קפה פיירוז
+-3154 2453 b Mazal Arieh Music Bar
+-3097 2503 f גריל רויאל
+-3098 2494 c Basma
+-3173 2437 s Emanuel Bridal
+-3124 2475 f St. George Restaurant
+-3028 2500 f Don Camillo
+-3069 2469 h Taurus 9
+-3128 2568 h גבעת אנדרומדה
+-3022 2695 g עבדו הדייג
+-3043 2731 s קסם הצבע
+-3018 2692 g Abdu
+-3022 2736 g מינימרקט הגשר
+-3066 3000 g אטליז חן הבשרים
+-3135 2884 f Umai
+-3079 3014 s אום כולתום
+-3114 3014 b שערי ניקנור יפו
+-3090 3139 f טוסט ורדה
+-3060 3205 f מסעדה וקייטרינג
+-3072 3213 s Yola boutique
+-3071 3249 f מסעדת טרבוש יפו
+-3103 3371 s נט רמי מחשבים
+-3070 3326 f מאפית סולטאן ובניו
+-3087 3313 g עיסא הדייג
+-3073 3235 f בא לי בגט
+-3080 3322 f מאפיית סולטן ובנוי
+-3122 3494 g השוק של יפו
+-3166 3504 f פיצה פצץ חולון
+-3149 3497 s G סביון
+-3190 3471 s Pandora
+-3125 3477 f שיפודי סייף
+-3160 3669 g אבו חלווה
+-3154 3671 f גלידה אנדרי
+-3173 3775 f שיפודי זיקה
+-3154 3723 m Salon Abu Fakhri
+-3138 3628 g פירות וירקות האחים דקה
+-3134 3670 f Motran sweets
+-3115 3623 f Hummus haj
+-3144 3782 s באבלס יפו
+-3149 3672 c Paul's Coffee
+-3131 3653 b שישה שופ
+-3159 3716 f Falafel Kahil
+-3138 3678 g Za'atar Market
+-3152 3743 s sport yaffo
+-3152 3750 s סרלינה בוטיק
+-3159 3707 g מרכז דגי יפו
+-3144 3651 f חומוס קלבוני יפו
+-3176 3869 c Cafe Tiran
+-3190 3814 m סלון יפית
+-3199 3944 f Calamari
+-3178 3873 c קפה ותבליני טיראן
+-3184 3815 s Joury
+-3116 4638 s משתלת השביל הירוק
+-2828 2170 f Mia Asian Cuisine
+-2927 2365 f Beit Kandinof
+-2806 2267 f מסעדת שבתאי היפה
+-2801 2247 f Mama Kuka Restaurant
+-2857 2347 f House Number 3
+-2803 2399 f Omakase
+-2817 2225 f מסעדת חיים יפרח ובניו
+-2901 2251 c El-Eliyya Coffee
+-2816 2368 b Spolia
+-2829 2367 s Kamasuitra
+-2896 2255 f El Hamam
+-2922 2277 f El Hamam
+-2820 2436 f Selas
+-2946 2417 h Polihosts Old Jaffa
+-2835 2508 f אנטיליה
+-2841 2594 s הנמל showroom
+-2802 2571 s Flo By Ella Braitman
+-2813 2585 s מיוזיק בוקשופ
+-2953 2674 h Margosa Hotel
+-2993 2671 c Yafa Cafe
+-2994 2676 f Victory Ice Cream Inc.
+-2894 2632 f פינג'אן
+-2851 2608 f מרגוזה
+-2906 2779 s דיג ומחנאות
+-2920 2641 f Emma's Cheese and Wine
+-2880 2789 m Vets4Pets
+-2968 2701 s Country Chic
+-2984 2774 f Malek Sweets
+-2843 2600 s מחסני הנמל יפו
+-2971 2743 s Hashmal Yaffo Outlet
+-2861 3002 g הצרכנייה אוסטרובסקי9
+-2959 3359 g Issa Fish Market
+-2823 4687 s Цветы
+-2677 1999 h Tel Aviv Hotel
+-2719 2184 h The Setai Tel Aviv
+-2668 2102 g חינאווי ג'ורג' משקאות
+-2727 2126 c זולא
+-2690 2144 f מסעדת חג׳ כחיל
+-2641 2148 s נעלי קאיה
+-2661 2131 s Rania and Gina
+-2670 2111 f Dr. Lek
+-2695 2142 s Halilit
+-2674 2145 f מסעדת אלחג׳ קחיל
+-2637 2100 s מצדה ביפו
+-2665 2192 c קפה רוז'ט
+-2749 2400 f Captain Hook
+-2765 2326 b Urbano
+-2698 2290 f Dr Shakshuka
+-2664 2330 f Milk bakery
+-2744 2388 f Albi
+-2717 2268 f Hasan Basha
+-2660 2331 h Market House
+-2660 2382 f Santo Pita
+-2645 2295 s Love Me Two Times
+-2743 2294 f Abouelafia Bakery
+-2799 2267 f Shabtai Hayafe
+-2718 2206 f American Chicken
+-2634 2241 s Loni Messing
+-2678 2313 f פיתה מחניודה
+-2643 2241 m Collective 40 tattoo
+-2757 2326 b MansheYa
+-2679 2274 f Ramesses Restaurant
+-2777 2316 f נקניקייה שכזאת
+-2606 2217 s Niro Shoes
+-2712 2229 s Boarderline
+-2701 2284 b DR. Nargila
+-2746 2280 f مطعم ومقهى لقمه
+-2630 2247 m סטודיו קעקועים
+-2741 2363 f גלידה מסטיק יפו
+-2658 2305 b פרמטה
+-2641 2387 c בוטיקפה
+-2781 2312 s נעלי מיאמי בעמ
+-2617 2398 s Jyl
+-2739 2374 f מסעדה
+-2708 2246 s Castro
+-2703 2254 m מרפאה לחיות מחמד
+-2642 2372 f מזנון גולן
+-2743 2302 f אבו סוסו
+-2665 2335 h Market House Hotel
+-2765 2300 f עאוני
+-2743 2277 f Abuelafia
+-2663 2221 s צלטנר בית מלאכה לספרים
+-2663 2324 h Market Hotel Jaffa
+-2782 2249 c Tango Cafe
+-2616 2257 s Lear boutique
+-2799 2329 h Alora
+-2771 2323 f VARDO Ice-Cream
+-2693 2396 s גבריאל שטיחים בהזדמנות
+-2646 2353 s רהיטי אלברט
+-2607 2342 f Mar & Co
+-2755 2334 f يافا الجميلة
+-2751 2352 s תוצרת הארץ
+-2722 2213 f Haj Bakri
+-2667 2386 s נברשות מאיר בן-חור
+-2670 2357 s רהיטי שטרן
+-2720 2345 g צרפתי דגים
+-2716 2404 h Old Jaffa Hostel
+-2709 2483 b Margoza Bar
+-2665 2458 f Italkiya
+-2681 2407 f Main Bazaar
+-2738 2433 b Shaffa Bar
+-2738 2428 b Akbar
+-2694 2490 f שפרה
+-2619 2506 f Sultan Ibrahim
+-2707 2501 c Cafe Shaked
+-2667 2435 s Jaffa Flea Market
+-2716 2505 f Raisa
+-2635 2448 f פיצה רומא יפו
+-2738 2423 s Asufa
+-2749 2513 f Faruk BaShuk
+-2750 2533 s אתניק
+-2747 2420 f חומוס אליהו
+-2715 2423 s Jóias
+-2763 2452 b Jopea Kitchen Bar
+-2640 2483 m הפשפש
+-2718 2488 f Cafe Puaa
+-2642 2467 c קפה יפו
+-2614 2426 s ג'אפה הום גאלרי
+-2668 2459 s יוליה אקספרס
+-2688 2506 s קדמת עדן בעמ
+-2795 2401 f Cichukai
+-2777 2580 s ירון מינקובסקי
+-2613 2527 g פירות וירקות ברקה
+-2608 2521 f יוקוזונה
+-2643 2466 f בורגר בר המלכה
+-2797 2442 g Lorens Market
+-2736 2460 s סופי
+-2701 2407 s פלשתינה אי
+-2621 2430 s תורג'מן גאלרי
+-2760 2435 s Free style
+-2762 2445 b Casa Yaffo
+-2736 2448 b פקק
+-2772 2432 s For The Record
+-2691 2464 s MADEO eco-chic
+-2680 2401 f Hummus Bar
+-2666 2439 b Beerbazaar Jaffa
+-2798 2483 c Cafe SAGA
+-2720 2466 s Shoppu
+-2694 2473 s וינטאג׳ הפשפשים
+-2703 2440 s Mayou Boutique
+-2708 2439 f מסעדות
+-2741 2491 b מסעודה
+-2704 2459 s Nata
+-2643 2469 f גולדה יפו פשפשים
+-2709 2420 f Anny Jacobson
+-2741 2468 b Koola
+-2657 2516 s Bob Vintage
+-2743 2484 f רבי נחמן 5 שוק הפשפשים
+-2747 2488 b ג'מעה
+-2742 2499 f MIMI Pizza & Bar
+-2641 2482 f יניב פשפשים
+-2690 2473 g Hapishpeshia הפשפשיה
+-2631 2444 f Origami sushi
+-2737 2469 b Gooznik Pub
+-2800 2404 s מזל דניאלי
+-2726 2474 s חנות נוסטלגיה
+-2716 2460 s Noam Nadiv
+-2779 2785 f אטליז מרזוק
+-2774 2785 s Pinat Hayeladem
+-2724 2797 m יהודה הימית 35
+-2773 2673 h Yafo City
+-2618 2818 s אופנת מימי אחמד
+-2745 2812 s BaLi Wedding Dresses
+-2639 2953 c כיכר ג'אפא מרקט
+-2602 2898 g מרכז הבשר ז'ק
+-2690 2838 m Jelly Bear Tattoo
+-2758 2802 s Shelly Dahari
+-2763 3039 s ASSOS Israel
+-2772 3219 m לילך לויאן
+-2664 3585 m Rana Beauty Salon
+-2641 3616 m אורנה ביוטי
+-2683 3966 s כל בו מזל יפו
+-2648 3819 p קוט-ארט ציורי קיר
+-2701 3973 c Café 14
+-2773 4633 f פיצה שמש יפו
+-2496 1830 f El Hamam
+-2441 1949 s חבלצקי בעמ
+-2425 2043 g Big Itzik
+-2407 2079 m Heavy Black
+-2576 2193 p Marzuk Pharmacy
+-2537 2063 m Inka Tattoo HAIM NAIM
+-2466 2165 h The Postel
+-2532 2148 h Elmina Hotel Jaffa
+-2417 2080 s TOOT Furniture
+-2426 2048 m ג'נרה החלקות
+-2542 2094 m BEZDNA
+-2448 2186 s Sultan Surf House
+-2498 2079 c Luciano
+-2417 2191 s Galit Robinik
+-2441 2149 g Enjoymeet
+-2488 2228 h King Gallery
+-2516 2202 s All In Love
+-2533 2243 m Studio love light
+-2427 2334 h Bazaar Hotel
+-2406 2219 k בנק הפועלים
+-2511 2205 k יפו
+-2576 2296 s Goldfinger .N.G
+-2457 2356 s NOW Pottery
+-2516 2203 s גלית רוביניק
+-2546 2375 h The Clock House
+-2409 2208 k Mercantile
+-2420 2276 s נעלי אנה
+-2573 2227 s נעלי יופי
+-2482 2300 s TAO
+-2534 2241 s הסדנא לקרמיקה ביפו
+-2489 2332 s Nadav Caspi Studio
+-2593 2591 c ניסו
+-2557 2566 f Pizza for the People
+-2590 2572 g הסוד
+-2560 2520 f Tash & Tasha
+-2594 2530 f יפו כנאפה
+-2528 2597 c בקטנה
+-2439 2460 h סוויטות ארוס
+-2584 2562 m SALON El NOZHA
+-2458 2407 s שנדליריה
+-2403 2430 s הום סנטר Home Center
+-2404 2483 s בגדי שושו
+-2573 2561 f מטבחי חוץ
+-2559 2574 g אחים סטל
+-2599 2533 s סיטי מרקט פשפשים
+-2427 2409 s פנינת האופניים
+-2585 2517 s בוב ריהוט וינטאג'
+-2410 2512 f בורקס ז'ק
+-2416 2736 h Joseph Hotel TLV
+-2477 2722 m jaffa tattoo
+-2526 2735 m דרור מילר סטודיו לשיער
+-2411 2645 f דני פול-יפו
+-2488 2616 f מאפה ליאון
+-2441 2774 p סופר פארם יפו
+-2420 2728 c קופי שישה
+-2477 2766 s סיסרא
+-2587 2839 c קפה עלמה
+-2552 2824 f מונקה
+-2410 2825 f מסעדה ביפו
+-2595 2849 f Abu Hassan
+-2510 2837 f Piece Of Pizza
+-2554 2826 f פיס אוף קייק יפו
+-2464 2991 c Double Espresso
+-2497 2927 b הרשל'ה
+-2439 2814 s Amir kadomi
+-2498 2965 g מחסן גבינות
+-2560 2829 f Monka Restaurant
+-2491 2842 m נקודת חן
+-2467 2842 p סופר-פארם
+-2411 2992 f אבנר את רמי
+-2460 2930 s אודי דגים
+-2459 2896 s מ.מ תקשורת
+-2496 2932 g מאיר פיצוחים
+-2451 2810 s פיקולו שלי
+-2523 3183 f פלאפל איציק
+-2486 3030 g אטליז אבו סאלח
+-2509 3015 g מעדני אבנר
+-2512 3051 s De’cor par Danielle
+-2535 3270 s Star Bike
+-2502 3280 s פרחי אמנון
+-2535 3233 m Salon alnozha
+-2414 3431 m פנסיון כלבים פינוקי
+-2408 3784 s גלרינה
+-2467 3766 c Cafe Sool
+-2500 3899 g Issa Fish Market
+-2478 4036 h יפו
+-2564 4455 g לוי מרכז הבשר
+-2376 1524 f Manta Ray
+-2219 1826 f Regina Restaurant
+-2209 1997 s HOKO
+-2310 1996 s It was
+-2362 2186 f Par Derriere
+-2312 2165 f OCD TLV
+-2384 2078 f גואטה
+-2247 2051 c Cafelix
+-2222 2083 f The Urban Bakery
+-2393 2021 s Karin Shemesh
+-2357 2073 f התיאטרון פיצה
+-2372 2145 g אלבה Alba
+-2309 2007 s Efrat and Tali
+-2293 2062 m Parlor
+-2302 2182 m Barberia
+-2352 2113 f מועצת גדולי הפלאפל
+-2272 2116 s סיטי מרקט נחמה
+-2227 2116 s Cleo botanica
+-2360 2148 f מיקה פודארט
+-2275 2012 s Agnes
+-2390 2061 g In the City
+-2308 2126 s אובלומוב
+-2346 2121 f איטלקיה בפשפשים
+-2367 2133 b Pitcher's Bar
+-2262 2087 s Friends And Family FNF
+-2287 2057 s Julliett
+-2201 2036 s נגה נגרות
+-2286 2181 s Rivieras at Thegate24
+-2239 2000 s אילבן פור ג'ינס
+-2384 2155 s Yaniv Shapira Design
+-2398 2023 s Dylan Parienty Paris
+-2302 2015 m Cali TLV Hair Co
+-2378 2305 f McDonald's
+-2204 2249 h Jojo
+-2347 2226 f الكلحة يافا
+-2254 2238 f Asia-T
+-2239 2246 f מאפיית האומנים
+-2375 2264 f Tampopo Sushi Bar
+-2354 2294 m Giyora-Hair & Make UP
+-2294 2231 s B-Safety
+-2222 2268 f עמיתה בית מאפה
+-2367 2293 c ארומה חצרות יפו
+-2335 2247 k בנק מזרחי טפחות
+-2382 2264 s חליפות חתן דור
+-2297 2260 s Nouveriche DOG
+-2389 2239 k בנק דיסקונט
+-2345 2230 f סימונצ׳ו
+-2376 2276 s שמלות כלה וערב דהלוצי
+-2362 2225 f רפסודיה רומנית
+-2349 2227 f ZIZO CAFE
+-2377 2312 s Bella Moda
+-2368 2302 s T&E Tel Aviv
+-2326 2215 s Rebride
+-2387 2450 h Numa Hotel Jaffa
+-2375 2473 b AristellA
+-2368 2484 c Inbar ענבר
+-2326 2413 f חביב קובות
+-2363 2471 f בריוש ביסטרו בר
+-2290 2465 s המזרן הישיר
+-2245 2422 s Car.treats
+-2350 2758 h Inta hotel
+-2387 2720 m Niro Jacklin
+-2389 2819 m מכבסת אלמה
+-2376 2800 f Sarah Restaurant
+-2394 3001 f ארומה אספרסו בר
+-2328 3810 m Non Stop
+-2233 4253 f הבוקרים
+-2237 4225 g מחסני להב
+-2315 4645 m יופיקס
+-2086 667 b ביץ' קלאב
+-2100 679 f Seeyam
+-2146 801 f Chacoli
+-2046 962 s Maread
+-2080 1131 h Dan Panorama Tel Aviv
+-2035 1054 f Jaffa Court
+-2028 1050 h דיויד אינטרקונטוננטל
+-2016 1050 f nomi
+-2007 1047 f Aubergine Restaurant
+-2155 1244 f KINTO
+-2175 1339 h The O Pod Hotel
+-2133 1214 h Brown Brut Seafront
+-2167 1396 h Selina Tel Aviv Beach
+-2180 1330 b BeST Beauty Spaces TLV
+-2136 1226 m רועי יוסף עיצוב שיער
+-2038 1270 c קפה גליה
+-2143 1245 f קינטו
+-2146 1325 s דרמלוסופי
+-2050 1305 s Red choice jewelry
+-2119 1387 f הים הסיני
+-2154 1396 b 7EVEN Rooftop
+-2169 1334 m 618 Clinics
+-2040 1296 s יונידרס
+-2093 1265 f Tutto Bene
+-2177 1316 c Aroma
+-2162 1333 m Valley Tattoo's
+-2070 1368 s Natasha Denona IL
+-2100 1227 b Lola Club
+-2138 1242 b Lola Club
+-2188 1310 c ארומה קפה
+-2012 1516 f Suzana
+-2008 1511 f קפה סוזאנה בנווה צדק
+-2091 1403 s INN7
+-2152 1411 h Seven Beach TLV
+-2130 1402 h 7even.israel
+-2027 1536 f Dallal
+-2052 1408 s Desert Queen
+-2005 1611 f Dallal Bakery
+-2171 1808 f איטלקיה בתחנה
+-2189 1977 f חיים נלו
+-2175 1834 b הבוסתן
+-2126 1823 c קפה נחת
+-2043 1936 m מרכז הכלב והאדם
+-2066 1930 s kanvas
+-2186 1850 f ויקי כריסטינה
+-2119 1832 p מכללת אולטימה
+-2122 1892 h Relais & Châteaux
+-2174 1986 s LEGZ
+-2017 1924 m Studio NINA
+-2146 1814 f Italkia Ba Tahana
+-2179 1983 f מסעדה רומנית
+-2160 1823 f מתחם התחנה קפה גרג
+-2162 1807 f Boogie Sta. בוגי בורגר
+-2114 2018 h The Drisco Hotel
+-2111 2019 f George & John
+-2106 2045 h בית עמנואל ההיסטורית
+-2049 2090 s פנינת העץ והפורמייקה
+-2088 2029 f רול מסעדות Rol
+-2199 2017 s Karma Kollective
+-2137 2189 s רהיטי MBN
+-2067 2046 b Yeyna
+-2077 2274 h House In Shalma
+-2196 2278 s Yafo Tools
+-2129 2256 g Fly Fish
+-2197 2232 f Studio Gursha
+-2092 2275 f שאוורמה עאוני
+-2106 2218 s אלכסנדר אביזרי רכב
+-2113 2520 f Burger Station 23
+-2085 2516 s Algrisiomybag
+-2038 2541 h Jungle Jaffa Hostel
+-2112 2517 f מפגש בלומפילד
+-2062 2523 s גודס
+-2048 2784 m jaune academy
+-2197 2744 b התחיה 14 לופט 221
+-2080 2768 s חסון
+-2131 2750 m Galor Digital Ltd
+-2001 3017 g בית הכרסום
+-2132 3329 p אוהלי נתנוב
+-2139 4327 f מקדונלד'ס
+-2064 5124 f Cremu
+-1806 -289 c Café De La Mer Tlv
+-1838 170 h The Herbert
+-1837 137 h Geula Suites Hotel
+-1810 170 h מלון מיאמי ביץ תל אביב
+-1814 166 f Кавказ
+-1874 199 h Golden Beach Hotel
+-1880 197 c רשת קפה לנדוור
+-1830 142 f ארומה אספרסו בר
+-1833 79 b KETA
+-1832 137 h Herbert Samuel Opera
+-1822 158 s CHEN Diamonds & Gold
+-1841 96 s PADANI
+-1876 187 f Abouelafia bakery
+-1807 121 f Landwer's Cafe
+-1846 107 f גלידת אלדו
+-1803 150 p Super-Pharm
+-1850 197 h Rafael Hotels
+-1869 293 h The Savoy Hotel
+-1830 231 h Crown Sea
+-1908 283 b Bravo
+-1803 328 s Silk Tel Aviv
+-1843 218 h Residence Suites
+-1849 261 h אברטל
+-1946 242 f Gazoz Beach
+-1883 234 f פיצה 180
+-1802 287 h Лотос
+-1881 298 h מלון סבוי תל אביב
+-1883 492 f פיצה בזזו-Bezzo Pizza
+-1918 508 h Royal Beach Tel Aviv
+-1856 431 g סופר אל הים
+-1955 508 h Isrotel
+-1986 430 s GEULA SURF
+-1885 460 h Gold Sea Hostel
+-1925 632 f Baba Yaga
+-1830 683 f Shishko
+-1916 604 f Wine Garden
+-1827 676 f הכובשים
+-1977 773 p רוזיו נכסים
+-1834 682 s עצים בית נחמיה
+-1830 678 c Hkovshim Coffee Shop
+-1838 692 b Kiosk by Par Derriere
+-1801 658 b ליילה בר Leyla Bar
+-1905 650 h צימר דרלינג
+-1915 801 s וינטג'
+-1860 985 f MamaArepa
+-1832 1024 f Beber
+-1834 1027 f פצ'אפורי Pachapuri
+-1996 1034 b Club Intercontinental
+-1826 1011 s סימניה
+-1824 1016 s גיא פון
+-1817 1391 s סיפור פשוט
+-1832 1398 c Cafe Nina קפה נינה
+-1856 1361 h Levy
+-1811 1393 s Candleroom
+-1801 1380 s Rocks and Gold
+-1962 1266 s פאות בלומי וינפלד
+-1938 1365 h מלון בוטיק נווה צדק
+-1889 1296 b Giovanni Giorgio
+-2000 1290 m תספורסטו
+-1845 1396 h Ninan
+-1872 1415 s חומר טוב
+-1893 1587 f גולדה סוזן דלל
+-1965 1479 s Numero 13
+-1944 1467 s Ronit Jewelry
+-1882 1412 s SETI Classic Chic
+-1957 1469 s Mayu
+-1971 1491 s Martinet Noir
+-1856 1409 s Yosefi Jewellery
+-1962 1588 f West El Balad
+-1991 1545 h Neve Tzedek
+-1855 1401 s Roni N Jewellery
+-1899 1526 s המשתלה בנווה צדק
+-1901 1425 s Shlomit Ofir store
+-1830 1403 b FANJET
+-1887 1424 s Boaz Kashi Jewelry
+-1894 1787 h Roger's House Hostel
+-1973 1647 f Naifa
+-1901 1760 c Roger's Park
+-1801 1682 c קפה לורנץ ומינץ
+-1910 1794 s ענת מוצרי עץ
+-1945 1806 c אליפלט
+-1956 1937 c Malka Cafe
+-1894 1865 s 101 brands jeans
+-1952 1932 s נעלי טוליפ
+-1969 1989 b Norma Jean נורמה ג'ין
+-1965 1884 s Mona Lisa Showroom
+-1967 1890 s שעם הטבע
+-1977 1899 f חיים נלו
+-1954 1920 m Udi amon
+-1816 1820 s I eleven אופנת אילבן
+-1942 1908 h Hotel Elifelet
+-1951 1937 f boubaetgouido
+-1833 1914 m Sherinka
+-1972 1937 s זמן אמיתי
+-1836 1811 s Zen Fashion
+-1992 1830 s O'lala Fashion
+-1843 2145 m דוגי שיק
+-1986 2158 m Omri Goldzak
+-1895 2351 g Super Bareket
+-1955 2384 s 248 הנגריה
+-1844 2320 f חומוסיית הבקתה
+-1934 2559 f גסטרו לוי
+-1915 2465 b פטרה בקיבוץ
+-1911 2727 f Abouelafia Shlavim
+-1866 2637 s A A Sigma Ltd
+-1914 2772 s קאנאבארו ג'ינס
+-1857 2661 s DANLAR Accessories
+-1917 2777 c בר קפה בלומפילד
+-1862 2638 s עמק העודפים
+-1956 2840 g שר המשקאות
+-1954 2905 f חומוסיית נאדר הגדול
+-1979 2959 f סמרקנד
+-1879 2854 s רחמים מיכאל ובניו בעמ
+-1805 2812 s רֵעַ
+-1965 2870 s חנות המאווררים סטאר
+-1901 2805 s קאנאבארו ג'ינס
+-1949 2810 f פלאפל ג׳ינה
+-1950 2980 c הבה נרגילה
+-1947 2839 s א.ל.מ
+-1967 2903 f מאפיית פלא
+-1995 2953 f מאפיית בייגלה חם
+-1843 2986 s Nicklas
+-1824 3778 s Makina
+-1827 3785 g City market
+-1888 3781 h נווה עופר תל אביב-יפו
+-1820 3778 m מספרת יוסטייל
+-1821 3853 f פיצה חן
+-1905 4299 p שופרסל אקספרס
+-1907 4551 s כלנית סריגה
+-1918 4650 g סופר יוסי וגבי 24/7
+-1902 5175 m Racheli Cosmetics
+-1636 -828 f Lala Land
+-1672 -603 f Calypso
+-1668 -602 f Coco Thai
+-1618 -721 c לה לה לנד
+-1604 -715 f Kum Kum
+-1623 -674 f Manara Restaurant
+-1699 -614 b Banana Beach Bar
+-1611 -509 h Dan Tel Aviv Hotel
+-1644 -419 f הולה
+-1712 -549 m Pet Spa
+-1608 -507 f Cafe 99
+-1691 -433 f אנימאר
+-1752 -550 f Hayarkon 99 Restaurant
+-1624 -526 h 丹特拉維夫酒店
+-1624 -536 f Panorama
+-1625 -516 f Ami HaShamen
+-1756 -226 f Villa Mare TLV
+-1732 -272 b Mike's Place
+-1701 -252 h Orchid Tel Aviv
+-1647 -290 h Maxim Hotel Tel Aviv
+-1648 -309 m Papillon
+-1697 -259 f McDonald's
+-1660 -261 h Jewel TLV Hotel
+-1638 -339 m Gal pony
+-1606 -236 g שורשים
+-1642 -323 m Gal pony
+-1728 -256 h Herbert Samuel Hotels
+-1700 -305 f Asimi
+-1654 -334 h Tlv88
+-1608 -306 f Golda
+-1709 -313 c Cafe Mezada
+-1619 -336 s La Pelota
+-1724 -266 g Supermarket America
+-1702 -238 h מלונות אורכידאה
+-1631 -328 c אור שפיץ בוגרשוב
+-1683 -274 f גלידה אמריקנה
+-1664 -234 h מלון ריגנסי סוויטס ת״א
+-1656 -273 h מלון לוסקי
+-1748 -234 b American Bar TLV
+-1665 -244 s city boutique
+-1705 -265 b The Syndicate TLV
+-1746 -254 f Israeli Grill House
+-1673 -292 f Mishmar Hashron
+-1669 -153 h Embassy Hotel
+-1743 -38 f Bar 51
+-1753 -45 c Cafe Trumpeldor
+-1673 -61 h Muse TLV
+-1778 -74 h Sea Executive Suites
+-1671 -196 h Ultra Hotel Tel Aviv
+-1722 -33 h Brown Beach House
+-1735 -76 f אצל ציון שניצל
+-1668 -43 m סלון יופי זאב לוין
+-1661 -186 h סי טאואר
+-1738 -89 f בובע
+-1687 -168 h מלון אמבסי
+-1795 -75 f Tandoori Lands End tlv
+-1615 -15 m Trang Nailz Tlv
+-1716 -77 h אימפריאל
+-1791 -126 h Beach Front Hotel
+-1611 -135 f China Court
+-1726 -65 h Imperial Hotel
+-1726 -73 f La Otra
+-1680 -41 f Le rendez-vous
+-1770 40 f The Common
+-1740 55 h Blue Sea Marble Hotel
+-1676 54 h Sea Net
+-1667 59 h K suites
+-1603 90 c Marcafe
+-1731 199 b Potion Bar
+-1653 80 h Hotel Ness Ziona
+-1737 6 h Hotel De La Mer
+-1770 37 m ᴋᴇᴅᴇᴍ ᴇʟʙᴀᴢ ʜᴀɪʀ ꜱᴀʟᴏɴ
+-1711 4 b גולדה פאב golda pub
+-1755 118 s Empire du Marie
+-1682 29 f DÉ Facto Tlv
+-1607 82 c מרק קפה
+-1603 116 c טאבון בן יהודה 7
+-1740 10 h Лотос
+-1743 62 g French Market Tlv
+-1782 205 h Bell Boutique Hotel
+-1618 246 h WOM
+-1712 205 f Israeli Grill House
+-1687 220 h Allenbeach Smart Hotel
+-1631 381 c Papua Cafe Tlv
+-1696 202 f Long Sang
+-1645 220 m מכבסת המילניום
+-1607 200 h מלון לניס
+-1644 207 h Mugraby Hostel
+-1732 369 m ים קוסמטיקס
+-1656 363 c Papua Cafe
+-1601 204 f Jara
+-1605 204 h Arcadia Tower Hotel
+-1741 570 f Balinjera
+-1689 590 s Made.Place
+-1717 473 m Machbessa
+-1707 436 s Ayni
+-1750 426 f קפה בבלי
+-1662 779 g Meat Market
+-1617 729 g Butcher Shop
+-1654 760 f Fish & Chips Market
+-1640 667 f חומוס שלמה ודורון
+-1683 790 f M25
+-1661 799 f גברת קוטייאו
+-1696 800 f Pizza Shuk
+-1722 609 h Peer Boutique Hotel
+-1639 769 h shellhouse_tlv
+-1618 650 f מסעדת ארז
+-1609 658 f Okasan
+-1674 698 h The Shell House
+-1708 765 f גלבי
+-1721 765 f Bar Ochel
+-1649 793 f שושו
+-1679 781 f סביצ׳ה ובירה
+-1634 727 f Pepo burekas
+-1686 770 f Ola-ola בר מסעדה כשר
+-1605 703 c קפה כהן
+-1623 731 f חבשוק
+-1610 729 f Holstein Burger
+-1650 669 f Glida-gedalia
+-1721 761 f Bakery
+-1609 789 f מאפית הכרמל
+-1758 722 f הלחוח של עירית
+-1631 829 g Davka Gorme
+-1644 815 f ישתבח
+-1675 867 f מתוקשוק
+-1773 814 f שווארמה הכרמל
+-1721 835 c Coffeeshuk
+-1743 961 c Habalkan Bakery
+-1726 924 f פלאפל בן חור
+-1777 966 c Caffe Tamati
+-1684 883 s פרחי צעירי
+-1661 853 g ניסן דגי שוק הכרמל
+-1664 878 f סבתות מבשלות
+-1634 811 f שולי
+-1777 988 c קפה תרבותתת
+-1644 801 f היווניה
+-1782 964 b Eduard
+-1639 818 g דווקא גורמה
+-1688 897 g משקאות רחלי
+-1667 805 b The Greek
+-1625 961 f מאפה הבלקן
+-1647 810 f Shukshuka
+-1736 1117 c House of Coffee
+-1734 1118 h White City Loft
+-1709 1131 h White City Tower
+-1705 1133 s Boutique 77
+-1741 1096 c HOC
+-1618 1308 f TYO
+-1652 1321 f קפה עלמה
+-1661 1316 f L'amande d'Or Macarons
+-1646 1326 g Le Bouchon Wine Store
+-1751 1370 f Anita
+-1655 1331 s אגס ותמר
+-1623 1313 s Sarit Bar Zohar
+-1692 1341 f בקאפיקו
+-1756 1371 m Roy Daniel Hair Studio
+-1753 1329 s FIORI TLV
+-1749 1373 s גיזת הזהב
+-1766 1372 s Fine Lab
+-1797 1378 s Petit Pois
+-1611 1309 c Alma
+-1654 1319 s ADDÀ
+-1632 1311 s She-Ra Jewelry
+-1675 1310 s Danit Yaron Shoes
+-1685 1469 f Rendez vous רונדה וו
+-1652 1443 g Farm To Table למשמרת
+-1625 1522 f סטקיית עשור
+-1692 1465 f רנדוו
+-1764 1761 c Lorenz & Mintz
+-1611 1701 m Giyora-Hair & Make UP
+-1798 1789 s עדילינה adilina
+-1734 1760 s Saint Toma
+-1630 1605 s Under The Rock
+-1689 1662 b Calma TLV
+-1672 1724 g ג'ו מרקט
+-1627 1686 s אופנת אובסיישן
+-1639 1756 f Joz ve loz
+-1630 1692 s Sexso Jeans
+-1745 1765 s צ'יל פופים
+-1778 1759 f שלוש
+-1714 1744 s L&B
+-1692 1996 b Florentina
+-1692 1882 b Hoodna Bar
+-1611 1996 c Frenkel Cafe
+-1623 1985 f La Tigre
+-1660 1994 b WineBerry*
+-1635 1993 f Benz Brothers
+-1699 1931 b הברבנאל
+-1629 1993 f Almaz
+-1739 1941 g Safeway Market
+-1714 1801 b אברבנל 5
+-1725 1849 s טיאנשיה Tianxia
+-1702 1918 f גליאנו מעדנייה איטלקית
+-1728 1932 b Hagarin
+-1640 1997 m InkDonkey
+-1717 1880 f Seniora Bakery
+-1676 1971 c קפה בוקר
+-1723 1895 s חום הברזל מיטות ברזל
+-1730 1898 b Hananiah Bar Florentin
+-1696 1928 f HaBarbanel
+-1700 1974 b Hotel Cècil
+-1729 1980 f Nisim T.A.K.
+-1799 1987 s Hellis Lighting
+-1703 1931 f Studio Chef Florentin
+-1723 1988 b Overground TLV
+-1636 2099 h Florentin House
+-1610 2000 f Giuseppe Pizza
+-1607 2053 b Lenny's
+-1624 2095 b Perla Bar and People
+-1619 2041 f Mezcal
+-1718 2113 f חומוס אליהו
+-1689 2130 f בזיליקום פיצה
+-1761 2141 s ביטניק חנות תקליטים
+-1612 2018 f Choco Lulu-תל אביב
+-1713 2154 f Lunel
+-1716 2186 m Clean Cut
+-1613 2069 b Night Shift
+-1637 2105 f Peking Duck House
+-1729 2160 c FIKA Florentin
+-1617 2131 b Cheers Florentine
+-1614 2119 f טאבוניה
+-1612 2005 b Three Bears
+-1691 2123 f Barbosa
+-1650 2083 f גלידה אניטה
+-1625 2085 f Yoko Sushi Bar
+-1617 2037 b Satchmo
+-1741 2121 s יפית רהיט
+-1775 2151 m Cuts You Up
+-1678 2049 f Babaji
+-1678 2096 s המעוז
+-1600 2053 f הדודות
+-1688 2160 f ברבוסה
+-1773 2186 f Cafe Orby
+-1661 2001 c Le brewji
+-1694 2133 c מרקיית פלורנטין
+-1726 2077 b Amama Jazz Room
+-1671 2069 m Sol Hair Style
+-1722 2088 f הבית של קינן
+-1668 2104 s Eye Fashion
+-1619 2043 b סאצ'מו
+-1623 2190 s ארטאץ
+-1679 2040 f סלטוסט
+-1641 2086 f Koko Neko
+-1680 2014 c קפה טוב פלורנטין
+-1633 2148 m Everyone
+-1771 2318 b Haoman 17
+-1703 2238 f מסעדת באבג’ים
+-1648 2371 p דגם רהיטים
+-1689 2250 f לה ערוסה אבן גבירול
+-1715 2242 f עראיס פלורנטין
+-1625 2219 f חגי והלחם
+-1603 2373 s אורגון
+-1769 2212 f Tampopo
+-1799 2229 f סאקורה סושי בר
+-1691 2241 s כל רהיט
+-1744 2300 s רהיטי ברוני
+-1790 2444 c Cafe Bakibbutz
+-1647 2558 s דיל תאורה
+-1603 2579 s Pickup
+-1638 2529 s לסרי אומנות התאורה
+-1629 2538 f Plancho Villa
+-1620 2538 f מזל וברכה
+-1787 2728 b Art Club
+-1770 2611 g בירדי
+-1655 2786 s סטודיו ויהי
+-1793 2733 b Libertine Club TLV
+-1617 3238 f מסעדת בוגי
+-1681 3245 b מאהל התופים
+-1636 3251 f Yunes
+-1741 4586 f טורטיה סטריט אזור
+-1644 4437 m שרית תוספות שיער
+-1726 4685 m Wicked
+-1677 5168 g Hmakolet 26
+-1450 -1669 b BAYZ Hilton Beach
+-1447 -1280 h Carlton Tel Aviv
+-1492 -1331 b Contento
+-1487 -1330 b Benatimetlv
+-1558 -1317 f מרינה דלאל
+-1431 -1222 h Leonardo Art
+-1460 -1205 h מלון לאונרדו פלאזה
+-1561 -1328 f פורטונה דל מאר
+-1562 -1170 f Stolero
+-1421 -1100 h Brown Seaside
+-1401 -1195 m ספר על הגג
+-1491 -1074 f Golda
+-1444 -1062 h Basel Hotel TLV
+-1496 -1065 h הרודס תל אביב
+-1572 -1191 c Landwer's Coffee
+-1496 -1084 h Herods Tel Aviv
+-1472 -1186 h Marina Beach Hotel
+-1575 -1180 h Marina Tel Awiw Hotel
+-1502 -1137 f Panorama
+-1560 -1193 c לנדוור בריכת גורדון
+-1429 -1093 h קבוצת צביאלי
+-1430 -1044 h Hotel Leonardo Plaza
+-1436 -1090 h מלון בזל
+-1577 -867 f Loullie to go
+-1512 -978 c aroma espresso bar
+-1530 -906 s THJ
+-1505 -976 f ארומה אספרסו בר
+-1543 -981 h קראון פלאזה
+-1558 -904 h תל אביב-מלון רנסנס
+-1559 -881 f Vanilla
+-1423 -940 h Gordon 10 Tel Aviv
+-1529 -852 f Nina Sushi
+-1582 -708 h Sheraton
+-1456 -638 h Prima City
+-1446 -639 f Mapu מאפו
+-1553 -656 h Villa Brown Tel Aviv
+-1597 -702 f Manara Tel Aviv
+-1405 -613 m קובי ואלי בורוכוב
+-1573 -615 m Dan Hotels
+-1449 -644 h In The City
+-1426 -614 f Italeat איטלאיט
+-1415 -723 s Rupin
+-1589 -564 h Prima Tel Aviv
+-1595 -459 b Molly Bloom's
+-1531 -472 h Mendeli Street Hotel
+-1549 -463 f Prozdor
+-1570 -542 h Selina Frishman
+-1525 -458 m La Belle Boutique
+-1402 -529 m Éclat
+-1460 -494 s קרמיקה ותכשיטים בחן לי
+-1454 -478 m Mabraka Tattoo and Art
+-1472 -547 m Phil & Joe Coiffeurs
+-1465 -553 m סלון יופי קורה בוטיק
+-1426 -546 c קפה מרסנד
+-1473 -535 f Pizza Garage
+-1422 -559 s היה היה
+-1596 -483 b מנדלימוס
+-1576 -531 h The Home Apartments
+-1434 -518 s Green Vaper
+-1461 -537 m אריק
+-1446 -554 s Spring nahal store
+-1456 -485 m Dealaundry
+-1412 -538 m Hermosa
+-1579 -575 f Shangrila
+-1492 -409 b פיקולה פסטה
+-1472 -447 f מסעדת וינה
+-1525 -478 h Hotel Adiv
+-1513 -440 s TAD
+-1456 -530 f מאמא ציפורה
+-1524 -427 f Piccola Pasta
+-1526 -490 h המלון ברחוב מנדלי
+-1430 -449 m Lio shtainberg hair
+-1522 -421 m ROICO
+-1416 -216 f Falafel Gabay
+-1579 -294 f בית תאילנדי
+-1573 -309 f מקסיקנה בוגרשוב
+-1544 -299 m Mentor Barber Shop
+-1492 -258 m The HairStudio
+-1428 -221 f Kanki Sushi Wine Bar
+-1530 -270 f בורקס בלי הפסקה
+-1600 -239 h Isrotel
+-1486 -238 b Biggy Z
+-1546 -266 s TLV stock
+-1541 -351 p פנטום ציוד להגנה עצמית
+-1552 -321 c Enerjuicer
+-1476 -221 s Mr. Smith
+-1409 -205 f K6 Agency
+-1523 -264 m Nails
+-1438 -203 f La Boucherie Francaise
+-1487 -259 f נינה
+-1404 -327 h Shalom Aleichem
+-1558 -205 f אמא סנדוויץ
+-1576 -258 s MD
+-1423 -307 h Shalom Aleichem
+-1527 -275 s סופר מפתח טמבוריה
+-1488 -239 b Uma thai bar
+-1536 -318 f Ami HaShamen
+-1600 -249 h מלון ארט
+-1462 -227 f Penne Pasta & Bar
+-1513 -395 m מכבסת אקספרס
+-1556 -263 m Washix
+-1533 -268 g חביתוש
+-1552 -325 c Roladin
+-1551 -269 g La Katif
+-1589 -42 m HIGHLIGHT
+-1587 -98 h Momo's Hostel
+-1599 -126 m איציק כהן סלון
+-1426 -196 f Kanki Lounge Tlv
+-1441 -189 s סחלבים
+-1596 -101 h Ben Yehuda Hotel
+-1589 -164 g Daskalides דסקלידס
+-1599 -172 h Sky Hostel
+-1448 -119 m noya nails tlv
+-1595 -164 k בנק מזרחי טפחות
+-1583 -196 k בנק דיסקונט
+-1570 -146 f Salomé
+-1574 -144 b In & Out
+-1585 -121 g AM:PM
+-1596 -134 c ארומה
+-1560 -42 h Sea Side Hotel
+-1596 -8 f קוקיצה
+-1587 63 h BY14 TLV Hotel
+-1590 24 s לידרמן מטבעות
+-1589 131 g דגי זיינב
+-1584 191 b Haiku Skybar
+-1575 160 f ויקינג
+-1592 11 m Laundry room
+-1581 83 s פרחי בשמת
+-1552 171 h דופלקס בן יהודה
+-1592 137 f הפועלת
+-1599 112 f The Hebrew Bakery
+-1542 88 h Idelson Hotel
+-1579 62 f INTO Eat
+-1589 62 p Ben Yehuda 14 Pharmacy
+-1586 170 h Brown TLV Urban Hotel
+-1585 24 s הזדמנות
+-1565 153 s August 12
+-1593 154 f Meat Street
+-1463 350 f Hess 4
+-1471 384 s גינצבורג כלי נגינה
+-1476 326 b Nilus
+-1501 338 c Nabi Yuna
+-1537 260 b MASH Central
+-1478 326 s Beauty Factory
+-1554 315 m Anna Moriya Hair Salon
+-1401 391 s Weshoes ווישוז
+-1569 303 h Yarden beach
+-1443 386 b Temptation
+-1539 255 b פיינט פאב
+-1488 353 f Silly Kid
+-1467 400 s Lev Watches
+-1481 367 m PawHouse
+-1488 304 f Moran Gil Cakery
+-1500 317 f Allenby 44
+-1521 286 b Allenby 40 Hookah bar
+-1556 264 s Myriam Calhoun Jewelry
+-1522 309 h מלון סאן סיטי תל אביב
+-1564 261 c Norish Cafe
+-1445 375 s Shapirit שפירית
+-1504 351 s אתי פאות
+-1529 241 g AM:PM
+-1449 382 m מכבסת הצבעוני והלבן
+-1528 284 g Munchies At Allenby
+-1495 354 f שמינית
+-1531 279 b Shisha bar
+-1418 571 c Amalia Tel Aviv
+-1410 549 f המלביה
+-1411 493 b Cheers Rock Bar
+-1460 427 c Chacho's Cafe Geula
+-1434 521 b Salon Berlin
+-1411 555 f Minzar
+-1414 551 b המנזר
+-1456 592 f המטבחון
+-1407 587 f כרמל /
+-1521 492 b טרב
+-1406 498 f Shawarma Bon Taam
+-1536 545 b Shalvata
+-1506 428 h Geula 40
+-1469 424 b Mini-Bar Hageula
+-1443 475 c Nomena
+-1449 526 f Jango Burger
+-1493 546 m Romi's Pet Grooming
+-1426 492 s זילברשטיין
+-1431 600 f HaCarmel
+-1407 443 c קפה ביאליק
+-1456 439 c Cafe Sheleg קפה שלג
+-1480 505 b Berlin VIP
+-1428 477 b Little Prague
+-1454 444 f Cotta TLV
+-1558 563 m Studio DIT
+-1465 506 f הבן של הסורי
+-1430 419 s Teleo
+-1491 560 s השכרת שמלות ערב
+-1419 475 s Hacarmel58
+-1463 599 f Mitbachon
+-1477 431 s Capzoola
+-1428 407 b Wok Bar
+-1418 710 h House of Palm
+-1536 695 f Panda Pita
+-1494 704 f HaBasta
+-1442 620 f Eisan Thai Restaurant
+-1505 695 f Shmuel
+-1437 623 c קפה בשוק
+-1560 727 f Ahan Thai Restaurant
+-1542 666 c יום טוב קפה
+-1486 698 g אומצה בשוק
+-1551 744 c Sonder cafe Tel aviv
+-1590 787 b Shufuni-שופוני
+-1436 639 f DR. POTATO
+-1408 754 f Arte Italian Ice Cream
+-1585 781 g רוסתום הדייג
+-1416 746 c Yonita
+-1576 774 f הכרמל 40 Hacarmel
+-1592 754 f LeLa
+-1578 792 c Mae Cafe
+-1522 761 g Wine Bazar
+-1508 763 b קפה בכרם
+-1480 775 s בטי בארץ הוינטג'
+-1543 643 f חומוס אסי ועדנן
+-1552 667 f שלושים ושלוש
+-1559 756 b Colmado TLV
+-1580 712 b BeerBazaar TLV
+-1482 778 s Yaarit Jewelry
+-1502 765 s במבי
+-1561 745 f חומוס מגן דוד
+-1486 722 s דנון יוסף סידקית
+-1446 620 s Volume TLV
+-1536 703 b Fruits and Co
+-1574 763 f קיורטוש
+-1486 667 s משתלה אורבנית
+-1413 768 s בלה בדים
+-1444 606 f ג'ונאם Junam
+-1433 616 s בזאר נעליים
+-1507 708 f Khao San Thai Food TLV
+-1479 659 f Cartola
+-1486 768 s תיקי קואלה וארנקי שאפו
+-1589 641 f אחים עוזרי
+-1539 640 s Neta Wolpe Jewelry
+-1597 656 f Shimon the Soup King
+-1600 644 f Carmellita כרמליטה
+-1449 602 f TKmalabi
+-1453 742 s Textile Gloria Ltd
+-1487 703 f דרקסלר
+-1539 660 c Yom Tov Cafe
+-1546 710 f Rumiyah
+-1534 759 f Mifgash Rambam
+-1556 755 g Maatok
+-1479 692 g Umtza Bashuk
+-1424 737 f מאמות
+-1416 765 c La Coquette
+-1406 795 c נחלת בנימין
+-1420 743 f Arte Glideria
+-1597 786 f Bocca Bocca
+-1589 790 f SOTE
+-1424 698 s dando tel aviv
+-1502 778 m Dreamboat
+-1418 774 s שי טקסטיל
+-1515 642 c 8th&G
+-1412 762 b אקסטרא ברוט
+-1544 690 f Taco.de.Lolita
+-1450 637 s כדור ירושלים
+-1441 623 s 280
+-1569 686 b Basta Bar Barak
+-1582 718 g Dagim HaCarmel
+-1409 772 s Keterlion
+-1552 656 f Mess
+-1543 765 g טעם טבע של גיל
+-1467 733 m Roku Studio
+-1559 670 f הנקניק של גליה
+-1444 628 f פלאפל ליאור
+-1457 655 s שאנטי סטייל
+-1472 633 g Carmel מעדנים
+-1442 884 b Livere
+-1450 801 b Beit Haamudim
+-1419 821 c פעמיים קפה
+-1491 930 s Opera Fashion
+-1401 800 s REGGIE Studio
+-1407 864 s קהירי הום Kahiri home
+-1405 854 s הנסיך הקטן
+-1417 839 s בדים דיזיינרס
+-1422 848 s Schwartz Furs Ltd.
+-1439 985 s שאמס
+-1598 923 m Salon Express
+-1408 815 s Cassouto
+-1441 889 s ENKI BY VV
+-1431 816 s Seekers
+-1400 898 s Europe Decor
+-1434 818 b 2SR
+-1407 847 h מלון ספקטור
+-1408 854 s יהודה ילין
+-1419 865 s Locali
+-1485 1146 c Mae
+-1405 1128 h Gymnasia Isrotel
+-1406 1063 h Brown TLV Urban Hotel
+-1400 1134 f Shila
+-1402 1063 h Casa Suzanna
+-1532 1150 c Cafe algier
+-1569 1173 s Blue Denim
+-1566 1043 m שש אחוז
+-1511 1196 f Ewa Safi
+-1438 1158 p Suprt Pharm
+-1466 1051 s חגית טסה
+-1566 1143 m ביח לחיות נווה צדק
+-1577 1090 m מכבסת הצווארון הלבן
+-1426 1069 h מלון בראון
+-1593 1314 b 7to1 Lab
+-1559 1294 f Popina
+-1431 1338 b Schalter Club
+-1557 1303 f משק ברזילי
+-1544 1275 f נווה צדק
+-1416 1381 h Theodor Brown
+-1547 1228 m Art Bouquet
+-1587 1319 h Trieste
+-1431 1295 b K Bar
+-1437 1296 f פריז טקסס
+-1444 1336 s Sotheby's
+-1435 1306 s סמואל
+-1444 1324 b clavis club
+-1418 1298 f דליסימו
+-1433 1371 c רוטשילד 8
+-1434 1328 f Maison Kayser
+-1431 1291 f Weiss
+-1407 1252 k Union Bank
+-1533 1290 f Boutique Central
+-1567 1259 h Villa Vilina Oasis
+-1558 1301 b Tulo
+-1438 1243 s בורסי
+-1589 1315 f Ahad HaAm 1
+-1416 1302 g אליאסי
+-1511 1316 s INN7
+-1443 1279 f Sushi Zushi Tel Aviv
+-1524 1333 s Gallabia
+-1456 1313 f פרונטו
+-1553 1229 s Elihav Sasson
+-1480 1282 f מסעדת כנען
+-1402 1340 f Sabba & 300 Rabbits
+-1473 1288 f אילן'ס
+-1596 1281 m Francesca Barber Shop
+-1423 1370 s Myo uno
+-1411 1333 s בוס מוד
+-1556 1325 f DOT Restaurant
+-1566 1295 b Barmaster Tel Aviv
+-1595 1311 f אחד העם אחד
+-1551 1435 h Elkonin Tel Aviv Hotel
+-1462 1513 h The Levee
+-1534 1518 h Ruby Hotel Tel Aviv
+-1435 1592 h Rena's House
+-1483 1597 f Romano
+-1504 1565 f Mirage
+-1450 1593 s Holit Records
+-1430 1428 f Kimchi's
+-1472 1578 b TEDER.FM
+-1441 1588 b Uganda Bar
+-1423 1579 h Oliver
+-1459 1586 s Nuweiba
+-1407 1418 f פליישמן
+-1435 1583 f Saffe
+-1419 1509 m Yullia
+-1439 1418 m Darling Barbershop
+-1417 1569 s Outback-Bikehouse
+-1411 1420 f Otello
+-1466 1444 s Elisha Abargel
+-1405 1516 g Kolmi
+-1552 1462 b Xưởng Hiền Hoà CH20
+-1449 1525 m Helen
+-1479 1593 f פיצה תדר
+-1400 1451 f Timna TLV תמנע תל אביב
+-1413 1404 s Blumin
+-1404 1437 k בנק הפועלים
+-1406 1423 f חומוסים
+-1402 1471 c Aroma
+-1404 1461 s שון ריהוטים
+-1422 1425 b Lilienblum St. TLV
+-1533 1473 f ארוחה מהסרטים
+-1425 1440 f אוליב לילינבלום
+-1417 1438 b Cofix Bar
+-1534 1633 b Skyriders Bar
+-1564 1708 s Eldorado Fashion
+-1413 1630 s Absolute
+-1471 1649 s עלמה
+-1490 1645 f פינתי
+-1477 1611 s מוטי אלטר תלבושות
+-1516 1647 s קראפטיסו
+-1420 1634 s M2 מחשבים
+-1530 1631 b צוזאמן
+-1577 1737 s Stretch Fashion
+-1480 1666 s אלטה
+-1515 1771 m Triple Six Tattoo Shop
+-1515 1777 s Leonie Bridal
+-1480 1631 b טייט
+-1492 1729 g ״ריטלין״
+-1496 1659 f חומוס פאוזי
+-1434 1680 s וילונות רפאל
+-1543 1649 s Prato
+-1411 1614 s ג׳ין ווסט בגדי עבודה
+-1588 1673 s Shacham
+-1510 1718 s Heaven
+-1437 1969 c Kiosko
+-1418 1977 g Open Wine
+-1455 1946 b דדה
+-1464 1966 b YedidYa
+-1599 1996 m Ad Hoc Tattoo
+-1464 1971 s Bertino et Olivier
+-1580 1991 s Niso
+-1558 1955 m Spring Tattoo
+-1536 1860 s Cool Kids
+-1491 1910 s Cicilya
+-1536 1977 s ניסים ערד
+-1438 1975 c קיוסקו
+-1407 1997 f Alon Shabo
+-1412 1988 s אלון שבו
+-1503 1835 s צ'יקיטוס
+-1453 1989 f Texas Florentine
+-1506 1863 s Lilco fashion
+-1515 1989 f יאסו סלוניקי
+-1456 1805 s אופנת אלעד
+-1515 1985 s Modlinger studio
+-1462 2160 f Bretonne
+-1511 2085 b Shuffle Bar
+-1513 2184 m Inkiz
+-1443 2110 f המלביה
+-1529 2083 m E-y17פלורנטין
+-1543 2085 s גרין מוביל
+-1410 2078 c Thomas cafe תומאס קפה
+-1448 2128 m Barbershop
+-1441 2173 g עלמה סמוק & ג׳וס
+-1534 2086 f לחם פומרנץ
+-1562 2084 m שונרא את כלבא
+-1535 2106 g יין בעיר פלורנטין
+-1449 2160 f Night Room
+-1523 2095 m מרפאת החיות של אסף
+-1441 2117 h פלורנטין,תל אביב
+-1440 2159 g Itamar
+-1419 2097 s סינגל בייק/Single bike
+-1447 2088 s רהיטי שוקי אונליין
+-1506 2129 m Barbershop Eliko
+-1514 2086 b Chaser
+-1480 2091 c ה. של מוטי
+-1497 2078 f Mitchely
+-1521 2230 m Dot Ink Tattoo
+-1500 2225 m Jhonson Barber Shop
+-1443 2340 b Duplex
+-1453 2221 f פלאפל בן חור
+-1468 2208 f Tometomato
+-1462 2205 g Maxim candy shop
+-1444 2348 b Noise Tel Aviv
+-1438 2347 b Rocknrolla
+-1501 2251 s נמר נייר ספרים
+-1499 2230 f Demolico
+-1443 2224 s Ballon Washington
+-1471 2334 b Rhythm Of The 90's
+-1468 2218 g Ban Thai
+-1593 2219 g Salame Market
+-1519 2226 s Studio Adir Yakobi
+-1454 2226 m Liroy's barbershop
+-1460 2222 f אבא אבן
+-1440 2245 g כל בו מרקט 24/7 .שלמה
+-1486 2446 s Doron Ashkenazi Studio
+-1463 2436 c מטבחא
+-1567 2509 s WorkShop
+-1409 2582 s NATIV Yochai
+-1459 2440 c מרקיית פלורנטין
+-1472 2546 s רותם והדס
+-1588 2585 s מטקות קרבון הייס
+-1587 2587 s Intersurf surfboards
+-1553 2556 s 770 furniture studio
+-1574 2552 s קוביקס
+-1401 2535 s Kedem Sasson
+-1514 2618 f יאסו סלוניקי
+-1498 2778 f דרור קונטנטו שמלות כלה
+-1493 2785 f דרור קונטנטו שמלות כלה
+-1450 2729 s רהיטי דוש
+-1488 2631 b Show club tlv
+-1439 2714 s מטרסו
+-1419 2607 s הוילון של עמית
+-1466 2625 s Cassias
+-1506 2806 s Smart brides
+-1489 3147 m צער בעלי חיים תל אביב
+-1443 3328 f Leonidas
+-1430 3521 p בית מרקחת ״עץ החיים״
+-1436 3523 c קפה פרדס Pardes Coffee
+-1403 3741 s טליה TALIA
+-1414 3804 s Victoria Philomela
+-1425 3826 s LIAH
+-1468 4051 c וילונור
+-1539 4043 f לחם בוכרי תל כביר
+-1438 4580 s משתלת הגבעה הירוקה
+-1555 4425 f צ'יינה טאון
+-1440 4881 m סטלה יעקובוב
+-1441 4928 f פרי הנורית
+-1452 5162 m מורן ברוכים
+-1265 -2124 c ניין ביץ'
+-1327 -1576 h The Vista
+-1330 -1591 f Darya
+-1352 -1579 s Ayushka Flowers
+-1270 -1490 h Liber Apartments
+-1257 -1481 h Liber Apartments
+-1225 -1583 g Eazo Meat & Wine Shop
+-1361 -1567 m Amir Eliyahu
+-1336 -1595 s Piece
+-1213 -1074 g ג׳ינג׳יז
+-1201 -1032 f הקובנה של מסעדת מומה
+-1202 -1059 g המובילים בישראל
+-1384 -1186 f מרים Mer-Yam
+-1336 -1096 h Arnon Street
+-1270 -806 h Scarlet Hotel
+-1233 -975 f שאראק
+-1271 -870 m מרפאה וטרינרית בשדרה
+-1223 -978 c The balcony
+-1311 -832 h Debrah Brown
+-1270 -812 f Santi
+-1246 -931 b FBI
+-1307 -869 f דוניא דיזנגוף
+-1241 -943 s נדוניה עתיקות
+-1319 -828 b Debrah the Bar
+-1321 -827 f המסובב שווארמה בר
+-1217 -981 f הבלקון תל אביב
+-1246 -926 m Svetlana Beauty Salon
+-1348 -945 s Rupin
+-1230 -965 s passs_telll
+-1333 -738 f Ernesto
+-1371 -691 h Hotel H7 TLV
+-1377 -703 s שופרסל שלי
+-1385 -657 c CafeXoho
+-1345 -680 h Sea Land Suites
+-1373 -691 h Gordon Inn
+-1358 -674 m Tan and Co
+-1315 -771 s חנות שוקולד בוטיק
+-1367 -616 m Serjo tattoo
+-1367 -618 h Mapu 18
+-1375 -646 p בית מרקחת הגליל
+-1362 -734 s פרחי אביב
+-1388 -602 g אחים קייס
+-1336 -531 f אלפי
+-1354 -531 b Renee
+-1398 -588 s Gallery 74
+-1304 -425 m פייס לוק
+-1206 -522 s מלך השדה
+-1239 -278 s FetishDeal
+-1272 -240 m Lorlen Cosmetics
+-1374 -332 h Emilia TLV
+-1383 -202 m מספרה דיאנה תל אביב
+-1238 -268 m BELLA nails and lashes
+-1233 -211 c Cafe Piccolo
+-1229 -285 f לוריא קיטשן
+-1233 -97 f HaPizza
+-1363 -175 f Sushi Bar Bazel
+-1319 -128 m URBAN BODY
+-1379 -190 f Lai Fu
+-1304 -12 f Moon Sushi Bar
+-1349 -166 c Olive אוליב
+-1207 -88 s גולדשטיין גלרי טפט
+-1310 -135 f קיורטוש המאפה ההונגרי
+-1252 -111 g AM:PM
+-1224 -69 f Moon Sushi
+-1221 -87 s אדרת יד שנייה
+-1208 -65 m Nimrod Shaked
+-1234 -68 s טפטים צביקה
+-1221 -68 s Made By Hand
+-1330 -164 s Dorking
+-1322 -163 c אונה בואנה
+-1300 -164 g ניצת הדובדבן
+-1365 -170 f chooka sushi & wok
+-1236 -154 g Artur
+-1305 -147 c Sabra
+-1335 -147 s קליניקת המובייל
+-1375 -189 g PARIS Market by Ad
+-1292 -139 f La Pane Bakery
+-1207 -86 s Ama Lurra
+-1297 -126 s Urbanstore.Israel
+-1397 -183 s CIG Tel Aviv
+-1301 -134 c קופיקס
+-1303 -117 s K optique
+-1372 52 c Cafe Shneor
+-1382 183 c Lev Cafe
+-1260 34 p ארי סיגלר
+-1297 313 h Hotel Saul
+-1261 242 c Bert cafe
+-1299 310 c Gili Coffee House
+-1290 292 m VetTelaviv
+-1238 223 c קפה עלמה גן מאיר
+-1306 383 g קצביית בצלאל
+-1293 281 s Hattori
+-1309 327 m MidTown Animal Clinic
+-1321 232 c Cafe algier
+-1277 255 s dostix
+-1300 349 m Sagit Cosmetics
+-1383 453 f פלאפל ג'וני בנין
+-1279 597 s Optical Center
+-1337 458 f Paradiso del gelato
+-1317 576 f כנאפה שינקין
+-1201 426 s Itay Gonen Vintage
+-1256 475 m שון טאטו
+-1386 584 f פסטה בסטה
+-1289 523 s Jiffa
+-1223 439 s הנסיך הקטן
+-1221 452 m Frenchy Barbershop
+-1257 527 m קוקטה סלון איפור ושיער
+-1222 447 f Falafel Ratzon
+-1394 509 f Abulafia
+-1330 506 s שוק בצלאל
+-1381 535 f סמאש אלנבי
+-1389 458 f סביח טשרניחובסקי
+-1316 540 m קונדלראסטה
+-1370 447 f Beina
+-1261 494 m BarberBoss
+-1275 535 f עוף בגריל תל אביב
+-1302 529 m TLV Barbershop
+-1275 586 s סטודיו אתנה
+-1252 402 b Four One Six
+-1229 485 m Sun Smile
+-1247 474 m STYLY
+-1203 455 s דן חריטה אומנותית
+-1359 435 s Not For Sale Tel Aviv
+-1396 498 s רידינג
+-1303 588 s Bolenat
+-1212 455 f פלאפל רצון
+-1350 600 s Lukka fashion
+-1207 410 m Mipelo
+-1258 500 g טבק עוז
+-1270 534 f חצ'פוריקס
+-1208 415 s הברון וינטג׳
+-1384 577 f המטבח
+-1308 580 s קופהקבנה
+-1273 484 s SANTROPEZ-Fashion
+-1358 416 s מדף הספרים של פאני
+-1256 560 s Beit Yossef
+-1388 519 f Roladin
+-1222 552 s Beit Yossef
+-1319 591 s Stones Jewelry Designs
+-1381 557 c Aroma
+-1239 590 m לביא
+-1360 427 f טשרניחובסקי 6
+-1372 520 b פרילנד
+-1387 508 f אבולעפיה
+-1302 514 m Kundala Rasta
+-1343 592 f Sheinkin 8
+-1332 584 s כנאפה שנקין
+-1227 404 m Oran Tattoos
+-1213 449 s Little Prince Bookshop
+-1276 591 s Tha Switch
+-1306 578 s Tamashi Flowers
+-1224 444 s Alle swimsuit
+-1320 587 s Tess Boutique 5
+-1325 529 s לר תכשיטים
+-1360 412 s Bikes4Kids
+-1369 551 f Mob Deli
+-1237 528 f Oded Chocolate
+-1253 481 s Barbarsi
+-1256 488 s I love Purim
+-1230 457 s המסדרון
+-1210 683 h Ink Hotel Tel Aviv
+-1392 613 f Agadir
+-1395 604 f בורקס טורקי
+-1381 633 b Poli Rooftop Bar
+-1330 671 f קפה רינת
+-1313 657 f I Love Sandwich
+-1394 625 c Benjamina
+-1212 609 m Lak Perfect
+-1390 618 b Wine Garden TLV
+-1304 786 s Eli Paz Jewelry
+-1383 623 f Kaful
+-1342 747 s Edna Jewelry
+-1235 678 s Paradise Surf
+-1380 619 f סוראיה
+-1252 611 s 972
+-1212 602 m ראסטה סטייל בטירוף
+-1281 610 h hotel
+-1375 624 f טיפיקו
+-1223 744 f EaTelaviv
+-1397 662 s נעליה
+-1308 793 f גולדות
+-1259 604 s Shoofra
+-1397 799 m ליאת ריבלין
+-1350 709 s אופנת רמי
+-1386 657 c Gia-Garden
+-1227 604 f שינקין 7
+-1243 613 s אירוקה erroca
+-1396 608 s I Love TLV
+-1329 769 s Sacara
+-1257 602 s marock Jewels Tel Aviv
+-1278 860 h Hotel 75
+-1380 943 c Nordinio
+-1372 948 b Bicicletta
+-1220 869 c MAZEH CAFE
+-1387 921 f Pereh
+-1263 969 b Azazel Bar
+-1390 859 s בדי אירופה
+-1281 840 m Tal Beauty Look
+-1350 856 m Dot ink tattoo
+-1397 897 m Grooman
+-1373 948 b Mozambique bar
+-1373 931 h Hotel Nordoy
+-1374 962 b Wine Bakerem
+-1329 911 s גלריה בורדו
+-1310 847 s Tomasztjewelery
+-1380 907 f Vermuteria
+-1255 903 f מסעדת בשרים מנשה
+-1386 933 f Cafe Nordoy
+-1291 887 f המאפיה
+-1280 848 s אלנבי 73
+-1290 835 s Smart Mobile
+-1246 1000 s תכשיטי דביר אהרון
+-1273 855 s Lorin's Streetwear
+-1396 823 s Classic Textile
+-1265 901 f פיצה אנד טורטיה
+-1365 833 m Tattoo tel aviv
+-1388 809 s חנות מותגים תל אביב
+-1239 953 s תכשיטי פרימה
+-1362 975 s רובינזון ספרים
+-1390 944 s אולה אביזרי אופנה
+-1279 924 s און טיים
+-1229 885 c Makers
+-1387 908 b (Wine Kiosk) קיוסק יין
+-1280 855 c Gili
+-1262 970 s יוניברס תכשיטים
+-1252 907 s גוד טיים
+-1378 908 f Dinner Art Salon
+-1256 965 s עולם המוזיקה
+-1349 901 s בדי אברהם ונוריאל
+-1397 904 b Bar Vermini
+-1287 916 s גוד טיים
+-1221 881 f מזנון שירז
+-1248 999 k Money Change
+-1314 824 s Tiorkin Jewelry
+-1372 994 s P.S. I'm queer
+-1381 985 s פבריקה בדי יוקרה
+-1270 872 s אירוקה erroca
+-1384 810 s Hammer Textil
+-1258 978 s Lior's Fusion
+-1247 1159 f Thai at Har Sinai
+-1352 1043 f Goshen
+-1285 1194 f פיצה הר סיני
+-1293 1180 c La Cortado
+-1218 1150 b Holy
+-1375 1180 f JMT
+-1357 1028 h Fabric
+-1303 1196 b AKA
+-1222 1014 s Halper's Bookstore
+-1259 1079 f Rouge
+-1354 1137 h Al Boutique Hotel
+-1284 1099 h Chef Hostel
+-1361 1021 b בושוויק בר
+-1338 1080 s Venta-tlv
+-1342 1135 m עומרי רשף עיצוב שיער
+-1307 1179 b Flame Bar
+-1275 1113 m סלון בגדד
+-1345 1116 s עין החשמל
+-1257 1117 g The Wine Shop
+-1249 1107 b WINE SHOP
+-1257 1085 f Triger טריגר
+-1241 1095 s רדיו אלקטריק
+-1272 1116 b Montefiore 22-A²
+-1359 1170 g תחנת השלום
+-1324 1087 b שפגאט בר
+-1331 1079 f הטרקלין
+-1294 1169 f Fifty and one
+-1344 1064 m Shospeople
+-1313 1115 g Tiv Ta'am
+-1334 1067 s Glassworks HQ
+-1321 1106 b cafe.berlinn
+-1347 1122 c יעקב
+-1220 1011 s אופנת רסיטל
+-1248 1009 s Dvir Aharon Jewelry
+-1340 1043 s Masada Jeans
+-1209 1050 s Adelina Jewelry
+-1331 1104 f Barbur Grill & Bar
+-1308 1144 b Dudu דודו
+-1300 1131 f Loulou 47
+-1334 1045 s בוטיק למשקפי וינטג'
+-1208 1054 f מסעדת אווה
+-1349 1193 f Abri
+-1287 1177 s Mann Jewellery
+-1320 1150 b Dudu Bar
+-1207 1122 h Allenby 106
+-1323 1102 b Zaichik
+-1203 1047 f שוקולדשלי
+-1232 1051 s סופר סטוק תל אביב
+-1328 1183 b אקסטרא ברוט
+-1229 1092 s Montefiore 26
+-1317 1105 f Brava
+-1341 1089 b D.T.M
+-1205 1109 f Station Allenby 104
+-1249 1184 b Molam
+-1372 1117 f פסטה פלוס
+-1391 1317 f Cafe Europa
+-1325 1248 f The Green Roll
+-1359 1316 s Audemars Piguet House
+-1232 1334 f GOAT TLV
+-1336 1311 f Rustico Rothschild
+-1279 1363 b Supreme Room
+-1276 1350 h Rothschild 22
+-1259 1306 f Tamara
+-1234 1334 b Jimmy Who?
+-1291 1234 f Radler
+-1243 1334 b Casamaya tlv
+-1256 1341 f גולדה רוטשילד
+-1274 1237 f Sheine
+-1272 1306 b q gallery
+-1278 1399 g Comptoir Francais
+-1393 1322 f גלידה אירופה
+-1266 1252 f Wok to Walk
+-1353 1344 b rabbit.tlv
+-1231 1218 k Bank Jerusalem
+-1252 1239 f Lokal Burger
+-1227 1295 b Twenty two 22 Bar
+-1251 1299 b Trap House TLV
+-1335 1330 f VONG וונג
+-1265 1292 b בורדל
+-1394 1344 b בילי ג'ין רוטשילד 10
+-1373 1311 f מסעדת זו Zo Tlv
+-1272 1283 f סמוקי
+-1397 1308 f שיפודי אירופה
+-1312 1235 f Zeit für Brot
+-1247 1328 c Coffee House
+-1269 1351 f Golda
+-1371 1331 b Temple Bar
+-1285 1306 b PULSE TLV
+-1257 1304 s Whatsupphone
+-1384 1326 f Fisherman
+-1384 1242 s דרך מסורת
+-1338 1309 f Tau77
+-1267 1347 b Opium Tel aviv
+-1280 1253 f L'Entrecote
+-1308 1406 h The Vera Hotel
+-1337 1430 f Emesh
+-1366 1425 f Café Asif
+-1394 1581 f חומוס הכרם
+-1250 1413 b Abraxas
+-1399 1460 b Herzl
+-1294 1476 k דיסקונט Discount מאפו
+-1389 1517 f Port 19
+-1342 1412 m GIDA Tattoo TLV
+-1380 1483 b Lager & Ale
+-1392 1519 s אופנת קרנית
+-1234 1411 f Vitrina Lili
+-1392 1561 f אריסטו Food
+-1391 1526 f pizzot
+-1298 1401 f Gaijin izakaya
+-1386 1438 f Stroopy סטרופי
+-1207 1449 f Redmeat
+-1355 1595 f Casa del pizza
+-1332 1469 h Bank Discount Tower
+-1386 1581 f השחף
+-1310 1505 k הנהלה ראשית
+-1255 1585 s סיגל דרור עיצובים
+-1378 1433 k דיסקונט גמל בעמ
+-1365 1570 f מאמא
+-1273 1475 c קפה הלוי
+-1378 1431 b Tsuzamen
+-1257 1482 c קפה עדן
+-1279 1473 b אודם-odem
+-1232 1582 f הארבעה
+-1355 1427 f אסיף
+-1262 1683 f Tony and Esther
+-1215 1632 f Pizza Lila
+-1201 1797 f Pimpinella
+-1249 1691 g מנו וינו לוינסקי
+-1240 1696 s Hemda Flowers
+-1278 1693 f Garger HaZahav
+-1382 1604 s גבריאל אופניים חשמליות
+-1217 1695 f בורקס פנסו
+-1258 1640 b California Bar
+-1262 1711 s The Factory Shop
+-1210 1781 s שמחי ובניו כלי בית
+-1332 1637 b המשביר Mashbir
+-1356 1672 s קיאנו רהיטים
+-1249 1656 g דגים דגים
+-1227 1694 f ויקטור דגים
+-1231 1714 f המוציא לחם
+-1307 1692 b ברחוב Barehov
+-1338 1741 s Chubu
+-1223 1687 f חיים רפאל
+-1212 1655 m מספרת גברים
+-1271 1773 b Christoff Wine Salon
+-1332 1620 f Onassis
+-1349 1698 k Hatton National Bank
+-1369 1646 s next mobility
+-1390 1794 s Sunride
+-1266 1727 p מ.ח סגל שיווק טקסטיל
+-1210 1707 g חוביאן
+-1272 1718 s מיקאדו
+-1365 1610 s צדקה טקסטיל
+-1215 1644 f קפליקס מרחביה
+-1319 1672 s ALETA
+-1368 1655 c פאלאס מתנות
+-1223 1633 f פיצה לילה
+-1232 1780 s TigerParty
+-1220 1697 f טרגון פיתה גריל
+-1232 1685 f Yom Tov Deli
+-1241 1687 f ג'מילה
+-1242 1691 c קפה לוינסקי 41
+-1350 1669 s Kiyano show room
+-1245 1688 f Monica TLV
+-1394 1774 s נמר אליאס
+-1359 1619 s רהיטי קצב
+-1325 1617 f Brodstein Burger
+-1339 1767 s רהיטי לובלינר בעמ
+-1290 1794 s הירש צעצועים
+-1362 1718 s הרצל 40
+-1370 1675 s פרופיט ProFit
+-1229 1784 f קונדיטוריה אלברט
+-1306 1683 b La bodega
+-1325 1692 g בית משוגעים
+-1200 1638 s אופנת אורה
+-1332 1700 s אופנת דנג׳ר חנות המפעל
+-1355 1620 s Marco polo tlv
+-1384 1967 c POC Cafe
+-1357 1966 s האחים גרין
+-1392 1970 m Tattooizm
+-1339 1858 s גיל גלריה לריהוט
+-1322 1901 s קונספט גלרי
+-1296 1991 s NOX
+-1343 1862 s אלוף הספות בע״מ
+-1324 1990 s בדוסה
+-1338 1888 f חומוס חסון
+-1393 1882 s גו סי אקססוריז בעמ
+-1369 1984 f בורקס הנשיא
+-1309 1975 c Cafe Bayit
+-1390 1985 s Baboo
+-1322 1920 s בית אומנות העץ
+-1226 1902 s חשמל ניסני בעמ
+-1297 1998 s רמליס
+-1341 1939 s רהיטי אדר
+-1331 1949 s מרכז הריהוט
+-1203 1846 f גרינגו
+-1332 1945 s Card House Tlv
+-1204 1801 b פימפינלה
+-1394 1976 s Citygarden
+-1231 1986 s Sleeperz
+-1298 1999 s רידובר וילונות
+-1348 1834 s שון ריהוטים
+-1333 1851 s רהיטי צמרת
+-1257 1997 s Salti Concept
+-1241 1830 s Shufra שופרה
+-1334 2067 f קאנו
+-1338 2100 f חומוס ושות'
+-1303 2088 b Alpaca bar
+-1239 2038 m דיו קעקועים
+-1328 2083 c איזי קפה פלורנטין
+-1337 2102 f סביח הרצל
+-1328 2148 s MD Moti Dahan
+-1324 2082 f City Cafe
+-1333 2146 m Assaraf brothers
+-1340 2112 s Studio Levana
+-1333 2091 s Florentino furniture
+-1335 2061 f Arepa's ארפה'ס
+-1270 2104 p Super-Pharm
+-1310 2089 m Reni Hair Design
+-1322 2114 s טמבור אטאס
+-1385 2086 g שוק פלורנטין
+-1340 2048 m מכבסה בשירות עצמי
+-1328 2116 m Old Spice Tattoo
+-1291 2082 b מיידל׳ה בר
+-1348 2133 g סופר קופיקס פלורנטין
+-1267 2175 b תל-אביב
+-1346 2018 s ליאון שואו רום
+-1332 2072 f Himalaya kitchen
+-1331 2060 f Mezcalito
+-1309 2077 s דרור כלי עבודה
+-1333 2296 s איי.די. מוטור ספורט
+-1282 2254 c קופי4יו
+-1218 2288 s מסיקה יציקות תכשיטים
+-1215 2389 s פרידמן אופניים
+-1233 2239 s אופנועית סניף ראשי
+-1323 2268 k בנק מזרחי טפחות
+-1347 2368 g סופר סיקס
+-1225 2330 s חרפ מסילות
+-1343 2204 s אורן ריהוט משרדי
+-1313 2400 s KYT Helmet Israel
+-1218 2280 b דנדוש
+-1226 2238 s דוד חצבני
+-1372 2438 s Trip Cycle
+-1211 2512 f פלאפל ג'ינה
+-1399 2591 f מסעדת שמוליק כהן
+-1217 2575 f הטברנה של רוזי
+-1274 2538 s טיאנשיה Tianxia
+-1370 2461 s Caberg Israel קאברג
+-1216 2445 f מסעדת 24 רופי
+-1394 2599 f Shmulik Cohen
+-1303 2487 s MomoSara Jewels
+-1318 2485 f מאפיית השומרון
+-1223 2664 b גיטה
+-1232 2674 s פרנקו אורו תכשיטים
+-1222 2737 s אלקטרו ציון
+-1237 2680 m בג ייצור שקיות נייר
+-1206 2669 s Wildflower
+-1210 2610 f טורקיש בורק
+-1272 2682 s שני יעקובי
+-1275 2705 c ארומה
+-1230 2612 c Cofix קופיקס
+-1205 2667 s 925Panda
+-1357 2809 m BUBA
+-1391 3532 f החוויה הטבעונית
+-1351 3743 s FM Move
+-1269 3771 f דליקטסן חנות המפעל
+-1225 3788 f Delicatessen
+-1377 3730 s פמינה בדים
+-1379 3761 s כסא נדנדה
+-1222 3696 m Glam Loft
+-1241 3680 s גור אביזרי אופנה בעמ
+-1384 3751 s Nina
+-1237 3676 b Roni Bar
+-1381 3644 s E' she בית אופנה
+-1236 3738 s באבלס אונליין
+-1264 3772 f Bakery
+-1390 3771 s חברת גוסטו בעמ
+-1232 3692 m דפוס נקודה
+-1285 3903 s Bamoss Square
+-1273 3836 s ג׳ק מונסונגו
+-1382 4905 g המינימרקט של איציק
+-1334 4858 f הסושיה
+-1261 5037 f סטקיית הבוקרים תל-אביב
+-1026 -2650 f פסטה בנמל
+-1068 -2678 f לחם בשר
+-1027 -2684 f Oshi Oshi Port TLV
+-1025 -2637 f Golda
+-1025 -2643 g פישנזון נמל תל אביב
+-1032 -2654 f Monapizza
+-1017 -2679 s Foot Locker
+-1023 -2740 g נמל יפו תל אביב
+-1061 -2685 f וניליה נמל תל אביב
+-1066 -2650 f Lechem Basar
+-1030 -2629 f Sherry Herring
+-1011 -2736 s צומת ספרים
+-1008 -2727 f מול-ים
+-1084 -2519 s PUMA
+-1090 -2446 f בני הדייג
+-1087 -2470 f Cafe Nimrod
+-1138 -2408 f White Pergola
+-1042 -2552 s Adidas
+-1066 -2446 s factory 54
+-1109 -2442 c רשת קפה לנדוור
+-1068 -2407 s Skechers
+-1053 -2457 s WeShoes
+-1051 -2476 p טוונטי פור סבן
+-1037 -2420 m עיצוב שיער ניר אליאס
+-1061 -2462 s SunWay
+-1066 -2557 c Aroma
+-1058 -2470 s Original's
+-1105 -2442 f Landwer Port Tel Aviv
+-1187 -2278 f Yulia TLV
+-1092 -2372 g Porto Vino
+-1034 -2378 f אווזים
+-1032 -2376 f מסעדת האווזים
+-1003 -2381 s Optika Mesgeret Aheret
+-1008 -2358 m אריק מאיוסט
+-1023 -2285 s Gold Corner
+-1019 -2389 h See The Sea
+-1006 -2363 f Domino's Pizza
+-1044 -2393 c ארומה אספרסו בר
+-1107 -2379 c Cafe Shaked
+-1045 -2400 f חלון לים
+-1189 -2287 f Yulia
+-1030 -2399 h See The Sea
+-1146 -2371 f אושי אושי נמל תל אביב
+-1156 -2218 s עמיאל פירות יער
+-1098 -2365 f Landwer Port Tel Aviv
+-1039 -2115 h Armon Hayarkon
+-1065 -2128 h Tal By The Beach Hotel
+-1156 -2141 s PADANI
+-1177 -2099 g משק 6
+-1057 -2024 s מגה ספורט בנמל
+-1001 -1812 f אצל מיכה
+-1066 -1951 h Grand Beach Hotel
+-1011 -1811 m המכבסה של עוצלי גוצלי
+-1052 -1609 m Jamili barbershop
+-1031 -1688 c Under the Tree
+-1186 -1632 h Melody
+-1047 -1638 f Benedict בנדיקט
+-1015 -1715 m RDTA Tattoo Gallery
+-1063 -1611 f Pizza Fino
+-1040 -1693 s INN7
+-1042 -1671 g Tiv Taam
+-1073 -1603 g Asron.
+-1058 -1630 f Schmearz Bagel Shop
+-1032 -1743 g מנדל משקאות
+-1036 -1683 f Wok Republic
+-1046 -1624 c Java
+-1098 -1765 m Лавик
+-1002 -1751 b חנות יין ואלכוהול
+-1034 -1785 m Guri professional
+-1034 -1751 s GlamHous
+-1009 -1730 s Trash TLV
+-1033 -1797 m Tanya Cosmetologist
+-1102 -1476 b NIKO by Sharon Cohen
+-1085 -1467 f שילה
+-1102 -1511 h WOM
+-1055 -1574 f Barbunia
+-1096 -1490 m Ori Levi
+-1061 -1528 m C.B Nails
+-1094 -1517 h Momo's Hostel
+-1068 -1493 s Viveriya Flowers
+-1108 -1447 s ורוניקה שמלות כלה
+-1069 -1580 f מאמאיה
+-1100 -1527 s שטיחי בן אהרון
+-1120 -1407 f Nonno Angelo
+-1074 -1582 m Fam TLV
+-1135 -1490 m HI Boutiques2
+-1081 -1446 m Maya nails מאיה
+-1153 -1254 m Gavrielov hair salon
+-1118 -1339 f הלבנטיני
+-1156 -1238 h Ben Yehuda apartments
+-1129 -1207 m מספרת ididentity
+-1133 -1328 m Sakura
+-1126 -1387 f Kaspi
+-1062 -1371 h Arlozorov 28
+-1132 -1337 s 4Play
+-1113 -1342 s Daniel Romi Kadosh
+-1095 -1390 g רעות פירות וירקות
+-1113 -1360 f כספי בן יהודה
+-1161 -1234 k Bank Leumi ATM
+-1162 -1250 m LadyV Nails
+-1112 -1357 c קפה קפה
+-1126 -1279 m Nissim mor
+-1007 -1066 f Goocha גוצ'ה
+-1188 -1066 f לחם ושות'
+-1061 -1082 b Tel a vin
+-1027 -1035 f YAN Sushi House
+-1155 -1167 g Better Wine Tel Aviv
+-1070 -1049 f גווידו
+-1192 -1069 f Atza Sushi Bar
+-1178 -1155 s Yaniv Fine Jewelry
+-1147 -1190 c דיט ודוט קפה אורבני
+-1188 -1055 m Guy lutati hair salon
+-1177 -1147 f Abu Zaki
+-1027 -1021 s Mercerwood jewellery
+-1010 -1060 f גורדון קפה בר
+-1152 -1110 s סטייל מאסטר רהיטים
+-1176 -1120 g Tiv Taam
+-1190 -1082 f אצה סושי
+-1014 -1013 b Mila
+-1005 -1094 s april fashion
+-1070 -1053 f השדרה Hashdera 34
+-1157 -1181 m New York Barbershop
+-1165 -1067 m מכון אסתטי סטלה
+-1027 -1000 f Otello
+-1026 -889 f Thai 148
+-1054 -868 f Keton
+-1047 -848 b מיליו
+-1049 -922 p מנעולן בתל אביב
+-1026 -973 f צומת ספרים
+-1019 -918 s Lika Swimwear
+-1030 -866 s Aimee
+-1035 -965 s Second
+-1049 -811 f Choose Your Cookies
+-1043 -805 h Dizengoff Garden Hotel
+-1031 -962 m ViVi Nails
+-1039 -855 s Ciao Bella
+-1030 -827 f דלישר
+-1068 -809 s Mel Boutique
+-1038 -965 s אופנת ילדים
+-1022 -944 g דרגסטור פוד דיזנגוף
+-1049 -824 s Israel Shoes Repair
+-1049 -841 b Ijo & Babbette
+-1041 -875 s Studio Levana
+-1041 -931 s קפרי
+-1017 -922 s Gamla Fashion
+-1066 -801 s Sam And Jo
+-1058 -793 h Dizengoff Avenue Hotel
+-1063 -683 b Dizzy Frishdon
+-1065 -772 f Pankina
+-1171 -771 c FIKA
+-1044 -726 h 130 Rock Apartments
+-1065 -694 f Arale Pizza
+-1054 -678 b Mi Va
+-1038 -769 c ארומה אספרסו בר
+-1067 -754 p סופר-פארם
+-1067 -630 g Smoking
+-1070 -711 f The Little Burger Shop
+-1041 -725 m Barberia
+-1040 -601 m Avi Amir
+-1067 -619 s Names
+-1048 -627 b Tzina Bar
+-1174 -619 c קפה יעל
+-1034 -739 f Caffe Martini
+-1159 -620 c Tili Cafe
+-1071 -629 b Spicehaus Bar
+-1042 -739 m Snirmeir Barbershop
+-1064 -651 s נטע דיזינגוף
+-1054 -691 m Zozo piercing
+-1050 -716 m Nati Shalom
+-1106 -694 h Talnet Apartment
+-1048 -747 f Sidewalk
+-1050 -755 c Aroma
+-1072 -653 f Fabrizzio
+-1043 -673 b Downstairs Bar
+-1196 -728 s פנצ'ר
+-1052 -705 c חברותא
+-1065 -520 g Teva Castel
+-1069 -499 m Pentagram-Tattoo
+-1036 -524 b Alibi asian kitchen
+-1016 -446 h מאייר האוס
+-1039 -547 f Alibi Bar
+-1046 -436 g Aperitif Wine Shop
+-1044 -541 s One O Six
+-1043 -552 s Shoofra
+-1036 -437 f Cafe Mayer
+-1069 -456 s Mazal-tov
+-1060 -535 f Yashka
+-1082 -512 m בית קופי פרינט בע״מ
+-1058 -532 f יאשקה
+-1076 -535 f זומר בייקרי
+-1040 -574 s Lala Boutique
+-1045 -502 m יוליה
+-1035 -575 s Pura Vida Boutique
+-1024 -430 s נעלי ארו
+-1046 -440 b Concierge
+-1065 -514 p טבע קסטל
+-1098 -511 s Meytal Sofer
+-1046 -450 b קונסרייז
+-1041 -419 b Oxford Bar TLV
+-1032 -432 m Pongo
+-1053 -427 s אפריטיף יין
+-1077 -525 f Zomer
+-1052 -544 f Segafredo
+-1067 -527 f Sabich Frishman
+-1048 -472 f קפה דיזנגוף 99
+-1002 -448 s Fiocco nero
+-1039 -493 s Johnson
+-1069 -462 s Fang's
+-1002 -538 c HaOgen Cafe
+-1072 -589 s סטימצקי
+-1100 -531 m מקופלת פרישמן
+-1044 -595 m Radik Bar
+-1070 -538 b Leny Bar
+-1049 -410 s Elmar Online
+-1008 -242 f Cafe CUCU
+-1118 -317 h Backstage Hotel
+-1072 -365 b Jenia
+-1054 -293 c Jekyll and Hyde
+-1012 -385 s Disc Center
+-1110 -292 g בית הבשר
+-1091 -273 s הילולה
+-1043 -388 h The White House Hotel
+-1012 -229 f Dim Sum Shop
+-1067 -372 f מיטבר בורגר
+-1037 -281 f Plaza cafe
+-1030 -278 m Almour
+-1072 -261 g Alcohome
+-1105 -227 m Scissors
+-1049 -388 s Brenda
+-1075 -265 m Erna Rein
+-1001 -261 f תל אביב
+-1131 -277 m אבנר מלכה
+-1013 -243 h ספא מלון קוקו
+-1004 -268 b Á Lá Bar
+-1003 -283 f La Shuk
+-1060 -340 m Bronzie
+-1020 -321 s 8Tev Israel
+-1105 -365 h Hotel RECEPTION
+-1046 -283 s נטע אפרתי
+-1116 -264 s SneakerBox
+-1164 -382 s By Shalevet
+-1121 -232 m Salon Seasons
+-1139 -25 f Le Moulin
+-1017 -60 m Studio Hafif
+-1142 -11 h מלונית רויאל
+-1147 -14 s Lightwave
+-1022 -185 s ממותה
+-1070 -29 f Pizza in 10₪
+-1134 -21 s Barefoot Life
+-1163 -38 s EyeSee
+-1164 -55 g קטיף של בוקר
+-1011 -35 f The Factory Shop
+-1070 -3 p Cartia
+-1120 -23 m אמיר קל
+-1080 17 s חרוז כזה
+-1056 43 s Apple Store Israel
+-1065 332 c Café Annabelle
+-1013 308 s Tomi Flower Shop
+-1128 361 m המספרה של אנה
+-1030 210 s הביגודית-ויצו
+-1028 304 f Lampur
+-1102 364 b Beatrice salon
+-1106 362 b Post Cafe bar
+-1143 385 s Salon Berlin Store
+-1078 335 f קינג' ג'ורג' 26
+-1176 254 c קפה לנדוור
+-1003 278 c Cafe Columbus
+-1066 327 c Annabella Coffee Shop
+-1083 343 g AM:PM
+-1070 337 h Kg4
+-1116 360 f Bread Station
+-1127 395 s Miss Bernard
+-1164 307 c Millie Vanillie
+-1076 512 c WayCup Coffee
+-1192 433 s King Optic
+-1173 429 s PlazmaLab
+-1144 545 m Boldlines tattoos
+-1173 415 f Pizza Sirocco
+-1172 426 s Retro
+-1124 401 s מלך התחפושות
+-1192 419 m מספרת תומר ובתו
+-1013 410 m Talya
+-1183 591 b Madame
+-1195 695 f Sun Young
+-1187 623 h Sam&Blondi
+-1160 677 h Sheinkin Hotel
+-1187 621 c Eats Cafeteria
+-1068 640 s סקורצ׳ר Scorcher
+-1020 655 f Cardinal Chocolaterie
+-1012 650 m Nadia
+-1166 626 f Bite Me
+-1139 770 f הלו תימן
+-1091 650 s Jin-G
+-1199 604 f sheinkin17
+-1171 600 f Baker's בייקרס
+-1134 636 s Shahar Avnet
+-1135 641 f Alon Shabo Store
+-1185 613 g הטבקיה
+-1108 689 s שונרא
+-1166 677 m Keren.ofengart
+-1194 860 g Tamuz
+-1028 975 c קפה נחמני 16
+-1044 904 s Laster Fine Bags
+-1015 919 m מכבסה
+-1148 1044 h 27 Montefiore Hotel
+-1147 1045 h ISLA Tel Aviv
+-1198 1139 b Port Said
+-1071 1184 h Alma Hotel
+-1016 1155 b Phi
+-1021 1009 h Hotel Fiori 41
+-1086 1045 h Hotel Montefiore
+-1195 1083 s ATA
+-1183 1121 s Isradon
+-1018 1132 b Cote
+-1089 1184 s hibino
+-1015 1185 f סושיאל קלאב
+-1189 1084 s קדמת עדן
+-1186 1094 f טוסטבורגר
+-1188 1150 f ג׳סמינו
+-1080 1199 h Villa Brown Rothschild
+-1162 1157 b Seven
+-1171 1138 f Shanski Branski
+-1188 1126 c Karmi Veraner
+-1099 1030 f יבנה מונטיפיורי
+-1125 1098 k בנק ישראל
+-1019 1021 c מונטי
+-1002 1148 f רוניק
+-1015 1159 f ASA Izakaya
+-1023 1140 f החומוס של טחינה
+-1006 1153 b Gamma
+-1053 1021 m עיסוי תאילנדי Yoyo
+-1054 1017 k Union Bank
+-1103 1033 k בנק לאומי
+-1076 1265 f McDonald's
+-1105 1251 c Arcaffe
+-1148 1397 h Lily And Bloom Hotel
+-1167 1208 f America Burgers
+-1018 1363 h Brown Bobo
+-1146 1384 f Hudson Lilinblum
+-1120 1348 b Sputnik bar
+-1144 1209 s סטימצקי
+-1026 1206 f לנדוור רוטשילד תל אביב
+-1108 1309 s Decathlon
+-1125 1325 f ג'ומה תל אביב jome tlv
+-1080 1237 b בית גולדברג
+-1140 1231 k בנק מזרחי טפחות
+-1152 1245 b Coffeeshot Tlv
+-1126 1310 f Tony Vespa טוני וספה
+-1011 1331 b יבנה Yavne
+-1022 1397 b Hostel 51 Bar
+-1032 1218 b פטריקס
+-1022 1360 b Mèli Mèlo Kitchen Bar
+-1174 1210 f Planty
+-1042 1270 f מוזס
+-1189 1333 p סטודיו מון
+-1117 1295 s iStore
+-1162 1212 g מלך המציתים
+-1023 1218 s Patricia's
+-1057 1234 b Patrick's Israel
+-1147 1377 f האדסון לילינבלום
+-1126 1287 f Japanika
+-1096 1268 b BuXa
+-1094 1296 f אוליברי פיצריה ופסטריה
+-1094 1388 p Super-Pharm
+-1036 1310 f Men Tenten Ramen Bar
+-1021 1387 h Little Tel Aviv Hostel
+-1143 1283 f ג׳פאניקה רוטשילד
+-1100 1396 k בנק הפועלים
+-1087 1393 g AM:PM
+-1169 1225 s דרך מסורת
+-1041 1313 g Edmund Allenby
+-1032 1252 f McCafe
+-1096 1266 b BOR CLUB Tel Aviv
+-1115 1299 c Coffee House 36
+-1021 1214 c מקס ברנר
+-1002 1361 b Woo Tel Aviv
+-1155 1499 f Saone Rhone
+-1195 1488 f ARIA Restaurant
+-1112 1490 f Poupee
+-1049 1524 s נאדין חרוזים
+-1041 1519 s Israel Arie
+-1035 1502 f חומוס באשא
+-1088 1484 m Best Tattoo
+-1169 1401 b WineBerry Lilienblum
+-1047 1502 s המגדלור
+-1067 1424 b Lehaim chupitos
+-1118 1555 g אברמנטו המעדניה
+-1065 1485 s פרחי אלנבי
+-1172 1460 f גו קנטינה אסיאתית
+-1038 1410 f Rocket
+-1111 1497 b דה פיג'וטו
+-1118 1596 g בר פיצוציה בחור טוב
+-1105 1477 b Fashionbar Tel Aviv
+-1102 1422 s Crossover shop
+-1022 1551 s אופני מירוץ ניר דוד
+-1015 1592 s אופני איתי itaybicycle
+-1130 1493 h De Stay
+-1072 1571 s Gamzo Gemstones
+-1168 1551 h Dave Levinsky
+-1148 1456 c Rainbow Cafe
+-1058 1511 c Bata Ve Gariga
+-1085 1479 s Morana
+-1098 1467 b פאשן בר
+-1122 1448 f Pizza Brooklyn
+-1112 1502 b Krolik VIP Tel Aviv
+-1196 1426 f גרינגו
+-1144 1492 f מחשי
+-1062 1423 f פנינת השווארמה
+-1168 1508 b Petit Verre פטי-וור
+-1156 1474 f Dim Sum Station
+-1078 1415 h Hotel BoBo
+-1068 1498 g סופר קופיקס
+-1129 1560 f Avramento
+-1042 1503 f Hummus Eliyahu
+-1062 1478 f ממתקי העיר תא
+-1071 1547 p שלאין
+-1049 1442 f Metro Burger
+-1110 1591 s Beltshop
+-1192 1442 f אבולעפיה נחלת בנימין
+-1075 1476 s D-Store
+-1195 1461 f Turk Lahmajoun
+-1102 1435 f Tabun Bakery
+-1080 1427 m Deano Tattoos
+-1108 1507 b פאשיין בר חמישי
+-1094 1484 b Aladin BAR
+-1054 1459 s VIP Mobile
+-1118 1585 s בית המעדנים
+-1105 1479 b INFERNO Club TLV
+-1100 1469 b Forest club TLV
+-1118 1462 b Friday Purple room
+-1039 1497 s זאתי
+-1106 1666 f Opa
+-1086 1631 b Tirza wine bar
+-1080 1748 c קפה מאפה וסימפטיה
+-1083 1616 f Fat Dog
+-1197 1697 f גורמה סבזי
+-1184 1662 f מסעדת חיליק
+-1144 1727 g Levinski Market
+-1134 1709 f בורקס לוינסקי
+-1156 1714 f פיצוחי משה ובניו
+-1081 1633 b בר אילן פאב החלוצים
+-1040 1656 h Kalvin Boutique Hotel
+-1013 1751 g שוק על ירך
+-1184 1691 f The Pasta At Levinsky
+-1025 1766 f Pizza Adam Tel Aviv
+-1097 1799 f קונדיטוריה פוּני
+-1199 1629 f Yapani Tel Aviv
+-1055 1610 s Oasis plants tlv
+-1141 1729 f הבורקס של אמא לוינסקי
+-1171 1702 c קפה קאימק
+-1125 1717 f הקטן
+-1177 1799 b יעוב
+-1157 1764 s Arizol
+-1128 1652 f Dalida דלידה
+-1175 1671 f שמשירי
+-1193 1731 f banh mi 13
+-1128 1721 f בוריקה שוק הכרמל
+-1081 1713 s ריץ' מן
+-1190 1710 s אונדינה
+-1145 1741 f ממתקים של סבתא
+-1178 1719 c YAYA Levinski
+-1102 1697 s ב׳ ספרים
+-1168 1705 g פיצוחי הר סיני
+-1168 1786 s Decorado Ltd.
+-1048 1696 s פשנס ג'נודי
+-1048 1762 f סנדר בפיתה
+-1163 1638 m Y.G Hair Studio
+-1045 1745 f סנדר בפיתה
+-1160 1690 s Levinskymarket
+-1161 1617 s Agua tierra
+-1194 1615 s Igal Malccan
+-1099 1614 f WatSang Sushi & More
+-1127 1657 b Juniper
+-1055 1696 p בית מרקחת
+-1043 1638 g שוק העלייה
+-1061 1753 f מסעדה אשכנזית
+-1193 1782 s טל PARTY
+-1059 1664 s אופנת סגל
+-1184 1736 m BEZDNA
+-1073 1612 s סילואט
+-1184 1748 m 109 Tattoo Atelier
+-1181 1685 f לוינסקי פסטה בר
+-1174 1660 f Salimi
+-1028 1771 f Sender
+-1168 1789 f Ouzeria
+-1040 1649 s VLADA
+-1161 1792 b Mati's Place
+-1065 1667 s אופנת מתיו
+-1175 1686 s עזרא גבאי
+-1169 1765 s שיוולקס בעמ
+-1133 1721 f Levinsky 53
+-1089 1758 s אליאס מוצרי חשמל לבית
+-1113 1686 g חייק
+-1199 1651 f מרחביה 7 Merhavia
+-1178 1798 s להב כלי בית ומתנות
+-1029 1649 f Jamaha Deli
+-1123 1752 g חבשוש אריה
+-1166 1999 f פיצה פרנקל
+-1104 1823 g בית היין
+-1128 1877 m Your Tattoo Tlv
+-1108 1843 f מאפיית העליה
+-1161 1805 f Ouzeria Next Door
+-1154 1901 m Didi The Art of Beau
+-1131 1973 g Johnny Drinks
+-1097 1808 g יוסי חממה אוריגינל
+-1126 1933 g משקאות אליעזר
+-1122 1877 s Bike4you
+-1159 1902 s פילבו מחסני היבואן
+-1120 1941 b הבר של קרן
+-1196 1813 s שליו שיווק
+-1199 1831 s מאור א.דולב
+-1190 1878 s אורל תאורה
+-1080 2054 f La Table Du Boucher
+-1188 2162 c Cafe Barrio
+-1049 2176 s TLV Cellular
+-1172 2101 f Himalayan Kitchen
+-1001 2047 b הקונגרס
+-1124 2016 b שטייטל
+-1123 2049 f Lalibela
+-1136 2247 p אריזון
+-1155 2234 s The display HOME
+-1157 2301 s סטודיו מאי
+-1147 2239 s סדנת חד-קרן
+-1195 2241 b אקסודוס בר
+-1109 2524 f Ala Rampa
+-1190 2455 s איי.די. מוטור ספורט
+-1096 2558 s מילמן דור ההמשך
+-1053 2426 s שפס
+-1191 2408 m Moia Studio
+-1175 2414 s שחק רהיטים
+-1182 2410 s Decor
+-1141 2576 f Jamaha Deli
+-1048 2463 s בובו BUBU
+-1162 2434 s אקהאוס
+-1106 2567 s Maor Aharon Studio
+-1019 2519 h Loxur Doors
+-1160 2701 f Le Mala
+-1076 2711 c קופילאב קליית קפה
+-1167 2756 s פרפקט אהילים
+-1107 2626 m פטפרו
+-1106 2753 f Joz Ve Loz
+-1096 2638 f Mokaya
+-1187 2713 s Fibers
+-1137 2735 s דוגלה יבוא ושיווק בעמ
+-1121 2793 s הצורפים
+-1147 2674 f מסעדת אגן הים התיכון
+-1197 2614 f Artel Formal
+-1066 2662 k Bank Leumi
+-1066 2665 c Coffe Lab
+-1078 2750 f מסעדת ״בוכרה היפה״
+-1120 2686 s Blank Apparel
+-1132 2654 s הגלקסיה
+-1134 2615 s AKAL
+-1051 2611 m דפוס נטלי
+-1033 2849 f Las Vegas מסעדת
+-1066 2819 s השחזות תא
+-1031 2852 f מסעדת לאס וגאס
+-1060 2840 s אחת אחת una-una
+-1029 2846 s עודד אלקטרוניקה
+-1170 3719 f פינת השלושה
+-1153 3697 f דליקטסן חנות המפעל
+-1154 3745 s Metro City
+-1199 3714 s Funkier Shop
+-1168 3749 f Trio Events
+-1170 3696 b Panorama Events
+-1032 3818 s No Risk
+-1154 3991 s Armani Exchange
+-1021 5038 s טל משקאות
+-1026 5055 f פיתה בשר חולון
+-1020 5036 f גלידה אלדו חולון
+-1155 5144 f מסעדת הילולים
+-823 -2928 f רשל תל אביב
+-981 -2804 b Cru 23
+-980 -2809 f Maison Kayser
+-984 -2802 b Beer Stop
+-893 -2930 f Japanika TLV
+-922 -2972 f Derby Port TLV
+-898 -2933 b Patron Pop-up
+-818 -2938 f Max Brenner
+-905 -2850 b Litzman
+-940 -2727 s Nike
+-951 -2711 f גלידת נווה צדק
+-981 -2680 f McDonald's
+-899 -2717 s Vans
+-971 -2763 f קסטלו
+-838 -2691 c Fit House Cafe
+-992 -2797 f Pier פיר 23
+-907 -2780 s Saucony
+-855 -2719 b Port tlv
+-973 -2668 s אסיקס נמל תל אביב
+-899 -2607 p סופר פארם
+-912 -2797 s Asics
+-995 -2793 b מון צ׳ילד
+-910 -2432 b Fantastic
+-854 -2430 f חומוס אסלי
+-865 -2528 f Abulafia
+-813 -2476 b Amiram Pub
+-923 -2564 s דור וצורי בנמל
+-874 -2531 f אבולעפיה
+-842 -2448 s ורונה תעשיות שיש
+-920 -2472 f Agadir
+-840 -2417 m הוטרינרית
+-862 -2402 m Tintotattootlv
+-937 -2473 s מטבחי צ'זאר
+-927 -2440 f פנטסטיק
+-955 -2459 s Biliblond
+-858 -2581 s Bulthaup-Israel
+-916 -2504 s The Box
+-834 -2273 f Nam
+-801 -2221 f Lebowski Café
+-861 -2207 f הטבעונית J17
+-825 -2223 f Papa John's Pizza
+-876 -2263 f Shtsupak
+-878 -2260 f מסעדת דגים
+-957 -2391 h Port Tower Isrotel
+-867 -2322 s קשקלוע
+-833 -2385 p עדשות
+-985 -2280 s החנות הורודה
+-956 -2308 f Oshi Oshi Port TLV
+-964 -2356 h מלון ים תל אביב
+-837 -2207 s FIORI TLV
+-969 -2367 h מלון פורט טאואר
+-832 -2309 m ארז שרביט עיצוב שיער
+-892 -2213 f Jburger V&W
+-824 -2213 f Boutique Central
+-827 -2352 m Avi Vino Hair Salon
+-842 -2290 p שופרסל אקספרס
+-821 -2216 f פיצה פאפא ג'ונס
+-860 -2342 m KOBEZ hair studio
+-885 -2233 m בועז רווה
+-852 -2210 f J17 Vegan
+-862 -2377 s Studio Levana
+-835 -2250 f רד מיט דיזינגוף
+-916 -2336 s Missoni Home Tel Aviv
+-853 -2330 m פוראבר
+-853 -2392 m Ariel Israelov
+-971 -2357 b Alfa Pizza Bar
+-882 -2206 f Yossef
+-975 -2255 b Nox
+-808 -2189 f Fat Cow
+-808 -2193 b Rosa Parks
+-807 -2189 b Josephine Baker
+-804 -2082 s Fab Lab TLV
+-905 -2169 s Dugit Dive Shop
+-943 -2072 m Michel Mercier
+-801 -2048 m Davis Udi
+-928 -2061 m Curly Hair TLV
+-851 -2195 m המספרה של מיקי
+-851 -2185 m Barbarossa Barber Shop
+-874 -2194 m yullia Yirmeyahu
+-922 -2187 f ג'חנון בובה Buba
+-803 -2073 s ZOHARA
+-810 -2079 s שמלות כלה וערב
+-942 -2105 m Tal Amos
+-946 -2084 m K9 Style
+-921 -2101 s Koning
+-849 -1825 s ענבר תכשיטים
+-822 -1895 f Brooklyn Pizza
+-968 -1919 f NINI ROKU
+-839 -1913 f Norder
+-987 -1843 m Transition Salons
+-805 -1978 c Fortune Coffee Shop
+-955 -1950 f פלאפל שלמה ובני
+-861 -1842 m Hooligan Barbershop
+-837 -1800 m galis
+-976 -1977 f גלידה בן יהודה
+-963 -1916 s דיגיטאץ' סלולר
+-823 -1860 m יוסי סאן עיצוב שיער
+-986 -1824 g השוקייה
+-808 -1937 c קפה קיוסק Cafe Kiosk
+-981 -1893 m מאיר קידר
+-845 -1910 c Facility
+-824 -1917 f Room Service
+-824 -1878 f Nuti Bakery
+-826 -1842 b Minister Of Drinks
+-841 -1906 f Golda
+-834 -1837 b שר המשקאות דיזנגוף 268
+-978 -1841 m Hair Color Wiz
+-998 -1874 g hinawy Wine & More
+-819 -1948 c קפה קפה
+-882 -1701 b 223 Bar
+-880 -1600 c Loveat
+-877 -1631 s בוטיק ויקה
+-856 -1713 c Coffee Point
+-888 -1703 g Brill Cigars
+-843 -1789 f בייקרי דיזנגוף
+-860 -1684 s Giovanni vittorio
+-870 -1779 s בייבי טבע
+-882 -1709 m יהונתן יעיש
+-888 -1601 s Goldy
+-825 -1795 s Michelle Showroom
+-992 -1759 g חינאווי ג'ורג'
+-882 -1628 s Tomili Tiny Boutique
+-855 -1700 s הידרה
+-842 -1710 m New U
+-863 -1787 m דניאל מאיה
+-880 -1737 m Just Print
+-864 -1648 s צפריר ויינברג
+-846 -1739 s פרפיוניק תל אביב
+-878 -1627 m סלון בוטיק BenDavid
+-875 -1610 c OrganiztaionCoffee
+-926 -1767 m מיכל ניילס
+-809 -1689 m Shalom Sharon hair
+-831 -1799 s בן ציון
+-871 -1658 s Dori Csengeri
+-867 -1722 s Mia Wallace Boutique
+-883 -1710 m אלברט אלימוב
+-940 -1405 c ORIGEM Coffee
+-916 -1571 s Studio
+-905 -1566 m ליגרף
+-907 -1581 c Roladin
+-924 -1486 s Hot Crown
+-895 -1516 p חן-טל מחשבים
+-925 -1489 c La Bonne Patisserie
+-871 -1582 m R-E-L Hairdresser
+-901 -1516 m Monaco Hair Society
+-934 -1445 k בנק הפועלים
+-910 -1530 s ImeldaTLV
+-906 -1449 s Refael
+-884 -1565 s Keezi Studio 1/1
+-916 -1419 s Blue Navy TLV
+-844 -1553 s Barak Lahav
+-914 -1463 m Express Spray Tan
+-910 -1452 s ולנטינה שמלות כלה וערב
+-898 -1569 m הלחמת ריסים תל אביב
+-929 -1491 s Benita TLV
+-894 -1521 g Victory
+-926 -1479 s שלגיה
+-903 -1468 s SHAY PERETZ
+-879 -1593 f לאב איט-אספרסו ברייק
+-955 -1343 h Jacob Samuel Hotel
+-837 -1228 h Hotel Arbel
+-944 -1387 f Ligori
+-959 -1230 b Rova Tel Aviv
+-974 -1245 c Kirsh Café
+-954 -1342 f Cafe Popular
+-937 -1339 h Dizengoff 208 Hotel
+-973 -1322 m John Boy Tattoo
+-915 -1330 h A23 Boutique Hotel
+-940 -1287 s גלגלי TLV
+-977 -1223 s Doron Ashkenazi
+-962 -1340 c קפה פופולר
+-967 -1211 b Gova 192
+-969 -1203 c Fu Coffee
+-966 -1237 b Fasada
+-975 -1315 g AM:PM
+-956 -1328 f Batia Jewish Kitchen
+-930 -1323 b Emina Wine Bar
+-966 -1250 s בית המהנדס
+-940 -1371 g טיב טעם
+-908 -1392 s חגית טסה
+-921 -1400 s עמיקמ
+-984 -1219 s Wild Rabbit Kids
+-978 -1237 b Inside
+-997 -1133 f Zota Pizza
+-987 -1080 f Chez Vivie
+-991 -1082 c Cafe Meshulash
+-935 -1190 m Cup of Beauty TLV
+-991 -1181 s Idan Magrafta
+-997 -1040 c We like you too
+-908 -1133 h Inner City Collection
+-990 -1086 c קפה משולש
+-961 -1183 f Knafeh Al Jamila
+-974 -1176 b Jasper Johns bar
+-988 -1159 f Yogo's יוגוס
+-965 -1174 m דיאנה
+-945 -1086 m גבות והעיר הגדולה
+-985 -1151 f כנאפה בדיזנגוף
+-978 -1175 m Diamondhair
+-978 -1117 f ESO
+-859 -1152 s Vanzen & Friends
+-987 -1068 f טאקו & קושי
+-821 -974 c Eats Cafeteria
+-830 -929 g סופר ריינס
+-983 -746 s HAIA
+-886 -741 m מרכז רפואי לחיות מחמד
+-944 -514 f אנסטסיה
+-912 -536 s סלון לילי
+-838 -532 m אבי מלכה
+-926 -546 c Lisselota
+-907 -576 h Reines5 Tlv
+-996 -540 c קפה העוגן
+-973 -539 s כלי וחומר
+-990 -298 c Buti and Co.
+-973 -361 f Beer Garden
+-963 -336 h Cinema Hotel
+-964 -368 s Concept Store
+-964 -316 h Center Chic Hotel
+-995 -270 f La Shuk
+-979 -304 f Pinoli Gelato
+-870 -303 m קטיה המספרה
+-971 -232 m salon aleph
+-982 -314 m Barberia
+-985 -231 f CAFÈ AT8
+-973 -303 f בייקרי צינה
+-981 -291 s Arcadia
+-989 -367 s פאפיז
+-959 -334 h מלון סינמה
+-960 -339 c Nahat Coffee
+-984 -235 f דוניא דיזנגוף
+-967 -318 f טנדורי
+-845 -351 c coffee lab
+-953 -319 h Center Chic Hotel
+-972 -216 s DIZIgarden
+-983 -225 f שווארמה טורו Tlv
+-960 -383 c קפה תמר
+-969 -344 m בית דפוס
+-980 -295 m Invision
+-986 -314 s PasToucher
+-949 -2 s Dizengoff
+-910 -8 s American Eagle Store
+-886 -5 s Nike Dizingoff
+-906 -39 p צומת ספרים
+-906 -8 f Roladin
+-972 -92 s adidas
+-925 -55 f מקדונלד'ס
+-953 -54 s Brurya
+-887 -72 s יער הפיות
+-939 -110 f Kitto Katto קיטו קאטו
+-961 -158 s חגית ברנה
+-878 -1 k Bank Hapoalim
+-911 -57 c קפה גרג דיזנגוף סנטר
+-941 -22 s WERUBEL
+-879 -49 c Greg cafe
+-970 -147 m Moreno Tattoo
+-941 -37 m טרייבל טאטו
+-948 -12 s Miss Sunshine TLV
+-918 -16 s Castro
+-924 -32 m מסודרות
+-976 -173 m Spivak
+-979 -200 s Mayer
+-969 -175 m Barberia Dizengoff 76
+-829 -56 m Happy Hour
+-895 -55 s פאן סטאף
+-856 -31 m Caligo Piercing
+-837 -51 s Pedro Tel Aviv
+-882 -61 s Fashion21
+-940 -30 s Shilav
+-917 -39 s Fix Mobile
+-936 -33 s משקפשים
+-907 -56 c פריק תל אביב Freak TLV
+-926 -7 s Purple Beard TLV
+-823 -79 c כרמי ורנר קפה
+-997 -166 m צ'אקרה פירסינג
+-897 -5 s Mega Sport
+-876 -16 s Creative Corner
+-899 -46 m נאטורפיל
+-925 -37 s iDigital
+-932 -10 s Handy BUG
+-955 -163 s Dana Pens
+-892 -44 m Radical Tattoo
+-941 -38 s Dizi-Fun
+-806 -40 g שפע טעמים
+-950 -32 f River Express
+-898 -55 s Pull & Bear
+-972 -154 k בנק הפועלים
+-922 -37 g Israel Body
+-965 -157 s Pastel Junkies
+-882 -7 p סופר פארם
+-893 -65 s K.S.P
+-953 -48 s Ivory
+-967 -91 s Mango
+-949 -21 s Miniso
+-947 -33 s SOHO
+-920 -8 f Agvania
+-921 -57 s Gali
+-947 -146 c פיס אוף קייק
+-996 -33 m סלון יוסי וארי
+-888 -9 f מקדונלד'ס
+-854 -45 m NOK Beauty
+-886 -58 s סנסנטר
+-815 -75 f Lilush
+-960 -157 s Molecule Perfume
+-928 -15 s Foot Locker
+-871 -39 s Golf&Co
+-947 -22 f River
+-975 -105 s kravitz קרביץ
+-853 -63 m Koby Mercury
+-991 -138 c קפה סנטרו
+-925 -39 s Welder
+-899 79 f Cremerie De L'eclair
+-949 74 f Matteo
+-866 71 s האוזן השלישית
+-904 1 s Comikaza
+-906 92 m yullia King George
+-843 8 p בית מרקחת שור טבצ'ניק
+-883 23 s UFO Music
+-950 10 s Nintendo Israel
+-926 122 g גרינר מוצרי טבע
+-859 53 b Fifty
+-862 199 m מכבסת Bubbles
+-918 166 s תחפושות
+-948 194 f גודנס
+-822 20 m הבוטיק עיצוב שיער
+-931 142 s Home Sale
+-882 58 f New Deli
+-924 170 f King Cakes
+-944 148 s דקל נוי
+-847 174 s Gold Corner
+-864 62 h Ophir Hotel
+-910 88 f אצל הרצל
+-916 144 b Fredrick Bar
+-920 146 c רשת קפה לנדוור
+-932 112 f olio
+-870 97 s Mini Max
+-892 60 s משתלה אורבנית
+-867 8 p Be Pharm
+-880 17 f Ning
+-912 104 f טורק לחמג'ון אקספרס
+-900 21 f יריד האוכל
+-862 7 g המעדנייה של דני
+-924 151 s ארטא
+-877 15 s Garage TLV
+-981 81 m חיים אשכנזי עיצוב שיער
+-907 79 b Night Garden
+-936 111 f סו בינג
+-958 221 f Rama
+-994 273 c Goodness
+-948 207 s Comics and Vegetables
+-942 216 s נפרטיטי-נופרת
+-993 288 c קפה מאיר
+-875 690 g Adina
+-803 712 f Pizza yoav
+-856 678 m דנית וט מרכז וטרינרי
+-854 704 s סטימצקי
+-819 715 m Cosmos House
+-937 690 f לחם ארז
+-937 664 s Heavens
+-854 673 m יוסף עיצוב שיער
+-820 705 s בשביל האופניים שנקין
+-869 683 s Aviva Zilberman
+-860 711 c Frenchy Tlv
+-934 684 p האינסטלטור שלך
+-871 691 s noon Studio
+-859 691 s BULLET'S everywear
+-836 751 h Fireberg Hights
+-937 675 s Myriam Calhoun Jewelry
+-976 660 s בוטיק גלי
+-895 702 s Takeanap
+-985 665 g יין בעיר
+-825 707 g חנות דגים
+-971 667 s Galy
+-848 719 s סטימצקי
+-908 684 s Popsquare
+-890 706 c Siach Cafe
+-996 683 s Charme
+-937 695 m ברבי
+-901 679 f TelAvivi
+-835 806 m דר דניאלה מילר
+-804 962 b Mozner Bar
+-965 856 s דותן ספרים
+-949 857 f Papa John's Pizza
+-919 833 m מכבסת בועות
+-983 849 c Cafe Balfour
+-981 848 f Lusia
+-865 824 m Studio426
+-804 973 c קפה אחד העם
+-835 896 s דבורה שיק עתיקות
+-874 1052 f Cafe Noir
+-846 1173 b Polly
+-898 1019 b Library Bar
+-925 1009 f Alena restaurant
+-820 1085 h 65 Hotel
+-981 1005 c בן עמי תל אביב
+-900 1011 h The Norman Tel Aviv
+-954 1189 f פטרוזיליה
+-955 1143 b October
+-901 1015 f Dinings Restaurant
+-928 1182 s כריסטינה ישראל
+-980 1197 f הסושיה
+-908 1092 s Meyrav Shavit
+-851 1187 b פולי טסט
+-969 1140 s VAS & Crafts
+-979 1155 s Pushpin פושפין
+-973 1136 s Tres
+-996 1210 f Jackie's Pizza Bar
+-986 1232 f Legenda
+-941 1331 b Radio EPGB
+-882 1376 c Chez Chantal
+-883 1376 m Vision Tattoos
+-912 1385 f עזורה תל אביב
+-946 1241 h R48 Hotel and Garden
+-856 1360 f המוציא לחם
+-916 1396 f Loveat tel aviv
+-979 1205 f Ruben
+-816 1384 f Super pizza
+-906 1220 k בנק הפועלים
+-820 1381 f Brasserie 18
+-879 1345 m Studio Zoshka
+-920 1228 k Bank Hapoalim
+-885 1328 s Almacen Harakevet
+-816 1382 s Tonari
+-941 1334 f גרונימן
+-802 1309 f Papa Johns Pizza
+-919 1387 f Azura Restaurant
+-918 1201 c Citizen Café Tel Aviv
+-880 1393 m Square Island
+-820 1386 m Daphne Skin דפני
+-962 1226 f HaSushiya
+-866 1373 m מארק מספרה/Mark
+-866 1371 m Alona Nails
+-984 1421 b Bavel TLV
+-969 1476 f The Green Cat
+-946 1467 f אוקינאווה תל אביב
+-961 1475 b Levontin 7 לבונטין
+-948 1474 f Okinawa Levontin
+-871 1530 c קפה החשמל
+-879 1532 m Sharoomba Cosmetics
+-901 1472 s אורי תמיר תכשיטים
+-995 1583 s Shani Oved
+-868 1461 m Idan Golan
+-922 1405 f קפה אורגני
+-982 1555 b Bosser
+-921 1534 s Hagar Satat
+-981 1502 h Play Hotels
+-971 1472 f Hummus 7
+-839 1411 m Hair Ischool
+-928 1441 s מחשבי ירושלים
+-971 1577 s Saga TLV
+-953 1483 f החתול הירוק
+-912 1420 f לאב איט-אספרסו ברייק
+-907 1472 f Oro
+-900 1402 s HaRuaik
+-881 1465 f Taqueria Take Away
+-884 1521 m Michael's Barber Shop
+-936 1593 s BLACK SNOW
+-874 1595 s Maya Bash
+-872 1548 m דפוס נהרי בעמ
+-966 1445 h Marom Group
+-903 1454 b Piano Bar
+-942 1619 s בית הבד
+-970 1795 h Levinski Market Hotel
+-998 1757 s N.R.G
+-866 1682 m 808 הירקוט וטיפוח
+-900 1625 s רהיטי בגין
+-948 1625 c Albi
+-975 1703 s Memento Store
+-1000 1622 s Green Bike גרין בייק
+-925 1787 s אופני לי
+-949 1640 c Cafe Ivri
+-853 1747 s לוגו גיפט
+-885 1622 s יוסי בן נון
+-854 1668 s אלקטרו שמחי
+-908 1798 s מטבחי שקל
+-935 1790 s Rent Bike
+-959 1601 s Jewellery accessories
+-954 1954 f Alon Shabo Store
+-942 1807 s Oz Bicycles
+-948 1979 f Tenat
+-932 1923 s Y. Shalom
+-910 1902 c בית אחותי
+-805 1982 s א. אבן אלקטרוניקה
+-835 1844 m SheBrows Studio
+-993 1959 c קפה עוטף רעים
+-953 1934 f הבורקס הביתי של אבא
+-972 1968 s מקור העמוד והמדף
+-836 2018 m Monsoon Laundry
+-980 2058 s המספק המרכזי
+-883 2253 f Mutfak
+-966 2237 f פלאפל תדמור
+-897 2257 s Next-Pro
+-886 2270 s Next-Pro
+-832 2270 s דלתות בכר
+-930 2224 s טורקיז רהיטים
+-985 2365 s מאיר אלון סוכניות רכב
+-800 2249 s Chat Center Be'em
+-873 2407 s Siv Studio
+-802 2625 s Arketa Fashion
+-810 2698 f מאפיית מרכז אסיה
+-896 2780 f פיצה פיצה
+-835 2837 f מסעדת חנן מרגילן
+-834 2886 s אופני דניאל
+-831 2819 b Atlas Shapira
+-835 2824 f Fifi's
+-995 2869 s מקור הרהיטים והכסאות
+-888 2908 m ברוך סטייל
+-870 3171 f SweetGold
+-956 3712 f אוליבר פיצה
+-974 3862 f BoBoJon
+-979 3832 g האקדמיה לפירות
+-839 4100 g יוחננוף
+-751 -3179 c Migdalor Cafe
+-785 -2216 f Fika Yirmeyahu
+-677 -2219 f Boutique Central
+-735 -2220 c הבלינצ'ס ההונגרי
+-791 -2227 m Idan Pur Hair Design
+-668 -2220 m Ori Levi
+-683 -2239 s סאונדקווסט
+-612 -2233 g Super Baba
+-646 -2222 f איציק עוף בגריל
+-732 -2202 s סה לה וי
+-603 -2231 g Super Yuda
+-682 -2232 c Emma bakery
+-634 -2218 b The Reguers
+-712 -2232 g קיוסק הנביא
+-782 -2166 f Fu Sushi
+-781 -2073 m Luck Boutique
+-770 -2099 s דיטיילס דיזנגוף
+-783 -2055 m Niv Zvolon
+-785 -2194 f SIÉNA
+-797 -2121 m Meir Barbershop
+-763 -2128 c D298
+-608 -2014 f קרנף רמת השרון
+-678 -2122 m Neta Ayalon נטע אילון
+-789 -2156 g Wine Pro
+-796 -2167 f פסטה בסטה
+-775 -2152 f I Love Cupcakes
+-654 -1919 c נורדאו
+-648 -1924 c Dinatchi Cafe
+-648 -1949 s Oriana Fetish
+-639 -1916 c Elite Coffee
+-673 -1797 s גוד פארם הרצליה
+-607 -1686 f The Box Jaffa
+-749 -1759 s Miraki's Flower Garden
+-698 -1602 s Record
+-703 -1224 m Oren aharoni hair
+-693 -1238 p טבע קסטל ארלוזרוב
+-719 -1340 s YANZ
+-709 -1242 c קפה פאסז'
+-702 -1224 c יאיא קפה ומשחקיה
+-765 -1021 s Spunk
+-678 -854 c Kooper & Pako
+-672 -854 c Safsal Ben Gurion
+-715 -697 s Layou
+-798 -519 g אטליז גדעון etlizgidon
+-745 -492 b Foster Bar
+-744 -506 f קפה 38
+-758 -501 b פוסטר
+-726 -528 f GOODA
+-773 -531 g דרגסטור פוד
+-600 -430 f Pâte & Puff
+-780 -412 f Refael
+-757 -429 s Leelot
+-691 -502 s Balloon factory
+-705 -263 b Branca Bar
+-712 -244 f La Gaterie
+-643 -292 f Brooklyn Pizza
+-675 -253 f Nam
+-648 -292 f ביאטריס מעדניה הולנדית
+-709 -217 s MASARYK Wine & Flower
+-665 -317 f Kapara mio
+-723 -234 h Roza Apartment
+-658 -304 c גרציאני Grasyani
+-753 -324 m Spa Daniel
+-643 -293 m Shimi Barber Shop
+-778 -328 s רומסטור
+-713 -220 f וייס הקונדטוריה
+-692 -268 m איציק הקטן
+-798 -106 f Hummus Abu Dhabi
+-780 -140 b Gin Club Supreme
+-776 -186 f Port 19
+-784 -139 b Denim Drinks First
+-740 -193 b סילון בר
+-773 -164 f פלאפל הקוסם
+-778 -108 f EatMeat
+-779 -158 f HaKosem
+-778 -193 m אלירן הרוש מספרה
+-796 -86 p שתיים
+-785 -107 c ליcoffee
+-783 -62 s חור בשחור
+-762 -139 c The Streets
+-784 -155 s Euro-Asia ארו-אסיה
+-730 -167 m Avi Fadida
+-767 -160 b טאפלה
+-728 196 m מרפאה בשכונה
+-644 62 m Vita House
+-681 234 h White Villa Tel Aviv
+-636 278 c We like you
+-602 301 c נחמה וחצי
+-631 281 c קפה הבימה
+-622 267 m מספרת מוריסון
+-602 207 f ארץ לחם
+-616 311 s Dolly Goldzamd Jewelry
+-667 460 c Bucke Cafe
+-798 725 g הקצביה בשינקין
+-787 716 f Boutique Central
+-674 742 f Market Rothschild 99
+-770 718 g Mano Vino
+-706 619 m Shooshka
+-756 726 m רפאל המספרה
+-699 742 m מספרת שי גדון
+-739 738 c רגע
+-741 719 s KIXBOX
+-760 720 f עוף בשינקין
+-761 732 m ניקוי יבש הוד
+-743 740 p Super-Pharm
+-708 748 f Akram Hummus
+-782 709 s אוזן מכשירי כתיבה
+-716 733 s חשמל דבי
+-732 732 c Rega
+-740 723 c Rega
+-654 855 h The Rothschild Hotel
+-784 950 b ארמדילו
+-718 919 s מיי בייק תל אביב
+-611 1037 f Cicchetti
+-760 1177 f Delicatessen
+-760 1027 h Rothschild 71 Hotel
+-697 1104 p בית מרקחת יהודה הלוי
+-732 1183 f דליקטסן יהודה הלוי
+-666 1089 f חומוס חמודיTlv
+-727 1146 s MYKI
+-772 1093 k בנק דיסקונט
+-683 1082 f דה טאקו
+-674 1121 f Flatbush
+-603 1030 m מספרת יהודה דבוש
+-675 1084 s Sarit Shani Hay
+-678 1118 f Tulip
+-724 1175 s Salt-Water Tel Aviv
+-624 1064 f SouPizza
+-729 1162 f Village Green
+-670 1082 f Hummus Hamudi
+-786 1052 h Rothschild 69
+-762 1094 s Julia Kor fine jewelry
+-661 1085 b Tangier
+-795 1338 f Taqueria
+-727 1368 b Guest Room
+-734 1368 f 26 Hamburger Gourmet
+-777 1296 f משוושה Mshawashe
+-783 1201 g אליאסי
+-729 1376 f Mela Mikve
+-770 1352 c WayCup Coffee
+-723 1305 m Sharon Tattoos
+-739 1367 f The Chinese Wall
+-677 1309 s One Bike Studio
+-789 1230 m Curly Hair TLV
+-771 1346 b Golden
+-618 1298 g הקצביה
+-696 1295 s BikeCafé
+-612 1390 s studio oh
+-720 1289 s Luminary
+-725 1288 m Tinta del mar
+-800 1211 f Bakery
+-748 1356 f הבגט הלוהט
+-713 1301 m Kfir_angel_pro
+-688 1338 s לאגר אופניים לבונטין
+-624 1386 b בגין 17
+-652 1352 s Joyridebikes
+-720 1352 s Yuka Monsters
+-793 1288 f Nature boys
+-743 1356 f החומה הסינית
+-756 1285 f Cue
+-792 1309 f פיס אוף קייק
+-794 1332 g ברלין לבונטין
+-651 1438 s Adidas
+-658 1444 s 1of studio
+-610 1709 f שווארמה ראש העיר
+-740 1753 m זהבה תל אביב
+-771 1799 s JUDtlv
+-774 1774 g Grocery Store
+-655 1743 f ቤት መግቢ ገነት
+-726 1626 s הבונה קרמיקה
+-710 1937 s גבעת חמד רהיטים
+-682 1951 s רהיטי קורל
+-776 1933 f גורשה
+-759 1937 s ארומה רהיטים
+-765 1906 s ID ,Mobile
+-764 2005 s רהיטי עין גדי
+-615 2330 f Yorbet Restaurant
+-756 2286 s טמבוריית שפירא
+-691 2328 f פיצה פיפל
+-695 2348 f Eri-Ethio Restaurant
+-707 2301 f African restaurant
+-701 2304 f סינג לונג
+-681 2320 s Mtm אופני מתן
+-729 2482 s הגן הנעלם
+-773 2453 b פורטר אנד סאנס
+-734 2476 b שכונת שפירה
+-740 2532 g סופר שוק שפירא
+-727 2520 h venn
+-776 2639 c קפה גצל
+-639 2960 f אולה פטיסרי וארועים
+-716 2827 h Amigos Hostel
+-708 3015 m אהרון משייב עיצוב שיער
+-617 3570 s הדסה אופנה צנועה
+-591 -2142 g Green & Co
+-548 -1946 f ברד קלאב נורדאו
+-447 -1658 c Ashtor
+-475 -1644 f Rustico
+-470 -1766 c Bubush_tlv
+-447 -1675 f Ze Sushi
+-544 -1759 c אלקלעי
+-467 -1694 c Arcaffe Bazel
+-574 -1646 g מרקטו
+-438 -1727 c Mela
+-464 -1673 s Basel Square מתחם בזל
+-560 -1675 s Noemi Boutique
+-439 -1687 f החומוס של רונן
+-453 -1639 s אופטיקה כמו פעם
+-495 -1641 c בוטיק סנטרל
+-511 -1777 m iCare Bezeq
+-442 -1639 f Tic Tac Toe Pizza
+-565 -1656 m מספרת יואל ברמי
+-558 -1717 s LAX
+-424 -1766 s Edith Vintage
+-426 -1745 s Hadas Kolodny
+-440 -1696 s Kahiko
+-556 -1713 s Sugar and Spice
+-561 -1682 s Studio Famoma
+-511 -1779 m גבות והעיר הגדולה
+-459 -1731 f Sushi Bar Bazel
+-547 -1742 g סופר בזל
+-452 -1693 s דל'ארטה
+-431 -1750 g יבולי שדה
+-540 -1797 p בית מרקחת השלה
+-455 -1780 m Dani Arami
+-462 -1685 c ארקפה
+-470 -1775 s Eclectic
+-432 -1662 m Top coat bazel
+-578 -1724 s SoulSurf
+-587 -1660 m Leeor Hair PHD
+-469 -1778 b אלכסנדר בר שכונתי
+-437 -1728 m Speedograph
+-548 -1205 c Eazy Cafeאיזי קפה
+-572 -1228 g שופרסל שלי
+-568 -1219 f Lecker Bakery tlv
+-463 -1173 m סוזי גבע עיצוב שיער
+-425 -1179 h Tel-Aviv Suites
+-405 -824 m בי ביוטי
+-420 -845 g Eden Teva Market
+-410 -824 s אופנת אירן
+-424 -834 c Dudu Oumetzgine
+-600 -984 m גוד-לק אמירית
+-493 -693 b Chateau Shual
+-492 -690 m Hovav Hair Design
+-493 -645 f 85/15
+-490 -602 b ברטי ורחו
+-498 -622 f Torta Della Nonna
+-504 -674 s Java art tlv
+-500 -694 m MiniSun
+-469 -655 h The Jaffa Hotel
+-405 -768 s Shtaim
+-498 -648 m Svetlana Cosmetics
+-519 -493 f יאנאס
+-491 -565 f Artzieli
+-457 -460 f Meatbar
+-493 -490 f Gusto
+-566 -425 c Cafe Masaryk
+-568 -467 s Yooletta
+-491 -553 s Nook
+-557 -452 s Librairie Du Foyer
+-537 -468 m Gazooz
+-580 -452 s Shuna Jewelry Studio
+-573 -519 b Giaconda
+-574 -526 c אליה קפה
+-477 -598 c תולעת ספרים
+-525 -465 s Erika.B
+-506 -516 b MooShoo
+-525 -496 b Second shift bar
+-424 -482 f חומוס א.א.
+-479 -500 c בוטיק סנטרל
+-495 -553 b הכוסית ורמוטריה מקומית
+-559 -491 s Second Hand Boutique
+-420 -489 b Louis
+-573 -470 g פירות וירקות מסריק
+-578 -483 s Bike73
+-525 -550 s האחים גרין
+-454 -482 s ByWeiler
+-574 -489 m מספרת איציק סבג
+-557 -492 m Royal Barber Studio
+-482 -468 s Brosh Motorcycles
+-505 -523 s Frett Knitwear
+-545 -468 s נומה
+-527 -518 s Merce Jewelry
+-539 -520 s CYAN
+-490 -17 m SKY cosmetic Studio
+-408 -1 c בוטיק סנטרל
+-456 -169 f Cafe Chablis
+-545 -38 c קפה שכונה
+-551 138 b Helena Tlv
+-572 76 c קפה אפרת
+-561 150 f המוציא לחם
+-563 184 b Aluf
+-548 105 g Tiv Ta'am
+-583 113 s Claude Samuel
+-448 146 c רשת קפה לנדוור
+-562 186 c Loveat
+-554 182 b CROÛTE
+-587 100 s אופנוסייקל Ofnocycle
+-528 371 f Milgo Milbar
+-443 396 f Peacock
+-528 390 f Tony Vespa
+-493 376 b Robina
+-457 391 b Gazzetta
+-465 209 c לנדוור היכל התרבות
+-511 370 f Lachmanina
+-501 244 c רשת קפה לנדוור
+-560 338 s ATA
+-534 363 b Beerbazaar
+-460 376 s שופרסל אקספרס
+-437 385 b פיקוק
+-558 382 f קפה אסקוט
+-498 347 b Rubina
+-482 382 f Superfood Boutique
+-440 451 b Bellboy
+-439 453 h Hotel B Berdichevsky
+-424 465 s היידי Hi.D
+-426 401 b MiniBar
+-428 711 f גרציאני
+-429 706 f גרציאני
+-401 638 m 131 TLV
+-456 767 f Zomer Bakery
+-531 879 s RooT
+-559 983 f וילה פולק
+-540 905 f הסמטה
+-559 1123 h Hotel and Hub
+-474 1247 f Taizu
+-510 1280 f Magazzino
+-412 1218 m Esterique Eyebrow
+-556 1343 p משרד עורכי דין דוד סער
+-534 1280 f מגזינו
+-404 1272 f Sweetweet
+-536 1321 p עורך דין סימן טוב יצחק
+-467 1267 p לוינשטיין נתיב
+-517 1376 f חומוס הכרם
+-507 1367 c פינת קפה
+-431 1328 f Tali Lama
+-490 1329 f Lusy
+-432 1317 f ארומה אספרסו בר
+-422 1218 g Green market
+-479 1240 k Ultra Finance
+-543 1368 f פיצה על גלגלים
+-571 1359 f ביסטרו התחנה
+-574 1493 f Habash
+-558 1412 b Maze TLV
+-596 1468 f KinoKitchen
+-476 1492 s יוגנד
+-491 1514 f Matoko
+-498 1426 c הפקקפה
+-554 1487 c קפה בנגב
+-420 1769 s Camden&shoes
+-439 1742 s נעלי Oxford
+-521 1811 b Mrt Asian Bar
+-467 1864 f Asian Resto 26
+-478 1854 f נווה שאנן 26
+-461 1860 f Bao Buns
+-418 1900 g Dragon Food
+-432 1892 s Amro Amazing
+-425 1952 s Mobile Home
+-452 1897 s Amro Mobilee
+-411 2190 g אופוריה תל אביב
+-492 2051 g Makati Cabalen
+-454 2082 s סוכנות עמית
+-404 2102 s ענקי המחשב
+-414 2010 f Nepal Pasal
+-519 2047 g Manila Kamayan
+-409 2047 m Tsega hair design
+-431 2089 s Persona Costume
+-515 2041 s הבית הלבן
+-479 2296 b The Block
+-532 2218 b Everest
+-453 2356 m צבעים אמיתיים
+-491 2229 b The Gate
+-467 2271 s Ran and Edan card shop
+-572 2598 c קפה שפירא
+-567 2603 c Cafe Shapira
+-411 3339 s דנה חן
+-418 3521 m סלון גינה
+-431 3599 k בנק הפועלים
+-524 3469 s Shacham
+-450 3607 m יַעֲלָה
+-409 3613 g אטליז ניסן
+-552 4416 f קלארו
+-262 -5127 f Blue Beach
+-296 -5143 f קימל בגלבוע
+-244 -2267 s Eli Hubsch Jewelry
+-263 -1853 m הקליניקה מרכז וטרינרי
+-227 -1843 g Shufersal Sheli
+-239 -1800 m דקלה לייכטר
+-212 -1827 g שופרסל אקספרס תא
+-210 -1604 b Lily Rose
+-227 -1629 f קונגרס בזל
+-218 -1745 c Castel
+-230 -1702 s דורון ספרים
+-206 -1649 s אילן בן שחר
+-234 -1686 m תדמית עיצוב שיער
+-210 -1615 g שוק אבן גבירול
+-205 -1627 c Coffeestation
+-227 -1615 f חומוס Eבן גבירול
+-202 -1769 b HaMezeg
+-219 -1782 p Super-Pharm
+-227 -1726 s סוויטי
+-224 -1752 s קהילה מנגנת
+-233 -1656 f Domino's Pizza
+-209 -1748 f HaSovel
+-266 -1448 f Donattelo
+-253 -1526 f Cafe Eva
+-219 -1563 g Dididag Fish Boutique
+-263 -1479 f לחמים
+-252 -1524 s סופר פדנט המפלס התחתון
+-246 -1581 f אוליברי
+-222 -1533 f פסטה ויה אבן גבירול
+-230 -1500 f Bbang Bang בבנג בנג
+-244 -1558 s Ifixit store
+-247 -1591 g קצביית נתח בשר
+-258 -1527 f Jars and Bowls
+-241 -1588 g מפגש הנמרים
+-229 -1509 s טאובר מסגרות לתמונות
+-275 -1447 s פרחי בר
+-258 -1531 m דרורית רון
+-270 -1421 m עיצוב שיער אסי מדי
+-240 -1507 f Zuppa
+-237 -1483 g AM:PM
+-227 -1502 g דידידג
+-300 -1262 s תכשיטי הוד והדר
+-265 -1314 c קפה ג'ו במגדל המאה
+-280 -1384 s סל אורגני-בית טבע
+-312 -1208 f יומטוב
+-299 -1284 m נטלי קוסמטיקס
+-288 -1337 s ניחוח אשה
+-273 -1301 p Super-Pharm
+-262 -1305 s אלפא מובייל
+-272 -1322 f בהדונס אבן גבירול 109
+-316 -1212 m לק ג׳ל
+-256 -1308 g שופרסל שלי
+-233 -1310 g עץ הדעת
+-258 -1348 f כתר המזרח
+-267 -1376 f Keter Hamizrach
+-314 -1191 g מבחר המשקאות
+-322 -1122 f פלאפל 4 טעמים
+-340 -1037 m Lotus Beauty
+-305 -1147 s YumGum
+-300 -1081 c קסם בעיר
+-342 -1038 f המטרפה
+-332 -1166 c קפה דיזי
+-302 -1073 s Ecofun
+-337 -1043 s Egra
+-345 -1014 p בית מרקחת גן העיר
+-311 -1163 b איבני Ibni
+-367 -1079 m Be studio academy
+-205 -1090 f לחם בלו
+-301 -1089 f Babulya
+-230 -1154 f פיצה מקפיצה
+-336 -1062 s יונייטד ניוד
+-335 -1170 m פדיקור רפואי שירן
+-323 -945 f Amore Mio
+-335 -834 f Rainbow
+-330 -927 c Mae Cafe
+-361 -925 g Super Yuda
+-394 -851 f צ׳ומה מטבח אותנטי
+-360 -839 s הום
+-352 -825 p סטימצקי גן העיר
+-345 -875 f הטורקיה והכבש
+-330 -901 s OmriTime
+-316 -985 f Red Rooster
+-349 -1000 m Spivak
+-343 -984 f Falafel Hakikar
+-389 -801 k Bank HaPoalim
+-375 -826 f צ׳ומה מטבח אותנטי
+-332 -851 f הגלידריה הסיציליאנית
+-333 -844 f הגלידריה הסיציליאנית
+-373 -805 k בנק הפועלים
+-363 -834 s Foot Locker
+-359 -868 k בנק מזרחי טפחות
+-358 -853 k מרכז תושבי חוץ
+-345 -952 f דולצ'ה Dolce
+-324 -970 s לניאדו
+-339 -819 f Mr. Donuts
+-349 -886 s אקו תל אביב
+-342 -930 f Vaniglia
+-314 -998 s Net-Mobile
+-347 -824 f Pizza Agvanya
+-347 -880 c Cofix
+-335 -954 c Courcelles
+-328 -981 s פרחים 77
+-373 -854 b Kanta
+-333 -851 f פיס אוף קייק
+-333 -820 s חדר קריאה
+-322 -987 s מוניטור מחשבים
+-332 -857 c BUBU cafe
+-318 -982 s גאדג'ט פון
+-321 -943 f Bello
+-373 -848 s Alma Gallery
+-383 -822 s ALICE
+-333 -640 s יויו דיגיטל
+-333 -623 f דליקטסן בראסרי
+-330 -755 b בר גוריון
+-335 -787 b Milis
+-320 -601 m IDogTlv
+-338 -648 f Bakery
+-315 -607 f Papi Pizza
+-332 -649 c Arcaffe
+-391 -636 m Heavy Black Tattoo
+-342 -637 f Bakery
+-345 -757 f Bar Gurion
+-362 -796 s קסטרו גן העיר
+-354 -762 m דיאנה קוסמטיקה ועור
+-329 -746 f Yala Knafeh יאלה כנאפה
+-354 -658 s סופר סושי
+-358 -642 c ארומה אספרסו-בר
+-337 -608 f Landver Cafe
+-373 -489 f Joseph 'n Sons
+-363 -472 f המוסד
+-330 -507 c Guga
+-332 -531 f Dabush
+-333 -518 g טיב טעם
+-336 -504 m מרפאת שיניים חירום
+-337 -438 g ניצת הדובדבן
+-370 -523 f מג'יק בורגר
+-328 -562 g טבק עבודי
+-325 -516 f Wok a way
+-313 -559 p גרייט שייפ
+-365 -455 m דפוס
+-344 -559 k בנק דיסקונט
+-371 -405 f Pancake House TLV
+-386 -463 s Mandelboim מנדלבוים
+-365 -475 f קפטן בורגר
+-362 -464 f So Bing
+-337 -346 c Jera
+-335 -303 f Bretonne
+-328 -214 b Cafe Nona
+-352 -209 f ג'ירף
+-333 -296 s Ossi Shoes
+-328 -361 s צמר התחנה
+-364 -258 m Kind Tattoo Shop
+-333 -309 f Mi Cocina
+-336 -360 f Amapola Alfajores
+-330 -328 g שוקא פירות וירקות
+-363 -370 s אופניים חשמליות
+-352 -221 s Orthopedica Steiner
+-330 -265 s נינט סטייל
+-358 -260 g Fromagerie
+-324 -327 f סו סושי בתל אביב כשר
+-329 -301 f לחם ארז
+-326 -35 f Shi-Shi
+-317 -162 b סילביה באמפר
+-287 -5 s OPTICAL CENTER
+-290 -8 m Care Laser
+-338 -99 f Benz Brothers
+-327 -13 b Travitz
+-230 -46 f Indira
+-324 -26 f Art Pizza
+-277 -37 b Morfuim Forte
+-336 -121 b HaShoftim
+-311 -122 f Vitrina
+-283 -30 f מקדונלד'ס
+-322 -172 s Gili's Skate Shop
+-278 -9 f Pizza Agvania
+-270 -34 b G-Spot Club
+-232 -35 m מספרת מירו וניסו
+-290 -5 f תחנת לחם
+-345 -175 s Shikko
+-320 -188 f דסקלידס
+-235 -41 p Super-Pharm
+-320 -106 f טנקה
+-261 -51 c ארומה תל אביב
+-303 -117 g אלכסנדרה Alexandra
+-254 -50 s ריקושט
+-268 -51 s ivory
+-290 -14 c Aroma
+-303 -104 s Euro-Asia ארו-אסיה
+-281 -40 b London tel aviv
+-293 -8 s מונוגרמה מתנות שזוכרים
+-293 -5 b Markid Tel Aviv
+-291 132 f gdburger
+-317 47 f Dok Restaurant
+-235 4 b BABU
+-276 182 f Golda
+-315 103 b Shuli Lutsi
+-315 131 f Frank
+-236 49 b קומדי בר
+-310 168 f Holstein Burger
+-316 187 m חד וחלק Pini Eliya
+-321 167 c Bonsai
+-289 172 f בורקס עמיקם
+-319 124 f טוסט מונטנה תל אביב
+-292 101 c Roladin
+-326 36 g Il Pastaio
+-329 134 s רון פון דיזנגוף סנטר
+-291 108 s Inbal Raviv
+-325 91 b רוזנבאום Rosenbaum
+-325 169 f פלאפל נטו
+-286 170 f Ad Ha'etzem Express
+-340 87 s Myo uno
+-296 285 f האחים
+-316 275 m סטודיו חפיף
+-283 322 f The Poet's Hummus
+-311 399 f ערוסה ישראלית
+-296 235 b הדיינר
+-306 330 f Knaffex
+-298 316 m וטרינר במרכז
+-318 257 m אקספרס תיקונים
+-312 284 s כל בו שיגריס
+-297 276 m Studio Hafif
+-280 342 f פיצריה רודלו
+-222 319 c Paradiso Sarona Cafe
+-303 236 c דיינר 95
+-290 230 f מסעדת פיצה פצה
+-302 253 s ג'י ספוט
+-281 321 s זר פור יו
+-306 397 m מספרת גוונים
+-255 485 f טל בייגלס
+-202 564 f B12 Karlibach Station
+-209 462 p בית רופאים
+-208 532 f Bodega Burger
+-258 448 f Memphis
+-247 422 f דומינו פיצה תל אביב
+-253 450 f סודוך המסגר
+-243 517 f שווארמה קרליבך
+-310 416 f Mr. Marak
+-350 584 m Beauty Lia
+-310 410 s Player1
+-333 591 p סלון יופי וטיפוח
+-307 489 s Villa Maroc
+-318 446 h Iconic Hotel
+-331 412 f Soup מר מרק
+-297 600 c חשמונאים קפה
+-278 440 f Philippe
+-273 450 c Ilan's
+-207 586 c Aroma
+-313 438 s MAX Stock
+-207 595 s טיב טעם חשמונאים
+-340 590 m Laser Tel Aviv
+-321 451 s מיני מקס תל אביב
+-208 533 f Funky pita tlv
+-207 663 g דגי בטשון
+-257 756 b Suramare
+-221 797 s פיוצ'ר אודיו וידאו
+-207 690 p טבע קסטל קרליבך
+-248 773 b Yapa
+-204 683 b Club 29 tlv
+-208 678 b La-More Events
+-212 735 f המנגל של חינאוי
+-244 614 c Nespresso
+-304 894 c Tachtit Café
+-284 908 f Kab Kem
+-347 894 c הגלריה למכונות קפה
+-301 907 s פרח
+-341 876 s בוטיק 5
+-313 990 s נעלי קטלינה
+-270 956 f abie אייבי
+-332 852 f פסטה מיאה
+-261 857 s Layam Diplomat Shop
+-341 1163 h NYX Hotel
+-217 1080 b Callas TLV
+-234 1099 f Zeit fur Brot
+-261 1128 k בנק הפועלים
+-202 1011 s זיגי שאול
+-273 1122 f מי ומי הסטקיה
+-259 1357 f Marcelos
+-342 1397 f בריא בא
+-333 1287 f Bar הפינה
+-308 1371 m ע.ר. הדפסות
+-334 1334 s אלגד
+-202 1398 b Salsacarlos
+-345 1281 f קריו בר הכל באהבה
+-228 1389 s שילובים ריהוט משרדי
+-327 1370 f Baguettes
+-211 1453 s Ika Chocolate
+-239 1425 b CentroTLV
+-218 1598 c ביס קפה
+-284 1440 f Wild Bread
+-207 1587 c Arcaffè Roasters
+-327 1410 s חנות הדגל
+-203 1469 f חומוס בהדונס יד חרוצים
+-238 1414 s TR Electro Stereo Ltd.
+-245 1535 m Nailtov
+-292 1708 h Residence 26
+-213 1698 b Freedom Friday
+-269 1638 m Restyle
+-396 1677 c Cafe Zohar
+-366 1752 s Electro Land
+-312 1849 f Gorkha Kitchen
+-315 1956 f Kainan Ihawan
+-210 1842 m RGB SALON
+-243 1937 m SheBrows Studio
+-369 1856 s Tres Deseño shop.IL
+-396 1817 g HOME FISH
+-354 1997 b Shisha Club
+-314 1854 f Shiro restaurant
+-357 1945 g Kabayan Store
+-393 2157 s קופי טיים
+-254 2198 g La Tienda en Israel
+-275 2015 m קיובפוד Cubefood
+-229 2062 f Derbi Bar
+-355 2086 f שווארמה דוד המלך
+-395 2023 m דפוס אשר
+-293 2022 s Adams Home Designs
+-259 2225 g La Tienda Tel Aviv
+-227 3346 b Live Club Tlv
+-391 3666 f נאפולי הקטנה
+-313 3727 f שיפודי עזרא ובניו
+-154 -2889 f לוקנטה
+-156 -2910 b Vega Wine Bar
+-111 -2259 b El Vecino אל וסינו
+-114 -2216 m Hagai Attar
+-159 -2098 f Panama Pizza
+-118 -2131 g בשר נטו
+-161 -2131 c Timothy Café
+-98 -2122 m Highlights
+-166 -2090 c Coffee Toucan
+-13 -2047 g אברמנטו המעדניה
+-89 -2120 g הקולה בעיר
+-154 -2183 g דרגסטור פוד
+-132 -2056 s גרין בוקס
+-153 -2147 f פלאפל מבורך
+-87 -2127 m עיצוב שיער אילן ששון
+-145 -2116 s אבן גבירול 185
+-129 -2135 g בית המשקאות של נפתלי
+-109 -2122 c גלי ושיל
+-175 -1843 g Shufersal Sheli
+-193 -1988 s אפרתה
+-181 -1928 f אלגריה
+-183 -1994 s וילונות חרותי
+-167 -1990 s Bicicletta
+-180 -1837 m אופרת סבון
+-198 -1914 s כל בו יחזקאל
+-183 -1990 m סלון יוליה
+-140 -1793 f The Showroom Bakehouse
+-197 -1696 s iShop
+-191 -1739 s Euro-Asia ארו-אסיה
+-196 -1698 f ארטיקים טבעיים פריZ
+-167 -1557 h MosinzoN
+-144 -1082 m BeauTlv
+-148 -795 s Collécte
+-107 -472 c קפה יעל
+-129 -467 s יד 2 אופניים
+-183 -14 f Gandhi
+-90 -45 s ישראלה אנג'ל לוי
+-119 52 f Dubnov 8
+-185 200 f Taverrna Romana
+-116 147 f המזנון בקפלן
+-197 63 k בנק הפועלים
+-107 67 c קפה דובנוב
+-111 64 c Cafe Duvnov
+-194 10 b Friends Underground
+-149 94 h The Setai
+-92 66 s T:Market
+-34 204 s Fixphone.co.il
+-153 306 f מאפיה עיראקית נעמה
+-7 530 f Oban Koban
+-50 598 f Lehamim
+-194 524 f רפאל בר לחמים הארבעה
+-54 521 f Porter & Sons
+-128 518 b Lauter
+-52 522 f PunchLine
+-149 594 g דרך היין
+-153 570 b Brix
+-148 531 b DownTown TLV Club
+-120 517 b Dungeon
+-146 521 f Tony Vespa
+-11 600 f Ma pau מא פאו
+-16 539 b Four One Six
+-63 505 b פורטר אנד סאנס
+-141 594 s אלפיין סטייל
+-194 563 g B-Side
+-26 525 s Adidas Originals
+-101 595 s Optical Center TLV
+-127 594 f Susu Gindi
+-193 562 f קרניבור
+-79 598 c CAFE TAIZU
+-115 540 g Little Schnitt
+-30 599 f Resto
+-102 589 c בראשית
+-109 515 b הארבעה
+-123 586 f פורט 19
+-170 430 m DOLCE VITA
+-130 513 b WonderlanD
+-117 596 s Lokita
+-141 551 f Japanika
+-121 520 f סלטים salateam
+-176 473 c Café Topol
+-82 542 f השפכטל של רחל
+-33 524 b Breeze tlv
+-58 551 m הסמיילי הלבן
+-141 520 b Downtown דאון טאון
+-20 689 s H&M
+-141 626 f Wok to Walk
+-193 733 b Axe and Co
+-23 718 s & Other Stories
+-188 724 b Desire Club
+-164 651 f השניצליה קרליבך
+-117 629 b Soul:r 90
+-133 615 g שוק העליה
+-128 791 s Foot Locker
+-143 799 s Pinko Boutique
+-86 723 p צומת ספרים
+-37 602 s Sefi AI
+-163 743 s H&M Tlv Fashion Mall
+-27 601 m סלון יופי Happy Hour
+0 606 f מעדניית חוות נעמי
+-84 625 s LONGCHAMP TLV MALL
+-109 632 b Katamon Bar
+-31 650 g אקסטרה מרקט
+-142 683 c קפה המקרר
+-172 764 b Desire Bar
+-94 608 f מסעדת שקד
+-35 665 f McDonald's
+-24 662 m Adi's Place
+-167 667 s Mia My
+-87 719 s Nine West
+-199 667 f דומינוס פיצה
+-131 629 f צנובר
+-184 735 f Night Cookie
+-76 691 f The Factory Shop
+-186 764 f בישולים
+-196 724 b בראבו בר
+-130 615 s Wheel-E
+-153 907 f אולימפוס
+-186 957 f מוריו פיצה MorYo Pizza
+-191 962 b לינקולן 19 Lincoln
+-167 834 f Onauma
+-23 876 m STUDIO426
+-145 962 f ארומה אספרסו בר
+-34 891 b גאלה גאלה
+-122 934 g Wine&More
+-149 929 b JELSA
+-125 859 g אקסטרה מרקט
+-171 910 s Adidas
+-155 813 s Diesel
+-11 894 m Be studio academy
+-147 906 f Pump Tel Aviv
+-131 975 b HookahPlace
+-198 957 f רוזמרין
+-149 965 c Aroma
+-137 909 f פלאפל המושבה 4 טעמים
+-160 926 s רויאלטי
+-138 930 b טרויה קרליבך 7 תל אביב
+-165 961 g מחסני הטבעונות
+-155 936 f דומינוס פיצה
+-8 857 c קפה עליזה Café Aliza
+-196 1060 f Mifgash HaSteak
+-153 1021 p צומת ספרים
+-187 1056 p אורי שאבי
+-118 1028 k בנק הפועלים
+-9 1368 f שווארמה
+-126 1376 s Kesem
+-193 1398 s Tal Kahlon
+-165 1456 f Coffee Bar Express
+-152 1478 b B בר
+-109 1466 f בייקרי יד חרוצים
+-186 1580 c בית ארקפה
+-143 1473 f בכור את שושי
+-159 1437 f שניצל פוינט
+-159 1502 f מסעדה צרפתית תל אביב
+-127 1478 f Bakery
+-6 1444 c Aroma
+-168 1475 f Le Miel
+-137 1480 s עבריה
+-138 1481 g Super
+-9 1453 c ארומה אספרסו-בר
+-33 1640 c לואיזה קפה אורבני
+-169 1637 b Pinoy Hotspot
+-100 1835 f גלידה אלדו אריאל סנטר
+-151 1920 h InnTLV
+-171 1994 b Mona After-Hours
+-61 1801 c Beanz Café
+-173 2049 m דפוס פרדי
+-78 2126 m תירוש דיגיטל בעמ
+-190 2083 m דפוס סדר צלם
+-94 2382 h סלבריישן לופט תל אביב
+-142 2457 h The Gray House
+-172 2713 s גולן רהיטים Golan
+-134 2619 s ירוק הביתה Tlv
+-200 2618 s סיני סטור
+-122 2936 s Light & design
+185 -4442 m הקומה של אהובה
+136 -4295 m Daniel Cohen
+178 -4316 m Yl עיצוב שיער
+173 -4150 f לחמנינה
+173 -4158 f סוליקה איינשטיין
+169 -4150 f Serafina TLV
+197 -4165 f גפן דלי
+8 -2200 s אופניקו
+21 -2090 f Cafe Zorik
+4 -2060 b Juno
+22 -2102 g Fromagerie De Milano
+80 -2199 s TES Bags
+2 -2066 b ג'ונו
+5 -2091 m Oren Baranes
+45 -1882 c קפה לואי
+68 -1672 m Ilona hair design
+68 -1662 s בניחותא
+16 -1425 m פיקסלים pixelim
+52 -1402 m Alice Hair Design
+104 -1403 p Prime Pharm
+56 -1557 g פרי השחר
+88 -1409 m Beauty Salon TLV
+117 -1365 c BakeCafe בייקפה
+137 -1362 c Dallal
+154 -1355 f Golda
+120 -1368 c Dallal
+159 -1356 f גולדה כיכר המדינה
+117 -1355 s Dorit
+66 -1059 f NUCHI Sushi & BAR
+3 -1094 c מתוקה
+170 -1072 m מיקי בוגנים
+166 -1152 m Cheetah Nails
+37 -720 f בריסטה בייקרי
+42 -720 m Avi and Hadar
+185 -482 m סלון היופי של רות אור
+28 -431 f מזנון צייטלין
+111 -239 f Pastel restaurant
+133 -272 c Studio Cafe
+190 -387 p ‫דני ברק
+73 -140 f Olivery
+56 -165 f חדר האוכל
+150 396 f Fishop
+66 227 f McDonald's
+187 290 m Salon Tlv
+186 388 f Max Brenner
+115 337 c רשת קפה לנדוור
+179 208 f ביגה שרונה תל-אביב
+164 387 f מקס ברנר מתחם שרונה
+147 395 f Bayern Market
+197 293 s פארק שרונה תל אביב
+110 344 c Landwer Café
+91 215 f לנדוור שרונה
+148 387 g מיטמן
+155 284 f &Moshik
+199 388 f Beef Steak + Chips ביף
+182 235 f שגב קונספט
+185 241 b Molly Bloom's
+187 367 s ASSOS Israel
+149 392 g השוקה
+16 525 f Onami
+133 553 b Cappella
+144 506 f Minna Tomei Market
+127 548 f Pop and Pope
+144 455 c Arcaffe
+96 524 m ZOI Med Aesthetics
+163 403 c ארקפה שרונה עזריאלי
+127 405 f פיתה בסטה
+22 532 c כרמי ורנר קפה
+149 401 s גיאטק
+76 527 c ארומה אספרסו בר
+182 496 k בנק לאומי
+167 527 p ג'אפן ג'אפן תל אביב
+147 426 f הקוסם שרונה מרקט
+172 469 s Ohad Krièf
+76 528 b שרונה קלאב
+171 533 f Messa
+189 427 k בנק יהב
+141 538 k Silicon Valley Bank
+146 563 g Deli Vino
+38 527 f המסעדה
+94 588 f מאפיית האחים
+31 475 f Giraffe
+197 507 k Citibank
+168 416 f FROST Yogurt Bar
+144 430 f MIXI salad bar
+197 471 f The Halva Kingdom
+82 495 b Barcode club
+148 538 m ד״ר דיאא זייד
+26 564 f קינג ג'ורג' הארבעה
+49 651 s TLV Mall
+50 639 f Zozobra
+117 653 s Tous Jewelry
+139 614 s The North Face
+176 618 s Massimo Dutti
+169 640 s Zara
+83 625 f אלוף השניצל
+81 604 f בית החומוס והפול
+47 609 m מושלמת האוס אוף ביוטי
+164 652 s BOSS Store
+50 637 f Chicken Station
+145 615 s Trek ישראל
+46 633 s א.ל.מ
+177 636 p רנואר
+5 612 m Heidrick & Struggles
+165 653 s Bershka
+41 606 b CUBE Night Club
+168 646 f מקדונלד'ס
+56 645 f לה גופרה
+44 604 b Morning After
+44 638 s Yanush Israel
+188 789 s סקוט ישראל
+96 628 f Pasta Basta
+54 608 b Helens Keller
+122 613 s זול סטוק תל-אביב
+80 833 s בוטיק רוח נשית
+144 925 s סלולריה
+28 827 m Vanta Tattoo Gallery
+152 922 f הבוכרי
+34 954 f תסביח
+120 875 s קדמה קפה
+177 947 s אבזריון סניף המסגר
+97 871 s Bialetti Israel
+153 928 p סטודיו הליוס בע''מ
+89 886 c Kedma Coffee
+38 812 m Beno
+73 838 c מכתוב
+110 875 f פיש קיטשן
+126 891 s Soundhouse
+70 854 s קאר מובייל
+187 1077 s הלו סלולר
+102 1175 f פריים אורבן
+194 1049 s פולימגן
+191 1104 f חומוס חמודות
+175 1189 k Isracard ישראכרט
+157 1061 m מכבסת מרינה
+61 1155 k בנק מזרחי טפחות
+80 1145 m Patron Lasers
+128 1133 g הפרי בגני
+183 1174 k ONE ZERO
+58 1337 s Piano World Tel Aviv
+83 1394 b BakeryStreet
+122 1377 s בוּטוֹן
+181 1239 f אגסי
+9 1336 s Scootair
+50 1590 f סטודיו וידה
+65 1592 f מסעדת תמר
+3 1470 s Xistore
+88 1490 h מלון בראון
+100 1476 s Tlvmobile
+31 1401 s Yam yagoodaev
+49 1722 s אפי בייק
+144 2114 s Sun beauty by Chait
+161 2304 f Dilek's Turkish Bakery
+105 2242 f מומנטוס
+196 2301 s טכנו פז
+158 2324 s יחיאל
+305 -4612 g ג'קו חנות דגים
+259 -4596 m סטודיו לשיער M
+239 -4585 s דרך הפרחים
+238 -4338 c קפה שטרייכמן
+232 -4387 m עידן עגיב עיצוב שיער
+317 -4108 s BOSS Store
+247 -4172 f איינשטיין בורגר
+249 -4116 m Mimi Luzon
+269 -2814 g Abu Hilweh
+255 -2806 f מקדונלד'ס
+295 -2788 f דליקטסן כוכב הצפון
+252 -2790 m collie
+264 -2794 f M32 burger
+284 -2788 f גולדה
+315 -2300 h אכסניית בני דן תל אביב
+293 -2068 f siti boulangerie
+382 -2094 s אופטיקה See-You
+358 -1839 m Andy Beauty Care
+234 -1998 c Caffe Miller
+351 -1768 k פנקס
+268 -1796 m מכבסה הנסיך הלבן
+398 -1792 s פרחי אר
+210 -1764 k בנק הפועלים
+397 -1776 g Mega
+252 -1797 s Ring mobile
+267 -1788 s רינג מובייל
+387 -1430 k בנק דיסקונט
+344 -1425 s Ifat Oved
+331 -1404 m סלבריטי
+307 -1296 s Dolce & Gabbana
+319 -1263 s L'Occitane
+317 -1235 f NUCHI Sushi & BAR
+308 -1255 c תולעת ספרים
+298 -1333 g מרינדו כיכר המדינה
+351 -1213 s Helga Design
+302 -1275 s Baldinini TLV
+311 -1352 s Jb Jewelers
+345 -1226 s Sahar Noa
+308 -1279 s דניאלה כיכר המדינה
+296 -1318 m Vital Hair Stylist
+328 -1208 c קפה קפה
+326 -1235 s YAMA jewelry
+308 -1369 s Moncler
+223 -1337 g השקדיה
+324 -1208 c LELO
+395 -1167 s עצמון תכשיטים
+397 -941 f בית לחם
+381 -988 g ניו מרקט תל אביב
+391 -736 c Aroma
+372 -720 p חדר ישיבות בתל אביב
+385 -735 s Arbitman's
+385 -703 c Aroma
+356 -414 f מסעדת שוקידה תל אביב
+385 -369 f מלכה malka
+373 -265 f Meatos
+223 -383 f Toto
+390 -285 f Ninnyo Restaurant
+379 -288 b Wine Bar Weizmann 2
+355 -353 c Arcaffe
+374 -381 f מלכה
+400 -264 f ג'ויה תל אביב
+371 -283 s גוטהלף
+382 -381 f מסעדת מלכה
+381 -372 g יין בעיר עזריאלי טאון
+369 -342 s Conti
+396 346 s Nike
+321 213 b Tasting Room
+207 277 s L'OCCITANE en Provence
+217 387 f Meat Bar Burger
+201 399 f Fiori
+289 257 c קפה נמרוד
+267 314 f אניטה גלידה
+365 337 f Bakery Point
+315 339 c Mae Cafe
+258 390 f kyoto_bae
+276 225 s Brooks
+270 310 f Okoko
+217 398 f Tiger Lilly
+266 280 c CafeNeto
+294 233 s DIESEL
+379 335 s AllSaints
+274 375 b Meetwine TLV
+219 218 s Shoofra
+265 207 f Akiko Sushi Bar
+276 219 s פקטורי 54
+299 476 f Whiskey Bar & Museum
+263 483 f claro
+341 474 b Walter Cigar Lounge
+269 435 f רוטיסרי צ'יקן קלאב
+213 429 f ג'ונאם
+265 429 f דלי פליישמן
+249 406 c Jorno bakery
+201 700 h HermeSpa Hotel
+262 688 f שווארמה
+352 698 s טק נוקס
+290 660 m Felix Shtein Make-Up
+279 677 m תל אביב Tel Aviv
+306 929 f Fika Tushiya
+315 948 h JO Hotel
+250 889 s פרו פיגום בעמ
+213 806 f סודוך
+244 902 b Sonc'ino 15
+207 843 m שיא קופי
+353 872 m דפוס קודף
+218 828 f בית החומוס
+216 819 h הלופט
+393 985 b NOHO
+334 867 b דארק לופט
+207 840 m iCopy
+396 991 b DAMA TLV
+225 1102 h Gia Hostel Tel Aviv
+205 1071 p וורקו צ'קסטאר
+264 1178 m דפוס מאי
+219 1108 c Edmund Coffee
+248 1090 s פרוטכניקה
+248 1128 f אייל בפסאג'
+245 1016 s Washwashi
+215 1101 s Jugend Photo Video
+256 1113 h W Hotel TLV
+390 1037 b מועדון הבורסה בתל-אביב
+385 1106 s Gurvich Audio
+249 1118 b לה ציפולה
+238 1109 m טריפ פירסינג
+371 1483 c קפה 360
+362 1429 s Ski-Pass
+386 1429 s סקי-פס
+376 1471 s EndlessRoll LTD
+373 1432 s SurfPass
+400 1800 m אומן השיער
+393 1803 s ריזיטק
+286 1908 s ג'ט סרף ישראל
+355 2293 s האנגר המזרונים
+232 2284 c קפה ג'ו סביונים
+299 2295 s Home Store
+345 2325 f מאפיית ההגנה
+388 2571 m פנטזיה 91
+348 2560 h מעונות סטודנטים
+356 2482 s DORO by doron
+300 2773 f הקיוסק הכתום
+307 2774 f הקיוסק הכתום
+463 -4630 m Karinda skin care
+580 -4427 f חוות צוק
+576 -4416 p שופרסל אקספרס
+521 -4459 h רמת אביב החדשה
+581 -4258 m LH Medical Cosmetics
+562 -3762 s GAMSHIDI
+568 -3346 s מאור רדבינוביץ
+570 -2974 m The beauty lounge
+527 -2755 s MM Ceramica
+415 -2260 s BON TON Boutique
+489 -2203 m מספרה
+486 -2267 m Ilana & Liran סלון
+597 -2108 b Chouffeland Street Bar
+581 -2109 b Take 57
+575 -2111 f BUCKE 57
+537 -2102 f וולפנייטס
+598 -2102 s Little Prince
+596 -2096 c יהודה מכבי
+585 -2107 c EspressoBar
+573 -2100 f CofeeBeen
+537 -2141 f Tomysushi
+589 -2109 f כספי
+600 -2120 m מור סמדג'ה עיצוב שיער
+501 -1830 m Yuki sharoni beauty
+425 -1801 m אורי וסטלה מעצבי שיער
+436 -1672 s פרחים בשנקין
+409 -1770 m קלין שופ
+411 -1776 c Crème fraîche
+454 -1470 f בייקרי כיכר המדינה
+410 -1456 m דר ניר גבע
+529 -1439 m Beauty Diamond
+545 -1428 s Blue Bandana
+563 -1412 m Shay Buta
+463 -1467 f Bakery
+433 -1461 s Lord Antony
+510 -1447 s Philosophy
+402 -1454 s מרי נעליים
+511 -1440 s NUNII
+454 -1445 s Josef jewelry
+551 -1206 s Gucci
+588 -1352 s Zadig & Voltaire
+588 -1255 c Nespresso
+584 -1383 c Open
+542 -1209 s CELINE ENIGMA TEL AVIV
+573 -1391 c Cafe Alma
+587 -1382 s Verner
+584 -1369 s M13 TLV
+588 -1369 s Furla
+560 -1251 s Ralph Lauren
+460 -1201 g קצביית בוטיק ברזאני
+538 -1186 f MOKAYA
+453 -1106 k Mizahi Tefahot
+534 -1192 s White Spring
+513 -1169 s PADANI
+490 -1171 s Michal Shop
+428 -1177 b פיינט פאב
+588 -1169 p סטודיו האנה בי
+426 -1172 g ידע הבשרים
+464 -1102 s קיסו
+477 -1172 s Bamoss Square
+421 -1094 k בנק מזרחי טפחות
+542 -1013 s Sarafan Shop
+421 -1105 c Roladin
+427 -1176 m Blue Velvet Studio
+427 -1157 c קפה תמרה
+462 -1156 s Bulgaryo
+404 -1161 s הקערה
+492 -1159 s ESCADA
+477 -948 m סלון רחל עיצוב שיער
+406 -925 g פרנק חנויות נוחות
+401 -973 p תוספות שיער
+470 -848 f לחם תושיה
+503 -713 f McDonald's
+467 -715 p קרביץ סניף איכילוב
+457 -697 p סופר פארם
+488 -703 p Super-Pharm
+457 -712 s WeShoes
+460 -715 f MilkBar
+472 -618 k בנק יהב
+518 -702 f Chooka
+410 -718 f River
+432 -717 f Puzzle Food
+457 -725 g Shufersal Sheli
+404 -480 b מגדל אמות השקעות
+535 -295 c Link Hub
+569 -324 m Barber Shop Shmuel
+577 133 s H&M
+597 116 s Vans
+596 118 f ארומה אספרסו בר
+595 103 s Gentleman
+543 97 s רנואר
+585 89 s Tous Jewelry
+550 149 s Basta
+587 119 f גולדה עזריאלי תל אביב
+587 109 f Black Bar 'n' Burger
+592 110 f OSHI OSHI
+486 323 c Cafe Begin's
+428 238 f סמרקנד
+501 333 c Begin's Coffee
+482 337 f פלאפל ג'ינה
+495 337 s איגל ישראל
+495 474 c Cafe shraga
+567 547 c cafetish.coffee
+402 480 s מצמן תל אביב
+508 568 b Judy Wine Bar
+443 530 f דה פפרס
+405 404 p תן ביס
+456 525 c Coffee Express
+410 521 f קונדיטוריה עוזי
+480 527 s משתלות סולומון שחר
+568 548 g טבק-בר
+571 528 f ערן חיון
+492 640 f פולקלה
+509 634 p קבוצת דובדבן
+404 980 b BackStage Tel-Aviv
+531 886 b HaAngar 17
+443 968 m RooFit by DorKalif
+466 858 m style guru סטייל גורו
+561 844 h Selina Israel
+510 945 f Wlyt factory
+414 854 b 647 Bar Experience
+446 964 s סופר בודי
+425 1053 s Dance Store
+447 1026 s וילונות סנרול
+477 1062 s הבית הצהוב
+410 1332 h מלון טוקן
+532 1333 f Sirim
+411 1326 s Ivory
+592 1522 f פיצה האט
+530 1408 s Hl קוסמטיקה מקצועית
+446 1478 s Partner
+433 1434 k יד אליהו
+550 1477 c Aroma
+557 1442 f מנו ומאיר גריל בר
+400 1728 s החנות של טל
+440 1800 m גאולה עיצוב שיער
+440 1735 s פיצפקעס לקנות נכון
+438 1706 s גאדג'ט-ליין
+458 1893 f ניין
+536 2388 f מסעדת בוסי רון
+549 2361 f Hasaluf
+539 2383 f התקווה 10
+542 2336 f חומוס ההגנה
+569 2382 f פינת השווארמה תל אביב
+447 2304 g משקאות דוידי
+436 2305 s ליידי & ג'נטלמן
+436 2315 k בנק הפועלים
+584 2325 m אלי חזן
+423 2354 f קיוסק דוידי
+456 2337 g הממלכה
+566 2385 g Rozi's Deli
+533 2347 f Souk hatikva
+519 2458 f מסעדת שמש
+595 2428 s אופנת גולן
+527 2596 f מעדניית אורן
+565 2497 g קצביית האחים אהרון
+544 2483 g Cohen_meat_butcher
+551 2466 g אטליז בית שמאי
+515 2486 g אטליז אלי
+563 2502 g לאטי בשרים
+537 2491 g יעקב קצב בשרים
+590 2509 g אטליז יוסי דעבול
+591 2460 c המקום של קובי
+563 2456 f מ. ר. ל מעדני בשר
+496 2548 f מאפיית התקוה מזרחי
+595 2530 s אבי קרני-לוי הצורף
+531 2408 g הבסטה של קובי יוסף
+599 2455 s אברבנל מותגים
+493 2497 f הקובייה
+491 2484 f זיתון Zitune
+526 2604 f מסעדת שימשי תל אביב
+597 2621 s Sport-GANT
+462 2602 g פירות אביב
+486 3093 s דומיסיל עיצוב
+568 3103 s חברת מטבחי זיו
+497 3056 s אור-עד תאורה
+490 3497 m סלון אולגה
+724 -5074 c ארקפה רודנסקי
+721 -5077 f Golda
+728 -5088 f Mama Shusha
+706 -4153 s Bershka
+799 -3542 s רוני אופניים
+630 -3261 f פיצה שלחמך
+724 -3348 c ארומה
+722 -3335 f Pizza Hut
+713 -3310 c Aroma
+618 -2987 m Elad Idan
+775 -2149 m Couture Hair
+607 -2085 c קפה בוקה Bucke Cafe
+797 -2132 f Chimera Asian Bar
+785 -2133 f deli queso
+760 -2129 f Shemo
+796 -2133 g הירקנייה
+614 -2114 g ארץ בראשית תל אביב
+733 -2125 g שופרסל אקספרס
+743 -2144 s לצאת מהקופסה
+783 -2143 m ביוטי בוטיק
+791 -2144 f פלאפל מנה מנה
+788 -2154 s Ofana'im
+787 -2152 m Roy Sych Hair Couture
+710 -2134 g Ezra Butcher Shop
+705 -2123 g Super Teva Tzafon
+642 -2106 s Net-Mobile
+643 -2107 f Italian Park
+606 -2108 s Li Or Weiss
+728 -2113 g Le Boucher
+610 -2120 f מנה מנה
+779 -2150 m M Professional Care
+726 -2141 s Nutstation_tlv
+769 -2154 m רועי ג'אן מעצב שיער
+640 -1771 p אבידור
+690 -1238 m דר שירה חזק
+606 -1336 s לה רוז
+600 -1260 s maya negri
+705 -1032 s AX Armani Exchange
+648 -878 c Henrietta Cafe
+640 -828 f Pecorino
+657 -875 c Arty bakery
+662 -877 c Cake Art
+629 -834 f המסעדה של בני
+657 -816 m EM Hair Salon
+797 -330 c קפה מידטאון
+787 -243 g Midtown Market
+767 -266 k בנק מזרחי טפחות
+760 -277 c Arcaffè Bakery
+770 -228 h Play Midtown Hotel
+762 -258 b Play Midtown
+657 -83 f Leonidas
+676 68 s Azrieli
+697 50 h Crowne Plaza
+630 69 f Kira מסעדה אסיאתית
+660 84 s American Eagle Store
+692 81 c Roladin
+638 95 s Stradivarius
+605 51 f Burgers Bar
+662 4 g Shufersal Deal
+676 83 s Adidas
+653 78 c קפה לנדוור
+632 67 f מקדונלד'ס
+697 61 f אבולעפיה
+658 94 f DNA TLV
+631 77 f אירועים על גג העולם
+608 45 f Justbeef
+680 60 s Pandora
+643 120 f New Deli
+679 102 s Timberland®
+642 48 s MAC Cosmetics
+666 66 k Mercantile
+616 112 s צומת ספרים
+601 44 c Coffee Time
+607 103 c Aroma
+601 105 s אופטיקנה קניון עזריאלי
+627 101 m Tao Tattoo
+674 92 s H&M HOME
+671 80 f Burger Ranch
+666 51 s Idigital
+661 54 s &Other Stories Azrieli
+648 87 s Forever 21
+645 97 s Bug
+648 80 c לנדוור עזריאלי הכשר
+680 104 h קראון פלזה עזראלי
+697 81 f 2C
+694 91 s Urbanica
+674 79 s Renuar
+676 67 f פורטו
+657 75 f Teeras
+609 50 c קפה קפה
+606 73 s Original's Azrieli
+688 203 m תל אביב Tel Aviv
+663 561 s חנות אופניים
+631 555 f Carne Bar
+635 560 s Yana fashion
+607 554 m מספרת איציק אואקיל
+621 554 s פירות השדרה
+790 798 s ארליך
+607 632 f Humus Eliyahoo
+768 878 c Aroma
+710 997 k בנק הפועלים
+793 1189 c ארקפה גבעתיים
+697 1031 m Aqua clinic
+703 1034 c Coffee Street
+624 1386 g יוחננוף
+630 1528 c ארומה אספרסו בר
+688 1578 f פלאפל יד אליהו
+642 1498 p Super-Pharm
+641 2320 f דודא לפיצה
+725 2279 f המוציא לחם
+654 2203 m צופיה שלמה
+618 2472 f בוטקה 23
+625 2579 f בוסי בתקווה
+614 2546 s Shini Jewellry
+624 2597 f מסעדת קיסר
+618 2413 s מרקו סיטי תל אביב
+604 2587 c קפה לוי
+604 2426 s פרח השכונות
+622 2574 s נעלי קאשי
+740 2430 s Lear Boutique
+613 2455 s Kbs יבוא שווק והפצה
+617 2464 f מכל הלב
+629 2621 f מסעדת אחים בועז
+631 2709 f טורוס טוסט נקניק
+625 2610 s לה לה לנד
+618 2638 s חנות המצעים של סבא
+639 2698 s אור ליהודה
+633 2660 s סופט מובייל
+650 2695 s הסטוק שלי שכונת התקווה
+644 2694 f לא רק בורקס
+674 2802 f Avazi
+792 3000 s ענהאל פון מכירת סלולר
+770 2921 c La Farina שרונה מרקט
+778 2910 b ביר גארדן
+725 2897 f קובה התרנגול
+759 2963 f הקבב של עדל ®
+744 2942 f מסעדת דוד חביב דאלאס
+666 3132 f חרותינו 2 תל אביב
+692 3218 s Paris פריז
+693 3214 f שמש
+782 3556 s Simon
+809 -5112 p טאגבוקס
+981 -4916 k בנק דיסקונט
+915 -4600 g בוטיק הפרי והירק
+974 -4607 s קיוסק פינת אור
+819 -4471 m Yulia Cosmetics
+922 -4338 m Monti hair desigen
+870 -4278 b נלסון 33
+990 -4164 f Grand Café Turkiz
+891 -4158 f McDonald's
+893 -4157 p סופר-פארם
+956 -4146 c טורקיז רמת אביב
+933 -4117 f קרביץ רמת אביב
+940 -4107 s Pretty Ballerinas
+956 -4142 f מסעדת גרנד קפה טורקיז
+953 -4133 s iDigital
+960 -4145 c Aroma
+931 -4104 s Columbia
+980 -4130 s Sack's
+985 -4156 s American Vintage
+840 -3639 f גרונימן 8
+912 -3772 f Pizza Gronemann
+888 -2738 f Imperial Cocktail Bar
+868 -2408 f מפגש גשר הירקון
+882 -2400 g Yellow Market
+983 -2283 m A-to-Z עיצוב שיער
+867 -2398 f מפגש גשר הירקון
+805 -2141 b Barrio 66
+808 -2139 m ד״ר ניר גבע
+835 -1320 f מסעדת אנטבה מורד
+873 -1385 s דיילי קפה
+861 -1390 g החנווני מינימרקט
+907 -856 p שופרסל שלי
+873 -832 s Nutstation_tlv
+898 -441 f פוד טרמינל
+959 -461 m Heidrick & Struggles
+912 -357 f Malka by Eyal Shani
+809 -229 f HIBA Restaurant
+880 -312 f Playground Restaurant
+843 -354 m yullia Midtown
+841 -294 h Play Hotels
+811 -271 f חומוס אליהו
+876 -372 s באצ'י מילאנו תל אביב
+821 -318 m Freshmen Barber & Co.
+888 -23 g גברא אנרג'י
+997 -27 s M2 מחשבים
+890 -16 m דפוס כתר יומטוב בע״מ
+1000 -26 s Big Electric Tel Aviv
+902 -38 s אופטיקגלס מיכאלי
+892 -35 s Blender design LTD
+998 61 b Havana Music Club
+992 11 f חומוס הבן של הסורי
+995 157 f Philadelphia
+973 132 m גלאקסי אופיר
+981 128 f Diksi Gril Bar
+888 12 s שבע שגב לבניין
+942 197 s עולם החשמל
+971 135 h מלון קיסר
+994 11 s FreeBike
+891 393 f פונדקי איילון
+985 249 c ToHa Cafe
+996 294 b הוואנה קלאב
+937 248 s Blender design LTD
+847 556 f Yaffo Tel Aviv
+932 474 p זכותי
+975 598 m אסף בן הרוש
+869 577 f Pepper
+807 690 f Goomba
+962 712 c Cafetish
+831 712 f Kansai
+843 703 c Arcaffè
+833 717 f Chicken Station
+982 605 f חומוסיית חמודי
+880 766 b Poizdes
+857 683 p קורס טכנאי סלולר
+863 721 f פסאדור
+996 606 c קפה לנדוור
+905 602 f אגדתא
+881 716 f קנסאי תל אביב
+830 734 h רשת מלונות פתאל
+857 682 h רשת מלונות פתאל
+984 714 g אסף מהשדה
+813 691 k בנק מזרחי טפחות
+826 740 k בנק דיסקונט
+819 765 g לורד סטור
+817 612 f Burgus Burger Bar
+916 753 f שומשום
+806 704 f Sprinkles Bakery TLV
+884 749 f Sprinkles
+835 601 f Boulangerie 96
+832 621 f שניצל קומפני
+869 930 f Cafe Italia
+983 928 c Lachmanina
+905 863 g אושר עד
+806 928 g לורד סטור
+861 928 s Hot Mobile
+814 893 s Adika
+825 1050 g שופרסל דיל
+990 1128 f Aminadav
+953 1064 m אסתטיקה iPRF
+886 1256 m Shufuni
+904 1419 h בית השריון
+964 2150 m Noa udi BROWS
+982 2240 p אבי נומה
+911 2720 s אוצרות דוד
+806 2987 m הג'ונגל של אורי
+994 3194 s באבלס
+950 3374 s בוידעם
+946 3599 s מיטל עיצובים
+940 3610 s ביוטי נט
+966 4875 s Taddeo
+1200 -5131 s באבלס
+1036 -4962 s Adidas
+1024 -4948 f גן פרחי יסמין
+1032 -4940 f פיצה פרינה
+1037 -4942 g בית טבע נווה אביבים
+1111 -4946 f farina.pizza
+1036 -4932 g יבולים מהכפר
+1172 -4707 s טאגור סנטר
+1112 -4603 f יאשקה טאגור
+1128 -4613 f Shemo
+1140 -4614 g אלכיולים
+1197 -4742 p שופרסל שלי
+1153 -4693 c Lehem Erez
+1147 -4638 g ידע הבשרים
+1180 -4746 k בנק מזרחי טפחות
+1137 -4675 s KSP
+1181 -4684 g שי דגים
+1066 -4690 f בורגרס בר
+1192 -4678 g Fresh In The City
+1060 -4617 c קיוסקה
+1011 -4736 s Bottega Bash
+1183 -4679 m אס.או.אס חיות
+1159 -4677 g Zest
+1090 -4709 m מספרת שימי ורונית
+1161 -4593 f דומינוס פיצה
+1133 -4599 f אהרל'ה
+1017 -4211 f Leonidas
+1017 -4201 s Zara Home
+1102 -4248 m מכבסת לבן כשלג
+1029 -4148 s Ramat Aviv
+1096 -4132 s Louis Vuitton
+1065 -4174 s Michael Kors
+1111 -4176 s American Eagle Store
+1121 -4161 s Emporio Armani
+1100 -4197 s Nike Ramat Aviv
+1044 -4158 c Café Albert
+1047 -4169 c Arcaffè
+1148 -4112 f דרבי בר דגים
+1180 -4104 m פאם קליניק
+1122 -4069 f Sui Sushi
+1029 -4145 s Calvin Klein
+1118 -4073 s Optica Pollack
+1060 -4172 c ארקפה קניון רמת אביב
+1112 -4163 s COS
+1115 -4077 s פרחי חיננית
+1025 -4191 s AX Armani Exchange
+1106 -4158 s Factory 54
+1048 -4131 s Padani
+1189 -4118 c רולדין רמת אביב
+1041 -4139 s L'Occitane
+1095 -4050 p שופרסל שלי
+1197 -4093 g בת הקצב
+1187 -4120 m צילום רזי
+1012 -4156 s Polo Sport
+1013 -4134 s Puma
+1001 -4156 f מקדונלד'ס
+1029 -4163 s Mango
+1034 -4153 s AllSaints
+1082 -4071 f סואי סושי
+1109 -4128 k Bank Leumi
+1054 -4145 c Nespresso Boutique
+1120 -4186 s Foot Locker
+1029 -4154 s מימוזה
+1032 -4162 s שופרא
+1183 -4113 m Copy Center קופי סנטר
+1085 -4195 s Soho 100% Design Store
+1190 -3652 b ראש פינה
+1173 -3690 f חומוס יוסף רמת אביב
+1197 -3625 g AM:PM
+1179 -3635 f Beta Caffe
+1198 -3639 c קפה בוקה Bucke Cafe
+1166 -3682 f Hummus Joseff
+1141 -3530 f M25
+1172 -3535 f מפגש אלאדין תל אביב
+1161 -3535 f At Papas
+1173 -3513 m נועם מזור
+1167 -3527 f פיצה האט
+1160 -3486 f לחם תושיה
+1168 -3518 g Magic meat
+1167 -3517 s זואי סבינה
+1144 -3493 m Madame G
+1038 -3132 c קפה ארצי
+1014 -3174 c Bellinci
+1145 -2405 g האחים בבלי
+1181 -2269 m דודי סינדי
+1069 -2308 f בבלי מרקט
+1139 -1646 g דרך היין
+1152 -1568 f Blue Rooster
+1137 -1532 f Studio
+1149 -1545 p סופר-פארם
+1160 -1566 m A-to-Z
+1178 -1578 g עדן טבע מרקט
+1148 -1565 s BEN Men Wear
+1142 -938 c Cafeneto
+1072 -612 s אוריג'ינלס עזריאלי
+1008 -547 m Beauty Hub
+1002 -548 p המרכז להבראה פיננסית
+1194 -407 m Школа Мотье Рубин
+1042 -577 m Taletsky Room
+1078 -574 m בית היופי ג'יזל
+1177 -450 m Pela ozen פה לאוזן
+1196 -411 s מחשפון
+1041 -551 m Adi's Place
+1180 -391 m בית וטרינרי ברחוב
+1004 -222 m Inbal Printing
+1150 -368 f הטאבון בעיר
+1101 -7 f שווארמה נחלת יצחק
+1022 -97 s רשת מוצרי חשמל
+1034 -115 f ווק סושי ניין
+1024 -108 p עשהאל
+1044 -59 m Lee clinic
+1043 -13 m Daniela Levit
+1083 -33 f רניז
+1010 156 f Dixie
+1146 24 m אשת טורס תל אביב
+1022 149 c Quickcafe
+1072 37 f Madi's
+1170 180 h מגדלי תל אביב
+1029 96 b בית מרזח
+1182 199 f פיצה האט
+1092 312 g דרך היין
+1067 318 b מפגשון
+1191 282 f תוצרת הארץ
+1160 238 h מגדלי תל אביב
+1057 307 b דרך השלום 7 תל אביב
+1042 358 f Tompolompo
+1010 305 s ניו טרייד פתרונות
+1037 370 s מאפיית לחמנו
+1167 313 s אור שי סיטונאות חשמל
+1030 289 s זה זה מחשבים
+1070 312 s Univercell
+1023 578 f בולונז'רי 96
+1062 689 m Dk Clinic
+1036 1116 f חור בהשכלה
+1035 1107 c מנצ'וק
+1027 1067 c רשת קפה לנדוור
+1030 1093 f בורגראנץ
+1065 1337 c אמירה
+1156 1329 m Modern Barber
+1092 1771 k בנק הפועלים
+1025 3087 f פלאפל שרעבי
+1068 3091 g דרך ארץ
+1068 4773 s טכנו גן לכל ט.ג.ל. בעמ
+1002 4727 s עץ כחול לבן
+1138 4984 s Or Guy Inc.
+1006 4884 p טבע הדברות
+1088 4860 g שרונה רפפורט
+1021 4836 s הצב-נושאים בטוח
+1040 4810 m סאיטו קוסמטיקה
+1047 4901 s המרכז לבירה ביתית
+1180 5045 f האופה מבגדד
+1391 -5016 m מרפאה וטרינרית
+1372 -5082 c Arcaffè
+1395 -5043 g בוסתן השכונה
+1371 -5015 s דיפלורה פרחים
+1388 -5010 c Dining Room
+1371 -5092 f ארקפה בייקרי
+1344 -4288 m Galsi Photocopy
+1200 -4114 k בנק הפועלים
+1215 -4106 p צומת ספרים
+1206 -4117 k רמת אביב אינשטיין
+1337 -4187 g מחסני להב
+1273 -4178 m ישראל הספר
+1250 -3900 c Cafe Neto
+1200 -3683 b בָּרשֶׁל
+1398 -3665 c Cafe shraga
+1327 -3653 h Beit Brodezky
+1207 -3683 s איי לאב פון
+1215 -3410 c Ottoto tlv
+1244 -3397 f גרונימן 8
+1224 -2987 b Rokach TLV
+1228 -2984 f מסעדת רוקח 73
+1234 -2999 b המסבאה נמל תל אביב
+1211 -2989 s טניסטור
+1297 -2496 g שופרסל אקספרס
+1231 -2254 c Coffee Bavli
+1365 -2256 m שופרסל אקספרס
+1250 -2236 f herzog 24 cookies
+1309 -2067 s Flowers boutique R
+1271 -2169 g Mega In The City
+1394 -1138 m שיר נקש shir nakache
+1265 -1041 f לה גופרה
+1399 -1085 b Paz Tower [מגדל פז]
+1300 -1091 h מלון הילטון
+1370 -1034 m Precise
+1365 -1059 h מכירה
+1363 -899 s Nike Sharona
+1372 -865 s יוסי בן נון
+1273 -982 c קפה עלית
+1210 -413 g Beer and Beyond
+1250 -429 g מחלבת דשן Deshen Dairy
+1241 -419 s Bilu Shoping Center
+1389 -587 s Romeii Jewelry
+1391 -564 c Black cafe
+1317 -145 f קונדיטוריה מרום
+1273 -164 s Studio MIRA ZWILLINGER
+1261 -156 k Bank Leumi
+1222 66 c Cafe Jolie
+1302 142 c Babette בבט
+1218 37 f מקדונלד'ס
+1379 103 f Shroitman Bakery
+1220 74 f יום טוב
+1219 133 c בייקשופ
+1237 40 p סטימצקי
+1236 59 c ז'ולי
+1291 166 p קל נוח
+1378 109 m שי שמילי
+1240 60 m Ami Shriki Hair design
+1367 92 g השוק של נחלת יצחק
+1255 57 s Aidler's
+1362 103 f מאפיית שרויטמן
+1216 70 c קרמה גלידה
+1369 92 f לֶחֶם וָחֵצִי
+1317 118 s הדוקטור
+1217 98 s Dance Star דאנס סטאר
+1285 63 f תחנת האוכל
+1341 468 s Sports Center
+1204 958 f המשורר
+1338 949 m ממלכת הכלבים
+1301 1784 f Pizza 66
+1300 1778 f The Butcher
+1395 1635 p פדיקור רפואי לגבר
+1239 1785 f Favela
+1346 2721 f הג'חנוניה
+1251 2704 c קרמבלס
+1395 3119 c ארומה כפיר מרכז כפיר
+1379 3142 s אילנה סטוק
+1320 3177 s אילנה סטוק
+1238 5074 f חומוס אליהו אזור
+1317 5098 f Melody 21
+1274 5045 f פינת הצלע
+1227 5073 g קליית התאומים
+1394 5144 f טורטיה סטריט אזור
+1229 5029 m Rene מספרה לחיות מחמד
+1405 -5023 f Torii Sushi Bar
+1401 -5010 f דליקטסן נווה אביבים
+1412 -5049 f Nono Mimi
+1410 -5044 s בוטיק פופס Fopps
+1407 -5012 f רולדין אופנהיימר
+1518 -4835 c קפה אביבים
+1569 -4318 f Japanika
+1520 -4241 m Private TLV
+1445 -4207 h Einstein Dormitory
+1411 -3830 m Yulia Galimidi
+1485 -3496 s Celio
+1550 -2855 f Hapina
+1470 -2632 m לאה בר חיים קוסמטיקה
+1579 -1210 s ג'קסון תכשיטים
+1475 -1239 m ארז אברהם
+1460 -1201 f Shasha
+1584 -1211 s לויס תכשיטים
+1566 -1204 s Jackson
+1569 -1204 s Idan Dabush Jewelry
+1544 -1307 s סכינים למבינים
+1580 -1355 f Otoro
+1461 -1269 s Mindspace HaBursa
+1457 -1270 c Arcaffe
+1482 -1221 f Grill Night
+1453 -1265 c קפה קפה
+1439 -1275 s Tal Watches
+1524 -1281 s Moshe Levy Diamonds
+1591 -1207 s YB Soul
+1533 -1278 s Darya Boutique Jewelry
+1410 -1337 s פסנתרי זוהר
+1587 -1344 s צאפ א.חץ מחשבים
+1566 -1341 s בונקר תכשיטים
+1547 -1277 f מאפית שאשא בייקרי
+1489 -1218 s אור נשר תכשיטי יהלומים
+1589 -1214 s בית התכשיט הראשון בעמ
+1571 -1198 s Kurt diamond jewelry
+1456 -1148 m Jamili Barbershop
+1514 -1130 s StoneAge סטונאייג בעמ
+1410 -1128 c ILAN'S
+1558 -1186 s Gispan Jewelry
+1519 -1061 s Eco Diamonds
+1488 -1031 s דניאל מתת תכשיטים
+1588 -1041 s Annita Diamonds Ltd
+1560 -1015 s ברלנטיני
+1580 -1111 s חלפון תכשיטים
+1421 -1150 f בלאגן רמלה
+1558 -1197 s Jaekov Jewelry
+1462 -1059 s Nir Oliva Jewelry
+1520 -1007 s Sharon Stone Jewelry
+1520 -1167 s פריים טיים
+1472 -1042 s Cohens Diamonds
+1531 -1147 s זוסמן תכשיטים
+1591 -1109 s Go Luxury
+1469 -1101 s Blossom & Such
+1403 -1143 p עורך דין פלילי
+1560 -1027 s דיאנוצ'ה
+1587 -1106 p ביזיבוקס תזרים מזומנים
+1587 -1040 s נולה תכשיטים
+1449 -1117 g Heated Tobacco Shop
+1536 -1041 s דיאמקה תכשיטים
+1469 -1046 s Bloom Fine Jewelry
+1575 -1053 s Shenkrait&Co
+1567 -1111 f Japo
+1552 -1012 s AmberJack Jewelry
+1492 -1041 k בנק לאומי מגדלי פז
+1503 -1042 s סטודיו מני
+1456 -1067 f בנדורה
+1501 -1074 s שירי אודיז בעמ
+1461 -1052 s Mstyle jewelry
+1423 -1170 f סיטבון
+1480 -1046 s Jonathan jewelry
+1459 -1057 s אמבר תכשיטים
+1563 -1000 s נורית חושן
+1536 -1163 f Churros Manuel
+1491 -1027 s The Diamond's Place
+1530 -1040 s מרלין תכשיטים
+1543 -1185 h מלון יהלום
+1507 -1050 s Jool Me
+1565 -1027 s א.לבייב תכשיטים
+1449 -1150 s Reddiam LTD
+1454 -1087 f בגחלים
+1468 -1126 b City CIGAR BAR
+1549 -1172 s הסטודיו ליהלומים
+1460 -940 s שכטר יהלומים ותכשיטים
+1476 -880 s Israel Diamonds
+1572 -859 f Japanika
+1484 -903 c תחנת קפה
+1475 -967 f אדון בשר
+1477 -960 s Diamonds and Jewelry
+1525 -991 s Diamond House
+1478 -958 s Rozenbaum Jewelry
+1519 -930 s וולפא תכשיטים
+1466 -951 s The Jewelry by IDI
+1539 -990 s Zofiof Jewelry
+1587 -955 s Noalle jewelry
+1463 -955 s אפולו תכשיטי יהלומים
+1452 -919 s lamor_des_jewelry
+1566 -970 s GalOr Jewelry Ltd
+1470 -965 f מאפיית התנור
+1425 -876 s Kybun Israel
+1480 -879 s Royal Blue
+1458 -856 k בנק מזרחי טפחות
+1421 -913 s Maymond Jewelry
+1455 -941 s Royal Man
+1523 -926 s קאשי יהלומי מעבדה
+1461 -968 c Segafredo Cafe
+1479 -877 s Citra Jewelry
+1459 -937 s סרן קולקשן תכשיטים
+1557 -924 c מפגשוק
+1547 -916 s Yes I Do
+1478 -966 f השניצליה
+1562 -970 s Adamas
+1462 -955 s תכשיטי אסקפה
+1473 -893 s Blemish
+1535 -930 s My Diamond
+1473 -899 s גולדיאם תכשיטים
+1453 -929 s Bonani
+1476 -661 c Coffee Shop 51
+1590 -609 m בית בריאות וטרינרי
+1570 -715 m Let the Animals Live
+1566 -703 m עמותת תנו לחיות לחיות
+1594 -655 m בוטיק של שיער
+1499 -549 f Nono Mimi
+1416 -556 g 7אקספרס בסיטי
+1479 -557 m Cabelo
+1527 -334 f FCKN CHKN
+1549 -351 s Nushas
+1554 -333 m Shmulik Hair
+1559 -193 s Port Market
+1457 -85 g בשרה
+1425 -69 s הסנדלרית Hasand'larit
+1494 -114 f La Catrina Tlv
+1593 -48 m Bari ברי מעצבים שיער
+1439 193 f הסלון
+1450 171 s מיקה שמלות כלה
+1453 163 f דניאלה ביסטרו בשכונה
+1410 114 f דושפרה מטבח בוכרי
+1511 195 s Ink
+1469 134 s Get Cell
+1438 200 f Hasalon TLV
+1532 231 s La Fleur Boutique
+1450 599 f מסעדת השובך
+1444 621 c השובך בית קפה מעדניה
+1410 1394 f אוקינאווה
+1479 1787 f לה גרדיה גריל בר lgb
+1498 1773 s סלון חללית
+1511 1766 p פרחי עופר
+1506 1792 s S Mobile
+1494 1744 s Salon Halalit
+1461 1926 k בנק דיסקונט
+1409 2176 h יאנג אליהו
+1563 2391 b Beit Barbur
+1582 2408 c ברבור
+1484 2787 h מנחת ארסוף
+1558 3020 m KARO Hairstylist
+1443 4832 s חנות טיסנים
+1458 4834 s טיסני חולון
+1457 4831 s מרכז התחביב והספורט
+1533 4869 f Papa Johns Pizza
+1490 5164 s אופיס טקסטיל
+1652 -4702 s גולבול Golball
+1725 -4176 f עלים ירוקים Market
+1655 -3934 f בורגרים רמת אביב
+1720 -3869 m Ehab Matta
+1677 -3627 f Burgerim
+1705 -3619 h Broshim Dormitory
+1698 -3644 f Juvani
+1629 -1690 m אילניתא
+1717 -1677 f שנקר
+1609 -1745 m (מניקור
+1792 -1544 c קפה אנה
+1686 -1496 s וולדן בעמ
+1772 -1418 f מפגש בר-לין
+1618 -1521 p אלטר מזוודות ותיקים
+1670 -1444 f Bistro3
+1716 -1416 s שקל
+1774 -1529 f ענק הסנדוויצים
+1775 -1480 k בנק לאומי
+1790 -1436 f ברלין המבורגר
+1631 -1476 s Rose Archive Shenkar
+1681 -1498 f Livello
+1641 -1411 b Terraco
+1673 -1372 h Hotel Indigo Tel Aviv
+1770 -1384 f סאי סושי בר
+1698 -1235 c mae cafe
+1751 -1355 s ג'ירפה
+1631 -1331 g קליית חממה
+1783 -1395 f Shemesh
+1705 -1382 f מטבח רחוב
+1706 -1290 s Sheibar
+1696 -1375 f שווארמה הנסיך
+1664 -1225 f דון אסאדו
+1744 -1345 f Dominik
+1603 -1325 f התרנגול האדום
+1671 -1224 f אמא אדמה
+1747 -1205 b בית המ.א.ה
+1705 -1246 f פיצה פאפא׳לה נאפולי
+1740 -1389 f פיצה פאפא׳לה נאפולי
+1722 -1297 f מנזה
+1676 -1248 f סביח השרון בורסה
+1606 -1249 f חומוסים
+1780 -1231 s שרון תכשיטים
+1751 -1391 f Wok A Away
+1673 -1237 s Lineit Jewelry
+1604 -1298 s מאייב תכשיטים
+1683 -1227 f החומוסיה של נרי
+1620 -1383 f דוד ויוסף סטריט פוד
+1768 -1377 f מסעדת שמן זית
+1626 -1270 f בישולים במרומים
+1751 -1333 s Salt-Water Tel Aviv
+1700 -1241 f Meat Night
+1628 -1376 f Junny
+1624 -1332 c Big Ben time cafe
+1602 -1230 s זיו אור תכשיטים
+1707 -1234 m Serenity סרניטי
+1771 -1321 f טעם החומוס
+1616 -1245 f Chef Salad
+1774 -1383 f Sushiman
+1713 -1012 c Arcaffe
+1714 -1055 f Reno Emilia
+1705 -1008 c ארקפה
+1619 -1036 s יהלומי הבורסה
+1730 -1066 s דיימונד פקטורי
+1722 -1046 f קינג ג'ורג'
+1698 -1089 f מקדונלד'ס
+1614 -1104 p יואב רונקין
+1700 -1106 f פלמידה
+1654 -1087 f ליב
+1632 -1075 s Sharlin fine Jewelry
+1718 -1058 s Green Diamonds
+1738 -1046 p אלסטר נעמי ושות'
+1634 -1191 s Orushka jewelry
+1796 -1179 s אורנה נס תכשיטים
+1639 -1191 c מסעדת הכרם
+1629 -1097 s Baba Diamonds
+1750 -1056 s עדי סייג עיצוב תכשיטים
+1601 -1058 s My Way Diamonds LTD
+1631 -1064 s A.N Diamonds
+1654 -1110 f מוטק׳ה
+1623 -1046 f המכולות
+1761 -1027 f אצה סושי בר רמת גן
+1644 -1182 s Eddi
+1631 -1080 f קוקו רוטיסרי
+1775 -1057 f ביגה איילון
+1606 -856 g יינות וטעמים
+1767 -930 s איי פי יהלומים
+1604 -978 s מוזס תכשיטים
+1751 -994 f רולדין
+1786 -971 f ריבר סושי
+1607 -845 s דנית יצחק
+1608 -887 k בנק דיסקונט
+1613 -986 s Five Stars Diamonds
+1650 -901 f שני אספרסו בר
+1778 -975 h Moshe Aviv Tower
+1660 -927 c קונדיטורית שני
+1748 -925 k בנק מזרחי טפחות
+1751 -991 s מרכז הדיו והסלולר
+1619 -915 h בית אבגד
+1776 -916 b Diamond Bar
+1766 -999 f Chicken Station
+1757 -916 c קפה קפה
+1608 -889 s פרמונד תכשיטים
+1613 -1000 s Lulu's Jewelry
+1779 -661 m Oren Busany
+1619 -767 f חומוס המעיין
+1768 -657 m מספרת אורן
+1647 -730 g ממתקי שוק לוינסקי
+1796 -661 m Keren Daniel
+1666 -20 c La Maison
+1628 -49 m Bad Girl Tatoos
+1646 -23 s Nooa
+1718 -40 m Beautix
+1749 -31 f מאפה צרפתי גבעתיים
+1764 -34 p שופרסל אקספרס
+1720 -52 m Ziviz Tattoo
+1604 -168 s makeElectronics
+1716 -53 f מיסטיק פיצה דופלוס
+1791 -46 m מכון נירית
+1677 -50 m דניאלה רביבו
+1743 -46 g תפוחים ותמרים
+1607 -196 m Ben Mizrahi
+1611 -46 f המטבח של פיבי
+1709 -52 s כנרת עזרא
+1658 -49 s orhilbron
+1775 -44 m Ari Barber Shop
+1602 -186 g שפע בשכונה
+1704 -50 s Nima
+1691 511 m Riko Dayan
+1613 437 p אסטאין
+1665 487 m Moshiko Hair Design
+1702 909 f שיפודי חן גבעתיים
+1696 877 f Sora
+1673 819 f יוגורט הדרים
+1679 807 s גיטלה
+1715 851 p סופר-פארם
+1674 802 f סודוך
+1701 902 f סוסו גבעתיים
+1704 889 f Susu & sons
+1718 923 k Pheonix HQ
+1602 920 f מסעדת האווזים
+1739 1010 g פירות וירקות הגבורה
+1619 1542 m מרפאת גבעתים
+1606 1527 g מרכז הבשר אבי
+1622 1531 m דפנה דדון
+1606 2767 m Russian hair olla
+1726 2736 s פרח בכפר
+1716 2828 s טמבוריה כל-בו לבית
+1659 2860 m ליאורה ברדוגו
+1744 2843 m Etiel Nails
+1609 3387 m Natalia Yosef
+1806 -5036 g מרקט ללא גבולות
+1977 -5039 m עמיר מזרחי
+1885 -4318 c Aroma
+1890 -1626 m Bar-nail
+1843 -1752 c גנה Gana עגלת קפה
+1906 -1606 f עגלאטה
+1822 -1506 f Bahadunas
+1871 -1504 m שטרן אנה מספרה
+1905 -1336 c הדקל קפה ומאפה המחודש
+1963 -1332 f New Deli
+1848 -1323 f דומיניק בר
+1921 -1333 f מאפיית הדקל
+1914 -1328 g בורסה מרקט
+1869 -1352 s Dana Diamonds
+1876 -1198 f Sheldon
+1880 -1015 m מיטל טובול
+1869 -1066 h מגדלי גינדי
+1886 -1167 f ריבר משלוחים רמת גן
+1803 -924 c ארומה אספרסו-בר
+1818 -924 f River noodle bar
+1921 -943 c Coffee Time
+1960 -985 s Smadar Star
+1969 -958 c אספרסו קצר
+1810 -982 s Romeii Jewelry
+1894 -764 g El Toro
+1970 -742 g Star Fish
+1875 -770 f פיצת האחים
+1982 -679 m עופר בן חגי עיצוב שיער
+1964 -762 m Oran Ohana
+1875 -696 f גלידות פלדמן
+1871 -742 s vit sec ramat-gan
+1975 -741 s מיני סנטר שרון
+1865 -693 s Noa Gift Shop
+1989 -681 m Ben Hagai Hair Style
+1918 -773 g גבינות ומעדני הכפר
+1892 -759 g שפע פירות וירקות
+1894 -547 s אופטימקס סניף רמת גן
+1863 -581 c אוריוס
+1956 -31 b Django Bar
+1879 -32 f The New Nelson
+1975 -31 f פיצה P2
+1986 -6 m מכון שיזוף בגבעתיים
+1925 -12 m מתוקתקות
+1845 -41 g איסטרן בלוק
+1873 -84 s עדי קוסמטיקה
+1838 -11 m שלומי בן שושן
+1927 -7 s MaiJon
+1845 163 c Gana
+1831 2 m NS Tattoo Boutique
+1933 143 s איריס חריש
+1908 397 m Puppy Hour
+1998 1478 c קפה אמדאו
+1916 1420 g תבליני כוחלני
+1901 1431 m קטצוץ
+1962 1484 f קפה וניס
+1838 2441 f מוצרלה בכפר
+1849 2458 m Danit
+1845 2440 m Moran Dorany Nails
+1905 2728 f סעדיה
+1962 5026 f שניצל קומפני
+2022 -5125 s ספורט דיפו
+2106 -4517 f ארומה אספרסו בר
+2083 -3855 f MOOD
+2043 -3207 f דניאלו'ס פיצה
+2001 -2278 m מיכל זיו
+2087 -1630 c קפה חרוזים
+2159 -1541 f Japanika
+2007 -1527 g מינימרקט גילה
+2033 -1418 s Timberland
+2019 -1386 s Green Wheels
+2017 -1202 s Adora
+2108 -1002 s מדטון-הדים ראשי
+2087 -1157 c רביבה וסיליה Pizzeria
+2157 -1005 f Jamilla
+2053 -1007 k בנק הפועלים
+2102 -1007 m Shmuel Hair Salon
+2120 -969 s חנות החומרים
+2054 -993 m Avi Azulay Hairfashion
+2011 -932 s רדיו התחנה
+2128 -991 s Israelbody Ramat Gan
+2058 -948 s ר.ה. טכנולוגיות סאונד
+2000 -934 f ג'חנון קול
+2145 -975 g ישראלבודי רמת גן
+2036 -930 f אמריקן פיצה
+2136 -847 m Арт-Tерапия и Коучинг
+2004 -820 m Dorit Lewin
+2000 -667 m דניאלה קוסמטיקה
+2045 -415 m Nika aesthetics
+2089 -35 f נאו סושי בר
+2002 -39 s Lalenya one of a kind
+2013 -7 b Vinny Wine Bar
+2061 -13 f Rolla Tortilla Bar
+2147 -14 c Malben givatayim
+2146 -39 f Paris Texas
+2070 -36 f Beefrena
+2153 -18 f Pazza Pizza Bar
+2059 -32 s Funky Cactus
+2106 -9 g Dudis
+2000 -26 s ללניה
+2004 -39 f The ShowRoom Bakehouse
+2159 -31 f פלאפל 4 טעמים גבעתיים
+2010 -27 f מיץ מרק גבעתיים
+2108 -36 s Orangie
+2173 -16 s נעלי ניוז
+2097 -8 f הפינה של דודי
+2119 -17 c Pokai
+2149 -18 s פוזה
+2021 -23 f צ׳יצ׳ו
+2196 -12 b מענטש בר גבעתיים
+2094 -41 b Neoafterdark
+2109 499 b Marlen
+2050 527 c רשת קפה לנדוור
+2048 534 c Baker
+2126 488 m מגונדרות
+2077 507 s סטודיו גלא
+2059 492 m מספרה משה
+2013 424 m ביאנקה ביוטי
+2016 789 m מייק והילה
+2027 1323 h בית אבות משען גבעתיים
+2009 1498 p מדרסים בתל אביב
+2003 1474 f מאפיית המשפחה
+2033 1493 f לחם בית אקספרס
+2028 1501 f סוזן
+2016 1486 s לי ולך סלולר
+2086 1545 s סיטי מרקט גבעתיים
+2034 3179 s מחסן עצים עץ דקו
+2073 3033 s אהבה שנייה
+2114 3570 f Lookout
+2310 -2802 f Benedict בנדיקט
+2326 -2137 f Nof Carmel Ishfyia
+2282 -1934 f בר קפה BarCafe 58
+2280 -1974 m עדי פרנסקי
+2287 -1890 s Maya Fashion Boutique
+2393 -1516 c סלון דבורה
+2242 -1407 f פיצה.
+2393 -1526 b Play bar
+2351 -1231 s גלגלי הממלכה
+2386 -1217 m דפוס סיגנאל דיגיטלי
+2256 -1310 g איטליז אלי
+2378 -1224 s גו מחשבים
+2214 -1038 s אלקטריק פומפה
+2336 -1045 m Woman Store
+2391 -1189 f שוויצריה הקטנה
+2392 -1128 m Barber Shop
+2236 -1001 b Wine Me!
+2390 -1125 s Mobile4me
+2215 -1030 s Grip and Tip
+2397 -1123 s מותגים Outlet
+2205 -989 m ויס ענבל
+2293 -982 f אולמי נאות ירושלים
+2209 -981 m נייל סנטר
+2299 -753 m טל אברהמי
+2323 -751 m חיות וחיוכים
+2322 -706 c Tartuga Bakery
+2353 -764 c טרטעוגה Tartuga
+2313 -734 f פיצה פיאצה
+2334 -434 s Aspect Optical
+2328 -444 c רולדין
+2326 -440 c רולדין גבעתיים
+2333 -446 m מספרה שרון חן
+2315 -449 s שופרסל שלי
+2329 -421 m מספרת משה שול
+2326 -443 g נוי השדה
+2318 -434 f פלאפל בריבוע
+2223 -278 s Love Wedding Tel Aviv
+2247 -45 b Zoot Allures
+2256 -28 f Torii Asian Kitchen
+2282 -24 f Tony Vespa
+2230 -45 f חומוס גבעתיים
+2258 -20 s מיכאל תכשיטים
+2244 -21 s ביאטריס
+2270 -58 k תל גנים
+2226 -28 s אופני סולי גבעתיים
+2236 -13 s VIKA
+2217 -47 f המלביה
+2204 -13 g קיי ג'י קיוסק
+2282 55 m Jovino Tattoo
+2241 179 c La Paz Bakery
+2237 129 s מקס 20 גבעתיים
+2289 30 c Cafe Zelik
+2226 90 k בנק דיסקונט
+2219 176 s סוד ירוק
+2212 19 m Givataym Hair Styling
+2208 1 g בסטל'ה
+2217 138 k בנק הפועלים
+2241 183 s חוש הטעם
+2223 173 m שלומי עיצוב שיער
+2225 108 g Shufersal Sheli
+2242 160 s מפתח הזהב
+2236 2 g Natural Point
+2220 18 s Vintage Original
+2368 56 m Todiel Hair Design
+2231 53 g אניס
+2232 212 b Reception Bar
+2229 308 f Favela
+2246 241 f Freezer
+2212 205 s ספורט ארואסטי
+2236 260 m שרון עיצוב שיער
+2239 222 f סיטי בורגר
+2211 368 m Noa Rochman Clinic
+2344 539 m מספרת רון ורחלי
+2325 420 m Russian hair olla
+2276 707 g מרקט SHUK
+2220 681 f Pizzaiolo
+2229 684 k בנק מזרחי טפחות
+2219 684 s Babaloon
+2220 688 f Bandito Chef Pizzeria
+2232 695 f פיס אוף קייק
+2216 667 m גרוסי אפריים
+2349 919 s Givatayim
+2301 928 s Triumph Lingerie
+2356 941 s American Eagle Store
+2372 936 s WeShoes
+2276 925 c Arcaffe
+2368 946 s שופרא
+2390 946 s קרן מועלם
+2378 947 s פמינה עזריאלי גבעתיים
+2375 944 s Tous Jewelry
+2229 820 p סטימצקי
+2348 913 p ורדינון
+2356 910 p רנואר
+2394 979 p טוונטי פור סבן
+2364 949 m נאטורפיל
+2347 930 f Vinny Pizza
+2311 916 m מספרת רון ורחלי
+2367 955 m אילנית כהן
+2351 953 c קפה אקסטר
+2372 919 c Aroma
+2325 899 f TITO Italiano
+2357 944 s Roni Khan Jewelry
+2304 920 c קניון גבעתיים אר קפה
+2313 928 s Foot Locker
+2372 952 s Original's
+2371 955 s בי יוניק
+2392 1177 c Ilan's Giv'atayim Mall
+2219 1248 g חנות הבשר של דני
+2347 2387 m E&B מספרת אליקו פרץ
+2365 2410 m Asistav
+2360 2421 g שירת הדגים
+2373 2555 h ים המלח לאונרדו קלאב
+2214 2485 f קאסה דל פפה
+2289 2430 m Marina Beauty Salon
+2222 2482 f ספיד בר-בורגר בר
+2212 2911 m מור פלז'ר
+2347 3085 m Yana nails TLV
+2228 3428 m B.Barbershop
+2561 -5001 f פיצה למברטה
+2505 -4273 f כריך השף
+2453 -3378 p אקספו ביזנס
+2523 -1745 p טוונטי פור סבן
+2591 -1765 s H&M קניון אילון
+2435 -1477 s פיפשקוביץ
+2462 -1250 f מפגש ברלין ז'בוטינסקי
+2503 -1202 s הום סנטר
+2496 -1209 f McDonald's
+2493 -1286 b Zula Bar
+2513 -1256 f El Barrio
+2485 -1233 c Bleeker Bakery
+2521 -1250 f Lychee Media AI
+2493 -1241 s הייבריד אקסטרים
+2590 -1365 m SAPIR ZADA
+2492 -1287 f אמריקן פיצה רמת גן
+2525 -1275 f טבע לי
+2535 -1315 c Cafeteria 69
+2585 -1295 s תכשיטי סטארקס
+2496 -1236 s כל בו ביאליק
+2467 -1205 s נעלי טוגו TOGO Shoes
+2590 -1149 c סקרטו קפה Secreto Cafe
+2522 -1128 f בוסטון פיצה
+2589 -1143 m כלבתולה
+2559 -1139 f גלידנית
+2572 -1123 m אושריתה
+2479 -1148 s שוק הפיצוחים
+2427 -1147 s פארמוס
+2510 -1195 p צומת ספרים
+2424 -1171 g Spektor.drinks
+2443 -1182 f שווארמה סטריט
+2538 -1139 g יין בעיר
+2492 -1151 c אספרסו בר ביאליק
+2464 -1189 f לאנץ' סלט-בר בריאותי
+2579 -1098 s בית הצילום
+2431 -1162 f סביחה
+2596 -1081 s ליברו פרפיום
+2564 -1101 s מציאון מחסני אופנה
+2502 -1179 c בליקר בייקרי
+2464 -1129 s Orgazma
+2544 -1043 s נטו סטוק
+2515 -652 b Frug and Co.
+2569 -617 g Non Stop Market
+2509 -677 m מרפאה וטרינרית
+2400 -613 g נון סטופ מרקט
+2588 -557 h Magic Hotel Ramat Gan
+2595 -125 s נעמי בית למלאכת יד
+2464 35 m מכבסת שינקין גבעתיים
+2556 78 s שנקין דיל
+2538 43 m נוי קוסמטיקס לאה רן
+2547 41 s הבית בשינקין
+2486 566 m מוטי עמר מעצב שיער
+2460 742 f ללושה
+2418 941 f אושי אושי גבעתיים
+2456 975 f מקדונלד'ס
+2427 922 f McDonald's
+2421 949 f גלידת קוואלה גבעתיים
+2403 1350 m תמירה
+2516 1509 p שופרסל אקספרס
+2547 1418 m Ami Shriki Hair design
+2420 1452 m מיה מאור מגע הקסם
+2524 1912 c נייברס
+2523 1904 c Neighbours Cafe
+2561 2196 m וטרינר דר שלמה שנקלר
+2458 2486 m Hair Skin
+2407 2765 h ים המלח לאונרדו קלאב
+2558 2832 g פיצוציית א.א.
+2551 3014 m Precise
+2464 3279 m מירי חיים Nails
+2469 3326 m מירי חיים Nails
+2464 3425 m שיר ליופי
+2525 3540 s Etouch
+2624 -5175 m מור קליניק
+2737 -5082 s איסטרוניקס
+2679 -4862 s Ovsselio Shoes Italy
+2706 -4673 s הוצאת קמחי ספרי ילדים
+2685 -2074 c קפה אילן
+2692 -2100 c Nadneda café
+2700 -2098 c מרחב ליצירה ונשימה
+2800 -2045 s קובי פרפרים
+2650 -2099 s המרתף של סיני
+2680 -2084 m שלומי רפאל
+2693 -1432 f מאפיית המשפחה
+2689 -1431 f שווארמה שמש
+2710 -1411 f פלפל גורג'י
+2660 -1414 s סמייל דיגיטל
+2731 -1472 f פיצה כמעט חינם רמת גן
+2746 -1475 p זול פור יו
+2767 -1444 s בית הצילום
+2734 -1474 s Ron maor Underground
+2729 -1429 g איציק דגים
+2690 -1437 f יענקלה בגט
+2786 -1451 k Bank Hapoalim
+2682 -1388 b נרגילה לנד
+2604 -1377 m Freya
+2653 -1326 g Mega Bool Ramat Gan
+2797 -1396 g Mega Bool Ramat Gan
+2635 -1381 m רני אמברצ'י
+2613 -1071 f לה קוצ'ינה
+2742 -1123 f קרמיט בר
+2607 -1057 m David Hair Design
+2705 -1017 c HaMaagal
+2696 -1009 g מעדני העגל
+2646 -1048 m סלבריטי
+2703 -1025 s נעלי במבינו
+2647 -1039 s 52fifty two
+2721 -1013 s דנדשה רמת גן
+2682 -1059 s Phone fixer
+2703 -1012 f שפ ע חומוס
+2635 -1080 s Blendo Outlet
+2752 -1106 f רולדין ג׳לטו
+2745 -1008 m Por La Vida
+2609 -1053 m jinys.ink
+2671 -1092 m Reaper Tattoo
+2796 -1021 s אלונה קוסמטיקס
+2655 -1059 m ריפר טאטו
+2738 -1035 c המעגל
+2678 -1025 s תכשיטי לב
+2678 -1078 s The Cozy Corner Shop
+2604 -1080 g קליית שפע טבע
+2646 -1076 s עדן קומפיוטרס פור יו
+2786 -904 f Roladin
+2763 -996 f פלאפל אורדע
+2686 -944 s ביאליק רמת גן
+2711 -935 g ויקטורי סניף רמת גן
+2767 -999 f Sabich Hasharon
+2796 -998 p Super Pharm
+2782 -977 p Superpharm Ordea
+2768 -976 f Wok up
+2790 -744 s דנדשה רמת גן
+2779 -479 b צ׳ייסר5
+2794 -488 f אורליס רוטיסרי
+2744 -468 b ארלוזורוב בר
+2744 -490 s דרור ליצירה רמת גן
+2725 -507 m Amos
+2783 -481 b Taino's Dance & Bar
+2748 -475 p תכשיטי כלה
+2637 -569 s מחשבים ואלקטרוניקה
+2724 -487 g דרינק פלוס משקאות
+2745 -460 s א.ב. ציפורניים
+2795 -473 m Larris Hair Beauty
+2716 -494 m גרמושקה
+2736 -249 f Deda
+2756 -227 b TipaMara
+2770 -280 f Pizza Porto
+2794 -285 b בירה נקודה
+2748 -209 s Kawaii
+2794 -216 f הסביח של עובד
+2694 -225 m אבי רפאל עיצוב שיער
+2710 -239 c הבריסטה
+2732 -204 f Pizza yoav
+2708 -214 f Luciana
+2791 -323 g טיב טעם
+2719 -200 f POP 59
+2779 -207 f Miznon Oved
+2796 -322 f שניצל בגבעתיים
+2728 -256 f כונפה כנאפה
+2785 -240 b טיפה מרה
+2737 -239 f מסעדת דדה
+2734 -253 f מסעדת קפה ג'וני
+2729 -125 s גברות גבעתיים
+2659 -41 c תומס קפה
+2768 -140 f קפה ויולה גבעתיים
+2769 -111 m מספרת לינה
+2682 -35 c לחם ארז שינקין
+2746 -117 f סואי סושי גבעתיים
+2766 -149 f פיצה פרונטו
+2769 -101 s חנות נגהלולו
+2777 -107 s Camie&Me
+2757 -183 f דלי-קרים גלידה
+2689 -200 f Deli-Cream
+2714 -77 m Sap
+2631 32 m עיצוב שיער
+2707 344 s האקדמיה של זיסלה
+2786 1505 b מועדון הטוויסט
+2697 2287 f G27
+2637 2374 f שיפודי הפינה
+2636 2415 b המקום בטייסים
+2767 2603 g אטליז רוני טסה
+2973 -4675 s Zaza Sport
+2915 -4030 c ארקפה מעוז אביב
+2927 -4015 f מטילדה
+2985 -4160 m אלון הספר
+2943 -4028 f Gdb מעוז אביב
+2941 -4024 c Arcaffe
+2891 -4000 h מעוז אביב
+2808 -1832 f פיצה שמש
+2971 -1608 s פארמוס
+2808 -1631 p שופרסל אקספרס
+2839 -1544 f סביח
+2817 -1444 s Benita
+2823 -1447 f Trio
+2823 -1492 s כפיות כלים חד פעמיים
+2811 -1489 s הכל לבית אלי
+2825 -1408 f מעדניה יעקוב גבינות
+2841 -1541 f מסאלה
+2824 -1300 c קפה73
+2828 -1367 f My Deli
+2843 -1280 f המטבח של איריס
+2812 -1356 f Mabali
+2835 -1367 g שפע פירות וירקות
+2853 -1259 s אביגד
+2846 -1170 m טלי & לין שיער ואיפור
+2869 -1043 f מעדני עופר רמת גן
+2874 -1027 g סוד התבלין
+2863 -1040 f Music Fans O
+2873 -1033 f Churros Manuel
+2844 -1090 s בזאר לנעליים
+2865 -1088 f Meli Meli
+2843 -1064 s Alma Phone
+2802 -1006 f Pizza Hut
+2814 -849 s פורת ספרים
+2836 -994 f PLAZA bar
+2932 -968 f Pizzeria Karina
+2828 -962 m Salon Galya
+2807 -869 b SWING Bar
+2871 -995 k בנק דיסקונט
+2917 -995 m Eli Aviv Barbershop
+2968 -969 g בוצ'ר מיט Exclusive
+2962 -996 s מזון ובריאות
+2990 -924 s Joice Style
+2832 -976 b Plaza
+2924 -953 s צופי תכשיטים
+2906 -924 g Eden Teva Market
+2982 -863 s Gifts_By_Diamond
+2929 -896 s מרכז הפאות ישראל
+2886 -987 c פינוקיי מאפה
+2960 -983 s Gorsia Home
+2822 -713 b הספסל
+2825 -687 s Roman Fashion
+2826 -795 k בנק הפועלים
+2827 -603 s הפירמה
+2804 -776 s דנה
+2831 -753 f The Sweet Market
+2834 -740 m דיגיטל פוטו מרקט
+2822 -799 s יהלומי אילנית
+2836 -668 k בנק לאומי
+2830 -567 f חומוס האחים רמת גן
+2816 -531 c קפה שלנו
+2810 -584 g Wine Room
+2810 -533 b Full Moon Bar
+2915 -483 f פיצה קראסט
+2806 -539 f סום טאם
+2828 -487 h סיטי טאאור
+2853 -504 s הום שופ שחר
+2831 -562 s היהלום הכחול
+2809 -452 k בנק מזרחי טפחות
+2838 -494 h רימונים אופטימה
+2813 -489 s Taxi Café
+2822 -529 s ביאליק 7 רמת גן
+2827 -423 g מרכז הגבינות והסלטים
+2912 -489 m נטלי רוסקין
+2841 -410 f מפגש העיר
+2809 -483 s Super Pharm
+2947 -498 g מינימרקט שהרבני
+2815 -541 m Sabrasoil
+2836 -402 f פיצה עגבניה גבעתיים
+2855 -221 s פיוז סטריאו
+2854 -367 s שופרסל שלי
+2870 -207 c Cafe Johnny
+2835 -217 g שוק הרצל
+2814 -312 c Tom's Coffee
+2804 -228 b לוטי lotti wine spot
+2873 -265 f פאקל'ה פיצה
+2831 -389 g אטליז ודגי גבעתיים
+2801 -380 m אלכס
+2853 -351 g גרין מרקט
+2866 -340 f Amit Cohen
+2817 -357 s IFix
+2953 -160 m Diamond Skin
+2905 -186 s רהיטי מולה
+2898 -161 f לנקי
+2871 -176 m מספרת לה-פאם
+2879 -182 m מיס דוליטל
+2889 -4 c Lola לולה
+2962 13 f מסעדת קפה ג'וני
+2916 557 f ג'חנון חרזי
+2950 957 f Cafe Geva
+2949 1600 g ר.א.א בשרי איכות
+2981 1554 s מרכז מסחרי כורזין
+2999 1503 g מטוב הארץ
+2974 1513 p בית מרקחת תל-גנים
+2930 1600 s פרחי גבעתיים
+2944 1648 f Brothers Bakery
+2836 1714 f Japanika
+2935 1611 f מאפיית הכהנים
+2875 1652 b Zigel Bar
+2950 1624 f פיקניק מעדנים
+2838 1739 f Coco
+2864 1719 b בית התפוצות
+2944 1681 s רוק פתרונות טכניים בעמ
+2874 1604 g חוות דגים כפר אזר
+2840 1672 s הובי לובי
+2889 1690 g השוק של גבעתיים
+2830 1680 f השניצל של תמיר
+2875 1641 s נעמה בצלאל בעמ
+2905 1679 f שוקולדצי'פ
+2899 1685 s Ayelet Bar
+2936 1654 f כורזין 5 גבעתיים
+2890 1605 s M.Y Division
+2847 1696 s בית השינה
+2944 1614 c ספורה
+2908 1648 s אלומיניום גבעתיים
+2839 1783 f Domino's Pizza
+2853 1773 g פז צומת נתניה
+2908 1634 f Ronen Aflalo
+2895 1628 s M.Y Division
+3000 2280 s Bikestore בייק סטור
+2939 2641 f צ'אוורמה
+2849 2845 g מכולת גפן יחזקאל
+3117 -4109 s Sigalit Kedem
+3135 -3827 c Pizza Risso
+3135 -3828 f חומוס מדאמס הדר יוסף
+3137 -3882 s דהרי אופניים
+3121 -3842 m המספרה של איציק
+3142 -3812 f קונדיטורית גלית
+3153 -3812 f גלידות פלדמן
+3159 -3807 g האטליז של יענקלה
+3191 -3815 s פוטו פריים
+3083 -3699 m סטודיו סומו
+3016 -3788 s Anita Vintage TLV
+3088 -3434 m Luria Tennis Academy
+3110 -3399 b Stuko
+3076 -2019 m פפטס
+3039 -2106 c Cafe Bagan
+3058 -2008 s Rotella
+3082 -1971 m Studio 29
+3087 -1965 s ROSE
+3146 -1866 g שלום מרקט
+3072 -1982 s תכשיטי קלאסיק
+3107 -1955 m יפה עיצוב שיער
+3189 -1655 f מפגש גרונר
+3059 -1603 g משקאות רמת גן
+3164 -1779 m ביוטי שופ
+3145 -1625 f בית המאפה
+3180 -1732 m Handi's Barbershop
+3064 -1606 s אופני העיר
+3134 -1671 s בני ברק New York
+3095 -1612 g פרימדונה
+3184 -1771 m מכבסת מיסטר וויט
+3168 -1758 s פילוסוף ענתיק
+3132 -1580 s פיגל רמת גן
+3001 -1551 f בית מעשים טובים
+3158 -1598 m קמי מכון קוסמטיקה
+3183 -1018 s Logic PC
+3045 -1005 s פרחי כהן
+3108 -908 f שוויצריה הקטנה
+3003 -960 h בית החייל
+3112 -989 m מכבסת קלין מור
+3046 -998 c Cafe Ha'Roeh
+3004 -950 g גרין מרקט
+3077 -976 m היילו
+3148 -632 s פרחי יענקלה
+3166 -647 c Sosta Coffee Shop
+3088 -576 c Yaya
+3079 -541 s Dice Club Israel
+3055 -515 h רשת מלונות אסטרל
+3002 -76 s פרחי א אביב
+3109 -28 m Rami Frut
+3057 -67 b Julian Bar
+3088 -47 f קייטרינג קישריה
+3041 -48 c נירו קפה
+3187 -24 s מרכז הטקסטיל
+3196 -97 g יין בעיר אקספרס רמת גן
+3010 -105 g אטליז הזהב
+3015 -99 m beauty boutique
+3009 -99 m כביסי גבעתיים
+3054 -37 f Niro לחם בר איטלקי
+3200 -94 m מספרת קרייזי ליין
+3078 -30 g סופר מאמא
+3145 -59 g פינק
+3042 -103 s סמייל פון
+3192 -1 s סופרפון
+3048 -75 b Coco blend
+3087 -17 m Highlight
+3150 44 f פלאפל התאומים
+3134 105 s בית העתיקות של גידי
+3156 19 m שירי פיור ביוטי
+3166 61 p סופר-פארם בן גוריון
+3146 24 m Slim-skin clinic
+3186 249 f סביח זיסמן הבורסה
+3119 472 g מרכול לכל גל
+3042 649 p ייעוץ זוגי
+3116 796 m לימור גבאי
+3022 1513 f Pizza Margarita
+3118 1487 s מנטור פרחים
+3035 1521 f אצל מלי
+3048 1548 s בוטיק דרלינג
+3004 1555 m Gal peretz nails
+3175 1855 c שקד
+3144 1874 f פיתה בסטה
+3169 1858 c קפה לנדוור
+3050 2115 s מרכז השינה
+3125 2197 s Jules
+3067 2133 s WeShoes
+3190 2395 m מספרה איציק ואלגרה
+3057 2723 s I-optic
+3339 -5010 f כספי
+3339 -5016 c Arcaffe
+3351 -5025 g Mega in the City
+3355 -4996 f הדוכן שלוש עשרה
+3339 -4991 f לחם ארז
+3205 -3814 m Mode Hair & Style
+3286 -3722 m Beautique 107 ביוטיק
+3332 -3749 m H Body Boutique
+3284 -3734 s ארבע עונות
+3256 -3702 g שוק הדר יוסף
+3375 -3550 p Tal Scha’char Pharmacy
+3258 -3376 f ארנולד
+3347 -2307 p שופרסל אקספרס
+3322 -2155 m Level Up Nails Israel
+3372 -1996 c Nirvana Coffee
+3342 -1683 m Kutsy Nails
+3271 -1702 s רהיטי טופ
+3329 -1461 m Natalie beauty
+3395 -973 m ביוטי-סטייל
+3366 -996 s קוסמוס
+3318 -727 b רייצ׳לס
+3202 -700 h Kfar hammackih
+3291 -500 f בראונר
+3244 -302 m שקד
+3361 -256 m Karin Cosmetics
+3253 -215 s יין בעיר רמת גן
+3218 -116 m נתי קוסמטיקה
+3271 -28 m Merchi Cosmetics
+3279 22 f Papa Johns Pizza
+3292 18 c קפה גינה
+3332 19 m Active Beauty
+3307 58 g פירות שדרות ירושלים
+3209 12 s טזורו תכשיטים
+3379 43 m Tom Halevi
+3303 15 s ריביירה שיער
+3382 23 g יין כשר אור הגנוז
+3384 15 s פיקוס עיצובים
+3378 49 m דבורה ברגמן
+3294 241 b Lagzieli Bar
+3321 459 m BThair מעצבים שיער
+3399 944 c קפה עוזיאלה
+3372 985 m Avishai Barber shop
+3383 987 s בר פרחים
+3370 996 h רמת גן עוזיאל
+3398 974 m מכבסת עננים לבנים
+3379 1097 s לייזר גרופ
+3379 1019 s עולם היצירה שלי
+3392 1228 f Voliré.
+3207 1845 p בית מרקחת רמת חן
+3208 1851 g פיין מרקט
+3397 2592 s LIAV CHIC
+3341 2504 s אפולו תכשיטי יהלומים
+3331 2698 s כל-בו באלי
+3448 -5006 c ארקפה אפקה
+3535 -4860 m רן חפץ
+3519 -4527 m Babohairdesigner
+3597 -4376 s קראפטולה
+3521 -4315 s Mayven
+3479 -3967 f Giardino Bello
+3510 -3929 f מייקינג עוף
+3559 -3956 f פלאפל אציר הטוב בעיר
+3521 -3936 f פלאפל אציר הטוב בעיר
+3437 -3556 g מגה בעיר הדר יוסף
+3520 -2411 m Slim Skin
+3558 -2437 f Oshpalao אוש פלאו
+3450 -2280 f ארומה אספרסו בר
+3545 -2266 p קבוצת אשטרום
+3505 -2314 c ארומה אספרסו-בר
+3456 -2292 f מאפיית הטאבון
+3451 -2240 f גלידה אנדרי
+3548 -2339 m Philip Martin's Israel
+3492 -2328 p אמיר זבולון
+3419 -2390 s Intimissimi
+3572 -2246 m Studio Adah Lazorgan
+3507 -2216 s מייקום הפצות
+3485 -2347 s שיש מזרחי
+3465 -2331 f שניצל קומפני
+3433 -2339 c CafeCafe Ramat Gan
+3468 -2190 s פיוז סטריאו
+3478 -2154 f נגיסה רמת גן
+3501 -2018 f Meat Stop
+3480 -2196 p לימור ארבל
+3490 -2088 f חלהוולה
+3531 -2055 k בנק מזרחי טפחות
+3508 -2103 k בנק דיסקונט
+3494 -2059 h מטרו ספא
+3591 -2162 b מגדל וי טוואר
+3506 -2106 f מסבהפול
+3515 -2097 f Nagisa Sushi
+3492 -2061 k בנק יהב
+3483 -2101 f מיט סטופ
+3523 -2118 m Hair planet israel
+3470 -2171 m גילי נוי
+3512 -1892 f בר בשר
+3505 -1999 s סאלינה
+3502 -1945 s אימפורט
+3529 -1907 p דיני אישות
+3532 -1846 p בית מרקחת אבי בעמ
+3511 -1772 f מפגש שמש
+3466 -1729 s ממלכת הרהיטים
+3463 -1760 s א.אטלסוביץ ובניו
+3409 -1710 g מחסני השוק רמת גן
+3591 -1749 f פיצה האט
+3517 -1767 f פיצה עגבניה רמת גן
+3500 -1678 f סושי רול
+3550 -1742 s Pandora
+3564 -1724 m Avi & Hadar
+3506 -1702 f El Gaucho
+3508 -1754 m כירורג כף יד
+3563 -1582 m המרגנית
+3528 -1145 f Shaiosa Restaurant
+3510 -951 f ארומה אספרסו בר
+3417 -986 m V.Style
+3473 -979 f Wasabi Sushi Bar
+3409 -987 m Valeriya Dubinsky
+3492 -704 f ארומה אספרסו בר
+3554 -694 p סטימצקי
+3405 -668 f Burgerim Ramat Gan
+3504 -558 c קפה המכלת
+3497 -567 c המכולת
+3569 23 f קונדיטוריית ענבל
+3495 50 b בר רגל
+3501 15 g פרי סטוק
+3437 25 g סופר ענק המזון
+3528 26 g תבליני נעמה
+3507 22 f Moto La Pizza
+3424 23 s לירון מותגים
+3403 49 m רועי אושרי
+3589 214 m שחף עיני
+3595 213 c בנדיטה
+3574 409 g משק לגזיאל
+3563 507 f שיר לפיצה
+3464 475 h Dekel Guesthouse
+3551 484 s טרטל מערכות הגברה
+3467 480 h סנסן הדקל
+3530 501 m דפוס קלאסי פרינט
+3530 490 g שוק הפירות
+3425 518 s H.S. Diamonds Ltd
+3424 949 f Dodo and Deli
+3435 898 m יעל קוסמטיקס מכון יופי
+3411 933 c מוטיס
+3440 887 m Adam hearttattoo
+3407 931 s כלים חד פעמיים
+3411 931 g פירות תל גנים
+3417 1401 m עיצוב שיער ויקו אטיה
+3436 1863 f Terasu
+3493 2137 f Deli Time
+3499 2137 c הקפה של דבורה
+3514 2131 c קפה ננוש
+3586 2667 f מקדונלד'ס
+3455 3756 s משתלת גן ירק
+3777 -5114 f Babka Bakery
+3767 -5126 g חוש הטעם עולם של טעמים
+3786 -4915 g דפקא . טעים
+3740 -4777 f Jorno
+3708 -4785 g באלי שוק
+3762 -4763 g בא לי שוק
+3606 -4620 f ספרטה אירועים
+3720 -4267 c קפה זוריק
+3727 -4331 f Bread Bar
+3722 -4295 m סנס
+3720 -4389 g יין ועוד
+3739 -4353 s Co.Co תל אביב
+3731 -4260 g סוד הבשר-סניף תל אביב
+3729 -4340 k נאות אפקה
+3735 -4341 s Freakers Outlet
+3736 -4323 f Diletto Tel Aviv
+3719 -4237 s Global
+3733 -4222 s גלובל
+3738 -3702 m laplanqe
+3696 -3444 c Jinga Cafe
+3656 -3426 m Luria Tennis Academy
+3672 -2514 p עורך דין צבאי
+3647 -2486 s ספורט ורטהיימר
+3656 -2437 s ProRunner
+3797 -2307 f חומוס אליהו
+3748 -2354 f המסעדה היהודית
+3767 -2249 s La Cortinas
+3729 -2356 s Mega Sport Surplus
+3661 -2276 f סביח השרון
+3637 -2126 f צ'יקן סטיישן בני ברק
+3629 -2112 p אבי נדלר ושות'
+3732 -2075 f Kosher Burger
+3764 -2017 f אגאדיר בורגר
+3734 -2080 p טוען רבני
+3771 -2025 p לרווחה
+3627 -2082 b INFINITY
+3619 -2081 f Station Market
+3649 -2045 f בהדונס החומוס והפול
+3615 -2122 m אריאלה ביוטי
+3606 -2122 m דר צחי שלקוביץ'
+3650 -2018 m ArtScan
+3749 -2070 m Level Up Nails Israel
+3720 -2174 s הגורן
+3636 -2092 c Breadcafe
+3734 -2160 m עינבל מזרחי
+3724 -2083 m Rita Laser
+3623 -2185 f ברי בר סניף בר כוכבא
+3705 -2193 s טכנו מרקט
+3631 -2131 f Deli פליישמן
+3656 -1996 s Rabani classic
+3729 -1845 f באגט מור
+3650 -1932 f באגט יאמי יאמי
+3675 -1876 m קליניק ארט
+3646 -1956 f הסביח של עובדיה
+3782 -1884 f המסעדה היהודית
+3775 -1787 s פאות רמי
+3634 -1789 s Jonathan Jewelry
+3667 -1778 c מתוקל'ה
+3745 -1040 m Ok barbershop
+3775 -900 c קפה אג'נדה
+3734 -533 s מרוני Maroni
+3748 -461 m צביה וקוסמטיקה
+3702 -240 m Uzi Ezra Hair Design
+3789 -316 m מירה מספרה סלון בוטיק
+3675 -117 m הסרת שיער אל סוד הקסם
+3724 199 s וולדן
+3733 30 f תחנת לחם
+3609 177 m מספרה
+3652 34 c Brego מקורות קפה
+3611 97 m Ink Bee
+3797 57 m אריאלה רמי שיווק בעמ
+3745 34 f Bread Station
+3699 57 s נגה רהיטים
+3643 51 f Tommy Roll
+3726 53 g שקדיה
+3638 30 m adel_kakun
+3629 242 b Lilu Bar restaurant
+3603 295 g מינימרקט יצחק אהרון
+3603 234 f פיצה ניו יורק
+3719 505 m One by Pini Cohen
+3800 527 s ביגוד נגבה
+3780 514 m מעצב שיער אריאל
+3745 487 f טעמי תימן
+3660 519 g נגבה מרקט
+3629 494 m אסטלה כבוד
+3737 527 f מזנון סביח
+3722 520 m Galit Beauty Boutique
+3788 510 s Skyphone
+3730 528 m גלית יופי וטיפוח
+3783 528 s טכנו הום
+3782 436 b מגדל וי טוואר
+3678 503 f Muler Cake Shop
+3705 500 m Bellas Nails & More
+3783 523 s רשת עולם החשמל
+3743 703 s Zofiof jewelry
+3717 634 f G27
+3753 732 f צ'יינה טאון
+3759 745 f קליניקה Dao
+3609 723 m Pour le nails
+3619 1228 m הילה מכון יופי
+3658 1525 c Dagesh Café
+3707 1449 s טקטיקל זון
+3663 1534 c שרה 16
+3736 1732 s משתלת רמת גן
+3938 -5188 s Amandalakids
+3958 -4697 g השוק של בונבון
+3951 -4654 f גלוטריה
+3949 -4714 m Gal Maor Bio & Beauty
+3957 -4705 s רון פון שיכון דן
+3959 -4680 m Anima by Michal
+3962 -4656 c Disenchick
+3950 -4696 s Stylishop
+3949 -4688 s קולקטה אופנה
+3963 -4654 c דיסנצ'יק
+3894 -4629 f Brand Art
+3947 -4725 g נלי מרקט
+3913 -4449 f מקדונלד'ס
+3817 -4518 k בינלאומי סניף טופ דן
+3838 -4410 p סופר-פארם שיכון דן
+3832 -4411 f Pizza prego
+3828 -4273 m Salon. osher elgarisi
+3830 -4364 g Winewise.il
+3978 -4206 s rey fashion
+3917 -3849 k בנק הפועלים
+3876 -3861 m מרפאת קליאופטרה
+3915 -3794 f סודוך אפקה
+3925 -2832 s Ayalon
+3892 -2839 s H&M
+3953 -2824 s Nike Ayalon
+3933 -2817 s Tous Jewelry
+3950 -2859 p סופר-פארם
+3929 -2812 p רנואר
+3936 -2818 c ארומה אספרסו בר
+3924 -2813 c Landwer Café
+3934 -2849 s Pandora
+3939 -2827 s Roni Khan Jewelry
+3921 -2915 f פסטה בסטה קניון איילון
+3928 -2833 s Intimissimi
+3950 -2887 f Black
+3901 -2814 p קרביץ קניון איילון
+3942 -2914 f פסטה בסטה קניון איילון
+3905 -2827 f גולדה קניון איילון
+3932 -2883 f רולדין ג׳לטו
+3934 -2823 s Skechers Ayalon Mall
+3925 -2833 s Kiko Milano
+3950 -2914 s Bug Ayalon
+3926 -2871 f שיפודי התקווה
+3974 -2826 f נאמן קונדיטוריה וקפה
+3937 -2832 s Desigual
+3947 -2808 g יינות ביתן
+3899 -2823 c Greg
+3935 -2807 c קפה גרג
+3893 -2870 s Tik4U
+3939 -2875 s Sg
+3985 -2779 s Vans
+3912 -2798 s איטל אופטיק
+3936 -2757 s Adidas
+3979 -2742 f China Town
+3951 -2786 p צומת ספרים
+3970 -2603 f Oomai Sushi LYFE
+3966 -2735 c Aroma
+3958 -2766 m נלי דוידוב
+3966 -2787 s Sabon
+3966 -2713 s Shani Jacobi
+3956 -2788 s Impress Ilan Mall
+3946 -2730 c קפה קפה
+3970 -2723 s רויאלטי
+3820 -2563 s הבורסה לחשמל
+3825 -2540 s א.א. קרמיקה
+3825 -2524 s דיפלומט
+3884 -2585 s טרקלין חשמל
+3881 -2482 f שושנה וראובן
+3969 -2509 s אטליז אהרון עזר ובניו
+3976 -2591 m אמריקן לייזר
+3829 -2229 f החשמונאים 7
+3872 -2360 s אחים ביטר סניף ראשי
+3818 -2349 s Cubo Rosso
+3822 -2102 f אולמי נאות ירושלים
+3910 -2144 p ארז בראל
+3845 -1887 s פאות זהבה ויצמן
+3863 -1850 p וינד מושקוביץ ושות'
+3851 -1881 c בון קפה
+3843 -1686 s רהיטי ויזל
+3833 -1733 f אולמי קונקורד
+3859 -1684 s שושי יגודיוב
+3989 -1407 g טוב לי טבע
+3908 -1578 s חליפות חתן וערב
+3941 -1522 s Moti-top(מוטי-טופ)
+3946 -1543 m ROKET
+3896 -1585 s תכשיטי הצורף
+3987 -1393 s תוכי
+3887 -1242 s Tilli's
+3805 -1030 m Roni Shechtman
+3806 -853 m החתול והכלב
+3870 -847 s גיטי
+3851 -848 f מעדני ירושלים
+3989 -885 f פורטו
+3808 -613 s Rl jewelry
+3820 -416 m Uzi Ezra Hair Design
+3806 -483 f פיצה חצי + חצי
+3811 -375 m זוהרה חמי
+3802 -200 m T.C מכון יופי
+3808 -387 p שופרסל אקספרס
+3809 -327 s Colibri Flowers
+3805 -344 f Spicy Grill Bar
+3844 516 s פוטו נגבה
+3867 505 m Titi
+3976 520 m ג'ינג'ית העמוד הרישמי
+3900 522 c Caffe Plus Ramat Gan
+3881 516 s מיסה שיקה
+3900 514 m עיצוב שיער אודי חזן
+3986 544 s תכשיטי סטייל
+3826 503 s Miler's Kids
+3825 508 m שלומי חן עיצוב שיער
+3843 511 s Ok mutagim
+3923 756 s click2buy
+3861 1608 f דומינוס פיצה
+4138 -5090 f המטבח של טלו
+4131 -5112 f בייקרי 19 Bakery 19
+4126 -5112 c ארקפה צהלה
+4106 -4821 s KukuKeramika
+4082 -4250 s קראפטולה
+4134 -3537 s ברוקס מרתוניה
+4137 -3210 s Malys
+4196 -3203 s מרכז נירלט
+4013 -3244 g רמי לוי
+4152 -3246 s Glow Light Gallery
+4135 -3184 s חזיבנק
+4143 -2818 s אירוקה erroca
+4095 -2715 f Shilav
+4041 -2622 f KORO
+4050 -2627 s א.ל.מ ששת הימים
+4129 -2741 s Polyron Premium
+4127 -2730 s עולם הקולנוע והחשמל
+4109 -2756 s אייבורי מחשבים וסלולר
+4016 -2701 m IL makiage סניף איילון
+4179 -2623 s פלסקוליין בע''מ
+4077 -2568 f מאמא פסטה
+4072 -2436 c קפה גינץ בית קליה
+4050 -2472 s גולן מערכות
+4053 -2592 m נאטורפיל
+4063 -2436 f ארטיקס
+4057 -2556 s ג'ורג' קוואז
+4120 -2583 f פנינת השף
+4037 -1428 s אופטיקה טלמור
+4061 -1412 s Yaffa Wigs
+4077 -1403 s Malaya kids
+4103 -1356 s Galit Italia
+4127 -1335 k בנק מזרחי טפחות
+4098 -1368 k בנק דיסקונט
+4047 -1219 m פאות תקווה
+4138 -1362 s נויפלד
+4168 -908 s La Scarpa
+4106 -459 s Casa Bella קאזה בלה
+4074 92 p שופרסל שלי
+4121 185 m וטרינר בשבילך
+4182 14 m מספרת ורדית
+4101 154 g קוקיס מרקט
+4099 381 c קפה ג'ו מרום נווה
+4083 356 c Cafe Joe
+4082 386 s WeShoes
+4151 359 s Val
+4141 371 c רולדין
+4140 351 f Meet Meat
+4171 375 m אילן מרגלית
+4084 351 p סופר-פארם
+4096 390 s Up Phone
+4162 355 c לה פטיט
+4082 368 f מקדונלד'ס
+4126 347 k בנק דיסקונט
+4102 394 s שרהל'ה
+4151 327 s שרהל'ה בית אופנה
+4088 376 f אושי אושי רמת גן
+4147 324 m Maya Or
+4027 522 m Or Ohana Boutique
+4082 547 s אביה יד שנייה
+4073 538 s OK מותגים
+4200 562 b הממלכה רמת גן
+4129 415 k בנק מזרחי טפחות
+4102 531 f פופה טבקו-רמת גן
+4143 561 s השולחן הערוך
+4104 555 m הגרה דוד
+4022 526 s כל פריט החל משקל
+4043 523 m יוסי חן
+4126 404 m מספרת אבי ובת אל
+4019 538 p בית מרקחת נגבה
+4163 970 p רן אורתופדיה
+4083 912 s OK מותגים
+4107 924 k בנק הפועלים
+4119 969 m מתי ממן
+4079 1118 g קופי טיים
+4104 1004 p שופרסל שלי
+4079 1085 m Dana Cosmetics
+4085 1534 p שופרסל שלי
+4115 1526 s המעיין לגן
+4097 1481 k קסם
+4175 1593 s El-Oro Israel
+4068 1635 f Rodeo
+4064 1639 f הסולטן
+4069 1625 g פיצוחי הירדן
+4176 1634 g שוק נווה יהושע
+4104 1681 g לחיים
+4062 1633 s פלורונה-הפרחים בשרונה
+4067 1656 f מאפה התנור רמת גן
+4068 1628 s פרחי חן
+4062 2167 h כפר המכביה
+4212 -4917 s אושן
+4349 -4687 s Tamara
+4317 -3415 s מכון נירה קוסמטיקה
+4219 -3210 s LastPrice
+4333 -3219 s Via Arkadia
+4374 -3217 s השטיח האדום
+4294 -3226 s אלוני
+4207 -3176 s Hästens
+4229 -3189 s Dan Design Centre
+4265 -3197 s החממה
+4205 -3196 c Hadas Cafe
+4211 -3192 s אורגון מעצב החלונות
+4203 -3183 s Miriam
+4213 -3192 s Floralis
+4206 -3199 s Meyers
+4264 -3191 s עץ ועצה
+4384 -3186 s Art-גלריה לריהוט
+4365 -2951 s רמי לוי
+4207 -2793 s הום סנטר
+4260 -2647 g אושר עד
+4363 -2685 s HipHip store
+4355 -2552 s מחסן היבואן
+4349 -2012 g השמן והרזה בעמ
+4374 -1840 f מסעדת צנעני
+4240 -1215 f באגטינו
+4206 -1286 m דבי וולף
+4233 -1262 p שפירא
+4269 -1246 f פינת הגלידה
+4266 -1244 s הצורפים
+4232 -1169 f מעדני זהבה
+4228 -117 s Tilli's
+4267 197 m וטרינר בשבילך
+4266 57 p רמת יצחק
+4258 734 f אורורה Aurora
+4203 1571 p פ. רובינשטיין ושות'
+4374 1551 f Lironi
+4364 2020 s טושה וינטג׳
+4500 -4446 s אביטל ספורטה
+4432 -4129 m נעמי עזר
+4577 -3818 c Arcaffe
+4499 -3887 c Zucca Cafe & Gelato
+4521 -3861 f חומוסיית ג'ורג'
+4496 -3878 f Bali
+4548 -3840 s PhoneStop
+4585 -3820 c Cafe Louise
+4485 -3208 s שמרת הזורע
+4462 -3214 s אליטה גלרי בני ברק
+4553 -3214 s Home21
+4459 -3235 s Zaga פינות אוכל
+4595 -3188 s לוגו תאורה
+4531 -3116 s דומיסיל עיצוב
+4524 -3191 s Doron furniture
+4570 -3177 p רוז הפקות אירועים
+4492 -3129 s זהבי עצמון
+4427 -2677 f La Cucina Israel
+4495 -2717 s בש-גל ציוד ספורט
+4404 -2676 m Digital Graffiti
+4438 -2584 f Biscotti
+4444 -2179 f בכור את שושי
+4496 -2059 f בכור את שושי
+4450 -2051 s Nike
+4528 -2071 k בנק הפועלים
+4564 -1965 f הסביח_והכריך
+4450 -1869 f צלילי האש
+4562 -1203 k בנק הפועלים
+4433 -1237 s 280
+4572 -1205 f Confectionery Katz
+4422 -1226 s רוזי קאסטם
+4474 -1218 f אקסטרה פיצה
+4437 -1225 s גן ורשה בני ברק
+4488 -1356 s הום סנטר Home Center
+4593 -1207 s יוקרה במשתלה
+4428 -940 f מעדניית שף
+4561 -930 s הכל לבניין
+4556 -924 s KTM Bikes Israel
+4596 -550 s אלתר ספרים alterbooks
+4488 -555 s רומסטור
+4560 -528 p ניו פארם
+4464 -14 s Elita Studio
+4511 799 g קאנטרי רמת גן
+4560 991 g ירקות עמידר
+4443 1254 s ShilatJewelers
+4571 1652 f פאפא ג'ינוס פיצה
+4438 1665 f פיצה הגשר רמת גן
+4535 1913 s Ofri Shimshon
+4443 2208 s Tal Barzilay Jewelry
+4523 3567 p שופרסל שלי
+4701 -4435 s בית הנתינה הקהילתי
+4746 -4321 f סיגל קרפל
+4797 -3842 m עדי בנדר כהן
+4662 -3591 f Frame
+4752 -3520 p עמית בר-טוב
+4629 -3503 s סטארבייקס אופניים
+4764 -3540 p אריאלה גפן
+4719 -3140 s עמינח
+4766 -3144 s חברת מטבחי זיו
+4706 -3192 f הלובי
+4696 -3197 s Mody
+4626 -3187 s Tollman's
+4649 -3173 s Methis
+4665 -2665 c קפה יהודה
+4640 -2661 m רויטל הלוי
+4788 -2394 s איציק ורועי בעמ
+4662 -1931 c גריש קופי
+4773 -1980 f מצות אביב
+4750 -1989 g בחניה
+4746 -1939 s אופני הבירה
+4772 -1749 s נויפלד
+4624 -1203 s Karl
+4755 -1230 f שלוימלה מרכז בני ברק
+4768 -1309 f שטיסל
+4747 -1215 f מטעמי שלמה
+4791 -1201 s סגנון
+4665 -1214 s Buddies
+4791 -1183 s OPTICAL CENTER
+4624 -1199 s WeShoes
+4629 -1193 s קרוקס Crocs בני ברק
+4744 -802 s אמירוז
+4702 -891 s מרכז השינה וייס
+4742 -795 f בית מאפה בוסקילה
+4664 -588 f שאבעס
+4647 594 g חתוכה מרקט
+4787 941 g אגם הדגים
+4660 990 s Rossetto רוזטו
+4648 845 s Hollandia
+4724 1255 m דר' שרון רגב
+4715 1266 m The Cat Vet Hospital
+4726 3101 s kravitz קרביץ
+4674 3202 f פאפא ג'ינוס פיצה
+4765 3213 k בנק הפועלים
+4639 3225 s דואר פלוס רמת אפעל
+4915 -4302 g המקום של יוסי
+4920 -4328 s KukuKeramika
+4921 -4084 m באלגן
+4937 -3863 m מרכז יופי One
+4946 -3884 f Mexicana
+4986 -3899 f The LUX
+4978 -3902 f כתר המזרח
+4987 -3837 f Avantgarde
+4962 -3906 f ג'קו קנטי
+4982 -3890 s Roy chocolate
+4922 -3837 f In-d kitchen
+4879 -3609 f POMO
+4883 -3768 s נייס אנד פופ
+4881 -3629 f חומוס יוסף
+4875 -3784 s אקופאן רמת החייל
+4869 -3789 g כרמל מרקט
+4883 -3604 m דר שמעון ספוז'ניקוב
+4887 -3636 m Cosvetics TLV
+4940 -3663 m My Hair Israel
+4977 -3612 c ארומה אספרסו בר אסותא
+4992 -3632 k בנק הפועלים
+4831 -3540 f גוצ'ה
+4816 -3544 f Butchery de Bariloche
+4805 -3531 f Joya
+4819 -3547 f דוניא
+4825 -3587 b בר הקליניקה
+4875 -3126 s Yair Doram lighting
+4802 -3160 s Max Stock
+4808 -3195 s אבן קיסר
+4872 -3098 g שופרסל דיל
+4880 -2389 f מטעמי גרשי
+4876 -1987 p בי מגניב
+4987 -1954 f מפגש ז׳בוטינסקי
+4893 -1990 c אמילי קפה ומאפה
+4980 -1707 s שפע טוב
+4842 -1040 k בנק מזרחי טפחות
+4816 -1180 s חוט השני
+4882 -1170 s אביגיל לחיאני
+4811 -964 s מאור עיניים
+4958 -533 p בית המדרש קאצק
+4812 -153 f דגנית עין בר
+4932 199 h מלון ויז'ניץ
+4903 759 f מאפיית השכונה
+4909 734 f פקוס
+4834 882 g בית הבשר של גמליאל
+4853 1634 c Coffeestation
+4985 2395 f Shula Bahazer
+4994 2449 f Shula BaHatzer
+5187 -4883 g הירקן החייכן
+5131 -4853 s נעלי לילי
+5133 -4860 g אטליז טייר
+5170 -4850 f הפינה 14
+5170 -4878 s פרפקט דיל
+5187 -4820 s חנות האופטיקה שלכם
+5190 -4752 g פירות וירקות כהן
+5001 -4645 s La Shuka
+5152 -4345 f הדסון
+5069 -4040 f Agatha
+5137 -4019 p סופרפארם מגדלי זיו
+5092 -4070 b ליאו בלומס
+5103 -4079 f ג'לידו
+5135 -4024 b Migdali Ziv
+5094 -4049 f הגראז׳
+5178 -4014 k Mizrahi
+5128 -4067 s RPM-Mobile
+5088 -4083 b Leo Bloom's
+5095 -4055 f The Garage
+5175 -4025 g Три Копейки
+5027 -3868 c רשת קפה לנדוור
+5164 -3885 f הדסון בראסרי
+5090 -3841 s גופי תאורה
+5082 -3805 f מזנון רמת החייל
+5038 -3924 s Liligrace Shop
+5103 -3844 s Soul and Pepper
+5098 -3858 h נגה
+5089 -3895 f Bar & grill
+5118 -3872 s Box And Out
+5012 -3707 f Giraffe
+5182 -3763 f פינת השלושה
+5071 -3736 c ארקפה רמת החייל
+5044 -3727 f Burgus Burger Bar
+5096 -3791 m The Barber
+5051 -3747 s פרחים רמת החייל
+5028 -3732 f Bbb
+5091 -3678 c תיווך עסקים
+5070 -3776 f רוטיסרי צ'יקן קלאב
+5041 -3745 s קוביקה
+5191 -3783 s A.B.S
+5074 -3787 f פיצה אלפורנו
+5039 -3674 f רמת החייל מסעדת ג'ירף
+5116 -3800 p סופר-פארם רמת החייל
+5189 -3770 f פינת השלושה
+5065 -3658 s 360 Innovation World
+5073 -3625 c קפיטרי Cafetery
+5083 -3787 f אייל שני
+5198 -3774 m איילת גייר השתלות שיער
+5067 -1883 s מידות טובות
+5077 -1995 s ניו טק מחשבים
+5138 -1820 s כלי נקי
+5134 -1806 s Fashion Women's
+5116 -1890 k בנק מזרחי טפחות
+5161 -1956 f ״החיטה״
+5027 -1748 p משקפיקס
+5080 -1735 p Pharmavance
+5066 -1725 s הממשרד
+5160 -1703 m אמריקן לייזר
+5057 -1486 s GOTI
+5068 -1550 s גרפיכץ דורות של אמנים
+5148 -1159 s ניסים רדה
+5084 -516 f אולמי התמר
+5141 -568 s המחסן חד פעמי
+5059 1 s דבורי גנץ
+5133 2107 s משתלת יהלום רוני בעמ
+5015 2363 s משתלת הכפר החדשה
+5083 2210 s משתלת בית ירוק
+5046 2550 f גלידה גולדה תל השומר
+5086 2658 g משקאות הטורקי
