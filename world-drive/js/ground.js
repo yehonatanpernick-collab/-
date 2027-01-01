@@ -55,7 +55,7 @@ float kn=1.-smoothstep(60.,420.,dist),kf=1.-smoothstep(500.,4200.,dist);
 vec2 qA=(P-rAc.xy)/rAc.z,qB=(P-rBc.xy)/rBc.z,qC=(P-rCc.xy)/max(rCc.z,1.);vec4 rd=vec4(0.),nr=vec4(0.);float eB=max(abs(qB.x),abs(qB.y)),eA=max(abs(qA.x),abs(qA.y)),eC=max(abs(qC.x),abs(qC.y)),kC=0.;
 if(eB<1.)rd=texture2D(rB,qB*.5+.5)*(1.-smoothstep(.85,1.,eB));if(eA<1.)rd=mix(rd,texture2D(rA,qA*.5+.5),1.-smoothstep(.85,1.,eA));
 if(rCc.z>0.&&eC<1.){kC=1.-smoothstep(.84,.98,eC);nr=texture2D(rC,qC*.5+.5);}
-float asp=smoothstep(.06,.19,rd.r),side=clamp(rd.a*4.,0.,1.),sd=nr.r-20.,fs=fwidth(nr.r),fa=.01,pave=side*(1.-asp),face=0.,fh=0.;
+float asp=smoothstep(.06,.19,rd.r),side=clamp(rd.a*4.,0.,1.),sd=nr.r-20.,fs=fwidth(nr.r),fa=.01,cor=smoothstep(.3,.4,rd.a);if(kC>.5&&sd>-9.5)side=smoothstep(-pvQ.x-clamp(fs,.004,.3),-pvQ.x+clamp(fs,.004,.3),sd);float pave=side*(1.-asp),face=0.,fh=0.;
 float wht=rd.g*(1.-smoothstep(.3,.42,rd.r))*1.5,yel=0.;vec2 Q=P;
 if(kC>0.){
   float hk=${KERB}*(1.-smoothstep(45.,80.,dist))*step(.5,side);vec2 up=rel.xz/max(-rel.y,.25);
@@ -104,11 +104,11 @@ if(asp+pave>.003){
     g=mix(g,as,asp);gRough=mix(gRough,ro,asp);tN=mix(tN,mix(n3,vec3(n4.xy,1.),.3),asp);tA=mix(tA,da*.75*(1.-pud*.95),asp);
   }
   if(pave>.003){
-    vec2 pv=vec2(al,-sd),ax=vec2(dot(gx,tq),-dot(gx,nq)),ay=vec2(dot(gy,tq),-dot(gy,nq));if(kC<=0.){pv=P;ax=gx;ay=gy;}
+    vec2 pv=vec2(al,-sd),ax=vec2(dot(gx,tq),-dot(gx,nq)),ay=vec2(dot(gy,tq),-dot(gy,nq));if(kC<=0.||cor>.5){pv=P;ax=gx;ay=gy;}
     vec3 pc=mix(vec3(1.),dG(6,pv,ax,ay),da),pn=nG(6,pv,ax,ay);vec3 base=lm[6].yzw*pvT*(.8+.34*vn(P*.045)+.12*vn(P*.7));vec3 pa=base*pc;
     float pr=max(px*.7,.004);
     if(pvP.x>.5&&pvP.x<1.5){vec2 j=abs(fract(pv/1.52)-.5)*1.52;float jl=smoothstep(.76-.012-pr,.76-.006,max(j.x,j.y));pa*=(1.-.45*jl*da)*(.9+.2*h1(floor(pv/1.52)));}
-    else if(pvP.x>1.5&&pvP.x<2.5&&kC>0.){float w=sin(al*1.745),q=fract((-sd+.5*w)/1.7),z=step(.4,h1(floor(P/150.)));float wb=smoothstep(.5-pr,.5+pr,abs(q-.5)*2.);pa=mix(pa,mix(vec3(.05),vec3(.5,.49,.46),wb)*pc,z*kC);}
+    else if(pvP.x>1.5&&pvP.x<2.5&&kC>0.){float w=sin(al*1.745),q=fract((-sd+.5*w)/1.7),z=step(.4,h1(floor(P/150.)));float wb=smoothstep(.5-pr,.5+pr,abs(q-.5)*2.);pa=mix(pa,mix(vec3(.05),vec3(.5,.49,.46),max(wb,cor))*pc,z*kC);}
     else if(pvP.x>2.5&&kC>0.){float b=1.-smoothstep(.15-pr,.15+pr,abs(-sd-1.5));vec2 dt=fract(vec2(al,sd)/.06)-.5;pa=mix(pa,vec3(.6,.37,.03)*(1.-.25*smoothstep(.2,.35,length(dt))*(1.-smoothstep(.01,.03,px))),b*kC*.92);}
     float dirt=vn(P*1.7)*vn(P*.31);pa*=1.-.35*dirt;
     float ke=kC*step(.5,side)*max(face,smoothstep(-pvP.z-fa,-pvP.z+fa,sd));
@@ -168,7 +168,7 @@ export function roadMaterials(id, left) {
       float x=v.x,u=v.y,hw=v.w,ax=abs(x),f=fwidth(x),mk,yl,lp;marks(x,u,c,hw,(v.z-c)*2.5,mk,yl,lp);float as=1.-smoothstep(hw-f*.5,hw+f*.5,ax),sd=c>1.5&&c<7.5?1.:0.;if(c>6.5&&c<7.5)as=0.;
       gl_FragColor=vec4(as*.25,max(mk,yl)*as*.8,lp,sd*.25*(1.-smoothstep(hw+SW,hw+SW+.4,ax)));}` }),
     new T.ShaderMaterial({ ...o, blendEquation: T.MaxEquation, blendEquationAlpha: T.AddEquation, fragmentShader: MARK + `void main(){float c=floor(v.z+.5);if(c>15.){gl_FragColor=vec4(20.+length(v.xy)-v.w,0.,0.,0.);return;}
-      float x=v.x,u=v.y,hw=v.w,ax=abs(x),mk,yl,lp;marks(x,u,c,hw,(v.z-c)*2.5,mk,yl,lp);float as=step(ax,hw);if(c>6.5&&c<7.5){gl_FragColor=vec4(16.-ax,0.,0.,0.);return;}
+      float x=v.x,u=v.y,hw=v.w,ax=abs(x),mk,yl,lp;marks(x,u,c,hw,(v.z-c)*2.5,mk,yl,lp);float as=step(ax,hw);if(c>6.5&&c<7.5){gl_FragColor=vec4(10.-ax,0.,0.,0.);return;}
       gl_FragColor=vec4(20.+hw-ax,mk*as,yl*as,as*.25);}` })];
 }
 // rounded kerbs where two streets meet: returns [cornerX, cornerZ, t1x, t1z, cx, cz, t2x, t2z, radius]
@@ -178,6 +178,6 @@ export function fillets(w) {
     if (A.length < 2) continue; A.sort((a, b) => a[0] - b[0]); for (let i = 0; i < A.length; i++) { const a = A[i], b = A[(i + 1) % A.length]; if (a === b) continue; let th = b[0] - a[0]; if (th <= 0) th += Math.PI * 2; if (th < .45 || th > 2.75) continue;
       const R = Math.min(4.5, 1.2 + .75 * Math.min(a[3], b[3])), n1x = -a[2], n1z = a[1], n2x = b[2], n2z = -b[1], det = a[1] * -b[2] + b[1] * a[2]; if (Math.abs(det) < .05) continue;
       const solve = (h1, h2) => { const ex = n2x * h2 - n1x * h1, ez = n2z * h2 - n1z * h1, t = (ex * -b[2] + b[1] * ez) / det; return [n1x * h1 + a[1] * t, n1z * h1 + a[2] * t, t]; };
-      const I = solve(a[3], b[3]), C = solve(a[3] + R, b[3] + R); if (C[2] < 0 || C[2] > a[4] * .9) continue; out.push([x + I[0], z + I[1], x + C[0] - n1x * R, z + C[1] - n1z * R, x + C[0], z + C[1], x + C[0] - n2x * R, z + C[1] - n2z * R, R]); } } }
+      const I = solve(a[3], b[3]), C = solve(a[3] + R, b[3] + R); if (C[2] < 0 || C[2] > a[4] * .9) continue; const g = 1 + .8 / R; out.push([x + C[0] + (I[0] - C[0]) * g, z + C[1] + (I[1] - C[1]) * g, x + C[0] - n1x * R * g, z + C[1] - n1z * R * g, x + C[0], z + C[1], x + C[0] - n2x * R * g, z + C[1] - n2z * R * g, R]); } } }
   return out;
 }

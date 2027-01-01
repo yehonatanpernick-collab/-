@@ -27,11 +27,11 @@ export class AOPass extends Pass {
 uniform vec2 px;uniform sampler2D tc,ta;uniform mat4 cw;uniform float tm;
       float hs(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
       // follow the mirrored ray through the depth buffer until it meets something; rgb: what it met, a: how sure
-      vec4 mirror(vec3 P,vec3 R,float z,float jit,float blur){
+      vec4 mirror(vec3 P,vec3 R,float z,float jit,float blur){vec4 up=vec4(cw[0].y,cw[1].y,cw[2].y,cw[3].y);float y0=dot(up,vec4(P,1.)),yt=.15+z*.0012;
         float L=z*5.+120.;if(R.z>0.)L=min(L,(z-nf.x*2.)/R.z);vec3 E=P+R*L;vec2 s0=u,s1=(E.xy/(-E.z*tn)-to)*.5+.5,d=s1-s0;float k0=1./z,k1=1./-E.z,f1=1.;
         if(d.x>0.)f1=min(f1,(1.-s0.x)/d.x);else if(d.x<0.)f1=min(f1,-s0.x/d.x);if(d.y>0.)f1=min(f1,(1.-s0.y)/d.y);else if(d.y<0.)f1=min(f1,-s0.y/d.y);
         float f0=0.,zp=z;const float N=34.;for(float i=0.;i<N;i++){float f=f1*pow((i+jit+.15)/N,1.35);vec2 s=s0+d*f;float zr=1./mix(k0,k1,f),zs=lz(s);
-          if(zr>zs*1.001+.03&&zs<nf.y*.7&&zr-zs<max(1.2,abs(zr-zp)*1.6+zr*.05)){float a=f0,b=f;for(int j=0;j<5;j++){float m=(a+b)*.5;if(1./mix(k0,k1,m)>lz(s0+d*m))b=m;else a=m;}
+          if(zr>zs*1.001+.03&&zs<nf.y*.7&&zr-zs<max(1.2,abs(zr-zp)*1.6+zr*.05)&&dot(up,vec4(vp(s),1.))-y0>yt){float a=f0,b=f;for(int j=0;j<5;j++){float m=(a+b)*.5;if(1./mix(k0,k1,m)>lz(s0+d*m))b=m;else a=m;}
             s=s0+d*b;zr=1./mix(k0,k1,b);float q=blur*clamp((zr-z)/zr,0.,1.)+px.y*.5;vec3 h=min(texture2D(tc,s).rgb,8.)*.4+min(texture2D(tc,s+vec2(0.,q)).rgb,8.)*.3+min(texture2D(tc,s-vec2(0.,q)).rgb,8.)*.3;
             float w=smoothstep(0.,.05,min(s.x,1.-s.x))*smoothstep(0.,.06,1.-s.y);return vec4(h,w);}
           f0=f;zp=zr;}return vec4(0.);}
@@ -39,7 +39,7 @@ uniform vec2 px;uniform sampler2D tc,ta;uniform mat4 cw;uniform float tm;
         float a=s/w;c.rgb*=mix(vec3(a*a*.35+a*.65),vec3(1.),smoothstep(1.5,5.,max(c.r,max(c.g,c.b))));}
         if(mir>.02&&z<12000.){vec3 V=vec3((u*2.-1.+to)*tn,-1.),P=V*z,W=(cw*vec4(P,1.)).xyz,I=normalize(mat3(cw)*V),N=vec3(0.,1.,0.);bool wat=mir>.9;float j=hs(gl_FragCoord.xy);
           if(wat){float pf=z*tn.y*2.*px.y/max(-I.y,.02);vec2 sl=wslope(W.xz,min(pf,60.),tm);N=normalize(vec3(-sl.x,1.,-sl.y));}else N=normalize(vec3((j-.5)*.03,1.,(hs(gl_FragCoord.yx+7.)-.5)*.03)*vec3(1.-mir,1.,1.-mir));
-          vec3 Rw=reflect(I,N);Rw.y=max(Rw.y,.004);vec4 h=mirror(P,normalize(transpose(mat3(cw))*Rw),z,j,wat?.03:mix(.1,.008,smoothstep(.2,.8,mir)));
+          vec3 Rw=reflect(I,N);Rw.y=max(Rw.y,.004);vec4 h=mirror(P,normalize(transpose(mat3(cw))*Rw),z,wat?.4+.2*j:j,wat?.03:mix(.1,.008,smoothstep(.2,.8,mir)));
           float nv=max(-I.y,0.);if(wat){float F=.02+.98*pow(1.-min(nv+.13,1.),5.);c.rgb=mix(c.rgb,c.rgb*.1+h.rgb*F,h.a);}
           else{float F=(.04+.75*pow(1.-nv,5.))*mir*h.a;c.rgb=max(c.rgb-atmSky(Rw)*F*.8,c.rgb*.35)+h.rgb*F;}}
         gl_FragColor=c;}` });

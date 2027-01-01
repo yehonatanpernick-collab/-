@@ -98,7 +98,7 @@ export class Detail {
         if (i < nb && !on) bays.push(f, i); } }
     if (!(com && Hi > 7)) for (let i = 0; i < nb; i++) if (i % 7 !== seed % 7) bays.push(0, i); // ground floor windows
     const jt = win === 3 ? 0 : (((seed * 13) % 32) / 32 - .5) * .24, a0 = S.x + jt, sc = alps ? tr : tr;
-    for (let n = 0; n < bays.length; n += 2) { const f = bays[n], i = bays[n + 1], y = gy + f * 3.3, u0 = (i * 3 + a0) * k, u1 = (i * 3 + 3 - a0) * k, h = hash(seed + i * 7.13, f * 3.7 + j); if (y + S.head > top + .4) continue;
+    for (let n = 0; n < bays.length; n += 2) { const f = bays[n], i = bays[n + 1], y = gy + f * 3.3, u0 = (i * 3 + a0) * k, u1 = (i * 3 + 3 - a0) * k, h = hash(seed + i * 7.13, f * 3.7 + j); if (y + S.head > top + (alps ? .8 : .4)) continue;
       if (sill && S.tr && win !== 3) F.box(u0 - .12, u1 + .12, y + S.sill - .1, y + S.sill, 0, .13, sc, 31);
       if (sill && S.tr === 2 && win === 2) F.box(u0 - .1, u1 + .1, y + S.head, y + S.head + .2, 0, .07, sc, 31);
       if (D.gc && f && win === 1) { F.front(u0 - .05, u1 + .05, y + S.sill, y + S.sill + .95, .1, metal, 1, u0, 0, u1, 1); F.side(u0 - .05, 0, .1, y + S.sill, y + S.sill + .95, metal, 1, 0, 0, .1, 1); F.side(u1 + .05, 0, .1, y + S.sill, y + S.sill + .95, metal, 1, 0, 0, .1, 1); }
