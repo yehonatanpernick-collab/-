@@ -477,7 +477,7 @@ $('list').onclick = $('mine').onclick = e => { const b = e.target.closest('butto
 // name, and then the same name without the letters people add or drop.
 const plain = s => s.replace(/["'״׳()]/g, '').replace(/[־-]/g, ' ').replace(/יי/g, 'י').replace(/וו/g, 'ו').replace(/\s+/g, ' ').trim(), bones = s => plain(s).replace(/[אהוי ]/g, '');
 const fits = (n, q) => n === q ? 0 : n.startsWith(q) ? 1 : n.includes(' ' + q) ? 2 : n.includes(q) ? 3 : 9;
-const ONCE = { 'נצרת עילית': 'נוף הגליל', 'ראשלצ': 'ראשון לציון', 'תא': 'תל אביב', 'פת': 'פתח תקווה', 'בש': 'באר שבע', 'קש': 'קריית שמונה', 'כפס': 'כפר סבא', 'סכנין': 'סח׳נין', 'גוש עציון': 'כפר עציון' };
+const ONCE = { 'נצרת עילית': 'נוף הגליל', 'ראשלצ': 'ראשון לציון', 'תא': 'תל אביב', 'פת': 'פתח תקווה', 'בש': 'באר שבע', 'קש': 'קריית שמונה', 'כפס': 'כפר סבא', 'סכנין': 'סח׳נין', 'גוש עציון': 'כפר עציון', 'שער שומרון': 'שערי תקווה', 'חלמיש': 'נווה צוף', 'מכבים': 'מודיעין', 'רעות': 'מודיעין', 'מכבים רעות': 'מודיעין' };
 function search(text) {                                    // place -> how well its name fits: 0 best, 9 not at all
   const q = plain(text), bare = q.replace(/^(קיבוץ|מושב|מושבה|ישוב|העיר) /, ''), old = plain(ONCE[q] || '?'), on = f => new Map(ALL.map(s => { const n = plain(s.name); return [s.id, n === old ? 0 : f(n)]; }));
   for (const f of [n => fits(n, q), n => fits(n, bare), n => n.length > 2 && q.startsWith(n + ' ') ? 2 - n.length / 100 : 9, n => bones(q).length > 1 ? fits(bones(n), bones(q)) : 9]) { const r = on(f); if ([...r.values()].some(v => v < 9)) return r; }
@@ -650,7 +650,7 @@ function show(res, from) {
   $('sources').innerHTML = li(s.models.some(m => m !== 'metno'), `עננים וגשם: ${esc(names || M.MODELS.map(m => m.name).join(', '))}, ${s.direct ? 'ישירות מהשרתים הפתוחים של השירותים המטאורולוגיים' + (s.viaOpenMeteo ? ' ודרך Open‑Meteo' : '') : 'דרך <a href="https://open-meteo.com" target="_blank" rel="noopener">Open‑Meteo</a>'}`)
     + li(s.metno, 'הצלבה: <a href="https://api.met.no" target="_blank" rel="noopener">MET Norway</a>. באזור שלנו הוא נשען על המודל האירופי, ולכן הוא מקבל חצי קול')
     + li(s.air, 'אובך ואבק: <a href="https://atmosphere.copernicus.eu" target="_blank" rel="noopener">Copernicus CAMS</a>')
-    + li(true, 'יישובים: השמות הרשמיים של הלמ״ס, והמיקומים מ־<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ומ־<a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>')
+    + li(true, 'יישובים: השמות הרשמיים של הלמ״ס, והמיקומים מ־<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ומ־<a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>, בבדיקה מול אזורי ההתרעה של <a href="https://www.npmjs.com/package/pikud-haoref-api" target="_blank" rel="noopener">פיקוד העורף</a>')
     + li(true, 'גובה ואופק: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> (SRTM ואחרים)')
     + li(true, 'בדיקה מול לוויין: <a href="https://registry.opendata.aws/noaa-gmgsi/" target="_blank" rel="noopener">NOAA GMGSI</a>')
     + li(true, 'תמונות: מצלמות הנהרות של <a href="https://apps.usgs.gov/hivis/" target="_blank" rel="noopener">USGS</a>')

@@ -68,6 +68,8 @@ M.KINDS.forEach((k, i) => assert(P.filter(p => p[0] === i).length >= 4, 'too few
 const T = require('./towns.js'), twice = l => l.filter((x, i) => l.indexOf(x) !== i), px = require('./tools/clear.json');
 assert(T.length > 1100); assert.deepEqual(twice(T.map(t => t[0])), []); assert.deepEqual(twice([...T.map(t => t[1]), ...S.filter(s => s.kind === 'יישוב').map(s => s.name)]), []);
 for (const [code, n, lat, lon, elev, line] of T) assert(code > 0 && n === n.trim() && lat > 29.4 && lat < 33.4 && lon > 34.2 && lon < 35.95 && elev > -440 && elev < 1300 && /^[0-9A-Za-z_~-]{45}$/.test(line), n);
+const near = (n, lat, lon) => { const t = T.find(t => t[1] === n); assert(t && Math.hypot(t[2] - lat, t[3] - lon) < .03, n); };   // once on another place of the same name, or missing
+near('טמרה', 32.85, 35.2); near('טמרה (יזרעאל)', 32.63, 35.4); near('יקיר', 32.15, 35.11); near('רומאנה', 32.79, 35.32); near('טייבה (בעמק)', 32.6, 35.44); near('עלי', 32.08, 35.28); near('שערי תקווה', 32.12, 35.03);
 assert(S.every(s => s.hz.length === 61 && s.sea.length === 61 && px[s.id].length === 3 && px[s.id][2].length === 12));
 // Mountains hide the sun, they do not turn the way its light comes from; and a place may have its own first azimuth.
 const tiberias = S.find(s => s.name === 'טבריה'), flat = { ...tiberias, hz: Array(61).fill(0) }, ways = [tiberias, flat].map(s => { const p = M.plan([s], now); return p.path[0].map(i => p.points[i]); });

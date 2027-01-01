@@ -1,11 +1,14 @@
 """Every other locality in the country, for the place search: writes ../towns.js
 Usage: python3 towns.py <folder>     (numpy, Pillow; elevation tiles are cached in ./dem)
-The folder holds three open lists, none of them shipped here:
+The folder holds four open lists, none of them shipped here:
   locations.json  npm israel-geolocation 1.0.1: official names and codes (Central Bureau of Statistics), positions from OpenStreetMap (ODbL)
   cities.json     npm @il-address/data 1.0.9: the same localities with their district (data.gov.il)
   places.json     [[Latin name, [Hebrew names], lat, lon], ...] of GeoNames (CC BY 4.0), from PyPI geonamescache 3.0.2 and npm geodata-kit-localities 0.5.0
+  alerts.json, areas.json   npm pikud-haoref-api 5.0.5 (Apache 2.0), its cities.json and polygons.json: the alert areas of the Home Front
+                  Command, with the middle and the outline of every place
 A position is used only when something else agrees with it. 85 localities of the first list sit on one point in the Negev, where the
-geocoder puts a name it does not know, and one is in California.
+geocoder puts a name it does not know, one is in California, and some stand on another place of the same name: the city of Tamra on the
+village of Tamra, 30 km away. The outlines tell those.
 """
 import collections, difflib, json, math, os, re, sys
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -14,7 +17,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); src = lambda f: json.load(ope
 os.chdir(HERE); os.makedirs("dem", exist_ok=True)
 from hz import dest, elev, fetch, fx
 
-OSM = {str(x["id"]): x for x in src("locations.json")}; LIST = src("cities.json"); GEO = src("places.json")
+OSM = {str(x["id"]): x for x in src("locations.json")}; LIST = src("cities.json"); GEO = src("places.json"); AREA = src("areas.json")
+ALERT = {c["name"]: c for c in src("alerts.json") if c["id"] and c.get("lat")}
 SITES = json.loads("[" + re.search(r"g\.SITES = \[(.*?)\n\]; if", open("../sites.js").read(), re.S).group(1) + "]")
 km = lambda a, b: math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 94)
 he = lambda s: re.sub(r"\s+", "", re.sub(r"[^א-ת ]", " ", re.sub(r"\(.*?\)", "", s)).replace("יי", "י").replace("וו", "ו"))
@@ -36,8 +40,13 @@ AT = {"קרית טבעון": (32.7122, 35.1251), "שער מנשה": (32.4498, 35
       "קדומים": (32.2121, 35.1575), "רבבה": (32.1193, 35.129), "כרמי צור": (31.6098, 35.1017)}
 # Right in the first list, but with no neighbour close enough to confirm it: read on a map.
 FINE = "אשכולות באר_מילכה בית_יתיר גיתית טנא כמהין מחולה מעון מצפה_שלם ניצני_סיני סנסנה ענב פני_חבר צוקים רותם שדמות_מחולה שיטים שילה תלם".split(); FINE = {n.replace("_", " ") for n in FINE}
-LEAVE = {"אבו קרינאת (יישוב)", "קרית יערים(מוסד)", "תראבין א-צאנע (שבט)", "תל אביב - יפו", "מודיעין-מכבים-רעות", "כרמל", "משמר יהודה", "בית צבי", "בר כוכבא", "קרית שלמה", "ח'ואלד (שבט)", "סואעד (כמאנה) (שבט)"}
-SHORT = {"ניר דוד (תל עמל)": "ניר דוד", "כרם ביבנה (ישיבה)": "כרם ביבנה", "פקיעין (בוקייעה)": "פקיעין", "תראבין א-צאנע(ישוב)": "תראבין א־צאנע", "ערערה-בנגב": "ערערה בנגב", "כפר רוזנואלד (זרעית)": "זרעית (כפר רוזנואלד)"}
+LEAVE = {"קרית יערים(מוסד)", "תראבין א-צאנע (שבט)", "תל אביב - יפו", "מודיעין-מכבים-רעות", "משמר יהודה", "קרית שלמה", "חוג'ייראת (ד'הרה)", "ח'ואלד (שבט)", "סואעד (כמאנה) (שבט)"}
+SHORT = {"ניר דוד (תל עמל)": "ניר דוד", "כרם ביבנה (ישיבה)": "כרם ביבנה", "פקיעין (בוקייעה)": "פקיעין", "תראבין א-צאנע(ישוב)": "תראבין א־צאנע", "ערערה-בנגב": "ערערה בנגב", "כפר רוזנואלד (זרעית)": "זרעית (כפר רוזנואלד)",
+         "אבו קרינאת (יישוב)": "אבו קרינאת", "ברכה": "הר ברכה", "אספר": "מיצד (אספר)", "אובנת": "אבנת", "סעוה": "סעווה", "שער שומרון": "שערי תקווה"}
+# The same place under another name in the alert areas, and places that only they have.
+ALIAS = {"טייבה (בעמק)": "טייבה בגלבוע", "טמרה (יזרעאל)": "טמרה בגלבוע", "רומאנה": "עוזייר, רומאנה", "עוזייר": "עוזייר, רומאנה", "סואעד (חמירה)": "סואעד חמירה", "בית חוגלה": "בית חגלה",
+         "פקיעין חדשה": "פקיעין החדשה", "בן שמן (כפר נוער)": "כפר נוער בן שמן", "ברכה": "הר ברכה", "לשם": "עלי זהב - לשם", "אספר": "מיצד", "אובנת": "אבנת", "גבעות הרואה": "גבעת הרואה", "צופיה": "מעון צופיה", "שחרית": "חוות שחרית", "שער שומרון": "שערי תקווה"}
+ONLY = "אביתר,אל פורעה,אש קודש,ברטעה,גבעת אסף,גבעת הראל,חוות גלעד,חירן,חמדת ימים,חמת גדר,כפר אלדד,כרמית,מעלה רחבעם,נופי נחמיה,עופרים,עין אל סהלה,עין בוקק,עץ אפרים,צמח,קידה,שדה בועז,שדה בר,תל חי".split(",")
 
 shared = collections.Counter((round(x["lat"], 4), round(x["lon"], 4)) for x in OSM.values())
 good, wait = [], []
@@ -55,7 +64,22 @@ for c, p, same in wait:
     d = c["regionName"]; ok = [q for q in ([p] if p else []) + same if near(q, d) <= REACH.get(d, 8)]
     (more if ok else out).append((c, ok[0]) if ok else c["nameHe"])
 good += more
-print(len(good), "localities,", len(more), "of them confirmed only by their neighbours; left out:", len(out), ", ".join(out))
+
+def outside(p, c):                                            # km from the outline of an alert area, 0 inside it
+    l = AREA.get(str(c["id"])); odd = False
+    if not l: return max(0, km(p, (c["lat"], c["lng"])) - 1)
+    for (a, b), (d, e) in zip(l, l[-1:] + l[:-1]):
+        if (b > p[1]) != (e > p[1]) and p[0] < (d - a) * (p[1] - b) / (e - b) + a: odd = not odd
+    return 0 if odd else min(km(p, q) for q in l)
+loose = {he(n): c for n, c in ALERT.items()}
+def area(n): return ALERT.get(ALIAS.get(n)) or ALERT.get(n) or ALERT.get(re.sub(r"\s*\(.*?\)", "", n)) or loose.get(he(n))
+for i, (c, p) in enumerate(good):
+    a = area(c["nameHe"])
+    if a and outside(p, a) > (.2 if shared[(round(p[0], 4), round(p[1], 4))] > 1 else 1): print("moved %.1f km: %s" % (km(p, (a["lat"], a["lng"])), c["nameHe"])); good[i] = (c, (a["lat"], a["lng"]))
+new = [c for c in LIST if c["nameHe"] in set(out) | set(ALIAS) and not any(c is g for g, _ in good) and area(c["nameHe"])]
+good += [(c, (area(c["nameHe"])["lat"], area(c["nameHe"])["lng"])) for c in new] + [({"code": 100000 + ALERT[n]["id"], "nameHe": n}, (ALERT[n]["lat"], ALERT[n]["lng"])) for n in ONLY]
+out = [n for n in out if n not in {c["nameHe"] for c in new}]; twice = [n for n, k in collections.Counter(he(c["nameHe"]) for c, _ in good if c["code"] > 100000 or he(c["nameHe"]) in map(he, ONLY)).items() if k > 1]; assert not twice, twice
+print(len(good), "localities,", len(more), "of them confirmed only by their neighbours,", len(new), "placed only by the alert areas; left out:", len(out), ", ".join(out))
 
 def show(n):
     n = SHORT.get(n, n); n = re.sub(r"\s*[-–]\s*", "־", n); n = re.sub(r"\bקרית\b", "קריית", n)
@@ -90,7 +114,8 @@ if __name__ == "__main__":
     print(len(need), "tiles"); list(ThreadPoolExecutor(16).map(fetch, need))
     with ProcessPoolExecutor() as ex: rows = list(ex.map(horizon, rows, chunksize=24))
     open("../towns.js", "w").write("""// Generated by tools/towns.py. Do not edit by hand.
-// Official names and codes: Central Bureau of Statistics. Positions (c) OpenStreetMap contributors, ODbL 1.0, and GeoNames, CC BY 4.0.
+// Official names and codes: Central Bureau of Statistics. Positions (c) OpenStreetMap contributors, ODbL 1.0, GeoNames, CC BY 4.0, and the
+// alert areas of the Home Front Command (npm pikud-haoref-api, Apache 2.0), whose codes here are 100000 and more.
 // Elevation and horizon: AWS Terrain Tiles. [code, name, lat, lon, elevation in m, horizon: see tools/towns.py]
 (function (g) { g.TOWNS = [
 """ + ",\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in rows) + """
