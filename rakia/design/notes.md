@@ -29,8 +29,16 @@ tools/worldgen -> raw float maps (not in repo) -> tools/pack -> data/ (height.bi
 - Sizes in CSS are container units of `#stage`, never vw or vh: the page can be turned a quarter for sideways play on a phone.
 - Obstacles are registered in `air.solids` (set in `main.js`: city blocks, carrier island, structures); landable decks in `air.decks`. An object is one or the other, never both.
 
+## Rivers, roads, bridges
+- `data/map/sdf.webp` (4096): red = signed side of the river (bank at 1/8), green = 128 + 2 x signed distance to the road middle, blue = 4 x distance to the nearest road middle or river bank. `data/sizes.json` must carry its exact size.
+- `tools/pack/rivers.py <worldgen folder> <sdf.ppm> <out.webp> <world.json>` writes that map and the list `bridges` in `world.json`: `[road, distance along, half length]`, or in the city `[x, z, ux, uz, half length, half street width, pavement]`.
+- `world/span.js` holds only numbers (the great bridge `BAY`, `lay(wd)` for the small ones, and the contact tests `hitBay`, `hitSpan`), so it also runs in node. Heights always come from `wd.height`, never from the raw maps. `world/bridges.js` draws them.
+- Houses, trees and lamps ask `City.clear(x,z,r)`: nothing may stand in a river, on a main road or in front of a bridge.
+- The great bridge is a place to discover (`PLACES`, 'bridge'): found by flying under it, `store.under` keeps the fastest pass.
+
 ## Sky and weather
-- Clouds (`render/clouds.js`): `cloudB` fills the layer, `cloudE` carves it with the detail volume at three scales; the march takes wide steps in clear air and short ones inside. `uClW.z` (storm, set in `Weather.set`) closes the deck. The layer above the camera must end at the horizon, or a phantom ring appears.
+- Clouds (`render/clouds.js`): `cloudB` fills the layer, `cloudE` carves it with the detail volume at three scales; the march takes wide steps in clear air and short ones inside. `uClW.z` (storm, set in `Weather.set`) closes the deck. The layer above the camera must end at the horizon, or a phantom ring appears. What lies behind a cloud must not count in its blending over time or in its enlarging, or a noisy row appears along the horizon.
+- Inside a cloud (`clouds.inS`, eased) the aircraft gets no sun and less light (`uAirDim`).
 - Ground fog follows the valley floor around the aircraft (`uFog.z`), `uFog.w` is its patchiness.
 - `uDrop` puts rain on the windscreen; it bends only the outside world, never the cockpit.
 - Street lamps: brightness comes from two sizes of noise in `world/life.js`; weak lamps fade with distance in `lights.js`, runway lights do not.
