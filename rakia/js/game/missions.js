@@ -1,0 +1,52 @@
+// What there is to do: landing challenges, races, places to find, the first lesson. Numbers here are the tuning values.
+import { clamp, mix, sat } from '../core.js';
+export const PLACES = [
+  ['horn', 'קרן השלג', 'הפסגה הגבוהה בארכיפלג, 4,135 מטר.', 7200, -15400, 2600], ['volcano', 'הר להב', 'לוע רדום בלב אי ירוק.', -16500, 23600, 2200], ['atoll', 'הטבעת', 'אטול של חול לבן סביב לגונה.', 6300, 27200, 2000], ['canyon', 'קניון אודם', 'נהר חתך כאן ארבע מאות מטרים של אבן חול.', 17800, 3800, 1700], ['fjord', 'פיורד הצללים', 'קירות סלע שיורדים ישר אל הים.', -2600, -20500, 1700], ['lake', 'אגם הראי', 'האגם הגדול, בגובה מאתיים מטר.', -600, -5000, 1700], ['cirque', 'אגם הכיפה', 'אגם קרחוני מתחת לצוקים.', 16900, -9600, 1400], ['skerries', 'שוברי הגלים', 'עשרות איים קטנים בקצה העולם.', -26500, -20500, 2600], ['cape', 'כף המגדלור', 'הקצה הדרומי של האי הראשי.', -3000, 17000, 1700], ['turbines', 'טחנות הים', 'חוות רוח במים הפתוחים.', -26800, -700, 2200], ['carrier', 'נושאת המטוסים', 'שדה תעופה של 330 מטר שצף.', -9400, 27200, 1300], ['city', 'נובה', 'עיר המפרץ. הכי יפה בשקיעה.', -18800, 1000, 2000],
+].map(([id, name, line, x, z, r]) => ({ id, name, line, x, z, r }));
+export const LANDINGS = [
+  { id: 'first', name: 'נגיעה ראשונה', line: 'שמיים בהירים, מסלול ארוך, מטוס סלחני.', craft: 'c172', field: 'valley', k: 0, dist: 2600, t: 16.2, w: 'clear' },
+  { id: 'coral', name: 'אי האלמוג', line: 'מסלול צר בין לגונה לים הפתוח.', craft: 'miljet', field: 'coral', k: 0, dist: 5200, t: 17.6, w: 'fair' },
+  { id: 'cross', name: 'רוח צד', line: 'שלושים קשר מהצד, במישור האדום.', craft: 'p51', field: 'desert', k: 1, dist: 4200, t: 9.5, w: 'broken', wind: [285, 13, 0.3, 0] },
+  { id: 'alpine', name: 'שן לבנה', line: 'קילומטר אחד של מסלול, במורד, על מדף מעל העמק.', craft: 'c172', field: 'alpine', k: 1, dist: 2600, t: 8.2, w: 'fair', gs: 4 },
+  { id: 'heavy', name: 'מאתיים טון', line: 'אלבטרוס עמוס, נובה בלילה.', craft: 'b789', field: 'nova', k: 0, dist: 8500, t: 20.4, w: 'clear' },
+  { id: 'fjord', name: 'מדף הנשר', line: 'מסלול של 670 מטר בעלייה. אין סיבוב שני.', craft: 'c172', field: 'fjord', k: 0, dist: 2300, t: 16.8, w: 'clear', gs: 4.5 },
+  { id: 'carrier', name: 'הסיפון', line: 'תפוס את הכבל. 330 מטר, והים מכל צד.', craft: 'f35', field: 'carrier', k: 0, dist: 5000, t: 18.1, w: 'fair', gs: 3.5 },
+  { id: 'storm', name: 'עין הסערה', line: 'גשם, ברקים ומשבי רוח. המסלול מופיע ברגע האחרון.', craft: 'miljet', field: 'nova', k: 0, dist: 6500, t: 15.5, w: 'storm' },
+];
+// points: [x, z] along the course; hug: search sideways this far for the lowest ground; agl: height over it; gap: metres between gates
+export const RACES = [
+  { id: 'bay', name: 'סלאלום המפרץ', line: 'נמוך מעל המים, בין המפרשיות ומול קו הרקיע.', craft: 'c172', t: 17.9, w: 'clear', gap: 520, r: 26, agl: 42, hug: 0, zig: 90, pts: [[-22600, -900], [-21600, 900], [-21300, 2700], [-21900, 4400], [-23300, 5100], [-24700, 4200]], par: [165, 142, 126] },
+  { id: 'canyon', name: 'קניון אודם', line: 'ארבע מאות קמ״ש בין קירות של אבן.', craft: 'p51', t: 16.4, w: 'clear', gap: 1250, r: 38, agl: 80, hug: 520, pts: [[20500, -4500], [19000, -500], [17800, 3800], [16300, 8200], [14400, 12300], [12200, 17000], [10000, 21500]], par: [245, 205, 178] },
+  { id: 'fjord', name: 'פיורד הצללים', line: 'מהים הפתוח אל לב ההרים, על המבער.', craft: 'f35', t: 11.2, w: 'fair', gap: 1500, r: 46, agl: 150, hug: 380, pts: [[-5200, -29500], [-4400, -26000], [-3200, -22500], [-1900, -19000], [-700, -16200]], par: [95, 78, 66] },
+  { id: 'volcano', name: 'טבעת האש', line: 'סביב הר הגעש, ואז מעל הלוע.', craft: 'p51', t: 18.2, w: 'fair', gap: 1150, r: 36, agl: 130, hug: 0, pts: [[-11400, 25800], [-12100, 21800], [-15400, 19100], [-19600, 19600], [-21600, 23400], [-20000, 27200], [-16700, 27300], [-16500, 23600], [-15300, 20200]], par: [260, 218, 190] },
+  { id: 'peaks', name: 'קו הפסגות', line: 'שלושה אגמים, שני מעברים, אלפיים מטר הפרש.', craft: 'f35', t: 8.0, w: 'fair', gap: 2100, r: 60, agl: 230, hug: 300, pts: [[-13400, -4400], [-9000, -7600], [-4000, -8200], [600, -6200], [5200, -8800], [10200, -9200], [16900, -9600], [18600, -5200]], par: [205, 168, 142] },
+];
+export function buildRace(R, wd, city) {
+  const P = R.pts, cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t), pts = []; for (let i = 0; i < P.length - 1; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)], n = Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / 50); for (let k = 0; k < n; k++) pts.push([cr(a[0], b[0], c[0], d[0], k / n), cr(a[1], b[1], c[1], d[1], k / n)]); } pts.push([...P[P.length - 1]]);
+  const g = (x, z) => Math.max(0, wd.heightFast(x, z), city ? city.top(x, z) + 12 : 0), dir = i => { const a = pts[Math.max(0, i - 2)], b = pts[Math.min(pts.length - 1, i + 2)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  if (R.hug) for (let pass = 0; pass < 2; pass++) { const off = pts.map((p, i) => { const [dx, dz] = dir(i); let best = 1e9, bo = 0; for (let o = -R.hug; o <= R.hug; o += 20) { let m = 0; for (const w of [-60, 0, 60]) m = Math.max(m, g(p[0] - dz * (o + w), p[1] + dx * (o + w))); m += Math.abs(o) * 0.02; if (m < best) { best = m; bo = o; } } return bo; }); const sm = off.map((_, i) => { let s = 0, w = 0; const wn = Math.round(R.gap / 30); for (let k = -wn; k <= wn; k++) { const q = off[clamp(i + k, 0, off.length - 1)], e = Math.exp(-k * k * 4 / (wn * wn)); s += q * e; w += e; } return s / w; }); const dd = pts.map((_, i) => dir(i)); pts.forEach((p, i) => { p[0] -= dd[i][1] * sm[i]; p[1] += dd[i][0] * sm[i]; }); }
+  const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const at = s => { let i = 0; while (i < L.length - 2 && L[i + 1] < s) i++; const f = sat((s - L[i]) / (L[i + 1] - L[i])); return [mix(pts[i][0], pts[i + 1][0], f), mix(pts[i][1], pts[i + 1][1], f), i]; };
+  const n = Math.round(L[L.length - 1] / R.gap), G = []; for (let k = 0; k <= n; k++) { const s = L[L.length - 1] * k / n; let [x, z, i] = at(s); const [dx, dz] = dir(i); if (R.zig && k) { const o = (k % 2 ? 1 : -1) * R.zig; x -= dz * o; z += dx * o; } G.push({ x, z, s, r: R.r, y: 0 }); }
+  // heights: above everything within the ring and on the way to the next gate, without steps steeper than the aircraft can fly
+  for (const q of G) { let m = 0; for (let a = 0; a < 8; a++) for (const w of [0, 1.5]) m = Math.max(m, g(q.x + Math.cos(a * 0.785) * q.r * w, q.z + Math.sin(a * 0.785) * q.r * w)); q.y = Math.max(g(q.x, q.z) + R.agl, m + q.r * 1.25); } const VV = { c172: 52, p51: 135, f35: 215 }[R.craft]; for (let it = 0; it < 24; it++) { for (let k = 0; k < n; k++) { const a = G[k], b = G[k + 1]; let up = 0; for (let j = 1; j < 24; j++) { const f = j / 24; up = Math.max(up, g(mix(a.x, b.x, f), mix(a.z, b.z, f)) + 28 - mix(a.y, b.y, f)); } if (up > 0) { a.y += up; b.y += up; } const lim = Math.hypot(b.x - a.x, b.z - a.z) * (R.craft === 'c172' ? 0.06 : R.craft === 'f35' ? 0.13 : 0.16); if (b.y - a.y > lim) a.y = b.y - lim; if (a.y - b.y > lim) b.y = a.y - lim; }
+    for (let k = 1; k < n; k++) { const a = G[k - 1], b = G[k], c = G[k + 1], q = R.gap * R.gap / (VV * VV), m = (a.y + c.y) / 2; if (b.y < m - q * 5) b.y = m - q * 5; else if (b.y > m + q * 2.6) { const d = b.y - m - q * 2.6; a.y += d; c.y += d; } } }
+  for (let k = 0; k <= n; k++) { const a = G[Math.max(0, k - 1)], b = G[Math.min(n, k + 1)]; G[k].yaw = Math.atan2(-(b.x - a.x), -(b.z - a.z)); G[k].pitch = Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z)) * 0.8; } return G;
+}
+// ---- landing score: 100 points
+export function scoreLanding(o, sink) { // o: {vs, t (m off centre), s (m past the ideal point), L runway length, bank, hdgErr deg, speed, vref, soft, bounces, off}
+  const p = []; const add = (n, max, k, v) => p.push({ n, max, p: Math.round(max * sat(k)), v }); add('רכות', 40, 1 - (o.vs - 0.5) / (sink * 0.95), `${(o.vs).toFixed(1)} מ׳/ש׳`); add('מרכז המסלול', 20, 1 - (Math.abs(o.t) - 1) / (o.W * 0.85), `${Math.abs(o.t).toFixed(1)} מ׳`); add('נקודת נגיעה', 20, 1 - (Math.abs(o.s) - 25) / (o.L * 0.30), `${Math.abs(Math.round(o.s))} מ׳ ${o.s > 0 ? 'אחרי' : 'לפני'}`); add('מהירות', 10, 1 - (Math.abs(o.speed / o.vref - 0.98) - 0.06) / 0.3, null); add('יציבות', 10, 1 - (Math.abs(o.bank) - 1.5) / 10 - o.bounces * 0.45, null); let tot = p.reduce((a, b) => a + b.p, 0); if (o.soft) tot = Math.min(tot, 30); if (o.off) tot = Math.min(tot, 45); return { parts: p, total: tot, medal: tot >= 88 ? 3 : tot >= 74 ? 2 : tot >= 55 ? 1 : 0 };
+}
+export const MEDAL = ['', 'ארד', 'כסף', 'זהב'];
+// ---- first lesson; t: {key, touch, pad} text, ok(f, g, state) → done
+const V = { key: 0, touch: 1, pad: 2 }, T = (a, b, c) => [a, b, c];
+export const LESSON = [
+  { t: T('החזק W. תן למנוע את כל הכוח.', 'גרור את ידית הכוח למעלה, עד הסוף.', 'לחץ RT. תן למנוע את כל הכוח.'), ok: f => f.n1 > 0.85 },
+  { t: T('תן לו לתפוס מהירות. ישר עם A ו־D.', 'תן לו לתפוס מהירות. ישר עם המוט.', 'תן לו לתפוס מהירות. ישר עם LB ו־RB.'), ok: f => f.ias > 29 },
+  { t: T('עכשיו, החץ למטה מרים את האף.', 'עכשיו, משוך את המוט למטה, בעדינות.', 'עכשיו, משוך את המוט השמאלי אליך.'), ok: f => f.agl > 14 && !f.ground },
+  { t: T('אתה באוויר. שחרר הכול. המטוס מתיישר לבד.', 'אתה באוויר. שחרר הכול. המטוס מתיישר לבד.', 'אתה באוויר. שחרר הכול. המטוס מתיישר לבד.'), ok: (f, g, s) => f.agl > 70 && (s.hold = Math.abs(f.bank) < 0.12 ? (s.hold || 0) + s.dt : 0) > 1.2 },
+  { t: T('פנה ימינה עם החץ. המשך עד שההרים מולך.', 'הטה את המוט ימינה, ופנה אל ההרים.', 'הטה ימינה, ופנה אל ההרים.'), ok: (f, g, s) => { s.h0 ??= f.hdg; s.turn = (s.turn || 0) + Math.abs(f.w[1]) * s.dt; return s.turn > 1.1; } },
+  { t: T('גרור עם העכבר כדי להסתכל מסביב. C מחליף מצלמה.', 'גרור את המסך כדי להסתכל מסביב. כפתור המצלמה מחליף זווית.', 'המוט הימני מסתכל מסביב. Y מחליף מצלמה.'), ok: (f, g, s) => (s.wait = (s.wait || 0) + s.dt) > 4 && (g.looked > 0.6 || s.wait > 11) },
+  { t: T('חמש טבעות מחכות לך. עבור בהן.', 'חמש טבעות מחכות לך. עבור בהן.', 'חמש טבעות מחכות לך. עבור בהן.'), rings: 1, ok: (f, g) => g.race && g.race.i >= g.race.G.length },
+  { t: T('זהו, אתה טייס. המשך לאן שתרצה, או נחת במסלול שמסומן.', 'זהו, אתה טייס. המשך לאן שתרצה, או נחת במסלול שמסומן.', 'זהו, אתה טייס. המשך לאן שתרצה, או נחת במסלול שמסומן.'), end: 1, ok: (f, g, s) => (s.wait2 = (s.wait2 || 0) + s.dt) > 9 },
+];
+export const TIPS = V;

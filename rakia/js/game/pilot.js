@@ -1,0 +1,24 @@
+// Autopilot: flies scenic routes behind the menu, the guided tour, and the automatic checks.
+import { clamp } from '../core.js';
+const D = Math.PI / 180, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+export const TOUR = [[-20500, -2500, 420], [-14500, -9000, 700], [-5000, -9500, 500], [-1500, -5200, 260], [4200, -10500, 650], [8800, -14600, 900], [14500, -12500, 700], [18500, -6500, 500], [17800, 3500, 420], [12500, 13500, 420], [9300, 22500, 260], [5200, 27300, 220], [-5200, 20500, 260], [-9200, 26400, 200], [-15200, 22200, 900], [-9500, 12500, 300], [-14800, 6500, 300]];
+export const COAST = [[-22500, 2500, 330], [-21500, -3800, 420], [-25500, -9500, 420], [-22500, 3500, 380], [-15500, 8500, 380], [-8500, 11500, 360], [-4200, 15800, 320], [1500, 20500, 280], [6300, 26600, 240], [-2000, 23500, 260], [-9200, 26600, 230], [-11000, 21000, 420], [-10500, 14500, 380], [-17500, 7000, 360]];
+export class Pilot {
+  constructor(wd, route = TOUR, i = 0) { this.wd = wd; this.r = route; this.i = i; this.c = { pitch: 0, roll: 0, yaw: 0, throttle: 0.6, flap: 0, gear: 0, brake: 0 }; }
+  // nearest way in from where the aircraft is now
+  join(p) { let b = 1e12; this.r.forEach((q, i) => { const d = (q[0] - p[0]) ** 2 + (q[1] - p[2]) ** 2; if (d < b) { b = d; this.i = i; } }); return this; }
+  steer(f, x, z, y, V, hard = 0, L = 0) {
+    const c = this.c, P = f.pos, S = f.f, want = Math.atan2(x - P[0], -(z - P[2])), dh = wrap(want - f.hdg), mb = (S.pmax < 40 ? 27 : hard ? 76 : 42) * D, bk = clamp(dh * (hard ? 3.2 : 1.6), -mb, mb); c.roll = clamp((bk - f.bank) * (hard ? 2.6 : 1.7), -1, 1); if (Math.abs(c.roll) < 0.045) c.roll = 0.045 * Math.sign(bk - f.bank || 1);
+    const gC = clamp((y - P[1]) / (L || f.speed * 6), hard ? -0.5 : -0.12, hard ? 0.55 : 0.26), turn = hard ? Math.min(0.75, Math.abs(Math.sin(f.bank)) ** 2 * clamp((dh * Math.sign(f.bank) - 0.06) * 2.6, 0, 1)) : 0; c.pitch = clamp((gC - f.gamma) * (S.pmax < 40 ? 2.6 : 2.2) + turn, -0.7, hard ? 1 : 0.7); c.throttle = clamp(0.62 + (V - f.ias) * 0.045 + Math.max(0, gC) * 1.6, 0.05, 1); c.yaw = 0; return c;
+  }
+  // follow the route above the terrain
+  fly(f) {
+    const q = this.r[this.i], d = Math.hypot(q[0] - f.pos[0], q[1] - f.pos[2]), V = f.f.vref * (f.f.pmax > 120 ? 2.0 : 1.75); if (d < Math.max(900, f.speed * 9)) this.i = (this.i + 1) % this.r.length; let y = 0; const fx = Math.sin(f.hdg), fz = -Math.cos(f.hdg); for (let k = 0; k < 9; k++) { const s = f.speed * k * 3.2, x = f.pos[0] + fx * s, z = f.pos[2] + fz * s; y = Math.max(y, Math.max(0, this.wd.heightFast(x, z)) + q[2] * (f.f.b > 40 ? 1.7 : 1) * (k < 2 ? 0.8 : 1)); } return this.steer(f, q[0], q[1], y, V);
+  }
+  // along a line of gates: always heads for a point a little further down the course
+  gates(f, G, i, V) { const g = G[Math.min(i, G.length - 1)], a = G[Math.max(0, i - 1)], P = f.pos; let L = V * 1.5, x = a.x, y = a.y, z = a.z; if (i === 0) { x = g.x + Math.sin(g.yaw) * 2000; z = g.z + Math.cos(g.yaw) * 2000; y = g.y; } let dx = g.x - x, dz = g.z - z, l = Math.hypot(dx, dz) || 1, s = clamp(((P[0] - x) * dx + (P[2] - z) * dz) / l, 0, l) + L, k = i, p = { x, y, z }, q = g; while (s > l && k < G.length - 1) { s -= l; p = G[k]; q = G[++k]; l = Math.hypot(q.x - p.x, q.z - p.z); } const t = s / l; return this.steer(f, p.x + (q.x - p.x) * t, p.z + (q.z - p.z) * t, p.y + (q.y - p.y) * t, V, 1, L); }
+  // straight-in landing on a runway end {x,y,z,hdg}; gs in degrees
+  land(f, e, gs = 3, len = 1000) { // e.up: runway slope in the landing direction
+    const a = e.hdg * D, ax = Math.sin(a), az = -Math.cos(a), dx = f.pos[0] - e.x, dz = f.pos[2] - e.z, s = dx * ax + dz * az, t = dx * -az + dz * ax, aim = len * 0.17, rem = aim - s, S = f.f, h = -Math.min(S.gear[1][1], S.gear[2][1]); const c = this.c; if (f.ground && f.wow[1] + f.wow[2] > 0) { c.throttle = 0; c.brake = 1; c.pitch = S.taildragger && f.speed < 22 ? 0.3 : 0; c.roll = 0; c.yaw = clamp(wrap(a - Math.atan2(t, 90) - f.hdg) * 2.6, -1, 1); return c; } const tx = e.x + ax * (s + Math.max(260, Math.abs(rem) * 0.35)), tz = e.z + az * (s + Math.max(260, Math.abs(rem) * 0.35)), low = f.agl - h; const y = e.y + h + (e.up || 0) * Math.max(aim, s) + Math.max(0, rem) * Math.tan(gs * D); const Vv = S.vref * 1.04; this.steer(f, tx, tz, y, Vv); const fl = Math.max(4.5, S.vref * 0.11); if (low < fl) { const gC = ((e.up || 0) < 0 ? e.up * 1.15 : (e.up || 0) * clamp(1 - low / fl + 0.35, 0, 1)) - (0.55 + low * 0.14) / f.speed; c.pitch = clamp((gC - f.gamma) * 6 + 0.02, -0.25, 0.75); c.throttle = Math.min(c.throttle, 0.18 * low / fl); c.roll = clamp(-f.bank * 2, -0.4, 0.4) || 0; } else { const gC = clamp((y - f.pos[1]) / (f.speed * 3) - (rem > 0 ? gs * D : 0), -0.16, 0.1); c.pitch = clamp((gC - f.gamma) * 3, -0.5, 0.6); c.throttle = clamp(0.38 + (Vv - f.ias) * 0.07, 0.03, 1); } c.flap = 1; c.gear = 1; c.brake = 0; return c;
+  }
+}

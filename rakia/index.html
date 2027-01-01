@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>רקיע: סימולטור טיסה</title>
+<meta name="claude:search" content="רקיע הוא סימולטור טיסה תלת־ממדי בדפדפן, בארכיפלג דמיוני בשם סולארה. חמישה מטוסים, שישה שדות תעופה, טיסה חופשית, אתגרי נחיתה, מירוצי טבעות, גילויים ומצב צילום. Rakia is a 3D flight simulator set in a fictional archipelago, with simple controls for keyboard, gamepad and touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0e1a21">
+<link rel="stylesheet" href="./css/game.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body class="loading">
+<canvas id="c" aria-label="העולם של רקיע"></canvas>
+<canvas id="hud" aria-hidden="true"></canvas>
+<div id="touch" hidden></div>
+<div id="say" role="status" aria-live="polite"></div>
+<main id="ui"></main>
+<div id="fade"></div>
+<section id="load">
+  <div class="lt"><h1>רקיע</h1><p>סימולטור טיסה מעל איי סולארה</p></div>
+  <div class="lb"><div class="bar"><i id="bar"></i></div><p id="lmsg">טוען את האיים</p></div>
+</section>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

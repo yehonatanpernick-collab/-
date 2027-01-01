@@ -1,0 +1,3 @@
+// Settings and progress, kept in the browser.
+const K = 'rakia.v1', DEF = { cfg: { quality: 'auto', assist: 2, invert: false, sens: 1, sound: 0.8, music: 0.6, aviation: false, auto: true, guide: true, hud: true }, best: {}, race: {}, found: [], lesson: 0, flown: 0, auto: null, last: { craft: 'c172', field: 'valley', air: 0, t: 16.5, w: 'fair' } };
+export const store = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch { } const o = { ...structuredClone(DEF), ...s, cfg: { ...DEF.cfg, ...(s.cfg || {}) }, last: { ...DEF.last, ...(s.last || {}) } }; o.save = () => { try { const { save, ...d } = o; localStorage.setItem(K, JSON.stringify(d)); } catch { } }; return o; })();

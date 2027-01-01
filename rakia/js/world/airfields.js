@@ -48,7 +48,7 @@ export function setupAirfields(world, eng) {
     for (const p of L.pav) { pv.push(new THREE.Vector4(p[0], p[1], p[2], p[3])); pk.push(new THREE.Vector4(p[4], i, 0, 0)); }
     // helpers: runway coordinates <-> world
     a.at = (s, t, h = 0) => ({ x: a.x + a.ax * s + a.px * t, y: a.y + a.slope * s + h, z: a.z + a.az * s + a.pz * t }); a.local = (x, z) => { const dx = x - a.x, dz = z - a.z; return [dx * a.ax + dz * a.az, dx * a.px + dz * a.pz]; };
-    a.end = k => { const s = k ? R[2] : -R[2]; return { ...a.at(s, R[1]), hdg: (a.hdg + (k ? 180 : 0)) % 360 }; };
+    a.end = k => { const s = k ? R[2] : -R[2]; return { ...a.at(s, R[1]), hdg: (a.hdg + (k ? 180 : 0)) % 360, up: a.slope * (k ? -1 : 1) }; };
   });
   while (pv.length < MAXP) { pv.push(new THREE.Vector4()); pk.push(new THREE.Vector4(-1, 0, 0, 0)); }
   u('uAp', ap); u('uAr', ar); u('uPv', pv); u('uPk', pk); u('uRwN', rn);
