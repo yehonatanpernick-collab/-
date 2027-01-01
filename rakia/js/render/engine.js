@@ -40,6 +40,8 @@ export class Engine {
     const k = Math.min(1, Math.sqrt(this.q.mp * 1e6 / (w * h))), H = Math.round(h * k), W = Math.round(w * k); this.W = W; this.H = H; this.r.setSize(W, H, false); this.setScale(this.scale, true);
   }
   setScale(s, force) { const w = Math.max(64, Math.round(this.W * s)), h = Math.max(64, Math.round(this.H * s)); if (!force && Math.abs(w - this.w) < 4) return; this.scale = s; this.w = w; this.h = h; if (this.sceneRT) { this.sceneRT.depthTexture.dispose(); this.sceneRT.dispose(); } const t = this.sceneRT = rt(w, h, { depth: true, min: THREE.NearestFilter, mag: THREE.NearestFilter }); t.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); u('tScene', null).value = t.texture; u('tDepth', null).value = t.depthTexture; this.post.size(this.W, this.H, w, h); for (const m of this.modules) m.resize && m.resize(w, h, this.W, this.H); this.cam.aspect = this.W / this.H; }
+  // cheaper distance work without a reload: 0 = as the preset says, 1 and 2 = lighter
+  lite(n) { const q = this.q; U.uLodR.value = q.lodRange * [1, 0.85, 0.7][n]; if (this.trees) { this.trees.R = q.treeDist * [1, 0.72, 0.5][n]; U.uTreeR.value.x = this.trees.R; } if (this.clouds) { this.clouds.div = q.cloud.div + n; this.clouds.resize(this.w, this.h); } }
   // sun and moon from local solar time; day length is real, seasons are not
   setSky(hour, opt = {}) {
     const a = (hour - 12) / 24 * 2 * Math.PI, lat = 31 * Math.PI / 180, dec = 0.16, S = U.uSun.value; S.y = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(a); S.x = -Math.cos(dec) * Math.sin(a); S.z = Math.cos(lat) * Math.sin(dec) * -1 + Math.sin(lat) * Math.cos(dec) * Math.cos(a); S.normalize();

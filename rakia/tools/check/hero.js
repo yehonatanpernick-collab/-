@@ -1,0 +1,8 @@
+// Posed stills for the poster and for looking at the picture: hero({craft,t,w,pos,hdg,pitch,bank,az,el,dist,fov,sx,sy,n})
+window.hero = async o => {
+  const D = Math.PI / 180, f0 = await G.setCraft(o.craft), f = G.f; G.ui.show(null); document.querySelector('#say').replaceChildren(); G.hang = 0; G.auto = null; G.rp = null; G.weather.set(o.w || 'fair'); G.eng.setSky(o.t); G.touch.show(false);
+  const g = Math.max(0, G.wd.heightFast(o.pos[0], o.pos[2])); G.place({ pos: [o.pos[0], o.abs ? o.pos[1] : g + o.pos[1], o.pos[2]], hdg: o.hdg, speed: 90, throttle: 0.7 }); f.gear = o.gear || 0; f.flap = 0; const Q = G.pq.clone(), E = new (Q.constructor)(); const a = (o.pitch || 0) * D / 2, b = -(o.bank || 0) * D / 2, h = -o.hdg * D / 2; Q.set(0, Math.sin(h), 0, Math.cos(h)).multiply(E.set(Math.sin(a), 0, 0, Math.cos(a))).multiply(E.clone().set(0, 0, Math.sin(b), Math.cos(b))); f.q = [Q.x, Q.y, Q.z, Q.w]; G.pq.copy(Q); f.dA = o.ail || 0; f.dE = 0.15; f.dR = 0; f.n1 = 0.8; f.ab = o.ab || 0; f.nz = 1;
+  G.mode = 'photo'; const c = G.cam; c.mode = 'photo'; const az = (180 - o.hdg + o.az) * D + Math.PI, el = o.el * D, R = o.dist, P = G.pp; c.pos.set(P.x + Math.sin(az) * Math.cos(el) * R, P.y + Math.sin(el) * R, P.z + Math.cos(az) * Math.cos(el) * R); c.ph.yaw = az; c.ph.pitch = -el; c.ph.roll = (o.roll || 0) * D; c.ph.fov = o.fov || 40; const asp = G.eng.W / G.eng.H, t = Math.tan(c.ph.fov * D / 2); c.ph.yaw += Math.atan((o.sx || 0) * t * asp); c.ph.pitch -= Math.atan((o.sy || 0) * t); G.eng.post.reset = 1; G.eng.clouds.reset = 1;
+  for (let i = 0; i < (o.n || 10); i++) { G.tick(0.016); await new Promise(r => setTimeout(r, 0)); } G.hud.clear(); return [Math.round(P.x), Math.round(P.y), Math.round(P.z), Math.round(g)];
+};
+1
