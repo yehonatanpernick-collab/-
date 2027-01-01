@@ -3,7 +3,6 @@ import * as T from 'three';
 import { contacts } from './contact.js';
 import { KERB } from './ground.js';
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
-const PAINT = [0xf2f2f0, 0xe4e4e0, 0x1b1c1f, 0x26282b, 0x8d9297, 0xb4b8bb, 0x6d1216, 0x1f3a63, 0xd8d6cf, 0x3c4146, 0x2d4a3a, 0x9a7b4f];
 
 function merge(parts) { // [geometry, rgb, glow]
   const P = [], N = [], C = [], I = []; let v = 0;
@@ -30,9 +29,8 @@ function material(paint) {
 
 export class Street {
   constructor(w, scene, k) { this.w = w; this.k = k; this.g = new T.Group(); scene.add(this.g); this.m = {}; this.R = 240; if (!k) return;
-    const mat = material(0); for (const [n, f] of Object.entries(KINDS)) this.add(n, f(), mat, Math.round({ lamp: 260, bench: 60, bin: 80, sign: 60 }[n] * k)); }
+    this.parked = []; this.max = Math.round(80 * k); this.cs = contacts(this.max); this.g.add(this.cs); const mat = material(0); for (const [n, f] of Object.entries(KINDS)) this.add(n, f(), mat, Math.round({ lamp: 260, bench: 60, bin: 80, sign: 60 }[n] * k)); }
   add(n, geo, mat, N) { const m = new T.InstancedMesh(geo, mat, N); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; this.m[n] = m; this.g.add(m); return m; }
-  cars(geo) { if (!this.k || this.m.car) return; const m = this.add('car', geo, material(1), Math.round(80 * this.k)); m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count * 3).fill(1), 3); this.cs = contacts(m.instanceMatrix.count); this.g.add(this.cs); this.at = null; }
   update(x, z, alt) {
     if (!this.k) return; this.g.visible = alt < 500; if (!this.g.visible || (this.at && Math.hypot(this.at[0] - x, this.at[1] - z) < 45)) return; this.at = [x, z];
     const w = this.w, R = this.R, CS = 48, q = Math.ceil(R / CS), cx = Math.floor(x / CS), cz = Math.floor(z / CS), seen = new Set(), put = { lamp: [], bench: [], bin: [], sign: [], car: [] }, side = w.def.left ? -1 : 1, city = w.id !== 'canyon' && w.id !== 'alps';
@@ -47,11 +45,11 @@ export class Street {
           for (const S of [1, -1]) { const h = hash(ri + k * 1.7, S * 3.1); if (city && r.c > 3 && hw > 2.6 && h < (r.c > 4 ? .5 : .3)) { const [X, Z] = at(s, S * (hw - .15 + (h * 17 % 1) * .12)), d = near(X, Z); if (d && clear(X, Z, 3)) put.car.push([d, X, Z, Math.atan2(-dx, -dz) + (S * side > 0 ? 0 : Math.PI) + (h * 91 % 1 - .5) * .05, 1, h]); }
             else if (city && h > .93) { const t = h * 313 % 1, kd = t < .35 ? 'bench' : t < .75 ? 'bin' : 'sign', [X, Z] = at(s, S * (hw + (kd === 'bench' ? 1.9 : .75))), d = near(X, Z); if (d && clear(X, Z, 1) && !w.hit(X, w.height(X, Z) + 1, Z)) put[kd].push([d, X, Z, kd === 'sign' ? Math.atan2(-dx, -dz) + (S * side > 0 ? 0 : Math.PI) : Math.atan2(-dz, dx) + (S > 0 ? Math.PI / 2 : -Math.PI / 2), kd === 'bench' ? .4 : .15]); } } }
         u += l; } }
-    const M = new T.Matrix4(), Q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), one = new T.Vector3(1, 1, 1), col = new T.Color(); w.props = new Map();
+    const M = new T.Matrix4(), Q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), one = new T.Vector3(1, 1, 1); w.props = new Map();
     const solid = (X, Z, r, y) => { const k = Math.floor(X / 12) * 65536 + Math.floor(Z / 12); let l = w.props.get(k); if (!l) w.props.set(k, l = []); l.push([X, Z, r, y]); };
-    for (const [n, L] of Object.entries(put)) { const m = this.m[n]; if (!m) continue; L.sort((a, b) => a[0] - b[0]); const N = Math.min(L.length, m.instanceMatrix.count);
-      for (let i = 0; i < N; i++) { const [, X, Z, yaw, rad, h] = L[i], y = w.height(X, Z) + (n === 'car' ? 0 : KERB); let pitch = 0; if (n === 'car') { const fx = -Math.sin(yaw) * 1.4, fz = -Math.cos(yaw) * 1.4; pitch = Math.atan2(w.height(X + fx, Z + fz) - w.height(X - fx, Z - fz), 2.8); m.setColorAt(i, col.set(PAINT[h * 977 % 1 * PAINT.length | 0])); for (const s of [-.95, 0, .95]) solid(X + fx * s, Z + fz * s, .92, y); } else solid(X, Z, rad, y); M.compose(v.set(X, y, Z), Q.setFromEuler(e.set(pitch, yaw, 0, 'YXZ')), one); m.setMatrixAt(i, M); if (n === 'car') this.cs.setMatrixAt(i, M.scale(v.set(2, 1, 4.7))); }
-      m.count = N; if (n === 'car') { this.cs.count = N; this.cs.instanceMatrix.needsUpdate = true; } m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+    for (const [n, L] of Object.entries(put)) { const car = n === 'car', m = this.m[n]; L.sort((a, b) => a[0] - b[0]); const N = Math.min(L.length, car ? this.max : m.instanceMatrix.count); if (car) this.parked = [];
+      for (let i = 0; i < N; i++) { const [, X, Z, yaw, rad, h] = L[i], y = w.height(X, Z) + (n === 'car' ? 0 : KERB); let pitch = 0; if (n === 'car') { const fx = -Math.sin(yaw) * 1.4, fz = -Math.cos(yaw) * 1.4; pitch = Math.atan2(w.height(X + fx, Z + fz) - w.height(X - fx, Z - fz), 2.8); for (const s of [-.95, 0, .95]) solid(X + fx * s, Z + fz * s, .92, y); } else solid(X, Z, rad, y); M.compose(v.set(X, y, Z), Q.setFromEuler(e.set(pitch, yaw, 0, 'YXZ')), one); if (!car) m.setMatrixAt(i, M); else this.parked.push({ m: M.clone(), h }); if (car) this.cs.setMatrixAt(i, M.scale(v.set(2, 1, 4.7))); }
+      if (car) { this.cs.count = N; this.cs.instanceMatrix.needsUpdate = true; continue; } m.count = N; m.instanceMatrix.needsUpdate = true; }
   }
   dispose() { this.g.removeFromParent(); this.cs?.dispose(); for (const m of Object.values(this.m)) m.geometry !== this.shared && m.geometry.dispose(); if (this.w) this.w.props = null; }
 }
