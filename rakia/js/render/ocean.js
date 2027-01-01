@@ -14,9 +14,12 @@ const FRAG = HEAD + CONST + HEIGHT + SHADOW + IRR + SKYVIEW + SKY + `
 uniform sampler2D tS0,tS1,tS2,tNoise,tHLo; uniform samplerCube tEnv; uniform vec3 uLen,uMoon; uniform vec2 uCamM; uniform float uTime,uRefl,uOver; uniform vec4 uSea; uniform float uEnvOn;
 in vec3 vRp; in vec2 vXZ; in vec3 vSunC; in vec3 vMoonC; in vec2 vK; layout(location=0) out vec4 o;
 const mat2 RT2=mat2(.8,.6,-.6,.8);
+// pattern whose size follows the distance, so that no repeated tiles show from high above
+vec4 zoomN(vec2 p,float d){ float l=log2(max(d,60.)*.24),i=floor(l),a=exp2(-i); vec2 gx=dFdx(p),gy=dFdy(p); return mix(textureGrad(tNoise,p*a,gx*a,gy*a),textureGrad(tNoise,p*a*.5,gx*a*.5,gy*a*.5),l-i); }
 vec3 env(vec3 d,float l){ return uEnvOn>.5?textureLod(tEnv,d,l).rgb:skyCol(vec3(d.x,max(d.y,.002),d.z)); }
 void main(){ float dist=length(vRp); vec3 V=-vRp/dist; float h=hBil(vXZ); float lv=vK.x<.5?uCam.y+vRp.y+curve(vRp.xz)-vK.y:0.; float dep=lv-h; if(dep<-.35) discard; 
   vec2 lx=vRp.xz+uCamM; vec4 nb=texture(tNoise,vXZ/7300.+uTime*.0004),nm=texture(tNoise,lx/512.+uTime*vec2(.0011,.0007)),ns=texture(tNoise,lx/16.+uTime*vec2(.006,-.004));
+  float fr=smoothstep(60.,380.,dist); vec4 nq=mix(ns,zoomN(RT2*vXZ,dist),fr);
   float amp=vK.x; float calm=mix(.28,1.,amp); float gust=mix(.72,1.22,smoothstep(.3,.7,nb.r*.6+nm.g*.4)); float sh01=smoothstep(0.,18.,dep);
   vec4 s0=texture(tS0,vXZ/uLen.x),s1=texture(tS1,vXZ/uLen.y),s2=texture(tS2,vXZ/uLen.z); vec4 r0=texture(tS0,RT2*vXZ/(uLen.x*1.83)+.37); r0.xy=r0.xy*RT2; float mixr=smoothstep(.35,.65,nm.b); s0=mix(s0,r0,mixr*smoothstep(500.,2500.,dist)*.8);
   float k0=mix(.25,1.,sh01)*uSea.y,k2=gust; vec2 s=(s0.xy*k0+s1.xy*k0*.95+s2.xy*k2)*calm; vec3 N=normalize(vec3(-s.x,1.,-s.y));
@@ -31,13 +34,13 @@ void main(){ float dist=length(vRp); vec3 V=-vRp/dist; float h=hBil(vXZ); float 
   vec3 H=normalize(V+uSun); float nh=max(dot(N,H),1e-4); float vh=sat(dot(V,H)); float al=a2+.00006; float c2=nh*nh; float D=exp(-(1.-c2)/(c2*al))/(PI*al*c2*c2); float Fs=.02+.98*pow5(1.-vh); float spec=min(D*Fs/(4.*max(nv,.06)),900.)*smoothstep(-.01,.04,uSun.y); vec3 glit=vSunC*spec*sh*.9; H=normalize(V+uMoon); nh=max(dot(N,H),1e-4); c2=nh*nh; D=exp(-(1.-c2)/(c2*al))/(PI*al*c2*c2); glit+=vMoonC*min(D*(.02+.98*pow5(1.-sat(dot(V,H))))/(4.*max(nv,.06)),200.)*ts;
   // water body
   vec3 irr=vSunC*max(uSun.y,0.)*sh/PI+skyIrr(vec3(0.,1.,0.))+vMoonC*.2/PI; float lag=smoothstep(14000.,22000.,vXZ.y); vec3 Kd=mix(vec3(.42,.095,.085),vec3(.36,.060,.042),lag); vec3 deep=mix(vec3(.0035,.0165,.030),vec3(.0032,.021,.040),lag)*mix(1.,1.25,nb.b); if(amp<.5){Kd=vec3(.34,.11,.13);deep=vec3(.004,.021,.026);}
-  float d=max(dep,0.); vec3 att=exp(-Kd*d*(1.+.35/max(nv,.25))); float pat=smoothstep(.42,.62,nm.r*.6+nb.g*.5); vec3 bot=mix(vec3(.56,.49,.36),vec3(.10,.115,.07),pat*smoothstep(1.,4.,d)*mix(.8,.55,lag)); bot*=.75+.5*ns.g; float ca=1.; if(d<9.&&dist<1500.){ vec2 q=lx/9.; float c1=texture(tNoise,q*.6+uTime*.012).b,c3=texture(tNoise,q*.47-uTime*.010).b; ca+=pow(1.-abs(c1-c3),9.)*1.1*exp(-d*.25)*smoothstep(1500.,300.,dist)*sh; }
+  float d=max(dep,0.); vec3 att=exp(-Kd*d*(1.+.35/max(nv,.25))); float pat=smoothstep(.42,.62,nm.r*.6+nb.g*.5); vec3 bot=mix(vec3(.56,.49,.36),vec3(.10,.115,.07),pat*smoothstep(1.,4.,d)*mix(.8,.55,lag)); bot*=.75+.5*nq.g; float ca=1.; if(d<9.&&dist<700.){ vec2 q=lx/9.; float c1=texture(tNoise,q*.6+uTime*.012).b,c3=texture(tNoise,q*.47-uTime*.010).b; ca+=pow(1.-abs(c1-c3),9.)*1.1*exp(-d*.25)*smoothstep(700.,120.,dist)*sh; }
   vec3 body=deep*(1.-att)+bot*att*ca*.82; vec3 col=body*irr*(1.-F);
   float cr=sat(vK.y*.35+.15)*amp; float sss=pow(sat(dot(-V,normalize(vec3(uSun.x,.05,uSun.z)))),4.)*cr; col+=vec3(.010,.085,.070)*vSunC*sh*sss*.55+vec3(.0,.012,.011)*irr*max(vK.y,0.);
   col+=sky*F*mix(1.,.9,uOver)+glit;
   // foam: breaking crests, streaks, shoreline wash
-  float fo=max(s0.z*smoothstep(.2,.9,uSea.z),s1.z*.85)*gust*amp; float tex=sat(ns.r*.9+texture(tNoise,lx/5.).b*.7-.35); float wc=sat(fo*1.5-.35+tex*.35*step(.05,fo)); wc*=mix(1.,.55,smoothstep(2000.,9000.,dist));
-  float run=sin(dep*2.1+uTime*.62+nm.a*7.+ns.b*1.2)*.5+.5; float shf=smoothstep(3.0,.1,dep+(nm.r-.5)*1.6)*mix(.25,1.,smoothstep(.45,.95,run))*smoothstep(.22,.62,tex+.28*smoothstep(1.,0.,dep)); shf=max(shf,smoothstep(.5,.0,dep)*.55*(amp>.5?1.:.25)); wc=max(wc,shf*(amp>.5?1.:.3)); col=mix(col,vec3(.80,.83,.84)*irr,sat(wc)*.92);
+  float fo=max(s0.z*smoothstep(.2,.9,uSea.z),s1.z*.85)*gust*amp; float tex=sat(nq.r*.9+mix(texture(tNoise,lx/5.).b,nq.b,fr)*.7-.35); float wc=sat(fo*1.5-.35+tex*.35*step(.05,fo)); wc*=mix(1.,.55,smoothstep(2000.,9000.,dist));
+  float run=sin(dep*2.1+uTime*.62+nm.a*7.+nq.b*1.2)*.5+.5; float shf=smoothstep(3.0,.1,dep+(nm.r-.5)*1.6)*mix(.25,1.,smoothstep(.45,.95,run))*smoothstep(.22,.62,tex+.28*smoothstep(1.,0.,dep)); shf=max(shf,smoothstep(.5,.0,dep)*.55*(amp>.5?1.:.25)); wc=max(wc,shf*(amp>.5?1.:.3)); col=mix(col,vec3(.80,.83,.84)*irr,sat(wc)*.92);
   o=vec4(col,1.); }
 `;
 export class Ocean {

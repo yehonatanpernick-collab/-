@@ -16,7 +16,8 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;text-align:inherit;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #load{position:absolute;inset:0;background:#0e1a21 url(poster.jpg) center/cover;display:flex;flex-direction:column;justify-content:space-between;padding:calc(7cqh + var(--st)) calc(6cqw + var(--sr)) calc(6cqh + var(--sb)) calc(6cqw + var(--sl));transition:opacity .7s}
-#load::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,18,24,.5),rgba(9,18,24,0) 45%,rgba(9,18,24,.72))}
+#load::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 62% at 100% 0,rgba(9,18,24,.66),rgba(9,18,24,0)),linear-gradient(180deg,rgba(9,18,24,.5),rgba(9,18,24,0) 45%,rgba(9,18,24,.72))}
+@container stage (max-aspect-ratio:1/1){#load{background-image:url(poster-tall.jpg)}}
 #load>*{position:relative}
 #load.out{opacity:0;pointer-events:none}
 h1{font-weight:850;font-size:clamp(72px,15cqmin,168px);line-height:.95;margin:0;letter-spacing:-.02em}
@@ -109,6 +110,7 @@ kbd{font:600 14px Heebo,sans-serif;background:var(--ink);color:#14202a;border-ra
 .side{align-items:flex-end;justify-content:flex-start}
 .rot .pane{touch-action:none}
 #say{position:absolute;left:50%;bottom:calc(25cqh + var(--sb));transform:translateX(-50%);pointer-events:none;text-align:center;width:min(92cqw,620px);display:grid;gap:8px;justify-items:center}
+@container stage (min-aspect-ratio:1/1) and (min-height:521px){#say{bottom:auto;top:calc(max(150px,20cqh) + var(--st))}}
 #say div{background:var(--glass);border-radius:12px;padding:10px 20px;font-size:clamp(17px,2.6cqmin,22px);font-weight:600;animation:up .3s;text-wrap:balance}
 #say div.big{font-size:clamp(24px,4cqmin,38px);font-weight:800}
 #say div small{display:block;font-weight:400;font-size:.75em;color:var(--dim)}

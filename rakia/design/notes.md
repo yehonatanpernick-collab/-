@@ -13,3 +13,25 @@ lakes (16.9,-9.6) 891.5m, (-13.4,-4.4) 518.4m; atoll (6.3,27.2); fjord (-4.4,-26
 
 ## Pipeline
 tools/worldgen -> raw float maps (not in repo) -> tools/pack -> data/ (height.bin etc.)
+
+## Runtime map
+- `js/main.js` Game: modes (menu, fly, pause, photo, result), fixed-step update, cameras, quality controller, take-off and scoring.
+- `js/core.js` shared uniforms `U`, fullscreen passes, render targets, loading with retries. `js/quality.js` presets (picture budget in megapixels).
+- `js/render/` engine, atmosphere, terrain, ocean (FFT), clouds, env map, shadows, post (TAA, bloom, lens, grading), urban, solid materials.
+- `js/world/` heights, airfields, city, trees, props, lights, traffic, landmarks. `js/air/` airframes, liveries, GLB loading.
+- `js/sim/flight.js` six degrees of freedom at 120 Hz; no rendering, so it also runs in node.
+- `js/game/` camera, HUD, UI, touch and turned screen (`screen.js`), missions, pilot (autopilot), weather, effects, audio, cockpit, map.
+
+## Rules that are easy to break
+- Camera-relative rendering: everything is drawn at (world - camera). Large constants in shaders go through `uCamM` (camera modulo 8192).
+- Earth curvature is applied in every vertex shader (`curve(rel)`), also for new objects.
+- At most 16 texture units in one shader (phones). Float targets are half float; the cloud probe is 8 bit.
+- Sizes in CSS are container units of `#stage`, never vw or vh: the page can be turned a quarter for sideways play on a phone.
+- Obstacles are registered in `air.solids` (set in `main.js`: city blocks, carrier island, structures); landable decks in `air.decks`. An object is one or the other, never both.
+
+## Checks (tools/check, no graphics card needed)
+- `node sim.mjs race|land|tour|all`: the autopilot flies every course, landing and tour. Nothing may crash.
+- `node takeoff.mjs [assist]`: full-power take-offs from every field with every aircraft that fits.
+- `node play.mjs <prefix> WxH 'q=low&touch' "<js>" wait:ms shot:name file:diag.js`: loads the page headless and takes pictures. Needs a server on port 8124: `python3 -m http.server 8124 --directory rakia`.
+- `hero.js` poses a still: `file:hero.js "hero({craft,t,w,pos,hdg,az,el,dist,fov})" shot:name`.
+

@@ -1,0 +1,8 @@
+// Writes data/rivals.json: the autopilot's run through every race, used as the opponent. Run again after changing a course or the flight model.
+import { writeFileSync } from 'node:fs'; import { js, world } from './node-env.mjs'; const wd = await world(); const { Flight } = await js('sim/flight.js'), { FLEET } = await js('air/fleet.js'), { Pilot } = await js('game/pilot.js'), { RACES, buildRace } = await js('game/missions.js'), { Air } = await js('game/air.js'), { WEATHER } = await js('game/weather-data.js'); const D = 180 / Math.PI, out = {}, STEP = 0.4;
+for (const R of RACES) {
+  const air = new Air(wd); air.setWind(...WEATHER[R.w].wind); const f = new Flight(FLEET[R.craft], air); f.assist = 2; const G = buildRace(R, wd, null), p = new Pilot(wd), g0 = G[0], V = f.f.vref * (R.craft === 'c172' ? 1.7 : R.craft === 'f35' ? 2.5 : 2.6), h = -g0.yaw; f.reset({ pos: [g0.x - Math.sin(h) * V * 5, g0.y, g0.z + Math.cos(h) * V * 5], hdg: h * D, speed: V, throttle: 0.9 });
+  let i = 0, t = 0, n = 0; const P = [], S = []; while (i < G.length && t < 600 && !f.crashed) { const g = G[i], nx = Math.sin(-g.yaw), nz = -Math.cos(-g.yaw), a = (f.pos[0] - g.x) * nx + (f.pos[2] - g.z) * nz; if (a > 0) { S.push(+t.toFixed(2)); i++; continue; } f.step(1 / 120, p.gates(f, G, i, V)); if (i) { t += 1 / 120; } if (i && t >= n * STEP) { n++; P.push(...f.pos.map(v => Math.round(v * 4)), ...[f.hdg, f.pitch, f.bank].map(v => Math.round(v * D * 10))); } }
+  out[R.id] = { t: +t.toFixed(2), s: S, p: P, g: G.map(g => Math.round(g.y)) }; console.log(R.id, 'time', t.toFixed(1), 'par', R.par.join('/'), 'samples', n, 'gates', S.length, '/', G.length, 'crash', f.crashed);
+}
+writeFileSync(new URL('../../data/rivals.json', import.meta.url), JSON.stringify(out));

@@ -50,13 +50,16 @@ export async function decode(blob, size = 0) {
 }
 export async function bitmap(url, bytes, size = 0) { return decode(new Blob([await fetchBytes(url, bytes)]), size); }
 export function bitmapPixels(bm, w = bm.width, h = bm.height) { const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }); const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bm, 0, 0, w, h); return x.getImageData(0, 0, w, h).data; }
+let direct = null; // whether pictures can be copied straight into array textures: tried once, because some browsers store nothing
+function stored(gl, g, size, im) { let bad = gl.getError(); const fb = gl.createFramebuffer(), n = 16, k = (size >> 1) - n / 2, a = new Uint8Array(n * n * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, g, 0, 0); if (!bad && gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) { gl.readPixels(k, k, n, n, gl.RGBA, gl.UNSIGNED_BYTE, a); const p = bitmapPixels(im, size, size); let got = 0, want = 0; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) for (let c = 0; c < 3; c++) { got += a[(y * n + x) * 4 + c]; want += p[((k + y) * size + k + x) * 4 + c]; } bad = want > 768 && got < want * 0.25; } gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.getError(); return !bad; }
 // 2D array texture filled layer by layer from images, with GPU mipmaps
 export function arrayTexture(renderer, images, size, { srgb = false, aniso = 4 } = {}) {
   const gl = renderer.getContext(), t = new THREE.DataArrayTexture(null, size, size, images.length);
   const g = gl.createTexture(), levels = Math.floor(Math.log2(size)) + 1;
   gl.bindTexture(gl.TEXTURE_2D_ARRAY, g); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, srgb ? gl.SRGB8_ALPHA8 : gl.RGBA8, size, size, images.length);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
-  images.forEach((im, i) => { if (im.data) gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, size, size, 1, gl.RGBA, gl.UNSIGNED_BYTE, im.data); else gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, size, size, 1, gl.RGBA, gl.UNSIGNED_BYTE, im); });
+  const put = (i, d) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, size, size, 1, gl.RGBA, gl.UNSIGNED_BYTE, d);
+  images.forEach((im, i) => { if (im.data) return put(i, im.data); if (direct !== false) { try { put(i, im); } catch { direct = false; } if (i === 0 && direct === null) direct = stored(gl, g, size, im); } if (direct === false) put(i, new Uint8Array(bitmapPixels(im, size, size).buffer)); });
   gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.REPEAT);
   const ex = gl.getExtension('EXT_texture_filter_anisotropic'); if (ex && aniso > 1) gl.texParameterf(gl.TEXTURE_2D_ARRAY, ex.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(aniso, gl.getParameter(ex.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
