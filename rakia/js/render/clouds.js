@@ -5,10 +5,15 @@ import { CONST, ATM, ATM_LUT, IRR, SKYVIEW, SKY, SHADOW } from './glsl.js';
 
 export const CLOUD = `
 uniform sampler3D tBase,tDetl; uniform sampler2D tNoise; uniform vec4 uCl; uniform vec4 uClW; // coverage, base m, thickness m, extinction | wind xz, storm, erosion
-float covAt(vec2 p){ vec2 q=p+uClW.xy; float a=textureLod(tNoise,q/46000.,0.).r,b=textureLod(tNoise,q/11500.+.3,0.).g; return sat((a*.56+b*.44-(.86-uCl.x*.74))/.24); }
+float covAt(vec2 p){ vec2 q=p+uClW.xy; float a=textureLod(tNoise,q/46000.,0.).r,b=textureLod(tNoise,q/11500.+.3,0.).g; return sat((a*.56+b*.44-(.86-uCl.x*.74))/.24+uClW.z*1.3); }
 // p: world position with curvature removed (y = altitude). q: 0 cheap, 1 with detail
-float cloudD(vec3 p,float cov,bool fine){ float y=(p.y-uCl.y)/uCl.z; if(y<=0.||y>=1.||cov<=.001)return 0.; float st=uClW.z; float tp=mix(.24,1.,pow(cov,mix(1.,.55,st))); float pr=smoothstep(0.,.07,y)*smoothstep(tp,tp*mix(.42,.7,st),y); float k=sat(cov*1.25+st*.1)*pr; if(k<.02)return 0.; vec3 w=vec3(p.x+uClW.x,p.y*1.35,p.z+uClW.y);
-  float b=textureLod(tBase,w/vec3(7600.,7600.,7600.),0.).r; float d=sat((b-(1.-k))/max(k,.05)); if(d<=0.)return 0.; if(fine){ float e=textureLod(tDetl,(w+vec3(0.,-uClW.x*.2,0.))/930.,0.).r; e=mix(1.-e,e,sat(y*6.)); d=sat((d-e*uClW.w*(1.-d*.55))/(1.-e*uClW.w)); } else d=sat((d-.16)/.84*1.02); return pow(d,.62); }
+vec3 cloudW(vec3 p){ return vec3(p.x+uClW.x,p.y*1.35,p.z+uClW.y); }
+// signed fill of the soft body: how far the noise stands above what this height and coverage let through (0.1 is roughly 100 m deep)
+float cloudB(vec3 p,float cov){ float y=(p.y-uCl.y)/uCl.z; if(y<=0.||y>=1.||cov<=.001)return 0.; float st=uClW.z; float tp=mix(.24,1.,pow(cov,mix(1.,.55,st))); float pr=smoothstep(0.,.07,y)*smoothstep(tp,tp*mix(.36,.7,st),y); float k=sat(max(cov*1.25,st*1.75))*pr; if(k<.02)return 0.; float b=textureLod(tBase,cloudW(p)/7600.,0.).r; b=max(b,st*1.15*smoothstep(.03,.26,y)); /* a storm deck has no holes */ return max(b-(1.-k),0.); }
+float cloudF(float v){ return sat(v/.055)*(.42+.58*sat(v*2.6)); }
+// bulges carved out of the body: round on top, ragged underneath
+float cloudE(vec3 p,float v,float near){ if(v<=0.)return 0.; float y=(p.y-uCl.y)/uCl.z; vec3 w=cloudW(p)+vec3(0.,-uClW.x*.2,0.); float e=textureLod(tDetl,w/930.,0.).r; e=mix(e,1.-e,sat(y*7.)); v-=e*uClW.w*.72; if(near>0.&&v>0.){ float g=textureLod(tDetl,w.zxy/241.+.37,0.).r; v-=(1.-g)*.085*min(near,1.); if(near>1.&&v>0.)v-=(1.-textureLod(tDetl,w.yzx/79.+.71,0.).r)*.036*(near-1.); } return v<=0.?0.:cloudF(v); }
+float cloudD(vec3 p,float cov,bool fine){ float v=cloudB(p,cov); if(v<=0.)return 0.; if(fine)return cloudE(p,v,0.); v-=uClW.w*.38; return v<=0.?0.:cloudF(v); }
 float altOf(float y0,float dy,float t){ return y0+t*dy+t*t*(1.-dy*dy)*(.5/EARTH); }
 `;
 const MARCH = CONST + ATM + ATM_LUT + IRR + SKYVIEW + SKY + SHADOW + CLOUD + `
@@ -16,14 +21,18 @@ uniform sampler2D tDepth; uniform vec2 uNF,uJit; uniform vec3 uCamR[3]; uniform 
 float linZ(float d){ float z=d*2.-1.; return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-z*(uNF.y-uNF.x)); }
 float shell(float H,float dy,bool far){ float c=(uCam.y-H)*(uCam.y+H+2.*EARTH); float b=(uCam.y+EARTH)*dy; float D=b*b-c; if(D<0.)return -1.; D=sqrt(D); float t0,t1; if(b>0.){ float q=-b-D; t0=q; t1=c/q; } else { float q=-b+D; t1=q; t0=c/q; } return far?t1:t0; }
 float hg(float c,float g){ float g2=g*g; return .0795775*(1.-g2)/pow(1.+g2-2.*g*c,1.5); }
-float sunTau(vec3 p,vec3 L){ float tau=0.; float s=uCl.z*.030+22.,t=0.; for(int i=0;i<LIGHT;i++){ vec3 q=p+L*(t+s*.5); if(q.y>uCl.y+uCl.z)break; tau+=cloudD(q,covAt(q.xz),i<2)*s; t+=s; s*=2.05; } return tau*uCl.w; }
+float sunTau(vec3 p,vec3 L){ float tau=0.; float s=uCl.z*.010+24.,t=0.; for(int i=0;i<LIGHT;i++){ vec3 q=p+L*(t+s*.5); if(q.y>uCl.y+uCl.z)break; tau+=cloudD(q,covAt(q.xz),i<2)*s; t+=s; s*=2.5; } return tau*uCl.w; }
 void main(){ vec2 n=vUv*2.-1.-uJit; vec3 dir=uCamR[0]+uCamR[1]*n.x+uCamR[2]*n.y; float dl=length(dir); vec3 rd=dir/dl; float z=textureLod(tDepth,vUv,0.).r; float ts=z>=1.?1e9:linZ(z)*dl; float y0=uCam.y; float lo=uCl.y,hi=uCl.y+uCl.z; float a=0.,b=0.;
-  if(y0<lo){ a=shell(lo,rd.y,true); b=shell(hi,rd.y,true); float g=shell(0.,rd.y,false); if(rd.y<0.&&g>0.)b=-1.; } else if(y0<=hi){ float g=shell(lo,rd.y,false); b=(rd.y<0.&&g>0.)?g:shell(hi,rd.y,true); a=0.; } else { a=shell(hi,rd.y,false); float g=shell(lo,rd.y,false); b=(g>0.)?g:shell(hi,rd.y,true); if(a<0.||rd.y>=0.)b=-1.; }
+  if(y0<lo){ a=shell(lo,rd.y,true); b=shell(hi,rd.y,true); float g=shell(0.,rd.y,false); if(rd.y<0.&&g>0.)b=-1.; } else if(y0<=hi){ float g=shell(lo,rd.y,false); b=(rd.y<0.&&g>0.)?g:shell(hi,rd.y,true); a=0.; } else { a=shell(hi,rd.y,false); float g=shell(lo,rd.y,false); b=(g>0.)?g:shell(hi,rd.y,true); if(a<0.||rd.y>=0.){ a=0.; b=-1.; } }
   b=min(b,min(ts,uMaxD)); vec3 L=vec3(0.); float T=1.; float dist=0.,dw=0.; float c=dot(rd,uSun); float jit=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*mod(uFr,64.),vec2(.06711056,.00583715))));
-  if(b>a){ float len=b-a; float kk=clamp(log(len/2600.),.02,3.4); float ek=exp(kk)-1.; float hS=max(lo,0.)*1e-3; vec3 sT=uSunE*sunT((lo+hi)*.5e-3,uSun.y),sB=uSunE*sunT(lo*1e-3,uSun.y); vec3 mT=uMoonE*sunT(lo*1e-3,uMoon.y); float cm=dot(rd,uMoon); bool day=uSun.y>-.12; vec3 LD=day?uSun:uMoon; float cc=day?c:cm; vec3 up=skyIrr(vec3(0.,1.,0.)),dn=uGround+skyIrr(vec3(1.,0.,0.))*.35; 
-    float ph0=mix(hg(cc,.78),hg(cc,-.22),.28),ph1=mix(hg(cc,.42),hg(cc,-.12),.3),ph2=.0795775; float prev=a; int N=STEPS;
-    for(int i=0;i<N;i++){ float f=(float(i)+jit)/float(N); float t=a+len*(exp(kk*f)-1.)/ek; float f1=(float(i)+1.)/float(N); float e1=a+len*(exp(kk*f1)-1.)/ek; float dt=e1-prev; prev=e1; vec3 p=uCam+rd*t; p.y=altOf(y0,rd.y,t); float cv=covAt(p.xz); if(cv<=.001)continue; float d=cloudD(p,cv,t<24000.); if(d<=.003)continue;
-      float y=sat((p.y-lo)/uCl.z); float sg=d*uCl.w; float tau=sunTau(p,LD); vec3 sc=day?mix(sB,sT,y):mT; float pw=1.-.45*exp(-sg*90.)*sat(.5-.5*cc); float ms=ph0*exp(-tau)+.52*ph1*exp(-tau*.32)+.34*ph2*exp(-tau*.085); vec3 S=sc*ms*3.7*pw; S+=(mix(dn,up,smoothstep(0.,.75,y))*(.42+.58*y)*1.05)*(.55+.45*exp(-sg*60.)); if(uFlash>0.){ vec3 q=p-uFlashP; S+=vec3(.75,.85,1.25)*uFlash*exp(-dot(q,q)/2.2e6); }
+  if(b>a){ float len=b-a; float kk=clamp(log(len/1000.),.02,4.4); float ek=exp(kk)-1.; float hS=max(lo,0.)*1e-3; vec3 sT=uSunE*sunT((lo+hi)*.5e-3,uSun.y),sB=uSunE*sunT(lo*1e-3,uSun.y); vec3 mT=uMoonE*sunT(lo*1e-3,uMoon.y); float cm=dot(rd,uMoon); bool day=uSun.y>-.12; vec3 LD=day?uSun:uMoon; float cc=day?c:cm; vec3 up=skyIrr(vec3(0.,1.,0.)),dn=uGround+skyIrr(vec3(1.,0.,0.))*.35; { float q=sat(uClW.z*1.6); up=mix(up,luma(up)*vec3(.50,.55,.60),q); dn=mix(dn,luma(dn)*vec3(.80,.90,1.),q); } // no blue sky gets into a storm
+
+    float ph0=mix(hg(cc,.78),hg(cc,-.22),.28),ph1=mix(hg(cc,.42),hg(cc,-.12),.3),ph2=.0795775; int N=STEPS,zc=0,nf=0; bool fm=false; float df=1./(float(N)*1.1),f=jit*df;
+    // wide steps through clear air; at the first touch of a cloud go back one and walk it in short ones, wider again as the budget runs out
+    for(int i=0;i<WALK;i++){ if(f>=1.||nf>=N)break; float ef=exp(kk*f),t=a+len*(ef-1.)/ek; vec3 p=uCam+rd*t; p.y=altOf(y0,rd.y,t); float cv=covAt(p.xz),d=cloudB(p,cv);
+      if(!fm){ if(d>0.){ fm=true; zc=0; f=max(f-df*.94,f*.5); } else f+=df; continue; }
+      float r=mix(FINE,.9,smoothstep(.5,1.,float(nf)/float(N))),sf=df*mix(.75,r,smoothstep(.01,.07,d)); bool body=d>0.; /* the thin fringe that the carving removes anyway is crossed quickly */ d=cloudE(p,d,smoothstep(12000.,6000.,t)+smoothstep(3600.,1500.,t)); f+=sf; if(d<=.003){ if(!body&&++zc>3)fm=false; continue; } zc=0; nf++; float dt=len*kk*ef/ek*sf;
+      float y=sat((p.y-lo)/uCl.z); float sg=d*uCl.w; float tau=sunTau(p,LD); vec3 sc=day?mix(sB,sT,y):mT; float pw=1.-.45*exp(-sg*90.)*sat(.5-.5*cc); float ms=ph0*exp(-tau)+.52*ph1*exp(-tau*.32)+.34*ph2*exp(-tau*.085); vec3 S=sc*ms*3.7*pw; S+=(mix(dn,up,smoothstep(0.,.75,y))*(.42+.58*y)*1.05)*(.50+.50*exp(-sg*60.))*mix(1.,.30+.70*y*y,uClW.z); if(uFlash>0.){ vec3 q=p-uFlashP; S+=vec3(.75,.85,1.25)*uFlash*exp(-dot(q,q)/2.2e6); }
       float e=exp(-sg*dt); L+=T*S*(1.-e); dist+=t*T*(1.-e); dw+=T*(1.-e); T*=e; if(T<.012){T=0.;break;} }
   }
   float far=b>a?smoothstep(uMaxD,uMaxD*.72,dw>0.?dist/dw:0.):1.; L*=far; T=mix(1.,T,far); dist=dw>0.?dist/dw:min(ts,60000.);
@@ -47,7 +56,7 @@ export class Clouds {
     u('tDetl', mk(32, `void main(){ vec3 p=vec3(vUv,uZ); float w=wor(p,3.)*.55+wor(p,6.)*.30+wor(p,12.)*.15; o=vec4(smoothstep(.22,.88,w)); }`));
     u('uCl', new THREE.Vector4(0.42, 1500, 1900, 0.040)); u('uClW', new THREE.Vector4(0, 0, 0, 0.34)); u('uCirr', new THREE.Vector2(0.55, 0)); u('uFr', 0); u('uMaxD', 75000); u('uFlash', 0); u('uFlashP', new THREE.Vector3()); u('uClH', new THREE.Vector2());
     const n = ['uAtm', 'tTrans', 'tMulti', 'tIrr', 'tSky', 'uSun', 'uCamKm', 'tBase', 'tDetl', 'tNoise', 'uCl', 'uClW', 'tDepth', 'uNF', 'uJit', 'uCamR', 'uCam', 'uSunE', 'uMoon', 'uMoonE', 'uGround', 'uFr', 'uMaxD', 'uFlash', 'uFlashP', 'uCirr', 'tTSh', 'tCSh', 'uCShO', 'uShSlant', 'uClH', 'tShad', 'uShM', 'uShP', 'uShB', 'uShS'];
-    this.march = new Pass(MARCH.replace(/STEPS/g, q.steps).replace(/LIGHT/g, q.light).replace(/SHAFT/g, q.shaft || 10), pick(...n));
+    this.march = new Pass(MARCH.replace(/STEPS/g, q.steps).replace(/LIGHT/g, q.light).replace(/SHAFT/g, q.shaft || 10).replace(/FINE/g, q.fine || '.24').replace(/WALK/g, Math.round(q.steps * 2.2)), pick(...n));
     this.res = new Pass(RESOLVE, { tC: { value: null }, tD: { value: null }, tHC: { value: null }, tHD: { value: null }, uR: { value: new THREE.Vector2() }, uReset: { value: 1 }, uAl: { value: 1 }, ...pick('uCamR', 'uDCam', 'uPrevVP') });
     // shadow map: optical depth towards the light over a 52 km square that follows the camera
     this.sh = rt(512, 512, { format: THREE.RedFormat }); this.pSh = new Pass(CONST + CLOUD + `uniform vec4 uCShO; uniform vec3 uShSlant; in vec2 vUv; out vec4 o; void main(){ vec2 p=(vUv-.5)/uCShO.z+uCShO.xy; float tau=0.; const int N=10; float dy=uCl.z/float(N); float l=sqrt(1.+dot(uShSlant.xy,uShSlant.xy)); for(int i=0;i<N;i++){ float y=uCl.y+(float(i)+.5)*dy; vec3 q=vec3(p.x-uShSlant.x*(y-uShSlant.z),y,p.y-uShSlant.y*(y-uShSlant.z)); tau+=cloudD(q,covAt(q.xz),false)*dy; } tau*=uCl.w*min(l,4.); o=vec4(.07+.93*exp(-tau*.55)); }`, pick('tBase', 'tDetl', 'tNoise', 'uCl', 'uClW', 'uCShO', 'uShSlant'));

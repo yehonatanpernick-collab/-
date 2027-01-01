@@ -67,7 +67,11 @@ void main(){
   { float nv=abs(dot(N,V)); vec3 Nf=dot(N,V)<0.?-N:N; float F=.045+.955*pow5(1.-nv); vec3 R=reflect(-V,Nf); vec3 H=normalize(V+uSun); float nh=sat(dot(Nf,H)); vec3 refl=envSpec(R,.02)*F; refl+=uAirSun*sh*min(ggx(.0025,nh)*.25,2200.)*F; float a=mix(uCol.a,1.,F*.6); vec3 tint=uCol.rgb*(skyIrr(Nf)+uAirSun*sh*.25*abs(ndl)/PI); if(uLayer.z>.5){ refl*=.38; a*=.35; } c=refl+tint*a; alpha=a; }
   #else
   c=pbr(s,V,uSun,uAirSun,sh,uMoon,uAirMoon); c+=em; 
+  
+  #ifndef LIV
   c+=s.alb*(1.-s.metal)*uCabin*vec3(1.,.72,.46)*.05*(1.-.5*vAO)*step(.5,uLayer.z);
+  #endif
+
   #ifdef EMGLOW
   c+=EMGLOW;
   #endif
