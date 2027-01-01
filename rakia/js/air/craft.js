@@ -153,7 +153,8 @@ function bake(g, m) { // dequantise into airframe metres
 // The layer itself: everything that must stay crisp in front of the temporally filtered world
 export class AirLayer {
   constructor(eng) { this.e = eng; this.craft = null; this.extra = []; u('uAirSun', new THREE.Vector3()); u('uAirMoon', new THREE.Vector3()); u('uScr', new THREE.Vector2(1, 1)); u('uLayer', new THREE.Vector4(1, 1, 0, 0)); u('uCabin', 0); u('uAirDim', 1); this.cam = new THREE.PerspectiveCamera(60, 1, 0.1, 40000); this.near = 0.2; this.cockpit = false; }
-  resize(w, h, W, H) { this.t && this.t.dispose(); this.t = rt(W, H, { samples: this.e.q.msaa, depth: true }); U.uScr.value.set(1 / W, 1 / H); this.W = W; this.H = H; }
+  resize(w, h, W, H) { this.t && this.t.dispose(); this.t = rt(W, H, { samples: W * H > 1.6e6 && this.e.q.mp < 3 ? 2 : this.e.q.msaa, depth: true }); // so many pixels need fewer samples each
+    U.uScr.value.set(1 / W, 1 / H); this.W = W; this.H = H; }
   after(eng, dt, v) {
     const r = eng.r, c = this.cam; if (!this.craft && !this.extra.length) { v.air = null; return; }
     const y = this.craft ? eng.pos.y + this.craft.root.position.y : eng.pos.y, s = eng.sunAt(Math.max(y, 1)); const ic = eng.clouds ? eng.clouds.inS : 0; U.uAirSun.value.set(...s).multiplyScalar(1 - 0.93 * ic); U.uAirMoon.value.copy(U.uMoonE.value).multiplyScalar(1 - 0.9 * ic); U.uAirDim.value = 1 - ic * (0.22 + 0.36 * Math.min(1, U.uClW.value.z * 2)); // inside a cloud no sun reaches the aircraft
