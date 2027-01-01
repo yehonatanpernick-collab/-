@@ -29,17 +29,27 @@ export function rt(w, h, o = {}) {
 }
 // ---- loading with byte progress ----
 export const progress = { total: 0, done: 0, label: '', on: null };
+// Every binary file also has a twin written as plain text (base64, same name + .txt): some places a page can be opened from refuse binary files.
+const BIN = /\.(glb|bin)$/; let asText = false;
+function fromText(a) {
+  const T = new Uint8Array(128), A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'; for (let i = 0; i < 64; i++) T[A.charCodeAt(i)] = i; let n = a.length; while (n && (a[n - 1] === 61 || a[n - 1] < 33)) n--;
+  const o = new Uint8Array(Math.floor(n * 3 / 4)); for (let i = 0, j = 0; i < n; i += 4) { const v = T[a[i]] << 18 | T[a[i + 1]] << 12 | T[a[i + 2]] << 6 | T[a[i + 3]]; o[j++] = v >> 16; o[j++] = v >> 8; o[j++] = v; } return o;
+}
 export async function fetchBytes(url, size = 0) {
-  progress.total += size; let last = 0;
-  const bump = n => { progress.done += n - last; last = n; progress.on && progress.on(); };
-  for (let k = 0; ; k++) {
+  if (!BIN.test(url)) return download(url, size, 3); const good = b => { if (url.endsWith('.glb') ? b[0] !== 103 || b[1] !== 108 || b[2] !== 84 : size && b.length !== size) throw new Error(url + ' damaged'); return b; }; let first;
+  if (!asText) { try { return good(await download(url, size, 2)); } catch (e) { first = e; } }
+  try { const b = good(fromText(await download(url + '.txt', size, 2))); asText = true; return b; } catch (e) { throw first || e; }
+}
+async function download(url, size, tries) {
+  progress.total += size; let last = 0; const bump = n => { progress.done += n - last; last = n; progress.on && progress.on(); };
+  for (let k = 1; ; k++) {
     try {
-      const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status);
+      const r = await fetch(url); if (!r.ok) throw Object.assign(new Error(url + ' ' + r.status), { no: r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429 });
       if (!r.body || !r.body.getReader) { const b = await r.arrayBuffer(); bump(size || b.byteLength); return new Uint8Array(b); }
       const rd = r.body.getReader(), parts = []; let n = 0;
       for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; if (size) bump(Math.min(n, size)); }
       const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } if (size) bump(size); return out;
-    } catch (e) { if (k >= 2) throw e; last = 0; await new Promise(s => setTimeout(s, 500 * (k + 1))); }
+    } catch (e) { bump(0); if (e.no || k >= tries) throw e; await new Promise(s => setTimeout(s, 500 * k)); }
   }
 }
 const BM = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' };

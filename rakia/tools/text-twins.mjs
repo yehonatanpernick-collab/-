@@ -1,0 +1,5 @@
+// Writes a plain-text (base64) twin of every binary file the page loads, for places that refuse to serve binary files to visitors.
+// node tools/text-twins.mjs <output folder>      makes <output>/data/air/c172.glb.txt and so on; upload them next to the originals.
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, statSync } from 'fs'; import { join, dirname, relative } from 'path'; import { fileURLToPath } from 'url';
+const root = join(dirname(fileURLToPath(import.meta.url)), '..'), out = process.argv[2]; if (!out) { console.log('output folder?'); process.exit(1); } let n = 0, t = 0;
+const walk = d => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(glb|bin)$/.test(f)) { const q = join(out, relative(root, p) + '.txt'), s = readFileSync(p).toString('base64'); mkdirSync(dirname(q), { recursive: true }); writeFileSync(q, s); n++; t += s.length; } } }; walk(join(root, 'data')); console.log(n, 'files', (t / 1e6).toFixed(1), 'MB');
