@@ -5,8 +5,7 @@ export class World {
   async load(base, sizes) {
     const [raw, info] = await Promise.all([fetchBytes(base + 'map/height.bin', sizes.height), fetchBytes(base + 'map/world.json', 0)]);
     Object.assign(this, JSON.parse(new TextDecoder().decode(info)));
-    const w = new Worker(new URL('./heightWorker.js', import.meta.url));
-    const r = await new Promise((ok, bad) => { w.onmessage = e => ok(e.data); w.onerror = bad; w.postMessage(raw, [raw.buffer]); }); w.terminate();
+    const r = await new Promise((ok, bad) => { const w = new Worker(new URL('./heightWorker.js', import.meta.url), { type: 'module' }); w.onmessage = e => { ok(e.data); w.terminate(); }; w.onerror = e => { bad(e); w.terminate(); }; w.postMessage(raw); }).catch(async () => (await import('./heightDecode.js')).decodeHeights(raw));
     this.q = r.q; this.mn = r.mn; this.mx = r.mx;
     for (const a of this.airports) { const h = a.hdg * Math.PI / 180; a.ax = Math.sin(h); a.az = -Math.cos(h); a.px = -a.az; a.pz = a.ax; }
   }

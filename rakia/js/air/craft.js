@@ -1,7 +1,6 @@
 // The flown aircraft: loading, materials, moving parts. Drawn in its own multisampled HDR layer over the world.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { parseGLB } from './glb.js';
 import { U, u, pick, HEAD, Pass, rt, clamp, sat, mix, fetchBytes } from '../core.js';
 import { CONST, ATM, ATM_LUT, SHADOW, IRR, PBR } from '../render/glsl.js';
 import { AP_GLSL } from '../render/atmosphere.js';
@@ -88,10 +87,9 @@ export function airMaterial(o) { // o: {col:[r,g,b,a], metal, rough, coat, em:[]
   const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: fr, uniforms: un, defines: d, side: o.side ?? THREE.DoubleSide, transparent: !!o.glass || !!o.fade, depthWrite: !o.glass, blending: o.glass || o.fade ? THREE.CustomBlending : THREE.NoBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation });
   return m;
 }
-const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 export async function loadCraft(eng, key, spec, base, sizes) {
   const [bytes, info] = await Promise.all([fetchBytes(`${base}air/${key}.glb`, sizes[key] || 0), fetchBytes(`${base}air/${key}.json`, 0)]);
-  const g = await new Promise((ok, bad) => loader.parse(bytes.buffer, '', ok, bad)); return new Craft(eng, key, spec, g.scene, JSON.parse(new TextDecoder().decode(info)));
+  const g = await parseGLB(bytes); return new Craft(eng, key, spec, g.scene, JSON.parse(new TextDecoder().decode(info)));
 }
 const V3 = (a) => new THREE.Vector3(...a), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), vA = new THREE.Vector3(), vB = new THREE.Vector3();
 export class Craft {

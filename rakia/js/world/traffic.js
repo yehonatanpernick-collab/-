@@ -1,12 +1,10 @@
 // Moving life: cars on roads and avenues, ships with wakes, other aircraft in the air and on the aprons, birds.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { parseGLB } from '../air/glb.js';
 import { U, pick, fetchBytes, clamp, mix, sat } from '../core.js';
 import { VLIB, FLIB, solidMat, shadowMat } from '../render/solid.js';
 import { Geo, PropSet } from './props.js';
-const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-const glb = async (n, sizes) => { const b = await fetchBytes(`./data/props/${n}.glb`, sizes[n] || 0); return (await new Promise((ok, bad) => loader.parse(b.buffer, '', ok, bad))).scene; };
+const glb = async (n, sizes, small) => { const b = await fetchBytes(`./data/props/${n}.glb`, sizes[n] || 0); return (await parseGLB(b, small)).scene; };
 const W = [1, 0.95, 0.85], R = [1, 0.03, 0.02], G = [0.03, 1, 0.25];
 // one textured ship type, instanced; flat shading from derivatives
 class ShipSet {
@@ -29,7 +27,7 @@ function birdGeo() { const g = new Geo(), K = [0.75, 0.75, 0.74, 0.9], B = [0.12
 export class Traffic {
   constructor(eng, wd, L) { this.e = eng; this.wd = wd; this.L = L; this.t = 0; this.k = eng.q.trees < 0.5 ? 0.4 : eng.q.trees < 1 ? 0.7 : 1; }
   async load(D, st, sizes) {
-    const e = this.e, wd = this.wd, [car, cargo, yacht, b7, mil, ces, f35] = await Promise.all(['carrier', 'cargo', 'yacht', 'lo_b789', 'lo_miljet', 'lo_c172', 'lo_f35'].map(n => glb(n, sizes)));
+    const e = this.e, wd = this.wd, [car, cargo, yacht, b7, mil, ces, f35] = await Promise.all(['carrier', 'cargo', 'yacht', 'lo_b789', 'lo_miljet', 'lo_c172', 'lo_f35'].map(n => glb(n, sizes, e.q.tex)));
     this.ships = []; const C = this.carrier = { x: -9400, z: 27200, yaw: 0.9, y: 0 }; this.cs = e.add(new ShipSet(e, car, 2, { k: 27.5, y: -13.5, turn: Math.PI, gain: 1.15, glow: 0.3, metal: 0.2 })); this.cs.items.push(C); this.cg = e.add(new ShipSet(e, cargo, 10, { k: 2.2, y: -7, turn: -Math.PI / 2, metal: 0.2, glow: 0.3 })); this.yt = e.add(new ShipSet(e, yacht, 24, { k: 1, y: 0, turn: 0, metal: 0.1, gain: 1.1, glow: 0.3 }));
     const lane = [[-31000, -14000, -29000, 24000], [-29000, 26000, 20000, 31500], [29000, 24000, 30500, -28000], [24000, -30500, -22000, -31000], [-27500, 8000, -12000, 29500]]; this.lanes = lane; lane.forEach((l, i) => { for (const f of [0.25, 0.7]) { const s = { lane: l, f: (f + i * 0.13) % 1, v: 8 + i, x: 0, z: 0, yaw: 0, y: 0, wk: [900, 17, 3.2, 90] }; this.cg.items.push(s); this.ships.push(s); } });
     let s = 77; const r = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff; const sea = (cx, cz, R, n, cb) => { for (let i = 0, k = 0; i < n * 40 && k < n; i++) { const a = r() * 6.283, d = R * Math.sqrt(r()), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (wd.heightFast(x, z) < -4 && wd.heightFast(x + 260, z) < -2 && wd.heightFast(x - 260, z) < -2 && wd.heightFast(x, z + 260) < -2 && wd.heightFast(x, z - 260) < -2) { cb(x, z); k++; } } };

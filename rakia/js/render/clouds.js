@@ -53,7 +53,7 @@ export class Clouds {
     this.sh = rt(512, 512, { format: THREE.RedFormat }); this.pSh = new Pass(CONST + CLOUD + `uniform vec4 uCShO; uniform vec3 uShSlant; in vec2 vUv; out vec4 o; void main(){ vec2 p=(vUv-.5)/uCShO.z+uCShO.xy; float tau=0.; const int N=10; float dy=uCl.z/float(N); float l=sqrt(1.+dot(uShSlant.xy,uShSlant.xy)); for(int i=0;i<N;i++){ float y=uCl.y+(float(i)+.5)*dy; vec3 q=vec3(p.x-uShSlant.x*(y-uShSlant.z),y,p.y-uShSlant.y*(y-uShSlant.z)); tau+=cloudD(q,covAt(q.xz),false)*dy; } tau*=uCl.w*min(l,4.); o=vec4(.07+.93*exp(-tau*.55)); }`, pick('tBase', 'tDetl', 'tNoise', 'uCl', 'uClW', 'uCShO', 'uShSlant'));
     U.tCSh.value = this.sh.texture; this.div = q.div; this.wind = new THREE.Vector2(6, 3); this.off = new THREE.Vector2(0, 0);
     // density at the camera for turbulence, white-out and rain
-    this.probe = rt(1, 1, { type: THREE.FloatType, min: THREE.NearestFilter, mag: THREE.NearestFilter }); this.pPr = new Pass(CONST + CLOUD + `uniform vec3 uCam; out vec4 o; void main(){ float s=0.; for(int i=0;i<5;i++){ vec3 p=uCam+vec3(sin(float(i)*2.4),.2*float(i)-.4,cos(float(i)*2.4))*18.; s+=cloudD(p,covAt(p.xz),true); } o=vec4(s/5.,covAt(uCam.xz),0.,1.); }`, pick('tBase', 'tDetl', 'tNoise', 'uCl', 'uClW', 'uCam')); this.pb = new Float32Array(4); this.inCloud = 0; this.cover = 0;
+    this.probe = rt(1, 1, { type: THREE.UnsignedByteType, min: THREE.NearestFilter, mag: THREE.NearestFilter }); this.pPr = new Pass(CONST + CLOUD + `uniform vec3 uCam; out vec4 o; void main(){ float s=0.; for(int i=0;i<5;i++){ vec3 p=uCam+vec3(sin(float(i)*2.4),.2*float(i)-.4,cos(float(i)*2.4))*18.; s+=cloudD(p,covAt(p.xz),true); } o=vec4(s/5.,covAt(uCam.xz),0.,1.); }`, pick('tBase', 'tDetl', 'tNoise', 'uCl', 'uClW', 'uCam')); this.pb = new Uint8Array(4); this.inCloud = 0; this.cover = 0;
   }
   resize(w, h) { const a = this.w = Math.max(32, Math.round(w / this.div)), b = this.h = Math.max(32, Math.round(h / this.div)); for (const k of ['a', 'b', 'c']) { this[k] && this[k].dispose(); this[k] = rt(a, b, { count: 2 }); this[k].textures[1].minFilter = this[k].textures[1].magFilter = THREE.LinearFilter; } this.res.uniforms.uR.value.set(a, b); this.reset = 1; }
   before(eng, dt) {
@@ -62,7 +62,7 @@ export class Clouds {
   }
   after(eng, dt) {
     const r = eng.r; U.uFr.value = eng.frame; this.march.render(r, this.a); const f = this.res.uniforms; f.tC.value = this.a.textures[0]; f.tD.value = this.a.textures[1]; f.tHC.value = this.b.textures[0]; f.tHD.value = this.b.textures[1]; f.uReset.value = this.reset || eng.post.reset ? 1 : 0; this.age = f.uReset.value ? 0 : (this.age || 0) + 1; f.uAl.value = 1 / (this.age + 1); this.res.render(r, this.c);[this.b, this.c] = [this.c, this.b]; U.tCloud.value = this.b.textures[0]; U.tCloudD.value = this.b.textures[1]; this.reset = 0;
-    if (!this.busy && eng.frame % 6 === 0) { this.busy = true; this.pPr.render(r, this.probe); r.readRenderTargetPixelsAsync(this.probe, 0, 0, 1, 1, this.pb).then(() => { this.inCloud = this.pb[0]; this.cover = this.pb[1]; this.busy = false; }, () => { this.busy = false; }); }
+    if (!this.busy && eng.frame % 6 === 0) { this.busy = true; this.pPr.render(r, this.probe); r.readRenderTargetPixelsAsync(this.probe, 0, 0, 1, 1, this.pb).then(() => { this.inCloud = this.pb[0] / 255; this.cover = this.pb[1] / 255; this.busy = false; }, () => { this.busy = false; }); }
   }
 }
 export async function install(eng) { return eng.clouds = eng.add(new Clouds(eng)); }

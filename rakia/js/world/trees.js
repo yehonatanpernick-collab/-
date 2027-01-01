@@ -6,7 +6,7 @@ const CS = 512, ST = 9.6, NG = Math.floor(CS / ST);
 export class Trees {
   constructor(eng, wd) { this.e = eng; this.wd = wd; this.map = new Map(); this.free = []; this.extra = new Map(); this.q = eng.q.trees; this.R = eng.q.treeDist; }
   async load(base, sizes) {
-    const q = this.e.q, S = q.meso >= 1024 ? 1024 : 512, o = S < 1024 ? { resizeWidth: S, resizeHeight: S, resizeQuality: 'high' } : {}; const get = k => Promise.all(Array.from({ length: 8 }, (_, i) => bitmap(`${base}trees/tree${i}${k}.webp`, sizes[`tree${i}${k}`] || 0, o)));
+    const q = this.e.q, S = q.meso >= 1024 ? 1024 : 512, o = S < 1024 ? S : 0; const get = k => Promise.all(Array.from({ length: 8 }, (_, i) => bitmap(`${base}trees/tree${i}${k}.webp`, sizes[`tree${i}${k}`] || 0, o)));
     const [c, n, j] = await Promise.all([get('c'), get('n'), fetch(base + 'trees/trees.json').then(r => r.json())]); this.info = j; const mk = (im, srgb) => { const t = arrayTexture(this.e.r, im, S, { srgb, aniso: 2 }), gl = this.e.gl; gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.e.r.properties.get(t).__webglTexture); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAX_LOD, 5); this.e.r.resetState(); return t; }; u('tTreeC').value = mk(c, true); u('tTreeN').value = mk(n, false); for (const b of [...c, ...n]) b.close && b.close(); u('uTK').value = j.map(x => x.k); u('uTreeR', new THREE.Vector4(this.R, 0, 0, 0)); this.build();
   }
   // keep-out map: rivers and roads, 32 m grid of signed distances

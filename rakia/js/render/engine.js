@@ -28,8 +28,8 @@ export class Engine {
     this.atm = new Atmosphere(r, preset); this.post = new Post(r, preset); this.planes = Array.from({ length: 5 }, () => new THREE.Vector4()); this.vp = new THREE.Matrix4(); this.vpU = new THREE.Matrix4(); this.prevVP = new THREE.Matrix4(); this.tmp = new THREE.Matrix4(); this.shadows = new Shadows(this); this.agl = 1000;
   }
   async textures(base, sizes) { // ground layers
-    const r = this.r, q = this.q, s = sizes; const lay = async (pre, n, ext, size, full) => Promise.all(Array.from({ length: n }, (_, i) => bitmap(`${base}tex/${pre}${i}.${ext}`, s[pre + i], size < full ? { resizeWidth: size, resizeHeight: size, resizeQuality: 'high' } : {})));
-    const [meso, micro, farm, farmT, A, B, C, sdf] = await Promise.all([lay('meso', 8, 'webp', q.meso, 1024), lay('micro', 8, 'jpg', q.micro, 1024), bitmap(base + `tex/farm${q.farm}k.webp`, s['farm' + q.farm + 'k']), bitmap(base + 'tex/farmtrees.png', s.farmtrees), bitmap(base + 'map/ctlA.webp', s.ctlA), bitmap(base + 'map/ctlB.webp', s.ctlB), bitmap(base + 'map/ctlC.webp', s.ctlC), bitmap(base + 'map/sdf.webp', s.sdf)]);
+    const r = this.r, q = this.q, s = sizes; const lay = async (pre, n, ext, size, full) => Promise.all(Array.from({ length: n }, (_, i) => bitmap(`${base}tex/${pre}${i}.${ext}`, s[pre + i], size < full ? size : 0)));
+    const [meso, micro, farm, farmT, A, B, C, sdf] = await Promise.all([lay('meso', 8, 'webp', q.meso, 1024), lay('micro', 8, 'jpg', q.micro, 1024), bitmap(base + `tex/farm${q.farm}k.webp`, s['farm' + q.farm + 'k']), bitmap(base + 'tex/farmtrees.png', s.farmtrees), bitmap(base + 'map/ctlA.webp', s.ctlA), bitmap(base + 'map/ctlB.webp', s.ctlB), bitmap(base + 'map/ctlC.webp', s.ctlC), bitmap(base + 'map/sdf.webp', s.sdf, q.sdf || 0)]);
     u('tMeso', arrayTexture(r, meso, q.meso, { srgb: true, aniso: q.aniso })); u('tMicro', arrayTexture(r, micro, q.micro, { aniso: q.aniso })); u('tFarm', imageTexture(r, farm, { srgb: true, aniso: q.aniso })); u('tFarmT', imageTexture(r, farmT, {})); this.ctlC = bitmapPixels(C, 1024, 1024); this.ctlA = bitmapPixels(A, 1024, 1024); this.farmTreePx = bitmapPixels(farmT, 512, 512);
     u('tCtl', arrayTexture(r, [A, B, C], 2048, { aniso: 1 })); U.tCtl.value && this.clampArr(U.tCtl.value); u('tSdf', imageTexture(r, sdf, { repeat: false, aniso: 4 })); this.sdfPx = bitmapPixels(sdf, 2048, 2048); for (const b of [...meso, ...micro, farm, farmT, A, B, C, sdf]) b.close && b.close();
   }
@@ -37,7 +37,7 @@ export class Engine {
   setWorld(world) { this.wd = world; setupAirfields(world, this); this.terrain = new Terrain(this.r, world, this.q); this.world.add(this.terrain.mesh); }
   add(m) { this.modules.push(m); return m; }
   resize(w, h) { // css pixels * dpr already applied
-    const H = Math.min(h, this.q.maxH), W = Math.round(w * H / h); this.W = W; this.H = H; this.r.setSize(W, H, false); this.setScale(this.scale, true);
+    const k = Math.min(1, Math.sqrt(this.q.mp * 1e6 / (w * h))), H = Math.round(h * k), W = Math.round(w * k); this.W = W; this.H = H; this.r.setSize(W, H, false); this.setScale(this.scale, true);
   }
   setScale(s, force) { const w = Math.max(64, Math.round(this.W * s)), h = Math.max(64, Math.round(this.H * s)); if (!force && Math.abs(w - this.w) < 4) return; this.scale = s; this.w = w; this.h = h; if (this.sceneRT) { this.sceneRT.depthTexture.dispose(); this.sceneRT.dispose(); } const t = this.sceneRT = rt(w, h, { depth: true, min: THREE.NearestFilter, mag: THREE.NearestFilter }); t.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); u('tScene', null).value = t.texture; u('tDepth', null).value = t.depthTexture; this.post.size(this.W, this.H, w, h); for (const m of this.modules) m.resize && m.resize(w, h, this.W, this.H); this.cam.aspect = this.W / this.H; }
   // sun and moon from local solar time; day length is real, seasons are not

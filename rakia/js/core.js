@@ -42,7 +42,13 @@ export async function fetchBytes(url, size = 0) {
     } catch (e) { if (k >= 2) throw e; last = 0; await new Promise(s => setTimeout(s, 500 * (k + 1))); }
   }
 }
-export async function bitmap(url, size, opt) { const b = await fetchBytes(url, size); return createImageBitmap(new Blob([b]), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', ...opt }); }
+const BM = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' };
+// Picture bytes to an ImageBitmap of the wanted size; browsers without resize support go through a canvas.
+export async function decode(blob, size = 0) {
+  let b; try { b = await createImageBitmap(blob, size ? { ...BM, resizeWidth: size, resizeHeight: size, resizeQuality: 'high' } : BM); } catch { b = await createImageBitmap(blob); }
+  if (size && b.width !== size) { const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, size, size); b.close && b.close(); b = c; } return b;
+}
+export async function bitmap(url, bytes, size = 0) { return decode(new Blob([await fetchBytes(url, bytes)]), size); }
 export function bitmapPixels(bm, w = bm.width, h = bm.height) { const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }); const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bm, 0, 0, w, h); return x.getImageData(0, 0, w, h).data; }
 // 2D array texture filled layer by layer from images, with GPU mipmaps
 export function arrayTexture(renderer, images, size, { srgb = false, aniso = 4 } = {}) {
