@@ -53,7 +53,7 @@ function place() {
   else { const [x, z] = d.car, n = world.nearRoad(x, z, 1400, 4) || world.nearRoad(x, z, 4000, 6) || { x, z, dx: 0, dz: -1, road: { w: 6 } }; const o = n.road.c < 2 ? 0 : laneOf(n.road) * (d.left ? -1 : 1); car.place(n.x - n.dz * o, n.z + n.dx * o, Math.atan2(-n.dx, -n.dz)); }
   if (!car.spawn0) car.spawn0 = 1; camSnap(); traffic && (traffic.warm = 0);
 }
-const laneOf = r => r.w * (r.c < 4 ? .13 : .25); // centre of the inner lane
+const laneOf = r => r.w * (r.c < 4 ? .13 : r.w < 9 ? .1 : .2); // centre of the inner lane
 function respawn() { if (!car) return; if (race && race.state !== 'end') { const i = race.i, p = i ? race.cps[i - 1] : null, n = race.cps[i]; if (!p) { car.place(...race.start); } else { const a = Math.atan2(-(n.x - p.x), -(n.z - p.z)); if (car.s.type === 'plane') car.place(p.x, p.z, a, p.y, race.vr * .8); else { const q = race.path.project(p.x, p.z)[0], A = race.path.at(q), B = race.path.at(q + 6); car.place(A[0], A[1], Math.atan2(-(B[0] - A[0]), -(B[1] - A[1]))); } } } else if (car.s.type === 'plane' || !car.safe) place(); else { const n = world.nearRoad(car.pos.x, car.pos.z, 600, 6); n ? (o => car.place(n.x - n.dz * o, n.z + n.dx * o, Math.atan2(-n.dx, -n.dz)))(n.road.c < 2 ? 0 : laneOf(n.road) * (WORLDS[S.world].left ? -1 : 1)) : car.place(...car.safe); } respawnT = 0; camSnap(); }
 function camSnap() { camP.set(0, 0, 0); camT.copy(car.pos); cam.userData.snap = 1; shake = 0; }
 

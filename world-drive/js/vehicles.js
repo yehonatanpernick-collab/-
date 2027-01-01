@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { gltf } from './world.js';
 import { puffTex } from './sky.js';
+import { contact } from './contact.js';
 const { clamp, lerp, damp } = T.MathUtils;
 const G = 9.81, V = () => new T.Vector3();
 
@@ -65,7 +66,7 @@ const _y = new T.Vector3(0, 1, 0), _t1 = V(), _t2 = V(), _t3 = V();
 
 // --------------------------------------------------------------- shared base
 export class Vehicle {
-  constructor(spec, model, world, fx) { this.s = spec; this.m = model; this.w = world; this.fx = fx; this.obj = new T.Group(); this.tilt = new T.Group(); this.obj.add(this.tilt); this.tilt.add(model.root); this.pos = this.obj.position; this.q = this.obj.quaternion; this.vel = V(); this.yaw = 0; this.speed = 0; this.in = { thr: 0, brk: 0, str: 0, hb: 0, pitch: 0, roll: 0, yaw: 0 }; this.crash = 0; this.rpm = .2; this.gearN = 1; this.slip = 0; this.air = 0; this.gload = 1; this.acc = 0; const b = new T.Box3().setFromObject(model.root); this.size = b.getSize(V()); }
+  constructor(spec, model, world, fx) { this.s = spec; this.m = model; this.w = world; this.fx = fx; this.obj = new T.Group(); this.tilt = new T.Group(); this.obj.add(this.tilt); this.tilt.add(model.root); this.pos = this.obj.position; this.q = this.obj.quaternion; this.vel = V(); this.yaw = 0; this.speed = 0; this.in = { thr: 0, brk: 0, str: 0, hb: 0, pitch: 0, roll: 0, yaw: 0 }; this.crash = 0; this.rpm = .2; this.gearN = 1; this.slip = 0; this.air = 0; this.gload = 1; this.acc = 0; const b = new T.Box3().setFromObject(model.root); this.size = b.getSize(V()); if (spec.type !== 'plane') this.obj.add(contact(this.size.x * (spec.type === 'car' ? 1.12 : .75), this.size.z * (spec.type === 'car' ? 1.08 : .95))); }
   color(c) { for (const m of this.m.paint) m.color.set(c); }
   fwd(o = V()) { return o.set(0, 0, -1).applyQuaternion(this.q); }
 }
