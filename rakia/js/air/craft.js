@@ -61,7 +61,7 @@ void main(){
   // widen highlights where the normal changes quickly so they do not sparkle
   { vec3 a=dFdx(N),b=dFdy(N); float k=min(.18,.35*(dot(a,a)+dot(b,b))); s.rough=sqrt(sqrt(min(1.,pow(s.rough,4.)+k))); }
   s.N=N; s.Ng=Ng; vec3 wp=vec3(vRp.x,vRp.y+uCam.y,vRp.z)+vec3(uCam.x,0.,uCam.z); float ndl=dot(Ng,uSun); float sh=0.; 
-  if(uAirSun.r>1e-5){ sh=uM.y<0.?1.:cloudShadow(wp)*terrShadow(wp); if(sh>.0) sh*=csm(vRp+Ng*(.012+.0006*dist),sat(ndl)); }
+  if(uAirSun.r>1e-5){ sh=uM.y<0.?1.:mix(1.,cloudShadow(wp),.55)*terrShadow(wp); /* some sun always reaches the star of the show */ if(sh>.0) sh*=csm(vRp+Ng*(.012+.0006*dist),sat(ndl)); }
   vec3 c;
   #ifdef GLASS
   { float nv=abs(dot(N,V)); vec3 Nf=dot(N,V)<0.?-N:N; float F=.045+.955*pow5(1.-nv); vec3 R=reflect(-V,Nf); vec3 H=normalize(V+uSun); float nh=sat(dot(Nf,H)); vec3 refl=envSpec(R,.02)*F; refl+=uAirSun*sh*min(ggx(.0025,nh)*.25,2200.)*F; float a=mix(uCol.a,1.,F*.6); vec3 tint=uCol.rgb*(skyIrr(Nf)+uAirSun*sh*.25*abs(ndl)/PI); if(uLayer.z>.5){ refl*=.38; a*=.35; } c=refl+tint*a; alpha=a; }

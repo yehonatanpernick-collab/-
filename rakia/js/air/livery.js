@@ -5,7 +5,7 @@ export const LIVERY = {
   // light trainer: white, navy belly sweep, orange line
   c172: `
   vec3 navy=vec3(.010,.032,.115),orange=vec3(.80,.145,.012),white=vec3(.78,.79,.80);
-  float z=a.z,y=a.y; float ax=abs(a.x); s.alb=white; s.rough=.34; s.coat=1.;
+  float z=a.z,y=a.y; float ax=abs(a.x); s.alb=white; s.rough=.34; s.coat=1.; s.metal=0.;
   if(ax<.75&&y<.62&&z<5.4||z>3.4&&ax<.3){ float yc=-.20+.030*(z+2.1)+.016*max(z-.2,0.)*max(z-.2,0.); float w=.030+.016*sat((z+1.)*.3); float d=y-yc; s.alb=mix(s.alb,navy,ed(-d)); s.alb=mix(s.alb,orange,ed(w-abs(d-.055-w))); }
   if(z>3.3&&y>.13&&ax<.3){ float d=(z-3.98)-.52*(y-.2); s.alb=mix(s.alb,navy,ed(d-.10)); s.alb=mix(s.alb,orange,ed(.055-abs(d+.0))); s.alb=mix(s.alb,white,ed(.02-abs(d-.10))); }
   if(ax>1.&&y>.5){ float d=ax-4.55-(z-.3)*.25; s.alb=mix(s.alb,navy,ed(d-.13)); s.alb=mix(s.alb,orange,ed(.05-abs(d))); if(n.y<-.4)s.alb*=.97; }
