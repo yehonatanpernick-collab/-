@@ -6,9 +6,8 @@ export class Safe {
   constructor(g, canvas) {
     this.g = g; this.seen = performance.now(); this.q = ''; try { this.tab = sessionStorage.getItem(TAB) || String(Math.random()).slice(2, 9); sessionStorage.setItem(TAB, this.tab); } catch { this.tab = 'x'; }
     document.addEventListener('visibilitychange', () => { this.seen = performance.now(); if (document.hidden) { put(null); g.snap(); } else if (g.lost) this.again(); else this.beat(); }); addEventListener('pagehide', () => { put(null); g.snap(); });
-    this.attach(canvas);
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lostNow(); });
   }
-  attach(canvas) { canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (canvas.isConnected) this.lostNow(); /* one we let go of ourselves does not count */ }); }
   // a mark that exists only while the page is alive and in view; finding it at the start means the last run died in front of the player
   beat() { if (this.q && !document.hidden) put({ tab: this.tab, q: this.q, t: Date.now() }); }
   start(q) { const m = get(); if (m && ORDER.includes(m.q) && (m.tab === this.tab || Date.now() - m.t > 15000)) { if (store.cfg.quality === 'auto') { this.lighter(m.q); q = store.auto; this.note = 1; } else this.note = 2; } this.q = q; this.beat(); return q; }

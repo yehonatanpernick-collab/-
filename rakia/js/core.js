@@ -84,3 +84,26 @@ export function imageTexture(renderer, im, { srgb = false, aniso = 4, repeat = t
 export const clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t, sat = x => x < 0 ? 0 : x > 1 ? 1 : x;
 export const smooth = (a, b, x) => { x = sat((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+
+// Every object made on the graphics chip is noted, so that a change of graphics can empty the one context completely
+// before filling it again. A phone has no memory for a second context next to the first: it closes the page instead.
+export function tracked(gl) {
+  if (gl.rakiaWipe) return gl.rakiaWipe;
+  const live = ['Texture', 'Buffer', 'Framebuffer', 'Renderbuffer', 'Program', 'Shader', 'VertexArray', 'Sampler', 'Query', 'TransformFeedback'].map(k => {
+    const set = new Set(), make = gl['create' + k].bind(gl), del = gl['delete' + k].bind(gl);
+    gl['create' + k] = (...a) => { const o = make(...a); if (o) set.add(o); return o; }; gl['delete' + k] = o => { set.delete(o); del(o); }; return { set, del };
+  });
+  const wipe = () => {
+    gl.useProgram(null); gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindRenderbuffer(gl.RENDERBUFFER, null); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null);
+    for (const t of [gl.ARRAY_BUFFER, gl.ELEMENT_ARRAY_BUFFER, gl.PIXEL_PACK_BUFFER, gl.PIXEL_UNPACK_BUFFER, gl.UNIFORM_BUFFER, gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, gl.TRANSFORM_FEEDBACK_BUFFER]) gl.bindBuffer(t, null);
+    for (let i = gl.getParameter(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS) - 1; i >= 0; i--) { gl.activeTexture(gl.TEXTURE0 + i); for (const t of [gl.TEXTURE_2D, gl.TEXTURE_CUBE_MAP, gl.TEXTURE_3D, gl.TEXTURE_2D_ARRAY]) gl.bindTexture(t, null); gl.bindSampler(i, null); }
+    for (const { set, del } of live) { for (const o of set) del(o); set.clear(); }
+    for (const c of [gl.BLEND, gl.CULL_FACE, gl.DEPTH_TEST, gl.SCISSOR_TEST, gl.STENCIL_TEST, gl.POLYGON_OFFSET_FILL, gl.SAMPLE_ALPHA_TO_COVERAGE, gl.RASTERIZER_DISCARD]) gl.disable(c);
+    gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ZERO); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.colorMask(true, true, true, true); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1);
+    for (const [k, v] of [[gl.UNPACK_ALIGNMENT, 4], [gl.UNPACK_FLIP_Y_WEBGL, false], [gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false], [gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL], [gl.UNPACK_ROW_LENGTH, 0], [gl.UNPACK_IMAGE_HEIGHT, 0], [gl.UNPACK_SKIP_PIXELS, 0], [gl.UNPACK_SKIP_ROWS, 0], [gl.UNPACK_SKIP_IMAGES, 0], [gl.PACK_ALIGNMENT, 4]]) gl.pixelStorei(k, v);
+    gl.flush(); return live.reduce((n, l) => n + l.set.size, 0);
+  };
+  wipe.count = () => live.reduce((n, l) => n + l.set.size, 0); return (gl.rakiaWipe = wipe);
+}
+// things shared by every renderer: let the old one forget them
+export const forgetShared = () => tri.dispose();

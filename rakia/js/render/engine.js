@@ -1,6 +1,6 @@
 // Renderer core: owns the WebGL context, all passes, and the frame order.
 import * as THREE from 'three';
-import { Pass, rt, U, u, pick, bitmap, bitmapPixels, arrayTexture, imageTexture, pixelTexture, WORLD, clamp, sat, smooth, mix } from '../core.js';
+import { Pass, rt, U, u, pick, bitmap, bitmapPixels, arrayTexture, imageTexture, pixelTexture, WORLD, clamp, sat, smooth, mix, tracked } from '../core.js';
 import { Atmosphere, sunTransCPU } from './atmosphere.js';
 import { Terrain } from './terrain.js';
 import { Post } from './post.js';
@@ -20,7 +20,7 @@ const solid = (r, rgba, type = THREE.HalfFloatType) => { const t = rt(1, 1, { ty
 export class Engine {
   constructor(canvas, preset) {
     this.q = preset; const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, depth: false, stencil: false, alpha: false, powerPreference: 'high-performance' });
-    r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.autoClear = false; r.debug.checkShaderErrors = true; r.info.autoReset = false; const gl = this.gl = r.getContext();
+    r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.autoClear = false; r.debug.checkShaderErrors = true; r.info.autoReset = false; const gl = this.gl = r.getContext(); this.wipe = tracked(gl);
     if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('no-float-targets'); gl.getExtension('OES_texture_float_linear');
     this.cam = new THREE.PerspectiveCamera(60, 1, 1, 400000); this.pos = new THREE.Vector3(0, 1000, 0); this.prev = new THREE.Vector3(); this.world = new THREE.Scene(); this.world.matrixWorldAutoUpdate = true; this.root = new THREE.Group(); this.world.add(this.root); this.frame = 0; this.modules = []; this.time = 0; this.scale = preset.scale; this.haze = 1;
     u('tNoise', noiseTexture(r)); u('uShP', new THREE.Vector4(0.0005, 0, 0, 0.0008)); u('uShM', [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()]); u('uCShO', new THREE.Vector4(0, 0, 0, 0)); u('uShSlant', new THREE.Vector3()); u('uClH', new THREE.Vector2(1500, 1500));

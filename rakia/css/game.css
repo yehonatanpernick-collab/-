@@ -141,6 +141,7 @@ kbd{font:600 14px Heebo,sans-serif;background:var(--ink);color:#14202a;border-ra
 .pick .act{display:flex;gap:10px;align-items:center}.pick .sw{margin:0}.pick .cta{min-width:150px}
 @container stage (max-height:520px){.pick .air h2{font-size:38px}.pick .air .role{font-size:15px;margin-bottom:4px}.pick .stat{grid-template-columns:60px 110px;gap:3px 8px;font-size:13px}}
 @container stage (max-width:760px) and (orientation:portrait){.pick .act{width:100%}.pick .act .cta{flex:1}}
+#fade.busy{pointer-events:auto}
 #fade.busy::after{content:'טוען את הגרפיקה';position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:700;color:#f6f2e8}
 #load .sec{margin-top:12px;pointer-events:auto}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

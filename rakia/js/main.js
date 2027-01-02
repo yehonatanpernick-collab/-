@@ -1,10 +1,10 @@
 // The game: loading, the loop, flight modes and everything that ties the modules together.
 import * as THREE from 'three';
-import { U, progress, fetchBytes, clamp, mix, sat, smooth } from './core.js';
+import { U, progress, fetchBytes, clamp, mix, sat, smooth, forgetShared } from './core.js';
 import { Engine } from './render/engine.js';
 import { PRESETS, guess, Pace } from './quality.js';
 import { World } from './world/world.js';
-import { AirLayer, loadCraft } from './air/craft.js';
+import { AirLayer, loadCraft, depthMat } from './air/craft.js';
 import { FLEET, ORDER } from './air/fleet.js';
 import { Flight } from './sim/flight.js';
 import { Air } from './game/air.js';
@@ -34,7 +34,7 @@ class Game {
     const c0 = store.last.craft in FLEET ? store.last.craft : 'c172'; let need = 0; for (const k in sizes) { if (/^(c172|p51|miljet|b789|f35)$/.test(k) && k !== c0) continue; if (k === `farm${q.farm === 4 ? 2 : 4}k`) continue; need += sizes[k]; } const show = () => { const f = Math.min(1, progress.done / need); bar.style.width = (f * 88).toFixed(1) + '%'; if (f < 1) msg(`טוען את האיים, ${(progress.done / 1e6).toFixed(0)} מתוך ${(need / 1e6).toFixed(0)} מגה`); }; progress.on = show;
     const eng = () => this.eng;
     const wd = this.wd = new World(), base = './data/'; const pre = loadCraftBytes(c0, sizes); this.land0 = wd.load(base, sizes).then(() => wd); this.sizes = sizes;
-    this.cam = new Cam(wd); this.hud = new Hud($('#hud'), wd); this.ui = new UI(this); this.touch = new Touch(this.inp); if (this.guard.note === 2) this.offerAuto();
+    this.cam = new Cam(wd); this.hud = new Hud($('#hud'), wd); this.ui = new UI(this); this.touch = new Touch(this.inp); if (this.guard.note === 2) this.offerAuto(); if (store.gfxStep) { store.gfxFail = store.gfxStep; delete store.gfxStep; store.save(); } /* the page went away in the middle of a change: keep where */
     await this.gfx(q, () => { msg('בונה ערים ויערות'); bar.style.width = '91%'; }); msg('מתדלק'); bar.style.width = '95%'; await pre; await this.setCraft(c0); this.resize(); addEventListener('resize', () => this.resize()); this.weather.set('fair'); eng().setSky(17.3); await frame();
     this.demo(); for (let i = 0; i < 2; i++) { this.tick(0.016); await frame(); }
     this.ready = 1;
@@ -55,21 +55,23 @@ bar.style.width = '100%'; $('#load').classList.add('out'); setTimeout(() => $('#
   async applyGraphics() {
     const q = this.wanted(); if (!PRESETS[q] || this.busyGfx || !this.ready || this.lost) return;
     if (q === this.qk) { this.pace = new Pace(this.eng, () => this.heavy()); this.eng.setScale(PRESETS[q].scale); this.eng.lite(0); return; }
-    const cover = $('#fade'), keep = { craft: this.key, hour: this.eng.hour, w: this.weather.cur, over: this.weather.w, f: this.f, spec: this.spec, seen: this.eng.air.craft.root.visible }; this.busyGfx = 1; this.snap(); cover.classList.add('on', 'busy'); await new Promise(r => setTimeout(r, 380));
+    const cover = $('#fade'), keep = { craft: this.key, hour: this.eng.hour, w: this.weather.cur, over: this.weather.w, f: this.f, spec: this.spec, seen: this.eng.air.craft.root.visible }; this.snap(); this.busyGfx = 1; cover.classList.add('on', 'busy'); const from = this.qk, note = step => { store.gfxStep = { from, to: q, step }; store.save(); }; note('התחלה'); await new Promise(r => setTimeout(r, 380));
     try {
       const raced = this.race && this.riv; this.noRivals(); for (const k in this.crafts) { const c = this.crafts[k]; c.cock.dispose(); c.dispose(); } this.crafts = {};
-      const r = this.eng.r; r.dispose(); r.forceContextLoss(); const old = $('#c'), c = old.cloneNode(); old.replaceWith(c); this.inp.attach(c); this.guard.attach(c); for (const k in U) U[k].value = null; /* the same slots, filled anew */
-      this.qk = q; this.guard.q = q; this.guard.beat(); this.key = null; await this.gfx({ ...PRESETS[q] }); await this.setCraft(keep.craft); this.f = keep.f; this.spec = keep.spec;
+      note('פינוי'); const old = this.eng, wipe = old.wipe; forgetShared(); depthMat.dispose(); old.r.dispose(); wipe(); for (const k in U) U[k].value = null; /* the same slots, filled anew */
+      this.eng = this.fx = this.weather = this.tr = this.cn = this.pace = null; this.air.solids = null; this.air.decks = []; await new Promise(r => setTimeout(r, 700)); /* the chip gives the memory back in its own time */
+      note('טעינה'); this.qk = q; this.guard.q = q; this.guard.beat(); this.key = null; await this.gfx({ ...PRESETS[q] }); note('מטוס'); await this.setCraft(keep.craft); this.f = keep.f; this.spec = keep.spec;
+      note('תמונה');
       this.resize(); this.eng.setSky(keep.hour); this.weather.set(keep.w, keep.over); this.eng.air.craft.root.visible = keep.seen; this.eng.post.reset = 1; if (raced) await this.rivals(this.race.R);
       for (let i = 0; i < 4; i++) { this.eng.post.reset = i < 2; this.tick(0.001); await frame(); }
-    } catch (e) { console.error(e); location.reload(); return; }
-    this.busyGfx = 0; this.last = performance.now(); cover.classList.remove('on', 'busy');
+    } catch (e) { console.error(e); store.gfxStep.err = String(e && e.message || e).slice(0, 120); store.save(); location.reload(); return; }
+    delete store.gfxStep; delete store.gfxFail; store.save(); this.busyGfx = 0; this.last = performance.now(); cover.classList.remove('on', 'busy');
   }
   async setCraft(k) { const eng = this.eng; if (eng.air.craft && eng.air.craft.key === k) return; const tok = this.ct = (this.ct || 0) + 1; const c = this.crafts[k] || await loadCraft(eng, k, FLEET[k], './data/', this.crafts[k] ? {} : this.sizes); if (!this.crafts[k]) { this.crafts[k] = c; c.cock = new Cockpit(c, this.wd); const old = Object.keys(this.crafts).filter(x => x !== k && x !== (eng.air.craft && eng.air.craft.key)); if (old.length > (this.coarse ? 0 : 2)) { const o = this.crafts[old[0]]; delete this.crafts[old[0]]; o.cock.dispose(); o.dispose(); } } if (tok !== this.ct) return false; eng.air.craft = c; this.key = k; this.spec = FLEET[k]; this.f = new Flight(this.spec, this.air); this.audio.engine(this.spec.sound); return true; }
   resize() { if (!this.eng) return; const v = layout(this.cfg.turn), d = Math.min(devicePixelRatio || 1, 3); this.safe = v.safe; this.eng.resize(Math.round(v.w * d), Math.round(v.h * d)); this.hud.size(v.w, v.h, d); this.ui.place(); }
   applyCfg() { this.audio.volume(); if (this.f) this.f.assist = this.mode === 'menu' ? 2 : this.cfg.assist; }
   // ---- keeping the flight: a snapshot every few seconds, and the way back into it after the page was stopped
-  snap() { const f = this.f, T = this.task; if (!f || !T || f.crashed || this.lost || !['fly', 'pause', 'photo'].includes(this.mode)) return; const a = T.L || T.R; store.keep = { at: Date.now(), k: T.k, id: a ? a.id : null, craft: this.key, pos: [...f.pos].map(Math.round), hdg: Math.round(f.hdg / D), v: Math.round(f.speed), gnd: f.ground ? 1 : 0, thr: +this.ctl.throttle.toFixed(2), t: this.eng.hour, w: this.weather.cur }; store.save(); }
+  snap() { const f = this.f, T = this.task; if (this.busyGfx || !f || !T || f.crashed || this.lost || !['fly', 'pause', 'photo'].includes(this.mode)) return; const a = T.L || T.R; store.keep = { at: Date.now(), k: T.k, id: a ? a.id : null, craft: this.key, pos: [...f.pos].map(Math.round), hdg: Math.round(f.hdg / D), v: Math.round(f.speed), gnd: f.ground ? 1 : 0, thr: +this.ctl.throttle.toFixed(2), t: this.eng.hour, w: this.weather.cur }; store.save(); }
   kept() { const k = store.keep; if (!k || !(k.craft in FLEET) || Date.now() - k.at > 432e5) return null; const a = k.k === 'land' ? LANDINGS.find(q => q.id === k.id) : k.k === 'race' ? RACES.find(q => q.id === k.id) : null; if (!a && (k.k === 'land' || k.k === 'race')) return null; return { ...k, a, name: a ? a.name : k.k === 'lesson' ? 'טיסה ראשונה' : k.k === 'tour' ? 'סיור' : FLEET[k.craft].name }; }
   drop() { if (store.keep) { store.keep = null; store.save(); } }
   cont() {

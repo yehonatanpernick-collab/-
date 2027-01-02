@@ -74,6 +74,6 @@ tools/worldgen -> raw float maps (not in repo) -> tools/pack -> data/ (height.bi
 
 ## Clouds now, graphics switching, choosing screen
 - Fair and broken cumulus are sprites of photographed cumulus (`js/render/puffs.js`, atlas `data/tex/clouds.webp`, cut from CC0 Poly Haven skies). Only storm weather still uses the volumetric march above.
-- `Game.gfx` builds everything that lives on the graphics chip; `applyGraphics` rebuilds it on a new canvas while the world, the flight and the sound stay. Anything new that holds a GPU object belongs there.
+- `Game.gfx` builds everything that lives on the graphics chip; `applyGraphics` empties the one WebGL context (`tracked` in `core.js`) and builds again in it, while the world, the flight and the sound stay. Never make a second context for this: an iPhone closes the page. A module-level object drawn by the renderer must be disposed there too.
 - A hand-picked preset is never changed by `Pace`, `heavy()` or `Safe`.
 - Choosing is two steps: the aircraft with nothing over it (`free`), then the map (`where`).
