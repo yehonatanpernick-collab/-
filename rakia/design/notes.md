@@ -59,3 +59,10 @@ tools/worldgen -> raw float maps (not in repo) -> tools/pack -> data/ (height.bi
 - `node sound.mjs <folder> [phone]`: renders the engines without speakers, measures loudness and clipping, writes wav files.
 - `node pace.mjs`: the quality controller (`Pace` in `js/quality.js`) against model phones: sharpness, late pictures, changes of mind. First aim 60 a second, else a steady 30.
 - `node rivals.mjs`: writes `data/rivals.json` again; needed after changing a course or the flight model.
+
+## The visual overhaul
+- Painted surfaces are drawn by formula in the shader, filtered to the pixel, so they stay sharp at any distance: `js/world/deck.js` (flight deck, hull, the shared helpers `ins`, `bx`, `abox`, `car3`), `airfields.js` (runways, stands), `js/render/urban.js` (streets, lots, yards). `urban.js` and `city.js` share `hash22`: change the numbers in both.
+- Ground close up: photo scans (`tScan`, Poly Haven). Ice and mackerel clouds: `tHigh` (ambientCG), drawn per pixel in `post.js`.
+- Cumulus: one pixel of each n by n block per picture, the rest from history. A pixel without a past starts from a soft guess (`sb`) and leans on its neighbours. `softOf` decides which clouds fray, `rl` gives relief on the shaded side.
+- Large halls are split into steps on slopes (`hall` in `city.js`); `add` lifts big floors above the uphill ground.
+- Graphics memory on `med` with a 2207 x 1020 canvas: about 657 MB.

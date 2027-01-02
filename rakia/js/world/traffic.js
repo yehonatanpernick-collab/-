@@ -20,7 +20,14 @@ if(vP.y>19.4&&abs(s.Ng.y)>.8) deck(vec2(-vP.z,vP.x),length(vRp),s); else hull(vP
 #ifdef HULL
 { vec3 Nl=normalize(cross(dFdx(vP),dFdy(vP))); float side=HULL==2&&abs(Nl.x)>.8&&vP.y<30.?1.:0.; vec2 nq=isleQ(vP,Nl); hull(vP,Nl,textureLod(tC,vUv,5.).rgb,side>.5&&vP.y<30.&&abs(nq.y)<4.6?0.:1.,s); if(side>.5) isle(vP,Nl,s); }
 #endif
-vec3 c=lit(s,V); c+=vec3(1.,.75,.45)*uLights*uK.z*step(.985,hash12(floor(vUv*220.)))*.5; o=vec4(c,1.); }`, dk || hl ? ['tDig'] : [], un, { side: THREE.DoubleSide, defines: d })); const sh = new THREE.Mesh(g, shadowMat(VB + ` uniform mat4 uLVP; void main(){ gl_Position=uLVP*vec4(toCam(place()),1.); }`)); for (const z of [m, sh]) { z.frustumCulled = false; z.matrixAutoUpdate = false; } sh.layers.enable(1); eng.world.add(m); eng.shadows.scene.add(sh); this.m.push(m); this.sh.push(sh); }); }
+vec3 c=lit(s,V); float gw=step(abs(s.Ng.y),.5);
+#ifdef HULL
+gw*=step(8.,vP.y)*step(vP.y,46.)*.6;
+#endif
+#ifdef DECK
+gw=0.; if(vP.y>19.4&&s.Ng.y>.8){ vec2 fq=vec2(mod(-vP.z+15.,30.)-15.,abs(vP.x-4.)-30.); c+=s.alb*vec3(1.,.80,.56)*uLights*(.016+.07/(1.+dot(fq,fq)*.012)); } /* floodlights along both edges */
+#endif
+c+=vec3(1.,.75,.45)*uLights*uK.z*gw*step(.985,hash12(floor(vUv*220.)))*.5; o=vec4(c,1.); }`, dk || hl ? ['tDig'] : [], un, { side: THREE.DoubleSide, defines: d })); const sh = new THREE.Mesh(g, shadowMat(VB + ` uniform mat4 uLVP; void main(){ gl_Position=uLVP*vec4(toCam(place()),1.); }`)); for (const z of [m, sh]) { z.frustumCulled = false; z.matrixAutoUpdate = false; } sh.layers.enable(1); eng.world.add(m); eng.shadows.scene.add(sh); this.m.push(m); this.sh.push(sh); }); }
   before(eng) { const P = eng.pos, a = this.a; let n = 0, near = 1e9; for (const t of this.items) { const d = Math.hypot(t.x - P.x, t.z - P.z); if (d > 28000) continue; near = Math.min(near, d); const o = n++ * 8; a[o] = t.x; a[o + 1] = t.y || 0; a[o + 2] = t.z; a[o + 3] = t.yaw; a[o + 4] = t.pitch || 0; a[o + 5] = t.roll || 0; } for (const m of this.m) { m.geometry.instanceCount = n; m.visible = n > 0; } for (const m of this.sh) m.visible = n > 0 && near < 1600; this.ib.needsUpdate = n > 0; }
 }
 // foam trail behind a moving hull
