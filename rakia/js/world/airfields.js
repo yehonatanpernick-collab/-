@@ -2,7 +2,6 @@
 // The pavement is painted by the terrain shader, so it never flickers against the ground; buildings come from structures.js.
 import * as THREE from 'three';
 import { u } from '../core.js';
-import { PAINT } from './deck.js';
 // rw: [s, t, half length, half width]; pav: [s, t, half s, half t, kind] kind 0 taxiway, 1 concrete apron, 2 dark asphalt, 3 gravel
 export const LAYOUT = {
   nova: { name: 'נובה בינלאומי', code: 'NVA', rw: [0, -420, 1750, 24], ils: 1, big: 1, pav: [[0, -190, 1762, 11.5, 0], [1745, -305, 14, 126, 0], [-1745, -305, 14, 126, 0], [820, -305, 13, 126, 0], [-820, -305, 13, 126, 0], [0, -305, 13, 126, 0], [-600, -130, 12, 72, 0], [120, -130, 12, 72, 0], [800, -130, 12, 72, 0], [60, 140, 1010, 205, 1], [1330, 130, 270, 190, 1], [-1290, 120, 260, 170, 1], [60, 620, 420, 110, 2], [60, 492, 700, 12, 2]] },
@@ -13,12 +12,10 @@ export const LAYOUT = {
   fjord: { name: 'מדף הנשר', code: 'NSH', rw: [0, -10, 335, 11], pav: [[285, 14, 46, 26, 1]] },
 };
 export const MAXP = 40;
-export const AIRF = PAINT + `
+export const AIRF = `
 uniform vec4 uAp[6]; uniform vec4 uAr[6]; uniform vec4 uPv[${MAXP}]; uniform vec4 uPk[${MAXP}]; uniform sampler2D tDig; uniform vec4 uRwN[6];
 const vec3 YEL=vec3(.66,.36,.015),PWHT=vec3(.62,.62,.59);
-float abox(vec2 p,vec2 b){ vec2 q=abs(p)-b; return length(max(q,0.))+min(max(q.x,q.y),0.); }
 float smn(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
-float near0(float x,float P){ return abs(fract(x/P+.5)-.5)*P; } // distance to the nearest multiple of P
 float digit(vec2 p,float n,float H,float w){ vec2 q=p/(H*1.185); if(abs(q.x)>.25||abs(q.y)>.5)return 0.; return sat(.5+(textureLod(tDig,vec2((n+.5+q.x*2.)/10.,.5-q.y),0.).r-.5)*H*.111/min(w,H*.07)); }
 // paints runways, taxiways and aprons; returns pavement coverage. rp: position from the camera, gx gy: its change from pixel to pixel
 float airfield(vec2 rp,vec2 gx,vec2 gy,vec4 nf,vec4 nz,inout vec3 alb,inout float rough){
@@ -44,8 +41,7 @@ float airfield(vec2 rp,vec2 gx,vec2 gy,vec4 nf,vec4 nz,inout vec3 alb,inout floa
           c=mix(c,vec3(.03),sat(bx(al2,.4,ws)*step(-10.,t)*in1+bx(t+10.,.4,wt)*step(-880.,s)*step(s,1000.)+bx(ts,.4,wt)*ins(31.-pd,ws)*in1*step(30.,al2))*.5); c=mix(c,YEL,sat(ln)*.95);
           float bd=abox(vec2(pd-60.,ts),vec2(33.5,32.5)); c=mix(c,PWHT,bx(bd,.10,fw)*step(.2,fract((s+t)/3.))*in1*step(190.-9.,t)*.85); c=mix(c,vec3(.016),.5*ins(length(vec2(pd-62.,ts-9.5)*vec2(.7,1.))-2.2-2.*a2.r,fw)*in1*step(150.,t)); } } }
     else if(ck<2.5){ c=vec3(.060,.060,.063)*(.70+.5*n1)*(.85+.3*a2.r); vec2 g=vec2(cp.x,mod(cp.y+110.,17.)); if(ch.y>40.){ float ln=bx(near0(g.x,2.6),.055,ws)*step(g.y,10.5)+bx(g.y-5.2,.055,wt); c=mix(c,PWHT,ln*.8);
-        if(g.y<10.4){ float rw=step(5.2,g.y); vec2 ix=vec2(floor(g.x/2.6),floor((cp.y+110.)/17.)*2.+rw); float h=hash12(ix+3.),h2=hash12(ix.yx*1.7+11.); if(h<.80-.45*smoothstep(.45,.6,a1.g)){ vec2 p=vec2((fract(g.x/2.6)-.5)*2.6+(h2-.5)*.22,(g.y-2.6-5.2*rw)*(h2>.3?1.:-1.)); float d=abox(p,vec2(.68,2.0))-.24; // parked cars
-          vec3 pc=h2<.28?vec3(.72,.72,.70):h2<.46?vec3(.36,.37,.38):h2<.64?vec3(.025,.026,.03):h2<.74?vec3(.05,.10,.22):h2<.84?vec3(.34,.025,.02):h2<.92?vec3(.12,.125,.13):vec3(.30,.26,.19); c*=1.-.72*ins(d-.22,fw+.12); float gl=max(ins(abs(p.y-.85)-.34,fw)*ins(abs(p.x)-.70,fw),ins(abs(p.y+1.45)-.22,fw)*ins(abs(p.x)-.66,fw)); gl=max(gl,ins(abs(abs(p.x)-.80)-.07,fw)*ins(abs(p.y+.3)-1.1,fw)); pc=mix(pc*(1.-.22*ins(.03-abs(p.y-1.25),fw)),vec3(.02,.025,.03),gl*.92); c=mix(c,pc,ins(d,fw)); } } } else { c=mix(c,YEL,bx(cp.y,.09,wt)*dsh(cp.x,9.,5.,ws)); c=mix(c,PWHT,bx(abs(cp.y)-ch.y+.5,.08,wt)*.8); } rough=mix(rough,.84,k); }
+        if(g.y<10.4){ float rw=step(5.2,g.y); vec2 ix=vec2(floor(g.x/2.6),floor((cp.y+110.)/17.)*2.+rw); float h=hash12(ix+3.),h2=hash12(ix.yx*1.7+11.); if(h<.80-.45*smoothstep(.45,.6,a1.g)){ vec2 p=vec2((fract(g.x/2.6)-.5)*2.6+(h2-.5)*.22,(g.y-2.6-5.2*rw)*(h2>.3?1.:-1.)); c=car2(c,p,h2,fw); } } } else { c=mix(c,YEL,bx(cp.y,.09,wt)*dsh(cp.x,9.,5.,ws)); c=mix(c,PWHT,bx(abs(cp.y)-ch.y+.5,.08,wt)*.8); } rough=mix(rough,.84,k); }
     else c=mix(vec3(.30,.27,.22),vec3(.22,.19,.15),n1)*(.65+.7*a2.r);
     alb=mix(alb,c,k); cov=max(cov,k); }
   // taxiways

@@ -14,10 +14,12 @@ float wxD(vec4 w){ return w.b*w.b*4800.-800.; }
 // p: world position with curvature removed (y = altitude). How deep a point lies under the soft surface of its cloud, metres, negative outside
 float body(vec3 p,vec4 w,float lod,out float y,out float H){ H=max(w.g*uCl.z,130.); y=p.y-uCl.y; float h=w.r*uCl.z; float s=min((h*h-y*abs(y))/(2.*H),-wxD(w)); vec3 q=vec3(p.x+uClW.x,p.y*1.2,p.z+uClW.y)/4700.; float n=textureLod(tBase,q,lod).r; s+=(n-.52)*min(H*.95,460.)*mix(.30,1.,sat(y/260.)); return min(s,(y+(n-.5)*64.+(w.a-.5)*46.)*1.35); }
 // creases between the billows: round heads on top, ragged underneath
-float carve(vec3 p,float y,float H,float lod,float near){ vec3 q=vec3(p.x+uClW.x,p.y,p.z+uClW.y); float up=smoothstep(0.,210.,y),e=textureLod(tDetl,q/1170.,lod).r; float c=mix(e*.8,1.-e,up)*min(H*.40,165.); if(near>0.){ float f=textureLod(tDetl,q.yzx/231.+.37,0.).r; c+=mix(f,1.-f,up)*26.*near; } return c*uClW.w; }
-float dens(float s,float y,float H){ return sat(s/40.)*mix(.45,1.,sat(y/(H*.55)+.1)); }
-float cloudAt(vec3 p,float lod){ vec4 w=wxAt(p.xz,lod); if(wxD(w)>235.)return 0.; float y,H,s=body(p,w,lod,y,H); if(s<=0.)return 0.; s-=carve(p,y,H,lod,0.); return s<=0.?0.:dens(s,y,H); }
-float cloudLo(vec3 p,float lod){ vec4 w=wxAt(p.xz,lod); if(wxD(w)>235.)return 0.; float y,H,s=body(p,w,lod,y,H)-min(H*.40,165.)*.46; return s<=0.?0.:dens(s,y,H); }
+float carve(vec3 p,float y,float H,float lod,float near){ vec3 q=vec3(p.x+uClW.x,p.y,p.z+uClW.y); float up=smoothstep(0.,210.,y),e=textureLod(tDetl,q/1170.,lod).r; float c=mix(e*.8,1.-e,up)*min(H*mix(.60,.40,smoothstep(160.,520.,H)),165.); if(near>0.){ float f=textureLod(tDetl,q.yzx/231.+.37,0.).r; c+=mix(f,1.-f,up)*26.*near; } return c*uClW.w; }
+// some clouds are hard as cauliflower, others fray; small ones never get really solid
+float dens(float s,float y,float H,float soft){ return sat(s/mix(30.,125.,soft))*mix(.45,1.,sat(y/(H*.55)+.1))*mix(.30,1.,smoothstep(140.,600.,H)); }
+float softOf(vec4 w){ return smoothstep(.40,.72,w.a); }
+float cloudAt(vec3 p,float lod){ vec4 w=wxAt(p.xz,lod); if(wxD(w)>235.)return 0.; float y,H,s=body(p,w,lod,y,H); if(s<=0.)return 0.; s-=carve(p,y,H,lod,0.); return s<=0.?0.:dens(s,y,H,softOf(w)); }
+float cloudLo(vec3 p,float lod){ vec4 w=wxAt(p.xz,lod); if(wxD(w)>235.)return 0.; float y,H,s=body(p,w,lod,y,H)-min(H*.40,165.)*.46; return s<=0.?0.:dens(s,y,H,softOf(w)); }
 float altOf(float y0,float dy,float t){ return y0+t*dy+t*t*(1.-dy*dy)*(.5/EARTH); }
 `;
 // The plan itself: three sizes of clouds, each a mother dome with smaller domes around it
@@ -48,11 +50,13 @@ void main(){ ivec2 fp=min(ivec2(gl_FragCoord.xy)*int(uTU.x)+ivec2(uTU.yz),ivec2(
       float lod=max(0.,log2(st/30.)),y,H,s=body(p,w,lod,y,H); if(s<=0.){ pt=t; ps=s; in0=false; t+=clamp(-s*.80,st,500.); continue; }
       float cr=carve(p,y,H,lod,smoothstep(5200.,1900.,t)),s2=s-cr; if(s2<=0.){ pt=t; ps=s2; in0=false; t+=clamp(-s2*.70,st*.75,200.); continue; }
       if(!in0){ in0=true; if(ps<0.&&t-pt>st*.5){ t=mix(t,pt,min(s2/(s2-ps),.92))+st*.12; pt=t; continue; } } // go back to where the surface was crossed
-      float d=dens(s2,y,H),sg=d*uCl.w,dt=st*(.72+.56*jit)*(1.+.20*float(nf)); nf++;
+      float d=dens(s2,y,H,softOf(w)),sg=d*uCl.w,dt=st*(.72+.56*jit)*(1.+.20*float(nf)); nf++;
       float tau=sunTau(p,LD,lod),e0=exp(-tau),e1=exp(-tau*.5),yy=sat(y/max(H,200.)); vec3 sc=day?mix(sB,sT,sat(y/uCl.z)):mT;
       // light that has bounced many times falls off slowly (about one over the depth); creases between billows keep less of it
       float ms=ph0*e0+.5*ph1*e1+.0795775*(2./(1.+.83*pow(tau+1e-4,1.17))-e0-.5*e1); float cv=sat(cr/min(H*.40,165.)); float ao=mix(1.10,.62,cv*smoothstep(0.,160.,y));
-      vec3 S=sc*ms*GAIN*ao; S+=mix(dn,up,smoothstep(0.,.85,yy))*(.50+.55*yy)*mix(1.06,.66,cv)*mix(1.,.30+.70*yy*yy,uClW.z); if(uFlash>0.){ vec3 q=p-uFlashP; S+=vec3(.75,.85,1.25)*uFlash*exp(-dot(q,q)/2.2e6); }
+      // light from the sky: billows are lit from above, so the side they turn to us has relief even away from the sun
+      float rl; { vec3 v=vec3(p.x+uClW.x,p.y,p.z+uClW.y)/1170.; float u0=textureLod(tDetl,v,lod).r,u1=textureLod(tDetl,v+vec3(0.,.062,0.),lod).r; rl=clamp((u0-u1)*mix(-1.,1.,smoothstep(0.,210.,y))*2.6,-.50,.62); }
+      vec3 S=sc*ms*GAIN*ao*(1.+rl*.22); S+=mix(dn,up,smoothstep(0.,.85,yy))*(.50+.55*yy)*(1.+rl)*mix(1.06,.66,cv)*mix(1.,.30+.70*yy*yy,uClW.z); if(uFlash>0.){ vec3 q=p-uFlashP; S+=vec3(.75,.85,1.25)*uFlash*exp(-dot(q,q)/2.2e6); }
       { float nr=smoothstep(760.,90.,t); if(nr>0.){ vec3 v=vec3(p.x+uClW.x,p.y,p.z+uClW.y); float q=textureLod(tDetl,v/560.+.19,0.).r*.62+textureLod(tDetl,v.zxy/190.+.4,0.).r*.38; S*=mix(1.,(.56+.94*q)*mix(1.30,1.08,sat(uClW.z*2.)),nr); } } // close by, billows slide past instead of an even grey
       float e=exp(-sg*dt); L+=T*S*(1.-e); dist+=t*T*(1.-e); dw+=T*(1.-e); T*=e; if(T<.012){ T=0.; break; } pt=t; ps=s2; t+=dt; }
   }
@@ -66,15 +70,17 @@ float linZ(float d){ float z=d*2.-1.; return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-z*(uNF.
 vec4 lg(vec4 c){ return vec4(c.rgb/(1.+luma(c.rgb)),c.a); } vec4 ul(vec4 c){ return vec4(c.rgb/max(1.-luma(c.rgb),.01),c.a); }
 vec4 hist(vec2 uv){ vec2 p=uv*uFull; vec2 c=floor(p-.5)+.5,f=p-c; vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w12=w1+w2; vec2 a=(c-1.)/uFull,d=(c+2.)/uFull,m=(c+w2/w12)/uFull; vec4 s=texture(tHC,vec2(m.x,a.y))*w12.x*w0.y+texture(tHC,vec2(a.x,m.y))*w0.x*w12.y+texture(tHC,m)*w12.x*w12.y+texture(tHC,vec2(d.x,m.y))*w3.x*w12.y+texture(tHC,vec2(m.x,d.y))*w12.x*w3.y; return max(s/(w12.x*w0.y+w0.x*w12.y+w12.x*w12.y+w3.x*w12.y+w12.x*w3.y),vec4(0.)); }
 void main(){ ivec2 fp=ivec2(gl_FragCoord.xy),k=int(uTU.x)*ivec2(1),hiQ=ivec2(uLow)-1; ivec2 q=min(fp/k,hiQ); bool fresh=all(equal(fp-q*k,ivec2(uTU.yz))); vec2 nd=(vec2(fp)+.5)/uFull*2.-1.; vec3 dir=uCamR[0]+uCamR[1]*nd.x+uCamR[2]*nd.y; float dl=length(dir),z=texelFetch(tDepth,fp,0).r,zz=z>=1.?400.:min(linZ(z)*dl*1e-3,400.);
-  vec2 g=(vec2(fp)-uTU.yz)/uTU.x; ivec2 b=ivec2(floor(g+.5)); vec4 sp=vec4(0.),m=vec4(0.),m2=vec4(0.),mn=vec4(1e9),mx=vec4(-1e9); float sw=0.,vis=0.,dm=0.,wm=0.;
-  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ ivec2 i=clamp(b+ivec2(x,y),ivec2(0),hiQ); vec4 s=lg(texelFetch(tC,i,0)),e=texelFetch(tD,i,0); vec2 d=vec2(i)-g; float w=(exp(-dot(d,d)*2.2)+.001)/(.02+zGap(e.g,zz,e.r,s.a)); sp+=s*w; sw+=w; vis+=e.b*w; m+=s; m2+=s*s; mn=min(mn,s); mx=max(mx,s); w=1.001-s.a; dm+=e.r*w; wm+=w; }
-  sp/=sw; vis/=sw; m/=9.; m2/=9.; float km=dm/wm; vec4 cu=fresh?lg(texelFetch(tC,q,0)):sp;
-  vec3 rel=dir/dl*km*1000.+uDCam; vec4 pc=uPrevVP*vec4(rel,1.); vec2 uv=pc.xy/pc.w*.5+.5; if(uReset>.5||pc.w<=0.||any(greaterThan(abs(uv-.5),vec2(.5)))){ o0=ul(cu); o1=vec4(km,zz,vis,fresh?1.:0.); return; }
-  vec4 hd=texelFetch(tHD,ivec2(uv*uFull),0); float age=hd.a; if(zGap(hd.g,zz,km,m.a)>.25)age=0.;
-  if(age<.5){ o0=ul(fresh?cu:mix(cu,lg(texture(tHC,uv)),zGap(hd.g,zz,km,m.a)>.25?0.:.6)); o1=vec4(km,zz,vis,fresh?1.:0.); return; }
+  vec2 g=(vec2(fp)-uTU.yz)/uTU.x; ivec2 b=ivec2(floor(g+.5)); vec4 sp=vec4(0.),sb=vec4(0.),m=vec4(0.),m2=vec4(0.),mn=vec4(1e9),mx=vec4(-1e9); float sw=0.,sv=0.,vis=0.,dm=0.,wm=0.;
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ ivec2 i=clamp(b+ivec2(x,y),ivec2(0),hiQ); vec4 s=lg(texelFetch(tC,i,0)),e=texelFetch(tD,i,0); vec2 d=vec2(i)-g; float w=(exp(-dot(d,d)*2.2)+.001)/(.02+zGap(e.g,zz,e.r,s.a)); sp+=s*w; sw+=w; vis+=e.b*w; w=(exp(-dot(d,d)*1.05)+.001)/(.02+zGap(e.g,zz,e.r,s.a)); sb+=s*w; sv+=w; m+=s; m2+=s*s; mn=min(mn,s); mx=max(mx,s); w=1.001-s.a; dm+=e.r*w; wm+=w; }
+  sp/=sw; sb/=sv; vis/=sw; m/=9.; m2/=9.; float km=dm/wm; vec4 cu=fresh?lg(texelFetch(tC,q,0)):sp;
+  vec3 rel=dir/dl*km*1000.+uDCam; vec4 pc=uPrevVP*vec4(rel,1.); vec2 uv=pc.xy/pc.w*.5+.5,px=uv*uFull;
+  // no past for this pixel: a soft guess, leaning on what its neighbours already knew, until its own sample comes
+  if(uReset>.5||pc.w<=0.||any(greaterThan(abs(uv-.5),vec2(.5)))){ if(uReset<.5&&pc.w>0.){ vec2 e=clamp(px,vec2(1.5),uFull-1.5); sb=mix(sb,lg(texture(tHC,e/uFull)),.75*exp(-length(px-e)*.3)); } o0=ul(fresh?mix(sb,cu,.5):sb); o1=vec4(km,zz,vis,fresh?1.:0.); return; }
+  vec4 hd=texelFetch(tHD,ivec2(px),0); float age=hd.a; bool un=zGap(hd.g,zz,km,m.a)>.25; if(un)age=0.;
+  if(age<.5){ if(un){ vec4 a=vec4(0.); float aw=0.; for(int i=0;i<8;i++){ float an=float(i)*.7854+.39; ivec2 e=ivec2(px+vec2(cos(an),sin(an))*((i&1)==0?5.:11.)); if(any(lessThan(e,ivec2(0)))||any(greaterThanEqual(e,ivec2(uFull)))) continue; if(zGap(texelFetch(tHD,e,0).g,zz,km,m.a)<.25){ a+=lg(texelFetch(tHC,e,0)); aw+=1.; } } if(aw>0.) sb=mix(sb,a/aw,.75); } else sb=mix(sb,lg(texture(tHC,uv)),.6); o0=ul(fresh?mix(sb,cu,.5):sb); o1=vec4(km,zz,vis,fresh?1.:0.); return; }
   float mv=length(uDCam)/(km*1000.*uTU.w); // how many pixels the clouds slide because the camera moved
   vec4 sg=sqrt(max(m2-m*m,vec4(0.)))*mix(3.2,1.5,sat(mv*.2)),h=clamp(lg(hist(uv)),min(mn,m-sg)-.006,max(mx,m+sg)+.006);
-  if(fresh){ age=min(age+1.,12.); h=mix(h,cu,max(1./age,mix(.16,.45,sat(mv*.12)))); } o0=ul(h); o1=vec4(mix(hd.r,km,.25),zz,mix(hd.b,vis,.10),age); }`;
+  if(fresh){ age=min(age+1.,12.); h=mix(h,cu,max(1./age,mix(.16,.45,sat(mv*.12)))); } else h=mix(h,sb,age<1.5?.05:.05*sat(mv*.10)); o0=ul(h); o1=vec4(mix(hd.r,km,.25),zz,mix(hd.b,vis,.10),age); }`;
 const ORDER = { 1: [0], 2: [0, 3, 1, 2], 3: [4, 0, 8, 2, 6, 1, 7, 3, 5], 4: [0, 10, 2, 8, 5, 15, 7, 13, 1, 11, 3, 9, 4, 14, 6, 12] }; // which pixel of a block is next
 export class Clouds {
   constructor(eng) {

@@ -4,6 +4,7 @@ import { Pass, rt, U, u, pick, HEAD, WORLD, H_STEP, H_BASE } from '../core.js';
 import { CONST, ATM, ATM_LUT, HEIGHT, NENC, SHADOW, IRR } from './glsl.js';
 import { URBAN } from './urban.js';
 import { AIRF } from '../world/airfields.js';
+import { PAINT } from '../world/deck.js';
 
 export const GROUND = `
 uniform sampler2D tNrm; uniform highp sampler2DArray tCtl; uniform sampler2D tSdf; uniform highp sampler2DArray tMeso; uniform highp sampler2DArray tMicro; uniform highp sampler2DArray tScan; uniform sampler2D tFarm; uniform sampler2D tNoise; uniform vec2 uCamM;
@@ -20,9 +21,10 @@ void main(){ vec2 g=position.xz; float sz=aNode.z,lod=aNode.w; vec2 xz=aNode.xy+
 `;
 const FRAG = HEAD + CONST + NENC + HEIGHT + GROUND + SHADOW + IRR + `
 uniform vec4 uDet; // uDet: x fine ground detail on, y distance at which small buildings stop being drawn
-` + URBAN + AIRF + `
-uniform sampler2D tFarmT; uniform vec3 uSun,uMoon; uniform float uTime,uLights,uWet,uSnowL; 
-in vec3 vRp; in vec3 vWp; in vec3 vSunC; in vec3 vMoonC; layout(location=0) out vec4 o;
+uniform vec3 uSun,uMoon; in vec3 vRp;
+` + PAINT + URBAN + AIRF + `
+uniform sampler2D tFarmT; uniform float uTime,uLights,uWet,uSnowL; 
+in vec3 vWp; in vec3 vSunC; in vec3 vMoonC; layout(location=0) out vec4 o;
 uniform vec3 uSkyW; 
 vec3 strata(float h,float n,float red){ float b=h+n*34.; float k=b/96.; vec4 s=texture(tNoise,vec2(k*.37,.23)),t=texture(tNoise,vec2(k*1.9+.4,.61)); float m=.62*s.r+.38*t.g; vec3 a=vec3(.47,.20,.105),c=vec3(.60,.36,.215),d=vec3(.34,.135,.075),e=vec3(.66,.49,.335); vec3 q=mix(d,a,smoothstep(.30,.46,m)); q=mix(q,c,smoothstep(.50,.58,m)); q=mix(q,e,smoothstep(.63,.70,m)*(1.-.5*red)); return q; }
 void main(){
@@ -64,7 +66,7 @@ void main(){
   // --- snow
   float sn=B.g+uSnowL+(nz.r-.5)*.16+(nf.g-.5)*.10-smoothstep(.75,1.7,slope)*.42; float sm=smoothstep(.47,.56,sn); if(sm>.01){ vec3 s=mix(vec3(.80,.84,.90),tap2(6.,mp*1.,nl.b)*1.05,.5); alb=mix(alb,s,sm); canopy*=1.-sm; rough=mix(rough,.55,sm); if(sm>.5){mic=5.;micA=1.;} scK*=1.-sm; dN*=1.-.6*sm; }
   // --- towns
-  float em=0.; vec3 emc=vec3(0.); if(C.r>.25){ float t=smoothstep(.45,.55,C.r+(nz.r-.5)*.1); if(t>.01){ vec4 e; vec3 c=urbanGround(xz,lx,dist,nf,e); alb=mix(alb,c,t); emc=e.rgb*t; paved=e.a*t; canopy*=1.-t; if(t>.5){mic=e.a>.5?6.:0.; sc=e.a>.5?6.:0.; scB=0.; scK=.6;} rough=mix(rough,.8,t*e.a);} }
+  float em=0.; vec3 emc=vec3(0.); if(C.r>.25){ float t=smoothstep(.45,.55,C.r+(nz.r-.5)*.1); if(t>.01){ vec4 e; vec3 c=urbanGround(xz,lx,dist,nf,e); alb=mix(alb,c,t); emc=e.rgb*c*t; paved=e.a*t; canopy*=1.-t; if(t>.5){mic=e.a>.5?6.:0.; sc=e.a>.5?6.:0.; scB=0.; scK=.6;} rough=mix(rough,.8,t*e.a);} }
   // --- airfield grass
   if(C.b>.3){ float t=smoothstep(.4,.6,C.b+(nf.r-.5)*.15)*(1.-sm); vec3 g=mix(vec3(.105,.135,.045),vec3(.16,.155,.065),nz.g)*(.75+.5*nf.b); g*=1.+.07*sin(dot(lx,vec2(.97,.23))*.13); g=mix(g,vec3(.36,.23,.14)*(.7+.6*nf.b),ds); alb=mix(alb,g,t); mic=0.; canopy*=1.-t; if(t>.5){ float pv=airfield(vRp.xz,gx,gy,nf,nz,alb,rough); paved=max(paved,pv); sc=ds>.5?3.:step(.5,nz.g+(nf.g-.5)*.3); scK=.8; scB=.35; if(pv>.5){mic=6.;micA=.45;sc=6.;scB=0.;scK=.5;} } }
   // --- roads and rivers
