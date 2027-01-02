@@ -8,7 +8,7 @@ float dsh(float x,float P,float D,float w){ float a=(x-w*.5)/P,b=(x+w*.5)/P; ret
 `;
 export const DECK = PAINT + `
 uniform sampler2D tDig; const vec3 WHT=vec3(.66,.66,.63),AMB=vec3(.74,.33,.018),RED=vec3(.52,.030,.016);
-float digit(vec2 p,float n,vec2 gx,vec2 gy){ if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)return 0.; return smoothstep(.36,.64,textureGrad(tDig,vec2((n+p.x)/10.,1.-p.y),gx,gy).r); }
+float digit(vec2 p,float n,float H,float w){ vec2 q=p/(H*1.185); if(abs(q.x)>.25||abs(q.y)>.5)return 0.; return sat(.5+(textureLod(tDig,vec2((n+.5+q.x*2.)/10.,.5-q.y),0.).r-.5)*H*.111/min(w,H*.07)); }
 // one steam track: from a to b
 void track(vec2 q,vec2 a,vec2 b,float pw,vec4 n,inout vec3 c,inout float ro,inout float me){ vec2 d=b-a; float L=length(d); d/=L; vec2 r=q-a; float u=dot(r,d),v=r.y*d.x-r.x*d.y; if(u<-3.||u>L+2.||abs(v)>3.+pw)return; float wu=wd(u),wv=wd(v),in1=bx(u-L*.5,L*.5,wu); float m=bx(v,.72,wv)*in1;
   vec3 st=mix(vec3(.20,.185,.16),vec3(.115,.11,.105),n.g)*(.8+.4*n.r); st*=1.-.5*dsh(u,3.66,.06,wu)-.35*bx(abs(v)-.38,.02,wv); c=mix(c,st,m); ro=mix(ro,.42,m); me=mix(me,.55,m); c=mix(c,vec3(.006),bx(v,.055,wv)*in1); c=mix(c,vec3(.03),bx(v,1.5,wv)*in1*(1.-m)*.45*n.b);
@@ -17,7 +17,7 @@ void shield(vec2 q,vec2 a,vec2 b,float dist,inout vec3 c,inout float ro){ vec2 d
 float quad(vec2 q,float sc,float hs,float t0,float side){ float o=(q.y-t0)*side; return max(-o,abs(q.x-sc)-hs-.10*max(o,0.)); }
 void lift(vec2 q,float d,float n,inout vec3 c){ if(d>1.5)return; float w=wd(d),ws=wd(q.x),wt=wd(q.y); c=mix(c,c*1.28+.006,ins(d,w)*.8); float e=bx(d+.55,.26,w); float st=mix(dsh(q.x,1.6,.8,ws),dsh(q.y,1.6,.8,wt),step(.5,abs(dFdx(d)*dFdy(q.x)-dFdy(d)*dFdx(q.x))/max(abs(dFdx(q.y)*dFdy(q.x)-dFdy(q.y)*dFdx(q.x)),1e-9)<.5?1.:0.)); c=mix(c,mix(RED,WHT,st),e*.9); c=mix(c,vec3(.004),bx(d,.07,w)); }
 void hatch(vec2 q,vec2 o,vec2 h,inout vec3 c){ vec2 p=abs(q-o)-h; float d=max(p.x,p.y); if(d>.6)return; float w=wd(d); c=mix(c,c*1.35,ins(d,w)); c=mix(c,RED,bx(d+.16,.12,w)*.85); c=mix(c,vec3(.004),bx(d,.04,w)); }
-void deck(vec2 q,float dist,inout Surf s){ float S=q.x,T=q.y,ws=wd(S),wt=wd(T),px=max(ws,wt),aT=abs(T); vec2 gx=dFdx(q),gy=dFdy(q);
+void deck(vec2 q,float dist,inout Surf s){ float S=q.x,T=q.y,ws=wd(S),wt=wd(T),px=max(ws,wt),aT=abs(T);
   vec4 n0=texture(tNoise,q*.0137),n1=texture(tNoise,q*.081+.31),n2=texture(tNoise,q*.63+.17); float g=texture(tNoise,q*3.3).g,near=sat(1.25-px*45.);
   // coating: patches rolled on at different times, scuffed down to a lighter grey
   vec2 cl=floor((q+vec2(0.,3.))/vec2(12.2,6.1)); float h=hash12(cl+41.); vec3 c=mix(vec3(.034,.036,.040),vec3(.086,.085,.082),smoothstep(.34,.74,n0.r*.42+n1.g*.58)); c*=(.84+.30*h)*(.80+.40*n2.r); c=mix(c,vec3(.030,.031,.034),bx(T,8.2,wt)*.55); c*=mix(1.,.50+1.0*g,near);
@@ -44,6 +44,6 @@ void deck(vec2 q,float dist,inout Surf s){ float S=q.x,T=q.y,ws=wd(S),wt=wd(T),p
   // spots for the parked jets
   for(int i=0;i<6;i++){ vec2 o=vec2(-39.+float(i)*15.5,31.5); if(i>1)o.x+=10.; vec2 p=q-o; if(abs(p.x)>9.||abs(p.y)>10.)continue; float u=(p.x-p.y)*.7071,v=(p.x+p.y)*.7071; c=mix(c,AMB,(bx(v,.07,wd(v))*bx(u+1.,6.,wd(u))+bx(u-5.,.07,wd(u))*bx(v,1.1,wd(v)))*wear*.8); }
   // her number at the bow and at the stern, read by whoever lands
-  { vec2 p=vec2(T-2.3,S-137.),k=vec2(4.6,10.5); float d=max(digit(p/k,0.,gx.yx*vec2(.1,-1.)/k,gy.yx*vec2(.1,-1.)/k),digit(p/k-vec2(1.,0.),7.,gx.yx*vec2(.1,-1.)/k,gy.yx*vec2(.1,-1.)/k)); p=vec2(T-15.2,S+148.); k=vec2(5.2,12.); d=max(d,max(digit(p/k,0.,gx.yx*vec2(.1,-1.)/k,gy.yx*vec2(.1,-1.)/k),digit(p/k-vec2(1.,0.),7.,gx.yx*vec2(.1,-1.)/k,gy.yx*vec2(.1,-1.)/k))); c=mix(c,WHT,d*wear*.95); }
+  { float d=max(digit(vec2(T-4.5,S-142.),0.,10.,px),digit(vec2(T-10.1,S-142.),7.,10.,px)); d=max(d,max(digit(vec2(T-18.,S+142.),0.,12.,px),digit(vec2(T-24.6,S+142.),7.,12.,px))); c=mix(c,WHT,d*wear*.95); }
   c*=mix(1.,.62,uWet); ro=mix(ro,.10+.5*smoothstep(.3,.7,n1.g),uWet*.85); s.alb=c; s.rough=clamp(ro-.05*(g-.5)*near,.08,1.); s.metal=me; s.N=normalize(s.N+vec3(g-.5,0.,n2.b-.5)*vec3(.20,0.,.12)*near*(1.-.8*uWet)); }
 `;

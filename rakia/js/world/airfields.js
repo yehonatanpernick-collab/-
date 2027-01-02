@@ -2,6 +2,7 @@
 // The pavement is painted by the terrain shader, so it never flickers against the ground; buildings come from structures.js.
 import * as THREE from 'three';
 import { u } from '../core.js';
+import { PAINT } from './deck.js';
 // rw: [s, t, half length, half width]; pav: [s, t, half s, half t, kind] kind 0 taxiway, 1 concrete apron, 2 dark asphalt, 3 gravel
 export const LAYOUT = {
   nova: { name: 'נובה בינלאומי', code: 'NVA', rw: [0, -420, 1750, 24], ils: 1, big: 1, pav: [[0, -190, 1762, 11.5, 0], [1745, -305, 14, 126, 0], [-1745, -305, 14, 126, 0], [820, -305, 13, 126, 0], [-820, -305, 13, 126, 0], [0, -305, 13, 126, 0], [-600, -130, 12, 72, 0], [120, -130, 12, 72, 0], [800, -130, 12, 72, 0], [60, 140, 1010, 205, 1], [1330, 130, 270, 190, 1], [-1290, 120, 260, 170, 1], [60, 620, 420, 110, 2], [60, 492, 700, 12, 2]] },
@@ -12,33 +13,49 @@ export const LAYOUT = {
   fjord: { name: 'מדף הנשר', code: 'NSH', rw: [0, -10, 335, 11], pav: [[285, 14, 46, 26, 1]] },
 };
 export const MAXP = 40;
-export const AIRF = `
+export const AIRF = PAINT + `
 uniform vec4 uAp[6]; uniform vec4 uAr[6]; uniform vec4 uPv[${MAXP}]; uniform vec4 uPk[${MAXP}]; uniform sampler2D tDig; uniform vec4 uRwN[6];
+const vec3 YEL=vec3(.66,.36,.015),PWHT=vec3(.62,.62,.59);
 float abox(vec2 p,vec2 b){ vec2 q=abs(p)-b; return length(max(q,0.))+min(max(q.x,q.y),0.); }
 float smn(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
-// paints runways, taxiways and aprons; returns pavement coverage. em: light pools
-float airfield(vec2 xz,vec2 lx,float dist,vec4 nf,vec4 nz,inout vec3 alb,inout float rough){
-  int id=-1; float s=0.,t=0.; for(int i=0;i<6;i++){ vec2 d=xz-uAp[i].xy; float a=d.x*uAp[i].z-d.y*uAp[i].w,b=d.x*uAp[i].w+d.y*uAp[i].z; if(abs(a)<uAr[i].x+1500.&&abs(b)<1200.&&dot(d,d)<9e6){ id=i; s=a; t=b; } } if(id<0) return 0.;
-  vec4 R=uAr[id]; float fw=max(fwidth(s)+fwidth(t),.01)*.6; vec2 q=vec2(s,t-R.z); float dr=abox(q,R.xy); float dt=1e5,dc=1e5; float line=1e5; float ck=-1.; vec2 cp=vec2(0.);
-  for(int i=0;i<${MAXP};i++){ vec4 P=uPv[i]; vec4 K=uPk[i]; if(K.x<-.5)break; if(int(K.y+.5)!=id)continue; vec2 p=vec2(s,t)-P.xy; float d=abox(p,P.zw); if(K.x<.5){ dt=smn(dt,d,34.); bool al=P.z>P.w; float e=al?max(abs(p.y),abs(p.x)-P.z-8.):max(abs(p.x),abs(p.y)-P.w-4.); line=min(line,e); } else if(d<dc){ dc=d; ck=K.x; cp=p; } }
-  dt=smn(dt,dr+1.,30.); float cov=0.; vec3 c; float n1=nf.g*.6+nf.b*.4; float big=R.w;
-  // shoulders
-  float sd=min(dr-7.*big,dt-3.); float shd=smoothstep(fw+1.5,-fw-1.5,sd+(nf.r-.5)*3.); alb=mix(alb,vec3(.13,.122,.105)*(.75+.5*nf.b),shd*.75);
-  if(dc<1.){ float k=smoothstep(fw,-fw,dc); if(ck<1.5){ vec2 g=cp/7.5; vec2 cell=floor(g); vec2 f=abs(fract(g)-.5)*7.5; float h=hash12(cell+float(id)*17.); c=vec3(.33,.325,.31)*(.80+.28*h)*(.86+.28*n1); float jl=smoothstep(.05+fw,.05,3.75-max(f.x,f.y))*sat(1.4-fw*3.); c*=1.-.38*jl; c*=1.-.30*smoothstep(.60,.78,nz.g+(nf.r-.5)*.4); } else if(ck<2.5) c=vec3(.062,.062,.066)*(.8+.45*n1); else c=vec3(.30,.27,.22)*(.7+.6*nf.b);
-    if(ck>1.5&&ck<2.5&&fw<.5){ vec2 g=vec2(fract(cp.x/2.6)*2.6,mod(cp.y+110.,17.)); float ln=smoothstep(.07+fw,.07,abs(g.x-1.3))*step(g.y,10.5)*step(.3,g.y); c=mix(c,vec3(.55),ln*.8); } alb=mix(alb,c,k); rough=mix(rough,.8,k); cov=max(cov,k); }
-  if(dt<1.){ float k=smoothstep(fw,-fw,dt); c=vec3(.088,.088,.092)*(.80+.40*n1); float y=smoothstep(.09+fw,.09,line)*min(1.,.18/fw+.12); float ed=smoothstep(.09+fw,.09,abs(dt+1.))*step(4.,dr)*min(1.,.16/fw); c=mix(c,vec3(.62,.38,.03),max(y,ed*.8)*.85); alb=mix(alb,c,k); cov=max(cov,k); }
-  // stand lines on aprons
-  if(ck>.5&&ck<1.5&&dc<-3.&&fw<.6){ float pit=big>1.5?52.:22.; float a=abs(fract(cp.x/pit)-.5)*pit; float ln=smoothstep(.09+fw,.09,a)*step(abs(cp.y),uPv[0].w>0.?200.:200.); alb=mix(alb,vec3(.60,.37,.03),ln*.65); }
-  if(dr<1.){ float k=smoothstep(fw,-fw,dr); c=vec3(.060,.060,.063)*(.80+.42*n1); float e=R.x-abs(s); float L=R.x; // e: distance from the nearer threshold
-    c*=1.+.14*(hash12(floor(vec2(s/60.,(q.y+R.y)/(R.y*.5))))-.5); c*=1.-.3*smoothstep(.10+fw,.10,abs(fract(s/60.)-.5)*60.)*sat(1.-fw*2.);
-    float rub=exp(-pow((e-L*.20-60.)/(L*.13),2.))*exp(-pow(abs(abs(q.y)-R.y*.20)/(R.y*.22),2.)); c=mix(c,vec3(.016),rub*(.50+.45*nf.r)*.85);
-    float wl=0.,al=abs(q.y),W=R.y; wl=max(wl,smoothstep(fw,-fw,abs(al-(W-1.2))-.45)); // side stripes
-    float us=s<0.?s+L:L-s; if(us>L*.055+44.){ float ds=fract((us-60.)/50.)*50.; wl=max(wl,smoothstep(fw,-fw,al-.23*max(1.,W/20.))*step(ds,30.)); }
-    if(us>6.&&us<36.){ float g=W/6.5; float z=mod(al-W*.06,g); wl=max(wl,step(al,W*.90)*step(W*.06,al)*smoothstep(fw,-fw,abs(z-g*.5)-g*.27)); }
-    float ap=L>1000.?400.:L>500.?230.:110.; if(L>300.) wl=max(wl,smoothstep(fw,-fw,abox(vec2(us-ap,al-W*.36),vec2(L>1000.?24.:13.,W*.105)))); if(L>1000.){ for(int i=0;i<3;i++){ float pz=150.+float(i)*150.; if(i==1)pz=620.; float cnt=i==0?3.:i==1?2.:1.; float z=mod(al-W*.30,3.1); wl=max(wl,smoothstep(fw,-fw,abs(us-pz)-11.)*step(W*.30,al)*step(al,W*.30+cnt*3.1)*smoothstep(fw,-fw,abs(z-1.55)-.95)); } }
-    // numbers
-    { float y0=46.,hh=L>1000.?15.:10.; vec2 p2=vec2(s<0.?q.y:-q.y,us-y0); if(p2.y>-1.&&p2.y<hh+1.&&abs(p2.x)<hh*.62){ float dg=p2.x<0.?(s<0.?uRwN[id].x:uRwN[id].z):(s<0.?uRwN[id].y:uRwN[id].w); vec2 uv=vec2((p2.x<0.?p2.x/(hh*.58)+1.:p2.x/(hh*.58)),p2.y/hh); if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.) wl=max(wl,smoothstep(.35,.65,textureLod(tDig,vec2((dg+uv.x)/10.,1.-uv.y),clamp(log2(fw*128./hh),0.,6.)).r)); } }
-    c=mix(c,vec3(.62,.62,.60)*(.72+.35*nf.b),wl*(1.-rub*.55)*.92); alb=mix(alb,c,k); rough=mix(rough,.7,k); cov=max(cov,k); }
+float near0(float x,float P){ return abs(fract(x/P+.5)-.5)*P; } // distance to the nearest multiple of P
+float digit(vec2 p,float n,float H,float w){ vec2 q=p/(H*1.185); if(abs(q.x)>.25||abs(q.y)>.5)return 0.; return sat(.5+(textureLod(tDig,vec2((n+.5+q.x*2.)/10.,.5-q.y),0.).r-.5)*H*.111/min(w,H*.07)); }
+// paints runways, taxiways and aprons; returns pavement coverage. rp: position from the camera, gx gy: its change from pixel to pixel
+float airfield(vec2 rp,vec2 gx,vec2 gy,vec4 nf,vec4 nz,inout vec3 alb,inout float rough){
+  int id=-1; float s=0.,t=0.; vec2 A=vec2(1.,0.); for(int i=0;i<6;i++){ vec2 d=rp+(uCam.xz-uAp[i].xy); float a=d.x*uAp[i].z-d.y*uAp[i].w,b=d.x*uAp[i].w+d.y*uAp[i].z; if(abs(a)<uAr[i].x+1500.&&abs(b)<1200.&&dot(d,d)<9e6){ id=i; s=a; t=b; A=uAp[i].zw; } } if(id<0) return 0.;
+  vec4 R=uAr[id]; float ws=max(length(vec2(gx.x*A.x-gx.y*A.y,gy.x*A.x-gy.y*A.y)),1e-4),wt=max(length(vec2(gx.x*A.y+gx.y*A.x,gy.x*A.y+gy.y*A.x)),1e-4),fw=max(ws,wt); float big=R.w,L=R.x,W=R.y,tq=t-R.z,al=abs(tq),us=L-abs(s),sg=sign(R.z+1.)*-1.; vec2 st=vec2(s,t);
+  float dr=abox(vec2(s,tq),vec2(L,W)),dt=1e5,dc=1e5,ck=-1.,tp=0.,yl=0.,bk=0.,hold=0.; vec2 cp=vec2(0.),ch=vec2(0.); bool has=false;
+  for(int i=0;i<${MAXP};i++){ vec4 P=uPv[i],K=uPk[i]; if(K.x<-.5)break; if(int(K.y+.5)!=id)continue; vec2 p=st-P.xy; float d=abox(p,P.zw);
+    if(K.x<.5){ dt=smn(dt,d,34.); bool lg=P.z>P.w; float e=lg?p.y:p.x,we=lg?wt:ws,en=lg?P.z+8.-abs(p.x):1.; if(lg){ tp=P.y; has=true; } else { float o=P.y>R.z?1.:-1.,u=(t-R.z)*o,v=has?(tp-t)*o:1e5,r=big>.5?26.:13.; en=min(u,v)+.0; en=en<0.||abs(p.y)>P.w+1.?-1.:1.; if(u<r&&u>0.&&abs(p.x)<r){ float q=length(vec2(abs(p.x),u)-r)-r; yl=max(yl,bx(q,.15,fw)); bk=max(bk,bx(q,.34,fw)); } if(v<r&&v>0.&&abs(p.x)<r){ float q=length(vec2(abs(p.x),v)-r)-r; yl=max(yl,bx(q,.15,fw)); bk=max(bk,bx(q,.34,fw)); }
+        u-=W+(big>.5?46.:22.); if(abs(u)<3.&&abs(p.x)<P.z+14.){ hold=max(hold,bx(u,.15,wt)+bx(u-.6,.15,wt)+(bx(u-1.2,.15,wt)+bx(u-1.8,.15,wt))*dsh(p.x,1.8,.9,ws)); bk=max(bk,bx(u-.9,1.35,wt)); } }
+      if(en>0.){ yl=max(yl,bx(e,.15,we)); bk=max(bk,bx(e,.34,we)); } }
+    else if(d<dc){ dc=d; ck=K.x; cp=p; ch=P.zw; } }
+  dt=smn(dt,dr+1.,30.); float cov=0.; vec3 c; vec4 a1=texture(tNoise,st*.031),a2=texture(tNoise,st*.23+.37); float n1=nf.g*.5+a1.r*.5,tear=(a2.g-.5)*.9+(nf.r-.5)*1.4;
+  // worn earth and gravel beside the pavement, then the paved shoulder
+  float sd=min(dr-9.*big,min(dt-4.,dc-1.5)); float shd=smoothstep(1.3+fw,-1.3-fw,sd+tear*1.6); alb=mix(alb,mix(vec3(.20,.175,.13),vec3(.13,.118,.09),n1)*(.65+.7*a2.r),shd*.82);
+  if(big>.5){ float k=ins(min(dr-7.5,dt-3.2)+tear*.25,fw); c=vec3(.072,.069,.064)*(.72+.5*n1)*(.8+.4*a2.r); alb=mix(alb,c,k); rough=mix(rough,.85,k); cov=max(cov,k);
+    float b=abs(s)-L; if(b>0.&&b<64.&&al<W){ float k2=ins(max(b-62.,al-W),fw); c=vec3(.058,.057,.056)*(.72+.5*n1); float u=b-al; c=mix(c,YEL,bx(near0(u-7.,15.),.64,length(vec2(ws,wt)))*.85*(1.-.5*smoothstep(.5,.7,a2.b))); alb=mix(alb,c,k2); cov=max(cov,k2); } }
+  // aprons: concrete slabs, oil, tyre marks, stand lines
+  if(dc<1.){ float k=ins(dc,fw);
+    if(ck<1.5){ vec2 g=cp/7.5,ce=floor(g); float h=hash12(ce+float(id)*17.),j=max(bx(near0(cp.x,7.5),.035,ws),bx(near0(cp.y,7.5),.035,wt)); c=mix(vec3(.30,.292,.272),vec3(.40,.392,.37),h)*(.74+.34*n1)*(.88+.24*a2.r); c*=h>.93?1.16:1.; c*=1.-.55*j; c*=1.-.42*smoothstep(.60,.76,a1.b*.62+a2.g*.38); float tr=texture(tNoise,vec2(cp.x*.19,cp.y*.006)).g; c*=1.-.34*smoothstep(.56,.72,tr)*smoothstep(.35,.6,nf.b); rough=mix(rough,.82,k);
+      if(dc<-4.){ float pit=big>.5?62.:22.,x=near0(cp.x,pit),y=abs(fract(cp.y/104.)-.5)*104.; if(big<.5){ float l=bx(x,.10,ws)*step(abs(cp.y),ch.y-8.); c=mix(c,c*.5,bx(x,.22,ws)*step(abs(cp.y),ch.y-8.)*.6); c=mix(c,YEL,l*.9); } float e2=-dc-7.; c=mix(c,PWHT,bx(e2,.10,fw)*.8); c=mix(c,PWHT,bx(e2-7.,.10,fw)*dsh(abs(cp.x)>abs(cp.y)*ch.x/ch.y?cp.y:cp.x,6.,3.,min(ws,wt))*.8); c=mix(c,vec3(.55,.03,.02),bx(e2-8.2,.12,fw)*.85); } }
+    else if(ck<2.5){ c=vec3(.060,.060,.063)*(.70+.5*n1)*(.85+.3*a2.r); vec2 g=vec2(cp.x,mod(cp.y+110.,17.)); if(ch.y>40.){ float ln=bx(near0(g.x,2.6),.055,ws)*step(g.y,10.5)+bx(g.y-5.2,.055,wt); c=mix(c,PWHT,ln*.8); } else { c=mix(c,YEL,bx(cp.y,.09,wt)*dsh(cp.x,9.,5.,ws)); c=mix(c,PWHT,bx(abs(cp.y)-ch.y+.5,.08,wt)*.8); } rough=mix(rough,.84,k); }
+    else c=mix(vec3(.30,.27,.22),vec3(.22,.19,.15),n1)*(.65+.7*a2.r);
+    alb=mix(alb,c,k); cov=max(cov,k); }
+  // taxiways
+  if(dt<1.){ float k=ins(dt+tear*(1.-big)*.25,fw); c=vec3(.086,.085,.084)*(.72+.46*n1)*(.86+.28*a2.r); c*=1.-.30*bx(near0(t+s,46.),.04,fw); c=mix(c,vec3(.03),.38*smoothstep(.45,.7,a1.a)*smoothstep(.35,.6,nf.b)); bk*=step(3.,dr+3.); c=mix(c,vec3(.018),bk*.75); float ed=bx(dt+1.1,.075,fw)+bx(dt+1.45,.075,fw); ed*=step(5.,dr); float wr=1.-.55*smoothstep(.52,.74,a2.g*.6+a1.b*.4); c=mix(c,YEL,max(max(yl,ed*.9),hold)*wr*.95); alb=mix(alb,c,k); rough=mix(rough,.8,k); cov=max(cov,k); }
+  // lines from the runway onto the taxiway run on over its edge, so they are kept for below
+  if(dr<1.){ float k=ins(dr+tear*(1.-big)*.25,fw); float ln=3.9,tn=hash12(vec2(floor(tq/ln),floor(s/210.))+float(id)*7.);
+    c=vec3(.083,.081,.080)*(.84+.30*tn)*(.74+.34*n1)*(.86+.28*a2.r); c*=1.-.42*bx(near0(tq,ln),.03,wt); c*=1.-.34*bx(near0(s,60.),.05,ws);
+    { vec2 g=vec2(s/27.,(tq+W)/(ln*2.)),ce=floor(g); float h=hash12(ce+float(id)*31.); if(h>.84){ vec2 p=(fract(g)-.5)*vec2(27.,ln*2.),b=vec2(5.+40.*(h-.84),ln*.92); float d=abox(p,b); c=mix(c,c*(h>.93?.62:1.28),ins(d,fw)); c*=1.-.5*bx(d,.05,fw); } }
+    float lg=L>1000.?1.:0.,rz=mix(120.,390.,lg),rw=mix(70.,230.,lg),gt=mix(1.5,4.4,lg); float z=exp(-pow((us-rz)/rw,2.)),sk=texture(tNoise,vec2(s*.0027,tq*.29)).g*.6+texture(tNoise,vec2(s*.0083+.4,tq*.83)).r*.4; float rub=z*min(1.,exp(-pow((al-gt)/(gt*.55),2.))+.45*exp(-pow(tq/(gt*.7),2.)))*smoothstep(.30,.62,sk); c=mix(c,vec3(.015,.015,.016),rub*.90);
+    c*=1.-.25*smoothstep(W-3.,W,al)*a1.g;
+    float wl=bx(al-(W-1.2),.45,wt); if(us>L*.055+44.) wl=max(wl,bx(tq,.23*max(1.,W/20.),wt)*dsh(us-60.,50.,30.,ws));
+    wl=max(wl,bx(us-21.,15.,ws)*bx(al-W*.48,W*.42,wt)*dsh(al-W*.06,W/6.5,W/6.5*.56,wt));
+    float ap=L>1000.?400.:L>500.?230.:110.; if(L>300.) wl=max(wl,bx(us-ap,L>1000.?24.:13.,ws)*bx(al-W*.36,W*.105,wt)); if(L>1000.) for(int i=0;i<3;i++){ float pz=i==1?620.:150.+float(i)*150.,n=i==0?3.:i==1?2.:1.; wl=max(wl,bx(us-pz,11.,ws)*bx(al-W*.30-n*1.55,n*1.55,wt)*dsh(al-W*.30,3.1,1.9,wt)); }
+    { float H=L>1000.?15.:L>500.?10.:8.; vec2 p=vec2(s<0.?tq:-tq,us-46.-H*.5); if(abs(p.y)<H*.6&&abs(p.x)<H*.7){ float sx=p.x<0.?-1.:1.; wl=max(wl,digit(p-vec2(sx*H*.31,0.),p.x<0.?(s<0.?uRwN[id].x:uRwN[id].z):(s<0.?uRwN[id].y:uRwN[id].w),H,fw)); } }
+    float wr=1.-.62*smoothstep(.50,.74,a2.g*.55+a1.b*.45); c=mix(c,PWHT*(.84+.26*a2.b),wl*wr*(1.-rub*.62)); float y2=yl*step(.5,ins(-(al-.6),.01)); c=mix(c,YEL,yl*.85*step(.3,al)*(1.-wl)*wr);
+    alb=mix(alb,c,k); rough=mix(rough,.72-.16*rub,k); cov=max(cov,k); }
   return cov; }
 `;
 export function setupAirfields(world, eng) {
@@ -52,9 +69,18 @@ export function setupAirfields(world, eng) {
   });
   while (pv.length < MAXP) { pv.push(new THREE.Vector4()); pk.push(new THREE.Vector4(-1, 0, 0, 0)); }
   u('uAp', ap); u('uAr', ar); u('uPv', pv); u('uPk', pk); u('uRwN', rn);
-  const c = document.createElement('canvas'); c.width = 640; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 640, 128); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 138px Arial, "Liberation Sans", sans-serif'; for (let i = 0; i < 10; i++) { x.save(); x.beginPath(); x.rect(i * 64, 0, 64, 128); x.clip(); x.translate(i * 64 + 32, 70); x.scale(0.74, 1.12); x.fillText(String(i), 0, 0); x.restore(); }
-  const t = new THREE.CanvasTexture(c); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; u('tDig', t);
+  u('tDig', digits());
   return world.fields;
+}
+// The painted numerals as distances from their outline, so they stay sharp under the wheels: ten cells of 128 x 256, outline at one half, 12 texels to either side.
+function digits() {
+  const w = 1280, h = 256, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.font = '900 290px Arial, "Liberation Sans", sans-serif';
+  for (let i = 0; i < 10; i++) { const m = x.measureText(String(i)), a = m.actualBoundingBoxAscent, d = m.actualBoundingBoxDescent, l = m.actualBoundingBoxLeft, r = m.actualBoundingBoxRight, W = i === 1 ? 62 : 104; x.save(); x.translate(i * 128 + 64, 128); x.scale(W / (l + r), 216 / (a + d)); x.fillText(String(i), (l - r) / 2, (a - d) / 2); x.restore(); }
+  const px = x.getImageData(0, 0, w, h).data, INF = 1e9, edt = f => { // squared distance to the nearest set pixel, rows then columns
+    const N = Math.max(w, h), v = new Int32Array(N), z = new Float64Array(N + 1), g = new Float64Array(N), line = (o, n, st) => { let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF; for (let q = 0; q < n; q++) g[q] = f[o + q * st]; for (let q = 1; q < n; q++) { let s; do { const p = v[k]; s = (g[q] + q * q - g[p] - p * p) / (2 * q - 2 * p); } while (s <= z[k] && --k > -1); k++; v[k] = q; z[k] = s; z[k + 1] = INF; } k = 0; for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; const p = v[k]; f[o + q * st] = (q - p) * (q - p) + g[p]; } };
+    for (let i = 0; i < w; i++) line(i, h, w); for (let j = 0; j < h; j++) line(j * w, w, 1); return f; };
+  const A = new Float64Array(w * h), B = new Float64Array(w * h), o = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) { const a = px[i * 4] / 255; A[i] = a >= 1 ? 0 : a <= 0 ? INF : Math.max(0, 0.5 - a) ** 2; B[i] = a <= 0 ? 0 : a >= 1 ? INF : Math.max(0, a - 0.5) ** 2; } edt(A); edt(B);
+  for (let i = 0; i < w * h; i++) o[i] = Math.round(255 * Math.min(1, Math.max(0, 0.5 + (Math.sqrt(B[i]) - Math.sqrt(A[i])) / 24))); const t = new THREE.DataTexture(o, w, h, THREE.RedFormat, THREE.UnsignedByteType); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t;
 }
 // pavement test used by the physics: true on runway, taxiway or apron
 export function onPavement(world, x, z) {
