@@ -1,12 +1,12 @@
 // In-flight display on one 2D canvas: speed, height, heading, attitude, minimap, markers and short messages.
 import { clamp, mix, sat } from '../core.js';
 import { relief } from './map.js';
-const D = Math.PI / 180, F = '"Heebo", Arial, sans-serif', INK = '#f6f2e8', ACC = '#ff8a3c', OK = '#7fe0b0', DIM = 'rgba(246,242,232,.62)', BG = 'rgba(10,18,24,.46)';
+const D = Math.PI / 180, F = '"Heebo", Arial, sans-serif', INK = '#f6f2e8', ACC = '#7fe3ff', OK = '#7fe0b0', DIM = 'rgba(246,242,232,.62)', BG = 'rgba(12,28,44,.34)';
 export class Hud {
   constructor(cv, wd) { this.cv = cv; this.x = cv.getContext('2d'); this.wd = wd; this.k = 1; this.a = 0; }
   size(w, h, dpr) { this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr); this.w = w; this.h = h; this.d = dpr; }
   t(s, x, y, sz, c = INK, al = 'center', w = 600, edge = 0) { const g = this.x; g.font = `${w} ${sz}px ${F}`; g.textAlign = al; g.textBaseline = 'middle'; if (edge) { g.lineJoin = 'round'; g.lineWidth = Math.max(3, sz * 0.24); g.strokeStyle = 'rgba(8,15,20,.62)'; g.strokeText(s, x, y); } g.fillStyle = c; g.fillText(s, x, y); }
-  panel(x, y, w, h, r = 10, c = BG) { const g = this.x; g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); }
+  panel(x, y, w, h, r = 10, c = BG) { const g = this.x; g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); if (c !== BG) return; /* glass: a sheen from the top corner and a lit edge */ const s = g.createLinearGradient(x, y, x + w * 0.35, y + h); s.addColorStop(0, 'rgba(255,255,255,.20)'); s.addColorStop(0.45, 'rgba(255,255,255,.04)'); s.addColorStop(1, 'rgba(255,255,255,.09)'); g.fillStyle = s; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.34)'; g.stroke(); }
   clear() { this.x.setTransform(1, 0, 0, 1, 0, 0); this.x.clearRect(0, 0, this.cv.width, this.cv.height); }
   // s: flight numbers in display units; m: markers [{x,y (px), behind, label, dist, kind, a}]
   draw(s, m, o) {

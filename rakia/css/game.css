@@ -180,4 +180,22 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bor
 .tb.ic{border-radius:50%;padding:0}
 .tb:active,.tb.on{background:var(--blue);color:#fff;transform:scale(.94)}
 .pin[aria-pressed=true] b{background:#2f86ee;border-color:#fff;box-shadow:0 0 0 5px rgba(74,168,255,.38)}
+/* glass: what is behind shows through, blurred and richer, under a sheen with a lit upper edge.
+   The values are written out in the -webkit- lines because older iPhones do not take variables there. */
+.pane,.menu button,.sec,.back,.sw button,.turn,.pick .top .back,.card,.tb,#say div{background:linear-gradient(140deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 38%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.13)),rgba(14,32,50,.30);border:1px solid rgba(255,255,255,.30);box-shadow:0 10px 28px rgba(2,9,18,.30),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.14),inset 0 0 20px rgba(255,255,255,.07);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);text-shadow:0 1px 3px rgba(2,10,20,.55)}
+.pane{background:linear-gradient(140deg,rgba(255,255,255,.18),rgba(255,255,255,.04) 30%,rgba(255,255,255,.02) 70%,rgba(255,255,255,.10)),rgba(12,28,45,.46);border-radius:28px;-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8)}
+.card,.pane .sec,.pane .back{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 18px rgba(255,255,255,.07),0 6px 16px rgba(2,9,18,.22)}
+.menu button{border-radius:20px}
+.menu button:hover,.menu button:focus-visible,.sec:hover,.back:hover,.sw button:hover,.card:hover,.card:focus-visible{background:linear-gradient(140deg,rgba(255,255,255,.34),rgba(255,255,255,.14) 45%,rgba(255,255,255,.22)),rgba(14,32,50,.30)}
+.cta,.cta:hover,.menu button.pri,.menu button.pri:hover,.menu button.pri:focus-visible,.tb:active,.tb.on{background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.10) 48%,rgba(255,255,255,0) 50%,rgba(255,255,255,.16)),rgba(36,132,240,.66);border:1px solid rgba(255,255,255,.55);color:#fff;box-shadow:0 10px 30px rgba(30,130,255,.42),inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 22px rgba(150,210,255,.30);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7)}
+.chips{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 2px 8px rgba(2,9,18,.35),inset 0 -1px 0 rgba(255,255,255,.18);border-radius:18px}
+.chips button{color:rgba(255,255,255,.86);border-radius:14px}
+.chips button[aria-pressed=true]{background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(226,240,252,.88));color:#0d2136;text-shadow:none;box-shadow:0 3px 12px rgba(2,9,18,.35),inset 0 1px 0 #fff,0 0 14px rgba(200,232,255,.35)}
+.go{background:linear-gradient(0deg,rgba(14,32,50,.80) 55%,rgba(14,32,50,0))}
+.stick,.thr{border:1px solid rgba(255,255,255,.45);box-shadow:0 10px 26px rgba(2,9,18,.28),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.2),inset 0 0 26px rgba(255,255,255,.12);-webkit-backdrop-filter:blur(8px) saturate(1.6);backdrop-filter:blur(8px) saturate(1.6)}
+.stick{background:radial-gradient(circle 3px at 50% 11px,#fff 92%,transparent),radial-gradient(circle 3px at 50% calc(100% - 11px),#fff 92%,transparent),radial-gradient(circle 3px at 11px 50%,#fff 92%,transparent),radial-gradient(circle 3px at calc(100% - 11px) 50%,#fff 92%,transparent),radial-gradient(120% 90% at 28% 12%,rgba(255,255,255,.30),rgba(255,255,255,0) 52%),rgba(14,32,50,.20)}
+.stick i{background:radial-gradient(60% 40% at 50% 22%,rgba(255,255,255,.95),rgba(255,255,255,0) 100%),radial-gradient(circle,rgba(255,255,255,.40),rgba(206,232,255,.62));border:1px solid rgba(255,255,255,.95);box-shadow:0 8px 18px rgba(2,9,18,.40),inset 0 -6px 14px rgba(90,170,255,.38),inset 0 2px 3px #fff}
+.thr{background:linear-gradient(100deg,rgba(255,255,255,.24),rgba(255,255,255,.04) 45%,rgba(255,255,255,.14)),rgba(14,32,50,.24)}
+.thr i{background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(208,232,252,.86));border:1px solid #fff;box-shadow:0 4px 12px rgba(2,9,18,.40),0 0 12px rgba(160,215,255,.45)}
+.tb{-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
