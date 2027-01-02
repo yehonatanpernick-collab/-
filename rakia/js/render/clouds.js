@@ -16,8 +16,8 @@ float body(vec3 p,vec4 w,float lod,out float y,out float H){ H=max(w.g*uCl.z,130
 // creases between the billows: round heads on top, ragged underneath
 float carve(vec3 p,float y,float H,float lod,float near){ vec3 q=vec3(p.x+uClW.x,p.y,p.z+uClW.y); float up=smoothstep(0.,210.,y),e=textureLod(tDetl,q/1170.,lod).r; float c=mix(e*.8,1.-e,up)*min(H*mix(.60,.40,smoothstep(160.,520.,H)),165.); if(near>0.){ float f=textureLod(tDetl,q.yzx/231.+.37,0.).r; c+=mix(f,1.-f,up)*26.*near; } return c*uClW.w; }
 // some clouds are hard as cauliflower, others fray; small ones never get really solid
-float dens(float s,float y,float H,float soft){ return sat(s/mix(30.,125.,soft))*mix(.45,1.,sat(y/(H*.55)+.1))*mix(.30,1.,smoothstep(140.,600.,H)); }
-float softOf(vec4 w){ return smoothstep(.40,.72,w.a); }
+float dens(float s,float y,float H,float soft){ return sat(s/mix(18.,62.,soft))*mix(.45,1.,sat(y/(H*.55)+.1))*mix(.07,1.,smoothstep(190.,620.,H)); } // scraps stay thin, never a white sticker
+float softOf(vec4 w){ return smoothstep(.48,.80,w.a); }
 float cloudAt(vec3 p,float lod){ vec4 w=wxAt(p.xz,lod); if(wxD(w)>235.)return 0.; float y,H,s=body(p,w,lod,y,H); if(s<=0.)return 0.; s-=carve(p,y,H,lod,0.); return s<=0.?0.:dens(s,y,H,softOf(w)); }
 float cloudLo(vec3 p,float lod){ vec4 w=wxAt(p.xz,lod); if(wxD(w)>235.)return 0.; float y,H,s=body(p,w,lod,y,H)-min(H*.40,165.)*.46; return s<=0.?0.:dens(s,y,H,softOf(w)); }
 float altOf(float y0,float dy,float t){ return y0+t*dy+t*t*(1.-dy*dy)*(.5/EARTH); }
@@ -43,7 +43,7 @@ float sunTau(vec3 p,vec3 L,float lod){ float tau=0.,s=SUN0,t=0.; for(int i=0;i<L
 void main(){ ivec2 fp=min(ivec2(gl_FragCoord.xy)*int(uTU.x)+ivec2(uTU.yz),ivec2(uFull)-1); vec2 n=(vec2(fp)+.5)/uFull*2.-1.; vec3 dir=uCamR[0]+uCamR[1]*n.x+uCamR[2]*n.y; float dl=length(dir); vec3 rd=dir/dl; float z=texelFetch(tDepth,fp,0).r; float ts=z>=1.?1e9:linZ(z)*dl; float y0=uCam.y; float lo=uCl.y-40.,hi=uCl.y+uCl.z+60.; float a=0.,b=0.;
   if(y0<lo){ a=shell(lo,rd.y,true); b=shell(hi,rd.y,true); float g=shell(0.,rd.y,false); if(rd.y<0.&&g>0.)b=-1.; } else if(y0<=hi){ float g=shell(lo,rd.y,false); b=(rd.y<0.&&g>0.)?g:shell(hi,rd.y,true); a=0.; } else { a=shell(hi,rd.y,false); float g=shell(lo,rd.y,false); b=(g>0.)?g:shell(hi,rd.y,true); if(a<0.||rd.y>=0.){ a=0.; b=-1.; } }
   b=min(b,min(ts,uMaxD)); vec3 L=vec3(0.); float T=1.,dist=0.,dw=0.,c=dot(rd,uSun); float jit=fract(52.9829189*fract(dot(vec2(fp)+5.588238*mod(uFr,64.),vec2(.06711056,.00583715))));
-  if(b>a&&uCl.x>.001){ vec3 sT=uSunE*sunT((lo+hi)*.5e-3,uSun.y),sB=uSunE*sunT(lo*1e-3,uSun.y); vec3 mT=uMoonE*sunT(lo*1e-3,uMoon.y); bool day=uSun.y>-.12; vec3 LD=day?uSun:uMoon; float cc=day?c:dot(rd,uMoon); vec3 up=skyIrr(vec3(0.,1.,0.)),sd=skyIrr(normalize(vec3(rd.x,.25,rd.z))),dn=uGround*1.25+sd*.34; { float q=sat(uClW.z*1.6); up=mix(up,luma(up)*vec3(.50,.55,.60),q); dn=mix(dn,luma(dn)*vec3(.80,.90,1.),q); } // no blue sky gets into a storm
+  if(b>a&&uCl.x>.001){ vec3 sT=uSunE*sunT((lo+hi)*.5e-3,uSun.y),sB=uSunE*sunT(lo*1e-3,uSun.y); float dusk=1.-smoothstep(.02,.34,uSun.y); sT=mix(sT,vec3(luma(sT))*vec3(1.10,.98,.88),.62*dusk); sB=mix(sB,vec3(luma(sB))*vec3(1.16,.95,.82),.55*dusk); vec3 mT=uMoonE*sunT(lo*1e-3,uMoon.y); bool day=uSun.y>-.12; vec3 LD=day?uSun:uMoon; float cc=day?c:dot(rd,uMoon); vec3 up=skyIrr(vec3(0.,1.,0.)),sd=skyIrr(normalize(vec3(rd.x,.25,rd.z))),dn=uGround*1.25+sd*.34; dn=mix(dn,vec3(luma(dn))*vec3(.98,.97,1.04),.45*dusk); { float q=sat(uClW.z*1.6); up=mix(up,luma(up)*vec3(.50,.55,.60),q); dn=mix(dn,luma(dn)*vec3(.80,.90,1.),q); } // no blue sky gets into a storm
     float ph0=mix(hg(cc,.80),hg(cc,-.20),.30),ph1=mix(hg(cc,.40),hg(cc,-.10),.30); float hx=max(length(rd.xz),.12),t=a,pt=a,ps=-1.; int nf=0; bool in0=false;
     for(int i=0;i<WALK;i++){ if(t>=b)break; vec3 p=uCam+rd*t; p.y=altOf(y0,rd.y,t); float st=clamp(t*.0040,14.,300.); vec4 w=wxAt(p.xz,max(0.,log2(st/24.)));
       float D=wxD(w); if(D>235.){ pt=t; ps=-1.; in0=false; t+=max((D-215.)/hx,st*2.); continue; }
@@ -53,11 +53,11 @@ void main(){ ivec2 fp=min(ivec2(gl_FragCoord.xy)*int(uTU.x)+ivec2(uTU.yz),ivec2(
       float d=dens(s2,y,H,softOf(w)),sg=d*uCl.w,dt=st*(.72+.56*jit)*(1.+.20*float(nf)); nf++;
       float tau=sunTau(p,LD,lod),e0=exp(-tau),e1=exp(-tau*.5),yy=sat(y/max(H,200.)); vec3 sc=day?mix(sB,sT,sat(y/uCl.z)):mT;
       // light that has bounced many times falls off slowly (about one over the depth); creases between billows keep less of it
-      float ms=ph0*e0+.5*ph1*e1+.0795775*(2./(1.+.83*pow(tau+1e-4,1.17))-e0-.5*e1); float cv=sat(cr/min(H*.40,165.)); float ao=mix(1.10,.62,cv*smoothstep(0.,160.,y));
+      float ms=ph0*e0+.5*ph1*e1+.0795775*(2./(1.+.83*pow(tau+1e-4,1.17))-e0-.5*e1); float cv=sat(cr/min(H*.40,165.)); float ao=mix(mix(1.10,.62,cv*smoothstep(0.,160.,y)),.94,.65*dusk);
       // light from the sky: billows are lit from above, so the side they turn to us has relief even away from the sun
-      float rl; { vec3 v=vec3(p.x+uClW.x,p.y,p.z+uClW.y)/1170.; float u0=textureLod(tDetl,v,lod).r,u1=textureLod(tDetl,v+vec3(0.,.062,0.),lod).r; rl=clamp((u0-u1)*mix(-1.,1.,smoothstep(0.,210.,y))*2.6,-.50,.62); }
-      vec3 S=sc*ms*GAIN*ao*(1.+rl*.22); S+=mix(dn,up,smoothstep(0.,.85,yy))*(.50+.55*yy)*(1.+rl)*mix(1.06,.66,cv)*mix(1.,.30+.70*yy*yy,uClW.z); if(uFlash>0.){ vec3 q=p-uFlashP; S+=vec3(.75,.85,1.25)*uFlash*exp(-dot(q,q)/2.2e6); }
-      { float nr=smoothstep(760.,90.,t); if(nr>0.){ vec3 v=vec3(p.x+uClW.x,p.y,p.z+uClW.y); float q=textureLod(tDetl,v/560.+.19,0.).r*.62+textureLod(tDetl,v.zxy/190.+.4,0.).r*.38; S*=mix(1.,(.56+.94*q)*mix(1.30,1.08,sat(uClW.z*2.)),nr); } } // close by, billows slide past instead of an even grey
+      float rl; { vec3 v=vec3(p.x+uClW.x,p.y,p.z+uClW.y)/1170.; float u0=textureLod(tDetl,v,lod).r,u1=textureLod(tDetl,v+vec3(0.,.062,0.),lod).r; rl=clamp((u0-u1)*mix(-1.,1.,smoothstep(0.,210.,y))*2.6,-.50,.62)*(1.-.75*dusk); }
+      vec3 S=sc*ms*GAIN*ao*(1.+rl*.22)*(1.-.18*dusk); S+=mix(dn,up,smoothstep(0.,.85,yy))*(.50+.55*yy)*(1.+rl)*mix(1.06,.66,cv)*mix(1.,.30+.70*yy*yy,uClW.z); if(uFlash>0.){ vec3 q=p-uFlashP; S+=vec3(.75,.85,1.25)*uFlash*exp(-dot(q,q)/2.2e6); }
+      { float nr=smoothstep(760.,90.,t); if(nr>0.){ vec3 v=vec3(p.x+uClW.x,p.y,p.z+uClW.y); float q=textureLod(tDetl,v/560.+.19,0.).r*.62+textureLod(tDetl,v.zxy/190.+.4,0.).r*.38; S*=mix(1.,(.56+.94*q)*mix(1.30,1.08,sat(uClW.z*2.)),nr*(1.-.6*dusk)); } } // close by, billows slide past instead of an even grey
       float e=exp(-sg*dt); L+=T*S*(1.-e); dist+=t*T*(1.-e); dw+=T*(1.-e); T*=e; if(T<.012){ T=0.; break; } pt=t; ps=s2; t+=dt; }
   }
   if(dw>0.)dist/=dw; float far=dw>0.?smoothstep(uMaxD,uMaxD*.72,dist):1.; L*=far; T=mix(1.,T,far); if(dw<=0.)dist=min(ts,60000.);
