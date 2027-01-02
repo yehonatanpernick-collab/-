@@ -9,7 +9,7 @@ export const LANDINGS = [
   { id: 'cross', name: 'רוח צד', line: 'שלושים קשר מהצד, במישור האדום.', craft: 'p51', field: 'desert', k: 1, dist: 4200, t: 9.5, w: 'broken', wind: [285, 13, 0.3, 0] },
   { id: 'alpine', name: 'שן לבנה', line: 'קילומטר אחד של מסלול, במורד, על מדף מעל העמק.', craft: 'c172', field: 'alpine', k: 1, dist: 2600, t: 8.2, w: 'fair', gs: 4 },
   { id: 'heavy', name: 'מאתיים טון', line: 'אלבטרוס עמוס, נובה בלילה.', craft: 'b789', field: 'nova', k: 0, dist: 8500, t: 20.4, w: 'clear' },
-  { id: 'fjord', name: 'מדף הנשר', line: 'מסלול של 670 מטר בעלייה. אין סיבוב שני.', craft: 'c172', field: 'fjord', k: 0, dist: 2300, t: 16.8, w: 'clear', gs: 4.5 },
+  { id: 'fjord', name: 'מדף הנשר', line: 'מסלול של 670 מטר בעלייה, על רכס בגובה 2,160 מטר.', craft: 'c172', field: 'fjord', k: 0, dist: 2300, t: 16.8, w: 'clear', gs: 4.5 },
   { id: 'carrier', name: 'הסיפון', line: 'תפוס את הכבל. 330 מטר, והים מכל צד.', craft: 'f35', field: 'carrier', k: 0, dist: 5000, t: 18.1, w: 'fair', gs: 3.5 },
   { id: 'storm', name: 'עין הסערה', line: 'גשם, ברקים ומשבי רוח. המסלול מופיע ברגע האחרון.', craft: 'miljet', field: 'nova', k: 0, dist: 6500, t: 15.5, w: 'storm' },
 ];

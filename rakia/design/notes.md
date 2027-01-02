@@ -66,3 +66,8 @@ tools/worldgen -> raw float maps (not in repo) -> tools/pack -> data/ (height.bi
 - Cumulus: one pixel of each n by n block per picture, the rest from history. A pixel without a past starts from a soft guess (`sb`) and leans on its neighbours. `softOf` decides which clouds fray, `rl` gives relief on the shaded side.
 - Large halls are split into steps on slopes (`hall` in `city.js`); `add` lifts big floors above the uphill ground.
 - Graphics memory on `med` with a 2207 x 1020 canvas: about 657 MB.
+
+## Runways and terrain
+- `js/world/grade.js` edits the decoded heights at load: a level bed under each runway and nothing above a 2 degree approach surface at either end. The height file itself is unchanged.
+- `alpine` and `fjord` were moved (`data/map/world.json`) to sites open at both ends. `markFlats` moves the baked paved/treeless mark with them.
+- After moving a field, render it from above: the physics can be right while the paint is missing.

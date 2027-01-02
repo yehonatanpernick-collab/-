@@ -64,7 +64,7 @@ void main(){
   // --- beaches
   float sand=smoothstep(4.6,2.2,h+(nf.r-.5)*2.6+slope*5.)*(1.-C.r*.8)*(1.-ds*.4); float trop=smoothstep(13000.,20000.,vWp.z); alb=mix(alb,mix(mix(vec3(.50,.425,.30),vec3(.62,.56,.43),nl.b),mix(vec3(.72,.63,.49),vec3(.86,.79,.67),nl.b*.6+nf.b*.4),trop),sand); alb*=mix(1.,mix(.5,.74,trop),smoothstep(mix(1.1,.55,trop),.1,h+(nf.g-.5)*.6)*sand); canopy*=1.-sand; if(sand>.5){ mic=4.; sc=4.; scK=1.; }
   // --- snow
-  float sn=B.g+uSnowL+(nz.r-.5)*.16+(nf.g-.5)*.10-smoothstep(.75,1.7,slope)*.42; float sm=smoothstep(.47,.56,sn); if(sm>.01){ vec3 s=mix(vec3(.80,.84,.90),tap2(6.,mp*1.,nl.b)*1.05,.5); alb=mix(alb,s,sm); canopy*=1.-sm; rough=mix(rough,.55,sm); if(sm>.5){mic=5.;micA=1.;} scK*=1.-sm; dN*=1.-.6*sm; }
+  float sn=B.g+uSnowL+(nz.r-.5)*.16+(nf.g-.5)*.10-smoothstep(.75,1.7,slope)*.42-smoothstep(.25,.65,C.b)*2.; /* runways are kept clear of snow */ float sm=smoothstep(.47,.56,sn); if(sm>.01){ vec3 s=mix(vec3(.80,.84,.90),tap2(6.,mp*1.,nl.b)*1.05,.5); alb=mix(alb,s,sm); canopy*=1.-sm; rough=mix(rough,.55,sm); if(sm>.5){mic=5.;micA=1.;} scK*=1.-sm; dN*=1.-.6*sm; }
   // --- towns
   float em=0.; vec3 emc=vec3(0.); if(C.r>.25){ float t=smoothstep(.45,.55,C.r+(nz.r-.5)*.1); if(t>.01){ vec4 e; vec3 c=urbanGround(xz,lx,dist,nf,e); alb=mix(alb,c,t); emc=e.rgb*c*t; paved=e.a*t; canopy*=1.-t; if(t>.5){mic=e.a>.5?6.:0.; sc=e.a>.5?6.:0.; scB=0.; scK=.6;} rough=mix(rough,.8,t*e.a);} }
   // --- airfield grass

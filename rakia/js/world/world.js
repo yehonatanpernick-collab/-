@@ -1,5 +1,6 @@
 // World data on the CPU: heights, airports, lakes, towns, roads.
 import { fetchBytes, WORLD, H_STEP, H_BASE, clamp } from '../core.js';
+import { grade } from './grade.js';
 const N = 4096;
 export class World {
   async load(base, sizes) {
@@ -7,6 +8,7 @@ export class World {
     Object.assign(this, JSON.parse(new TextDecoder().decode(info)));
     const r = await new Promise((ok, bad) => { const w = new Worker(new URL('./heightWorker.js', import.meta.url), { type: 'module' }); w.onmessage = e => { ok(e.data); w.terminate(); }; w.onerror = e => { bad(e); w.terminate(); }; w.postMessage(raw); }).catch(async () => (await import('./heightDecode.js')).decodeHeights(raw));
     this.q = r.q; this.mn = r.mn; this.mx = r.mx;
+    grade(this);
     this.fill();
     for (const a of this.airports) { const h = a.hdg * Math.PI / 180; a.ax = Math.sin(h); a.az = -Math.cos(h); a.px = -a.az; a.pz = a.ax; }
   }
