@@ -71,3 +71,9 @@ tools/worldgen -> raw float maps (not in repo) -> tools/pack -> data/ (height.bi
 - `js/world/grade.js` edits the decoded heights at load: a level bed under each runway and nothing above a 2 degree approach surface at either end. The height file itself is unchanged.
 - `alpine` and `fjord` were moved (`data/map/world.json`) to sites open at both ends. `markFlats` moves the baked paved/treeless mark with them.
 - After moving a field, render it from above: the physics can be right while the paint is missing.
+
+## Clouds now, graphics switching, choosing screen
+- Fair and broken cumulus are sprites of photographed cumulus (`js/render/puffs.js`, atlas `data/tex/clouds.webp`, cut from CC0 Poly Haven skies). Only storm weather still uses the volumetric march above.
+- `Game.gfx` builds everything that lives on the graphics chip; `applyGraphics` rebuilds it on a new canvas while the world, the flight and the sound stay. Anything new that holds a GPU object belongs there.
+- A hand-picked preset is never changed by `Pace`, `heavy()` or `Safe`.
+- Choosing is two steps: the aircraft with nothing over it (`free`), then the map (`where`).

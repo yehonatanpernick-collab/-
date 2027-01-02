@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { Pass, rt, U, u, pick, bitmap, imageTexture } from '../core.js';
 import { CONST, ATM, ATM_LUT, IRR, SKYVIEW, SKY, SHADOW } from './glsl.js';
+import { loadPuffs } from './puffs.js';
 
 export const CLOUD = `
 uniform sampler3D tBase,tDetl; uniform sampler2D tWx; uniform vec4 uCl; uniform vec4 uClW; // coverage, base m, thickness m, extinction | wind xz, storm, carving
@@ -109,13 +110,14 @@ export class Clouds {
   resize(w, h) { this.W = w; this.H = h; const n = this.div, a = Math.ceil(w / n), b = Math.ceil(h / n); for (const k of ['a', 'b', 'c']) { this[k] && this[k].dispose(); this[k] = k === 'a' ? rt(a, b, { count: 2, min: THREE.NearestFilter, mag: THREE.NearestFilter }) : rt(w, h, { count: 2 }); } this.res.uniforms.uLow.value.set(a, b); U.uFull.value.set(w, h); this.reset = 1; }
   before(eng, dt) {
     const O = this.off, c = U.uCl.value, key = c.x + ',' + c.y + ',' + c.z; O.x = (O.x - this.wind.x * dt) % 1e6; O.y = (O.y - this.wind.y * dt) % 1e6; U.uClW.value.x = O.x; U.uClW.value.y = O.y; U.uClH.value.set(c.y, c.z);
-    if (key !== this.key) { this.key = key; this.pPlan.render(eng.r, this.plan); this.k = 0; } if (this.reset || eng.post.reset) this.k = 0; if (this.k++ % 4) return; // the shadow map moves slowly: every fourth picture is enough
-    const s = U.uSun.value.y > -0.1 ? U.uSun.value : U.uMoon.value, sy = Math.max(s.y, 0.07); U.uShSlant.value.set(-s.x / sy, -s.z / sy, 0); const P = eng.pos, k = 52000 / 1024; U.uCShO.value.set(Math.round(P.x / k) * k, Math.round(P.z / k) * k, 1 / 52000, c.x > 0.01 ? 1 : 0); this.pSh.render(eng.r, this.sh);
+    const heap = c.x > 0.75 || !this.puffs; if (heap !== this.heap) { this.heap = heap; this.reset = 1; this.k = 0; } /* only a storm needs the solid, marched clouds */ if (!heap) this.puffs.update(O, c.x);
+    if (key !== this.key) { this.key = key; if (heap) this.pPlan.render(eng.r, this.plan); this.k = 0; } if (this.reset || eng.post.reset) this.k = 0; if (this.k++ % (heap ? 4 : 2)) return; // the shadow map moves slowly: every fourth picture is enough
+    const s = U.uSun.value.y > -0.1 ? U.uSun.value : U.uMoon.value, sy = Math.max(s.y, 0.07); U.uShSlant.value.set(-s.x / sy, -s.z / sy, 0); const P = eng.pos, k = 52000 / 1024; U.uCShO.value.set(Math.round(P.x / k) * k, Math.round(P.z / k) * k, 1 / 52000, c.x > 0.01 ? 1 : 0); if (heap) this.pSh.render(eng.r, this.sh); else this.puffs.shadows(eng.r, this.sh);
   }
   after(eng, dt) {
-    this.inS += (this.inCloud - this.inS) * (1 - Math.exp(-Math.max(dt, 0) * 2.5)); const r = eng.r, n = this.div, c = ORDER[n][eng.frame % (n * n)], cr = U.uCamR.value; U.uFr.value = Math.floor(eng.frame / (n * n)) * 7 + eng.frame; U.uTU.value.set(n, c % n, Math.floor(c / n), 2 * cr[2].length() / this.H); this.march.render(r, this.a);
+    this.inS += (this.inCloud - this.inS) * (1 - Math.exp(-Math.max(dt, 0) * 2.5)); if (!this.heap) { const p = this.puffs; this.inCloud = p.inCloud; this.cover = p.cover; p.draw(eng.r, this.c, this.b, this.inS); this.reset = 0; return; } const r = eng.r, n = this.div, c = ORDER[n][eng.frame % (n * n)], cr = U.uCamR.value; U.uFr.value = Math.floor(eng.frame / (n * n)) * 7 + eng.frame; U.uTU.value.set(n, c % n, Math.floor(c / n), 2 * cr[2].length() / this.H); this.march.render(r, this.a);
     const f = this.res.uniforms; f.tC.value = this.a.textures[0]; f.tD.value = this.a.textures[1]; f.tHC.value = this.b.textures[0]; f.tHD.value = this.b.textures[1]; f.uReset.value = this.reset || eng.post.reset ? 1 : 0; this.res.render(r, this.c);[this.b, this.c] = [this.c, this.b]; U.tCloud.value = this.b.textures[0]; U.tCloudD.value = this.b.textures[1]; this.reset = 0;
     if (!this.busy && eng.frame % 6 === 0) { this.busy = true; this.pPr.render(r, this.probe); r.readRenderTargetPixelsAsync(this.probe, 0, 0, 1, 1, this.pb).then(() => { this.inCloud = this.pb[0] / 255; this.cover = this.pb[1] / 255; this.busy = false; }, () => { this.busy = false; }); }
   }
 }
-export async function install(eng, wd, sizes) { const c = new Clouds(eng); await c.high('./data/', sizes); return eng.clouds = eng.add(c); }
+export async function install(eng, wd, sizes) { const c = new Clouds(eng); await c.high('./data/', sizes); c.puffs = await loadPuffs(eng, './data/', sizes); return eng.clouds = eng.add(c); }

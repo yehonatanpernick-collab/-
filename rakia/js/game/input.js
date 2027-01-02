@@ -7,7 +7,11 @@ export class Input {
     this.el = el; this.cfg = cfg; this.keys = new Set(); this.ev = []; this.kx = 0; this.ky = 0; this.kr = 0; this.throttle = 0; this.touch = { on: false, x: 0, y: 0, r: 0, brake: 0, thr: null }; this.look = { x: 0, y: 0, z: 0, t: 9, held: false }; this.pad = null; this.btn = []; this.active = false; this.mouse = { on: false, x: 0, y: 0 }; this.last = 'key';
     addEventListener('keydown', e => { if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'range') return; if (this.active && /^(Arrow|Space|Tab)/.test(e.code)) e.preventDefault(); if (e.ctrlKey || e.metaKey || e.altKey) return; if (!e.repeat) { this.keys.add(e.code); if (PRESS[e.code]) this.ev.push(PRESS[e.code]); } this.last = 'key'; });
     addEventListener('keyup', e => this.keys.delete(e.code)); addEventListener('blur', () => { this.keys.clear(); this.look.held = false; }); document.addEventListener('visibilitychange', () => { if (document.hidden) { this.keys.clear(); this.ev.push('hidden'); } });
-    let id = null, px = 0, py = 0; const pts = new Map(); let pinch = 0; // dragging the picture looks around
+    this.attach(el);
+  }
+  // the picture surface: a new one comes with every change of graphics
+  attach(el) {
+    this.el = el; let id = null, px = 0, py = 0; const pts = new Map(); let pinch = 0; // dragging the picture looks around
     el.addEventListener('pointerdown', e => { const q = at(e); pts.set(e.pointerId, q); if (id === null) { id = e.pointerId; [px, py] = q; this.look.held = true; } try { el.setPointerCapture(e.pointerId); } catch { } });
     el.addEventListener('pointermove', e => { const [x, y] = at(e); if (e.pointerType === 'mouse') { this.mouse.x = clamp((x / view.w * 2 - 1) * 1.35, -1, 1); this.mouse.y = clamp((y / view.h * 2 - 1) * 1.35, -1, 1); } if (pts.has(e.pointerId)) pts.set(e.pointerId, [x, y]); if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) this.look.z += (pinch - d) * 0.006; pinch = d; return; } if (e.pointerId !== id) return; const k = 0.0042; this.look.x += (x - px) * k; this.look.y += (y - py) * k; this.look.t = 0; px = x; py = y; });
     const up = e => { pts.delete(e.pointerId); pinch = 0; if (e.pointerId === id) { id = null; this.look.held = false; } }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('wheel', e => { this.look.z += Math.sign(e.deltaY) * 0.12; e.preventDefault(); }, { passive: false }); el.addEventListener('contextmenu', e => e.preventDefault());
